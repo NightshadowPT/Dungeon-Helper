@@ -423,8 +423,17 @@
       color: var(--text-main);
       border: 1px solid rgba(201, 155, 66, 0.38);
       min-height: 40px;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     select.hq-select:focus { outline: none; border-color: var(--brass-bright); }
+    #mission-select-wrap {
+      min-width: min(240px, 100%);
+    }
 
     /* Independent scrolling for Left (Map & Rooms) and Right (Music & SFX) panes on wide screens */
     @media (min-width: 1024px) {
@@ -1567,17 +1576,17 @@
       </div>
 
       <!-- Mission Selector -->
-      <div class="flex items-center gap-1.5 flex-1 max-w-lg min-w-[200px]">
+      <div id="mission-select-wrap" class="flex items-center gap-1.5 flex-1 max-w-lg min-w-[200px] overflow-hidden">
         <label for="mission-select" class="text-xs font-semibold uppercase tracking-wider text-[#c99b42] shrink-0 hidden md:inline">
           Quest:
         </label>
-        <select id="mission-select" class="hq-select flex-1 rounded-lg px-2.5 py-2 text-sm font-serif-hq font-semibold truncate">
+        <select id="mission-select" class="hq-select flex-1 min-w-0 rounded-lg px-2.5 py-2 text-sm font-serif-hq font-semibold truncate">
           <!-- Populated by JS -->
         </select>
       </div>
 
       <!-- Right Controls: Player View, Save/Load Quest, Audio Mute, Backoffice, Zargon Drawer -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button id="btn-open-armory" title="Assign HeroQuest Weapons, Armor, Potions & Artifacts to Heroes" class="hq-btn rounded-lg px-3 text-xs font-semibold gap-1.5 border-[#c99b42]/55 text-[#f7e2b5]">
           <span>🎒</span>
           <span class="hidden sm:inline">Armory</span>
