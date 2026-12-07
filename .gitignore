@@ -10,6 +10,7 @@ out/
 .vite/
 .next/
 .netlify/
+.wrangler/
 coverage/
 
 # Environment files
