@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NightShadow's Dungeon Helper" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>NightShadow's Dungeon Helper — Campaign Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-deep: #0b0806;
+      --panel-top: #1d1611;
+      --panel-bot: #120d0a;
+      --gold: #d9a94e;
+      --gold-bright: #ffe6a3;
+      --gold-dim: rgba(201, 155, 66, 0.28);
+      --crimson-top: #8f2222;
+      --crimson-bot: #521111;
+      --text-main: #f3e6cc;
+      --text-muted: #b0a089;
+      --text-dim: #8a7b67;
+    }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-serif-hq {
+      font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    .font-mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Atmospheric Torchlight & Embers */
+    .torch-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 18%, rgba(212, 128, 42, 0.16) 0%, rgba(125, 34, 22, 0.09) 42%, transparent 74%),
+        radial-gradient(ellipse 55% 45% at 15% 85%, rgba(138, 34, 24, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(180, 120, 38, 0.11) 0%, transparent 65%),
+        linear-gradient(180deg, #120c09 0%, #0a0705 100%);
+      animation: torchBreath 6s ease-in-out infinite;
+    }
+    @keyframes torchBreath {
+      0%, 100% { opacity: 0.92; }
+      50%      { opacity: 1; }
+    }
+    .embers-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ember {
+      position: absolute;
+      bottom: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe49c 0%, #df6b1d 68%, transparent 100%);
+      box-shadow: 0 0 8px rgba(240, 146, 46, 0.7);
+      animation: emberRise linear infinite;
+      opacity: 0;
+    }
+    @keyframes emberRise {
+      0%   { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+      15%  { opacity: 0.78; }
+      80%  { opacity: 0.35; }
+      100% { transform: translateY(-102vh) translateX(var(--drift, 28px)) scale(0.25); opacity: 0; }
+    }
+
+    /* Main Shell */
+    .portal-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    /* Header Crest */
+    .brand-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .crest-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #7c1f1f 0%, #3d0f0f 100%);
+      border: 2px solid rgba(227, 184, 94, 0.72);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 28px rgba(214, 128, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-bright);
+    }
+    .brand-title {
+      font-size: clamp(1.5rem, 4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85), 0 0 24px rgba(217, 155, 58, 0.25);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Stone Panels & Cards */
+    .stone-panel {
+      background: linear-gradient(180deg, rgba(31, 23, 18, 0.96) 0%, rgba(18, 13, 10, 0.98) 100%);
+      border: 1.5px solid rgba(201, 155, 66, 0.34);
+      border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 228, 166, 0.08);
+      padding: 24px;
+    }
+    @media (max-width: 600px) {
+      .stone-panel { padding: 18px 15px; }
+    }
+
+    /* Role Selection Cards */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 680px) {
+      .role-grid { grid-template-columns: 1fr; }
+    }
+    .role-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 32px 24px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(201, 155, 66, 0.38);
+      background: linear-gradient(180deg, rgba(38, 27, 20, 0.95) 0%, rgba(20, 14, 10, 0.98) 100%);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      color: inherit;
+    }
+    .role-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(242, 204, 114, 0.85);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 34px rgba(217, 155, 58, 0.22);
+    }
+    .role-card.role-dm:hover {
+      border-color: rgba(235, 116, 84, 0.85);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 34px rgba(196, 56, 38, 0.26);
+    }
+    .role-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      border: 2px solid rgba(227, 184, 94, 0.55);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+    }
+    .role-dm .role-icon {
+      background: radial-gradient(circle at 35% 30%, #8f2620 0%, #3d0f0d 100%);
+    }
+    .role-player .role-icon {
+      background: radial-gradient(circle at 35% 30%, #2d5e8a 0%, #142a40 100%);
+    }
+    .role-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+    .role-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 310px;
+    }
+    .role-cta {
+      margin-top: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid rgba(227, 184, 94, 0.55);
+      background: rgba(201, 155, 66, 0.14);
+      color: var(--gold-bright);
+    }
+    .role-dm .role-cta {
+      background: linear-gradient(180deg, rgba(143, 34, 34, 0.85), rgba(82, 17, 17, 0.92));
+      border-color: rgba(240, 146, 118, 0.55);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(201, 155, 66, 0.36);
+      background: linear-gradient(180deg, #2a2018 0%, #1a130e 100%);
+      color: var(--text-main);
+      transition: filter 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.12); border-color: rgba(242, 204, 114, 0.7); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(180deg, #8f2222 0%, #581212 100%);
+      border-color: rgba(242, 195, 114, 0.72);
+      color: #fff6df;
+      box-shadow: 0 8px 22px rgba(110, 20, 18, 0.45);
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #a6721f 0%, #6d4710 100%);
+      border-color: rgba(255, 224, 140, 0.8);
+      color: #fff9e8;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(201, 155, 66, 0.25);
+      color: var(--text-muted);
+    }
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 155, 66, 0.34);
+      background: #100c09;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus, .field-select:focus {
+      border-color: #f0ca6e;
+    }
+    .code-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--gold-bright);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      background: #100c09;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid rgba(201, 155, 66, 0.22);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #7d1f1f 0%, #4e1111 100%);
+      border-color: rgba(242, 204, 114, 0.55);
+      color: #fff6df;
+    }
+
+    /* Game Set & Hero Selector Grids */
+    .set-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) { .set-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .set-card {
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(201, 155, 66, 0.22);
+      background: #140f0c;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: inherit;
+    }
+    .set-card.selected {
+      border-color: #f0ca6e;
+      background: linear-gradient(180deg, #2d1f14 0%, #1a120c 100%);
+      box-shadow: 0 0 18px rgba(217, 155, 58, 0.2);
+    }
+    .set-card.disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .set-title { font-size: 0.82rem; font-weight: 700; color: var(--gold-bright); }
+    .set-sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 3px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .hero-grid { grid-template-columns: 1fr; } }
+    .hero-pick-card {
+      border-radius: 12px;
+      border: 1.5px solid rgba(201, 155, 66, 0.24);
+      background: #15100c;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .hero-pick-card.active {
+      border-color: rgba(240, 202, 110, 0.75);
+      background: linear-gradient(180deg, #271d14 0%, #17110d 100%);
+    }
+    .hero-pick-card.inactive { opacity: 0.52; }
+
+    .player-hero-card {
+      border-radius: 14px;
+      border: 1.5px solid rgba(201, 155, 66, 0.36);
+      background: linear-gradient(180deg, #251b14 0%, #15100c 100%);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .player-hero-card:hover {
+      transform: translateY(-2px);
+      border-color: #ffe299;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(217, 155, 58, 0.22);
+    }
+    .hero-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      border: 1.5px solid rgba(255, 226, 153, 0.5);
+      flex-shrink: 0;
+    }
+
+    /* Saved Campaign Row */
+    .campaign-row {
+      border-radius: 12px;
+      border: 1px solid rgba(201, 155, 66, 0.25);
+      background: #15100d;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #2b1d10;
+      border: 1px solid rgba(240, 202, 110, 0.5);
+      color: var(--gold-bright);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    /* Generated Code Scroll Box */
+    .code-reveal-box {
+      border-radius: 16px;
+      border: 2px solid rgba(242, 204, 114, 0.72);
+      background: radial-gradient(circle at 50% 20%, rgba(120, 42, 24, 0.35), rgba(20, 14, 10, 0.96) 72%);
+      padding: 24px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .giant-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: #fff3c7;
+      text-shadow: 0 0 26px rgba(240, 185, 72, 0.55);
+      padding: 8px 22px;
+      border-radius: 12px;
+      background: rgba(12, 8, 6, 0.75);
+      border: 1px solid rgba(242, 204, 114, 0.45);
+    }
+
+    .status-banner {
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      border: 1px solid rgba(201, 155, 66, 0.3);
+      background: rgba(24, 18, 13, 0.9);
+      color: var(--text-main);
+    }
+    .status-banner.ok {
+      border-color: rgba(123, 196, 127, 0.55);
+      background: rgba(22, 42, 24, 0.75);
+      color: #d7f5d8;
+    }
+    .status-banner.warn {
+      border-color: rgba(235, 168, 72, 0.55);
+      background: rgba(54, 34, 14, 0.75);
+      color: #ffe3b0;
+    }
+    .status-banner.err {
+      border-color: rgba(224, 86, 78, 0.6);
+      background: rgba(58, 16, 16, 0.75);
+      color: #ffd0cc;
+    }
+
+    .hidden { display: none !important; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .footer-bar {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1d140f;
+      border: 1.5px solid #e3b85e;
+      color: #fff3d6;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="torch-backdrop"></div>
+  <div class="embers-layer" id="embers-layer"></div>
+
+  <main class="portal-shell">
+    <!-- Brand Crest -->
+    <header class="brand-header">
+      <div class="crest-badge" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/>
+          <path d="M12 7v8"/>
+          <path d="M8.5 11h7"/>
+        </svg>
+      </div>
+      <h1 class="font-serif-hq brand-title">NIGHTSHADOW'S DUNGEON HELPER</h1>
+      <p class="brand-sub">HeroQuest Campaign Portal &amp; Live Tabletop Companion</p>
+    </header>
+
+    <!-- VIEW 1: ROLE SELECTION -->
+    <section id="view-role" class="stone-panel stack">
+      <div style="text-align:center;">
+        <h2 class="font-serif-hq" style="font-size:1.15rem;color:#f3dfb8;letter-spacing:0.05em;">CHOOSE YOUR ROLE</h2>
+        <p style="font-size:0.84rem;color:#9b8c76;margin-top:4px;">Select how you are joining tonight's quest. Progress saves automatically per Campaign Code.</p>
+      </div>
+      <div class="role-grid">
+        <button id="btn-choose-dm" type="button" class="role-card role-dm">
+          <div class="role-icon">👑</div>
+          <div class="font-serif-hq role-title">Dungeon Master</div>
+          <p class="role-desc">Start a new campaign, select quests &amp; heroes, or continue an existing adventure with your Game Code.</p>
+          <span class="role-cta">Enter as Zargon →</span>
+        </button>
+
+        <button id="btn-choose-player" type="button" class="role-card role-player">
+          <div class="role-icon">⚔️</div>
+          <div class="font-serif-hq role-title">Player (Hero)</div>
+          <p class="role-desc">Enter your campaign's Game Code, pick your Hero, and open your live Hero Dashboard for combat, dice &amp; gear.</p>
+          <span class="role-cta">Join Campaign →</span>
+        </button>
+      </div>
+
+      <div class="footer-bar" style="padding-top:6px;border-top:1px solid rgba(201,155,66,0.16);">
+        <span>Setting up a shared TV or table screen?</span>
+        <button id="btn-choose-table" type="button" class="btn btn-sm btn-ghost">📺 Open Shared Table Display</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DUNGEON MASTER (NEW OR CONTINUE CAMPAIGN) -->
+    <section id="view-dm" class="stone-panel stack hidden">
+      <div class="row-between">
+        <div class="row-wrap">
+          <button type="button" class="btn btn-sm btn-ghost js-back-home">← Switch Role</button>
+          <h2 class="font-serif-hq" style="font-size:1.15rem;color:#ffe6a3;">👑 Dungeon Master Campaign Hall</h2>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button id="tab-dm-new" type="button" class="tab-btn active">🆕 Start New Campaign</button>
+        <button id="tab-dm-continue" type="button" class="tab-btn">📜 Continue Campaign</button>
+      </div>
+
+      <!-- DM TAB A: START NEW CAMPAIGN WIZARD -->
+      <div id="panel-dm-new" class="stack">
+        <div>
+          <label class="field-label" for="new-camp-name">1. Campaign Name (Optional)</label>
+          <input id="new-camp-name" type="text" maxlength="48" class="field-input" placeholder="e.g. Friday Night Heroes — Base Game" />
+        </div>
+
+        <div>
+          <label class="field-label">2. Choose Game Set or Expansion</label>
+          <div class="set-grid" id="game-set-grid">
+            <button type="button" class="set-card selected" data-set="base_game">
+              <div class="set-title">⚔️ Base Game</div>
+              <div class="set-sub">14 Official Quests • Ready</div>
+            </button>
+            <button type="button" class="set-card disabled" data-set="kellars_keep" disabled title="Expansion quest pack coming soon">
+              <div class="set-title">⛏️ Kellar's Keep</div>
+              <div class="set-sub">Expansion • Coming Soon</div>
+            </button>
+            <button type="button" class="set-card disabled" data-set="witch_lord" disabled title="Expansion quest pack coming soon">
+              <div class="set-title">☠️ Return of the Witch Lord</div>
+              <div class="set-sub">Expansion • Coming Soon</div>
+            </button>
+            <button type="button" class="set-card disabled" data-set="frozen_horror" disabled title="Expansion quest pack coming soon">
+              <div class="set-title">❄️ The Frozen Horror</div>
+              <div class="set-sub">Expansion • Coming Soon</div>
+            </button>
+            <button type="button" class="set-card disabled" data-set="mage_mirror" disabled title="Expansion quest pack coming soon">
+              <div class="set-title">🪞 Mage of the Mirror</div>
+              <div class="set-sub">Expansion • Coming Soon</div>
+            </button>
+            <button type="button" class="set-card disabled" data-set="dread_moon" disabled title="Expansion quest pack coming soon">
+              <div class="set-title">🌙 Rise of the Dread Moon</div>
+              <div class="set-sub">Expansion • Coming Soon</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="new-camp-quest">3. Select Starting Quest</label>
+          <select id="new-camp-quest" class="field-select"></select>
+        </div>
+
+        <div>
+          <div class="row-between" style="margin-bottom:6px;">
+            <label class="field-label" style="margin:0;">4. Select Participating Heroes</label>
+            <span style="font-size:0.74rem;color:#9b8c76;">At least 1 Hero • You can drop heroes in/out later</span>
+          </div>
+          <div class="hero-grid" id="new-camp-heroes-grid"></div>
+        </div>
+
+        <div class="row-between" style="padding-top:6px;">
+          <span style="font-size:0.78rem;color:#9b8c76;">A unique Game Code will be created for this campaign.</span>
+          <button id="btn-create-campaign" type="button" class="btn btn-primary" style="padding:12px 22px;font-size:0.92rem;">⚔️ Create Campaign &amp; Get Game Code</button>
+        </div>
+      </div>
+
+      <!-- DM TAB A2: CAMPAIGN CREATED CONFIRMATION SCROLL -->
+      <div id="panel-dm-created" class="stack hidden">
+        <div class="code-reveal-box">
+          <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#f0ca6e;">Campaign Forged — Share This Game Code With Your Players</div>
+          <div id="created-code-display" class="giant-code">HQ-0000</div>
+          <div id="created-summary" style="font-size:0.86rem;color:#e3d5be;max-width:520px;line-height:1.5;"></div>
+          <div class="row-wrap" style="justify-content:center;margin-top:4px;">
+            <button id="btn-created-copy-code" type="button" class="btn btn-gold">📋 Copy Game Code</button>
+            <button id="btn-created-copy-link" type="button" class="btn">🔗 Copy Player Invite Link</button>
+          </div>
+          <div style="margin-top:8px;">
+            <a id="btn-enter-dm-console" href="dm.html" class="btn btn-primary" style="padding:13px 28px;font-size:0.98rem;">👑 Enter Dungeon Master Console →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DM TAB B: CONTINUE EXISTING CAMPAIGN -->
+      <div id="panel-dm-continue" class="stack hidden">
+        <div>
+          <label class="field-label" for="dm-continue-code">Enter Campaign Game Code / Password</label>
+          <div class="row-wrap">
+            <input id="dm-continue-code" type="text" maxlength="12" class="field-input code-input" style="flex:1;min-width:180px;" placeholder="HQ-7K4M" autocomplete="off" />
+            <button id="btn-dm-continue-go" type="button" class="btn btn-primary" style="padding:13px 22px;">🔓 Continue Campaign</button>
+          </div>
+        </div>
+        <div id="dm-continue-status" class="status-banner hidden"></div>
+
+        <div class="stack" style="gap:10px;padding-top:6px;border-top:1px solid rgba(201,155,66,0.18);">
+          <div class="row-between">
+            <span class="field-label" style="margin:0;">Saved Campaigns on This Device</span>
+            <div>
+              <button id="btn-portal-import-backup" type="button" class="btn btn-sm">📂 Import Backup (.json)</button>
+              <input id="portal-import-file" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+          <div id="saved-campaigns-list" class="stack" style="gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PLAYER JOIN (GAME CODE -> CHOOSE HERO) -->
+    <section id="view-player" class="stone-panel stack hidden">
+      <div class="row-between">
+        <div class="row-wrap">
+          <button type="button" class="btn btn-sm btn-ghost js-back-home">← Switch Role</button>
+          <h2 class="font-serif-hq" style="font-size:1.15rem;color:#ffe6a3;">⚔️ Join a Campaign as a Hero</h2>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="player-join-code">1. Enter the Campaign Game Code from Your Dungeon Master</label>
+        <div class="row-wrap">
+          <input id="player-join-code" type="text" maxlength="12" class="field-input code-input" style="flex:1;min-width:180px;" placeholder="HQ-7K4M" autocomplete="off" />
+          <button id="btn-player-lookup" type="button" class="btn btn-gold" style="padding:13px 22px;">🔍 Find Campaign</button>
+        </div>
+      </div>
+
+      <div id="player-lookup-status" class="status-banner hidden"></div>
+
+      <div id="player-hero-picker" class="stack hidden">
+        <div class="row-between">
+          <label class="field-label" style="margin:0;">2. Select Your Hero to Open Your Dashboard</label>
+          <span id="player-quest-badge" style="font-size:0.78rem;color:#d6c3a1;"></span>
+        </div>
+        <div id="player-heroes-grid" class="hero-grid"></div>
+        <div class="row-between" style="padding-top:10px;border-top:1px solid rgba(201,155,66,0.18);">
+          <span style="font-size:0.78rem;color:#9b8c76;">Need a shared monster screen for the whole table instead?</span>
+          <a id="btn-player-open-table" href="player.html" class="btn btn-sm">📺 Open Shared Table Display</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SHARED TABLE DISPLAY QUICK JOIN -->
+    <section id="view-table" class="stone-panel stack hidden">
+      <div class="row-between">
+        <div class="row-wrap">
+          <button type="button" class="btn btn-sm btn-ghost js-back-home">← Switch Role</button>
+          <h2 class="font-serif-hq" style="font-size:1.15rem;color:#ffe6a3;">📺 Shared Table Display</h2>
+        </div>
+      </div>
+      <p style="font-size:0.86rem;color:#b0a089;line-height:1.5;">Enter your Dungeon Master's Campaign Game Code to connect this TV or tablet to the live monster cards, alarms, and treasure reveals.</p>
+      <div class="row-wrap">
+        <input id="table-join-code" type="text" maxlength="12" class="field-input code-input" style="flex:1;min-width:180px;" placeholder="HQ-7K4M" autocomplete="off" />
+        <button id="btn-table-go" type="button" class="btn btn-primary" style="padding:13px 22px;">📺 Connect Display →</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="portal-toast" class="toast"></div>
+
+  <script>
+    /***************************************************************************
+     * NIGHTSHADOW'S DUNGEON HELPER — CAMPAIGN PORTAL ENGINE
+     ***************************************************************************/
+    const OFFICIAL_QUESTS = [
+      { id: 'q1',  name: 'Quest 1: The Trial' },
+      { id: 'q2',  name: 'Quest 2: The Rescue of Sir Ragnar' },
+      { id: 'q3',  name: 'Quest 3: Lair of the Orc Warlord' },
+      { id: 'q4',  name: "Quest 4: Prince Magnus' Gold" },
+      { id: 'q5',  name: "Quest 5: Melar's Maze" },
+      { id: 'q6',  name: 'Quest 6: Legacy of the Orc Warlord' },
+      { id: 'q7',  name: 'Quest 7: The Lost Wizard' },
+      { id: 'q8',  name: 'Quest 8: The Fire Mage' },
+      { id: 'q9',  name: 'Quest 9: Race Against Time' },
+      { id: 'q10', name: 'Quest 10: Castle of Mystery' },
+      { id: 'q11', name: 'Quest 11: Bastion of Dread' },
+      { id: 'q12', name: 'Quest 12: Barak Tor — Barrow of the Witch Lord' },
+      { id: 'q13', name: 'Quest 13: Quest for the Spirit Blade' },
+      { id: 'q14', name: 'Quest 14: Return to Barak Tor' }
+    ];
+
+    const HERO_ROSTER = [
+      { id: 'barbarian', name: 'Barbarian', icon: '🪓', page: 'barbarian.html', color: '#8f2222', maxBp: 8, mp: 2, atk: 3, def: 2, desc: 'Mighty warrior — 8 BP, 2 MP, Broadsword' },
+      { id: 'dwarf',     name: 'Dwarf',     icon: '⚒️', page: 'dwarf.html',     color: '#9e681b', maxBp: 7, mp: 3, atk: 2, def: 2, desc: 'Master trap disarmer — 7 BP, 3 MP, Shortsword' },
+      { id: 'elf',       name: 'Elf',       icon: '🏹', page: 'elf.html',       color: '#2b7a4b', maxBp: 6, mp: 4, atk: 2, def: 2, desc: 'Agile spellblade — 6 BP, 4 MP, 3 Spells' },
+      { id: 'wizard',    name: 'Wizard',    icon: '🔮', page: 'wizard.html',    color: '#34589c', maxBp: 4, mp: 6, atk: 1, def: 2, desc: 'Arcane master — 4 BP, 6 MP, 9 Spells' }
+    ];
+
+    const CAMPAIGNS_INDEX_KEY = 'nightshadow_campaigns_index_v1';
+
+    // Shared IndexedDB wrapper matching dm.html (ZargonScreenDB_v2, version 3)
+    const PortalDB = {
+      dbPromise: null,
+      open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve) => {
+          let settled = false;
+          const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
+          const timer = setTimeout(() => finish(null), 1500);
+          try {
+            if (typeof indexedDB === 'undefined') { clearTimeout(timer); finish(null); return; }
+            const req = indexedDB.open('ZargonScreenDB_v2', 3);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('moods')) db.createObjectStore('moods', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('sfx')) db.createObjectStore('sfx', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('saves')) db.createObjectStore('saves', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('campaigns')) db.createObjectStore('campaigns', { keyPath: 'id' });
+            };
+            req.onsuccess = () => { clearTimeout(timer); finish(req.result); };
+            req.onerror = () => { clearTimeout(timer); finish(null); };
+            req.onblocked = () => { clearTimeout(timer); finish(null); };
+          } catch (e) { clearTimeout(timer); finish(null); }
+        });
+        return this.dbPromise;
+      },
+      async save(store, record) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).put(record);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      },
+      async get(store, id) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(store, 'readonly');
+            const req = tx.objectStore(store).get(id);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      },
+      async getAll(store) {
+        const db = await this.open();
+        if (!db) return [];
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(store, 'readonly');
+            const req = tx.objectStore(store).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch (e) { resolve([]); }
+        });
+      },
+      async remove(store, id) {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      }
+    };
+
+    function normalizeCampaignCode(raw) {
+      return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function formatCampaignCode(code) {
+      const c = normalizeCampaignCode(code);
+      if (c.length === 6 && c.startsWith('HQ')) return c.slice(0, 2) + '-' + c.slice(2);
+      if (c.length === 6) return c.slice(0, 3) + '-' + c.slice(3);
+      return c;
+    }
+
+    function generateCampaignCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'HQ';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('portal-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function spawnEmbers() {
+      const wrap = document.getElementById('embers-layer');
+      if (!wrap) return;
+      for (let i = 0; i < 20; i++) {
+        const e = document.createElement('span');
+        e.className = 'ember';
+        const sz = 2.5 + Math.random() * 4;
+        e.style.width = sz + 'px';
+        e.style.height = sz + 'px';
+        e.style.left = (Math.random() * 100) + '%';
+        e.style.setProperty('--drift', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
+        e.style.animationDuration = (7 + Math.random() * 9).toFixed(2) + 's';
+        e.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
+        wrap.appendChild(e);
+      }
+    }
+
+    // View Navigation
+    function showView(viewId) {
+      ['view-role', 'view-dm', 'view-player', 'view-table'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function setDmTab(tab) {
+      document.getElementById('tab-dm-new').classList.toggle('active', tab === 'new');
+      document.getElementById('tab-dm-continue').classList.toggle('active', tab === 'continue');
+      document.getElementById('panel-dm-new').classList.toggle('hidden', tab !== 'new');
+      document.getElementById('panel-dm-created').classList.add('hidden');
+      document.getElementById('panel-dm-continue').classList.toggle('hidden', tab !== 'continue');
+      if (tab === 'continue') refreshSavedCampaignsUI();
+    }
+
+    // Populate Quest Dropdown & Hero Selector for New Campaign
+    const selectedHeroesSet = new Set(HERO_ROSTER.map(h => h.id));
+    let selectedGameSet = 'base_game';
+    let lastCreatedCampaign = null;
+
+    function initNewCampaignForm() {
+      const sel = document.getElementById('new-camp-quest');
+      sel.innerHTML = '';
+      OFFICIAL_QUESTS.forEach(q => {
+        const opt = document.createElement('option');
+        opt.value = q.id;
+        opt.textContent = q.name;
+        sel.appendChild(opt);
+      });
+
+      const grid = document.getElementById('new-camp-heroes-grid');
+      grid.innerHTML = '';
+      HERO_ROSTER.forEach(h => {
+        const card = document.createElement('div');
+        card.className = 'hero-pick-card active';
+        card.dataset.heroId = h.id;
+        card.innerHTML = `
+          <div class="row-between">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:#ffe6a3;">
+              <input type="checkbox" class="js-hero-cb" data-hero="${h.id}" checked style="accent-color:#d9a94e;width:16px;height:16px;" />
+              <span style="font-size:1.1rem;">${h.icon}</span>
+              <span class="font-serif-hq">${h.name}</span>
+            </label>
+            <span style="font-size:0.72rem;color:#c9b48d;">❤️ ${h.maxBp} BP • 🧠 ${h.mp} MP</span>
+          </div>
+          <div style="font-size:0.74rem;color:#9b8c76;">${h.desc}</div>
+          <input type="text" maxlength="24" class="field-input js-hero-name" data-hero="${h.id}" placeholder="Player / Hero name (optional)" style="padding:7px 10px;font-size:0.8rem;" />
+        `;
+        const cb = card.querySelector('.js-hero-cb');
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            selectedHeroesSet.add(h.id);
+          } else {
+            if (selectedHeroesSet.size <= 1) {
+              cb.checked = true;
+              showToast('Select at least 1 Hero to start a campaign.');
+              return;
+            }
+            selectedHeroesSet.delete(h.id);
+          }
+          card.classList.toggle('active', cb.checked);
+          card.classList.toggle('inactive', !cb.checked);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function upsertLocalCampaignIndex(entry) {
+      try {
+        const raw = localStorage.getItem(CAMPAIGNS_INDEX_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const filtered = Array.isArray(list) ? list.filter(x => x && normalizeCampaignCode(x.code || x.id) !== entry.code) : [];
+        filtered.unshift(entry);
+        localStorage.setItem(CAMPAIGNS_INDEX_KEY, JSON.stringify(filtered.slice(0, 40)));
+      } catch (e) {}
+    }
+
+    async function getAllLocalCampaigns() {
+      const map = new Map();
+      try {
+        const raw = localStorage.getItem(CAMPAIGNS_INDEX_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) {
+          list.forEach(c => {
+            if (!c || !c.code) return;
+            const code = normalizeCampaignCode(c.code);
+            map.set(code, { ...c, code, displayCode: c.displayCode || formatCampaignCode(code) });
+          });
+        }
+      } catch (e) {}
+      try {
+        const dbList = await PortalDB.getAll('campaigns');
+        dbList.forEach(c => {
+          if (!c || !c.code) return;
+          const code = normalizeCampaignCode(c.code);
+          const qId = (c.snapshot && c.snapshot.payload && c.snapshot.payload.currentMissionId) || c.currentMissionId || c.startingQuestId || 'q1';
+          const qObj = OFFICIAL_QUESTS.find(q => q.id === qId);
+          map.set(code, {
+            id: code,
+            code,
+            displayCode: c.displayCode || formatCampaignCode(code),
+            name: c.name || 'HeroQuest Campaign',
+            gameSet: c.gameSet || 'base_game',
+            currentMissionId: qId,
+            currentQuestName: c.currentQuestName || (qObj ? qObj.name : qId),
+            activeHeroes: Array.isArray(c.activeHeroes) ? c.activeHeroes : ['barbarian', 'dwarf', 'elf', 'wizard'],
+            heroNames: c.heroNames || {},
+            completedQuests: Array.isArray(c.completedQuests) ? c.completedQuests : [],
+            createdAt: c.createdAt || c.updatedAt || new Date().toISOString(),
+            updatedAt: c.updatedAt || c.createdAt || new Date().toISOString()
+          });
+        });
+      } catch (e) {}
+      return Array.from(map.values()).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+    }
+
+    async function createNewCampaign() {
+      const questId = document.getElementById('new-camp-quest').value || 'q1';
+      const questObj = OFFICIAL_QUESTS.find(q => q.id === questId) || OFFICIAL_QUESTS[0];
+      const nameVal = document.getElementById('new-camp-name').value.trim() || `${questObj.name.replace(/^Quest\s+\d+:\s*/i, '')} Campaign`;
+      const activeHeroes = HERO_ROSTER.map(h => h.id).filter(id => selectedHeroesSet.has(id));
+      const heroNames = {};
+      document.querySelectorAll('.js-hero-name').forEach(inp => {
+        const val = inp.value.trim();
+        if (val) heroNames[inp.dataset.hero] = val;
+      });
+
+      const code = generateCampaignCode();
+      const displayCode = formatCampaignCode(code);
+      const nowIso = new Date().toISOString();
+      const record = {
+        id: code,
+        code,
+        displayCode,
+        name: nameVal,
+        gameSet: selectedGameSet,
+        startingQuestId: questId,
+        currentMissionId: questId,
+        currentQuestName: questObj.name,
+        activeHeroes,
+        heroNames,
+        completedQuests: [],
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        snapshot: null
+      };
+
+      await PortalDB.save('campaigns', record);
+      try {
+        localStorage.setItem('nightshadow_campaign_data_' + code, JSON.stringify(record));
+        localStorage.setItem('nightshadow_last_active_campaign', code);
+      } catch (e) {}
+      upsertLocalCampaignIndex(record);
+
+      // Publish initial campaign info to cloud sync channel so players can immediately look up the code!
+      if (window.location.protocol.startsWith('http')) {
+        const initLive = {
+          campaignCode: code,
+          campaignDisplayCode: displayCode,
+          campaignName: nameVal,
+          gameSet: selectedGameSet,
+          activeHeroes,
+          heroNames,
+          completedQuests: [],
+          questId,
+          questName: questObj.name,
+          forceLogo: false,
+          monsters: [],
+          heroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
+          heroInventory: { barbarian: [], dwarf: [], elf: [], wizard: [] },
+          heroGold: { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 },
+          ts: Date.now()
+        };
+        try { localStorage.setItem('nightshadow_live_state_' + code, JSON.stringify(initLive)); } catch (e) {}
+        fetch(`https://ntfy.sh/nightshadow-hq-${code.toLowerCase()}`, { method: 'POST', body: JSON.stringify(initLive) }).catch(() => {});
+        fetch(`https://ntfy.sh/nightshadow-hq-${code.toLowerCase()}-campaign`, { method: 'POST', body: JSON.stringify(record) }).catch(() => {});
+      }
+
+      lastCreatedCampaign = record;
+      document.getElementById('created-code-display').textContent = displayCode;
+      const heroLabel = activeHeroes.map(id => {
+        const h = HERO_ROSTER.find(x => x.id === id);
+        const cn = heroNames[id];
+        return h ? `${h.icon} ${cn ? cn + ' (' + h.name + ')' : h.name}` : id;
+      }).join(' • ');
+      document.getElementById('created-summary').innerHTML =
+        `<strong>${escapeHtml(nameVal)}</strong><br/>Base Game • ${escapeHtml(questObj.name)}<br/>${escapeHtml(heroLabel)}`;
+      document.getElementById('btn-enter-dm-console').href = `dm.html?campaign=${encodeURIComponent(code)}`;
+
+      document.getElementById('panel-dm-new').classList.add('hidden');
+      document.getElementById('panel-dm-created').classList.remove('hidden');
+    }
+
+    async function refreshSavedCampaignsUI() {
+      const listEl = document.getElementById('saved-campaigns-list');
+      const campaigns = await getAllLocalCampaigns();
+      listEl.innerHTML = '';
+      if (campaigns.length === 0) {
+        listEl.innerHTML = `<div class="status-banner" style="text-align:center;color:#9b8c76;">No campaigns saved on this device yet. Start a new campaign or enter a Game Code from another device above.</div>`;
+        return;
+      }
+      campaigns.forEach(c => {
+        const heroIcons = (c.activeHeroes || []).map(id => {
+          const h = HERO_ROSTER.find(x => x.id === id);
+          return h ? h.icon : '';
+        }).join(' ');
+        const dt = c.updatedAt ? new Date(c.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const doneCount = Array.isArray(c.completedQuests) ? c.completedQuests.length : 0;
+        const row = document.createElement('div');
+        row.className = 'campaign-row';
+        row.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div class="row-wrap" style="gap:8px;">
+              <span class="font-serif-hq" style="font-weight:700;color:#ffe6a3;font-size:0.92rem;">${escapeHtml(c.name || 'HeroQuest Campaign')}</span>
+              <span class="code-pill">🔑 ${escapeHtml(c.displayCode || formatCampaignCode(c.code))}</span>
+            </div>
+            <div style="font-size:0.76rem;color:#b0a089;margin-top:4px;">
+              ${escapeHtml(c.currentQuestName || 'Quest 1: The Trial')} • ${doneCount}/14 Complete • ${heroIcons} ${dt ? '• ' + escapeHtml(dt) : ''}
+            </div>
+          </div>
+          <div class="row-wrap">
+            <a href="dm.html?campaign=${encodeURIComponent(c.code)}" class="btn btn-sm btn-primary">▶ Continue</a>
+            <button type="button" class="btn btn-sm btn-ghost js-del-camp" title="Delete campaign from this device">🗑️</button>
+          </div>
+        `;
+        row.querySelector('.js-del-camp').addEventListener('click', async () => {
+          if (!confirm(`Delete campaign "${c.name}" (${c.displayCode}) from this device?`)) return;
+          await PortalDB.remove('campaigns', c.code);
+          try {
+            localStorage.removeItem('nightshadow_campaign_data_' + c.code);
+            localStorage.removeItem('nightshadow_live_state_' + c.code);
+            const raw = localStorage.getItem(CAMPAIGNS_INDEX_KEY);
+            if (raw) {
+              const arr = JSON.parse(raw).filter(x => normalizeCampaignCode(x.code || x.id) !== c.code);
+              localStorage.setItem(CAMPAIGNS_INDEX_KEY, JSON.stringify(arr));
+            }
+          } catch (e) {}
+          showToast(`Deleted campaign ${c.displayCode}`);
+          refreshSavedCampaignsUI();
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    async function fetchCloudLatest(topic) {
+      if (!window.location.protocol.startsWith('http')) return null;
+      try {
+        const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const txt = await res.text();
+        const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
+        let latest = null;
+        for (const line of lines) {
+          try {
+            const outer = JSON.parse(line);
+            if (outer && outer.event === 'message' && outer.message) {
+              const parsed = JSON.parse(outer.message);
+              if (parsed && typeof parsed === 'object') latest = parsed;
+            }
+          } catch (e) {}
+        }
+        return latest;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function dmContinueByCode() {
+      const input = document.getElementById('dm-continue-code');
+      const statusEl = document.getElementById('dm-continue-status');
+      const code = normalizeCampaignCode(input.value);
+      if (code.length < 4) {
+        statusEl.className = 'status-banner err';
+        statusEl.textContent = 'Please enter a valid Campaign Game Code (for example: HQ-7K4M).';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+      statusEl.className = 'status-banner';
+      statusEl.textContent = `🔍 Searching for Campaign ${formatCampaignCode(code)}…`;
+      statusEl.classList.remove('hidden');
+
+      // 1. Check local IndexedDB / localStorage first
+      let found = await PortalDB.get('campaigns', code);
+      if (!found) {
+        try {
+          const raw = localStorage.getItem('nightshadow_campaign_data_' + code);
+          if (raw) found = JSON.parse(raw);
+        } catch (e) {}
+      }
+      if (found) {
+        window.location.href = `dm.html?campaign=${encodeURIComponent(code)}`;
+        return;
+      }
+
+      // 2. Check Cloud Campaign Checkpoint (ntfy.sh) for cross-device resume!
+      const cloudCamp = await fetchCloudLatest('nightshadow-hq-' + code.toLowerCase() + '-campaign');
+      if (cloudCamp && cloudCamp.code) {
+        cloudCamp.id = code;
+        cloudCamp.code = code;
+        await PortalDB.save('campaigns', cloudCamp);
+        try { localStorage.setItem('nightshadow_campaign_data_' + code, JSON.stringify(cloudCamp)); } catch (e) {}
+        upsertLocalCampaignIndex(cloudCamp);
+        statusEl.className = 'status-banner ok';
+        statusEl.textContent = `🟢 Found cloud campaign "${cloudCamp.name || formatCampaignCode(code)}"! Resuming…`;
+        window.location.href = `dm.html?campaign=${encodeURIComponent(code)}`;
+        return;
+      }
+
+      statusEl.className = 'status-banner warn';
+      statusEl.textContent = `No saved campaign was found for "${formatCampaignCode(code)}" on this device or in recent cloud sync. Check the code, or import a Campaign Backup (.json) below.`;
+    }
+
+    async function playerLookupCampaign() {
+      const input = document.getElementById('player-join-code');
+      const statusEl = document.getElementById('player-lookup-status');
+      const pickerWrap = document.getElementById('player-hero-picker');
+      const code = normalizeCampaignCode(input.value);
+      if (code.length < 4) {
+        statusEl.className = 'status-banner err';
+        statusEl.textContent = 'Please enter the Game Code given by your Dungeon Master (e.g. HQ-7K4M).';
+        statusEl.classList.remove('hidden');
+        pickerWrap.classList.add('hidden');
+        return;
+      }
+
+      const disp = formatCampaignCode(code);
+      input.value = disp;
+      statusEl.className = 'status-banner';
+      statusEl.textContent = `🔍 Connecting to Campaign ${disp}…`;
+      statusEl.classList.remove('hidden');
+
+      let liveData = null;
+      // 1. Check live cloud state first (most up-to-date across devices!)
+      if (window.location.protocol.startsWith('http')) {
+        liveData = await fetchCloudLatest('nightshadow-hq-' + code.toLowerCase());
+      }
+      // 2. Fall back to localStorage / local IndexedDB (same device or offline)
+      if (!liveData) {
+        try {
+          const raw = localStorage.getItem('nightshadow_live_state_' + code);
+          if (raw) liveData = JSON.parse(raw);
+        } catch (e) {}
+      }
+      if (!liveData) {
+        const localCamp = await PortalDB.get('campaigns', code);
+        if (localCamp) {
+          liveData = {
+            campaignCode: code,
+            campaignDisplayCode: localCamp.displayCode || disp,
+            campaignName: localCamp.name,
+            questName: localCamp.currentQuestName || 'Active Quest',
+            activeHeroes: localCamp.activeHeroes,
+            heroNames: localCamp.heroNames || {},
+            heroBp: (localCamp.snapshot && localCamp.snapshot.payload && localCamp.snapshot.payload.heroBp) || null,
+            heroGold: (localCamp.snapshot && localCamp.snapshot.payload && localCamp.snapshot.payload.heroGold) || null
+          };
+        }
+      }
+
+      const activeHeroIds = (liveData && Array.isArray(liveData.activeHeroes) && liveData.activeHeroes.length)
+        ? liveData.activeHeroes
+        : HERO_ROSTER.map(h => h.id);
+      const heroNames = (liveData && liveData.heroNames) || {};
+      const heroBp = (liveData && liveData.heroBp) || null;
+      const heroGold = (liveData && liveData.heroGold) || null;
+
+      if (liveData) {
+        statusEl.className = 'status-banner ok';
+        statusEl.innerHTML = `🟢 Found Campaign <strong>${escapeHtml(liveData.campaignName || disp)}</strong> (${escapeHtml(disp)}) — Choose your Hero below!`;
+        document.getElementById('player-quest-badge').textContent = liveData.questName || '';
+      } else {
+        statusEl.className = 'status-banner warn';
+        statusEl.innerHTML = `⏳ Ready to join Game Code <strong>${escapeHtml(disp)}</strong>. Your dashboard will automatically sync as soon as the Dungeon Master is online!`;
+        document.getElementById('player-quest-badge').textContent = `Code: ${disp}`;
+      }
+
+      const grid = document.getElementById('player-heroes-grid');
+      grid.innerHTML = '';
+      HERO_ROSTER.filter(h => activeHeroIds.includes(h.id)).forEach(h => {
+        const customName = heroNames[h.id];
+        const curBp = (heroBp && typeof heroBp[h.id] === 'number') ? heroBp[h.id] : h.maxBp;
+        const curGold = (heroGold && typeof heroGold[h.id] === 'number') ? heroGold[h.id] : null;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'player-hero-card';
+        card.innerHTML = `
+          <div class="hero-avatar" style="background:${h.color};">${h.icon}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="font-serif-hq" style="font-size:1.05rem;font-weight:800;color:#ffe6a3;">
+              ${escapeHtml(customName ? `${customName} — ${h.name}` : h.name)}
+            </div>
+            <div style="font-size:0.78rem;color:#c9b48d;margin-top:3px;">
+              ❤️ ${curBp}/${h.maxBp} BP • 🧠 ${h.mp} MP${curGold !== null ? ` • 🪙 ${curGold}g` : ''}
+            </div>
+            <div style="font-size:0.72rem;color:#8f7f69;margin-top:3px;">Tap to open ${h.name} Dashboard →</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          try { localStorage.setItem('nightshadow_player_room', code); } catch (e) {}
+          if (customName) {
+            try {
+              if (!localStorage.getItem('nightshadow_hero_charname_' + h.id)) {
+                localStorage.setItem('nightshadow_hero_charname_' + h.id, customName);
+              }
+            } catch (e) {}
+          }
+          window.location.href = `${h.page}?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}`;
+        });
+        grid.appendChild(card);
+      });
+
+      document.getElementById('btn-player-open-table').href = `player.html?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}`;
+      pickerWrap.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Bindings
+    document.getElementById('btn-choose-dm').addEventListener('click', () => {
+      showView('view-dm');
+      setDmTab('new');
+    });
+    document.getElementById('btn-choose-player').addEventListener('click', () => {
+      showView('view-player');
+      const inp = document.getElementById('player-join-code');
+      setTimeout(() => inp.focus(), 60);
+    });
+    document.getElementById('btn-choose-table').addEventListener('click', () => {
+      showView('view-table');
+      const inp = document.getElementById('table-join-code');
+      setTimeout(() => inp.focus(), 60);
+    });
+    document.querySelectorAll('.js-back-home').forEach(btn => {
+      btn.addEventListener('click', () => showView('view-role'));
+    });
+
+    document.getElementById('tab-dm-new').addEventListener('click', () => setDmTab('new'));
+    document.getElementById('tab-dm-continue').addEventListener('click', () => setDmTab('continue'));
+    document.getElementById('btn-create-campaign').addEventListener('click', createNewCampaign);
+
+    document.getElementById('btn-created-copy-code').addEventListener('click', () => {
+      if (!lastCreatedCampaign) return;
+      navigator.clipboard.writeText(lastCreatedCampaign.displayCode)
+        .then(() => showToast(`📋 Copied Game Code: ${lastCreatedCampaign.displayCode}`))
+        .catch(() => showToast(`Game Code: ${lastCreatedCampaign.displayCode}`));
+    });
+    document.getElementById('btn-created-copy-link').addEventListener('click', () => {
+      if (!lastCreatedCampaign) return;
+      let url = `index.html?join=${encodeURIComponent(lastCreatedCampaign.displayCode)}`;
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          url = new URL(url, window.location.href).href;
+        }
+      } catch (e) {}
+      navigator.clipboard.writeText(url)
+        .then(() => showToast('🔗 Player Invite Link copied!'))
+        .catch(() => showToast(url));
+    });
+
+    document.getElementById('btn-dm-continue-go').addEventListener('click', dmContinueByCode);
+    document.getElementById('dm-continue-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') dmContinueByCode();
+    });
+
+    document.getElementById('btn-portal-import-backup').addEventListener('click', () => {
+      document.getElementById('portal-import-file').click();
+    });
+    document.getElementById('portal-import-file').addEventListener('change', async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed || !parsed.code || !parsed.snapshot) {
+          showToast('Invalid campaign backup file.');
+          return;
+        }
+        const code = normalizeCampaignCode(parsed.code);
+        parsed.id = code;
+        parsed.code = code;
+        parsed.displayCode = parsed.displayCode || formatCampaignCode(code);
+        await PortalDB.save('campaigns', parsed);
+        try { localStorage.setItem('nightshadow_campaign_data_' + code, JSON.stringify(parsed)); } catch (e) {}
+        upsertLocalCampaignIndex(parsed);
+        showToast(`📂 Imported campaign ${parsed.displayCode}! Opening DM Console…`);
+        window.location.href = `dm.html?campaign=${encodeURIComponent(code)}`;
+      } catch (err) {
+        showToast('Could not read campaign backup file.');
+      }
+      ev.target.value = '';
+    });
+
+    document.getElementById('btn-player-lookup').addEventListener('click', playerLookupCampaign);
+    document.getElementById('player-join-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') playerLookupCampaign();
+    });
+
+    document.getElementById('btn-table-go').addEventListener('click', () => {
+      const code = normalizeCampaignCode(document.getElementById('table-join-code').value);
+      if (code.length < 4) { showToast('Enter a valid Game Code (e.g. HQ-7K4M)'); return; }
+      window.location.href = `player.html?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}`;
+    });
+    document.getElementById('table-join-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-table-go').click();
+    });
+
+    // Startup initialization & Invite Link Auto-Join (?join=HQ-XXXX)
+    spawnEmbers();
+    initNewCampaignForm();
+    (function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const joinCode = params.get('join') || params.get('room') || params.get('campaign');
+      if (joinCode) {
+        showView('view-player');
+        document.getElementById('player-join-code').value = formatCampaignCode(joinCode);
+        playerLookupCampaign();
+      }
+    })();
+  </script>
+</body>
+</html>
