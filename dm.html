@@ -1823,11 +1823,14 @@
 
       <!-- Quest Intro & Zargon Secret Notes (Collapsible) -->
       <div class="stone-panel rounded-xl p-3.5 sm:p-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 id="quest-scroll-title" class="font-serif-hq text-sm sm:text-base font-bold text-[#f3dfb8] tracking-wide">
-            Quest Briefing & Zargon Notes
-          </h2>
-          <button id="btn-toggle-briefing" class="hq-btn rounded-lg px-3 text-xs font-semibold">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="min-w-0">
+            <h2 id="quest-scroll-title" class="font-serif-hq text-sm sm:text-base font-bold text-[#f3dfb8] tracking-wide">
+              Quest Briefing & Zargon Notes
+            </h2>
+            <div id="quest-meta-badges" class="flex flex-wrap items-center gap-1.5 mt-1"></div>
+          </div>
+          <button id="btn-toggle-briefing" class="hq-btn rounded-lg px-3 text-xs font-semibold shrink-0">
             Expand Scroll
           </button>
         </div>
@@ -1843,6 +1846,7 @@
             </div>
             <textarea id="quest-zargon-notes" rows="4" class="w-full rounded-lg border border-[rgba(201,155,66,0.28)] bg-[#14100d] p-2.5 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#e3b85e]" placeholder="Write wandering monster rules, custom treasure, or quest twists..."></textarea>
           </div>
+          <div id="expansion-rules-box" class="hidden rounded-lg bg-[#101822] border border-[#7ec8f2]/35 p-3 space-y-2"></div>
         </div>
       </div>
     </section>
@@ -2226,8 +2230,9 @@
                 <button data-armory-cat="all" class="armory-cat-btn armory-cat-pill is-active">All</button>
                 <button data-armory-cat="weapon" class="armory-cat-btn armory-cat-pill">⚔️ Weapons</button>
                 <button data-armory-cat="armor" class="armory-cat-btn armory-cat-pill">🛡️ Armor</button>
-                <button data-armory-cat="potion" class="armory-cat-btn armory-cat-pill">🧪 Potions</button>
+                <button data-armory-cat="potion" class="armory-cat-btn armory-cat-pill">🧪 Potions &amp; Scrolls</button>
                 <button data-armory-cat="artifact" class="armory-cat-btn armory-cat-pill">✨ Artifacts</button>
+                <button data-armory-cat="mercenary" class="armory-cat-btn armory-cat-pill">🧭 Mercenaries</button>
               </div>
               <div class="armory-mode-switch" role="group" aria-label="Item assignment mode">
                 <button id="armory-mode-give" class="armory-mode-btn is-active" title="Give loot or found items for free">🎁 Free Loot</button>
@@ -2235,7 +2240,7 @@
               </div>
             </div>
             <div class="armory-search-row">
-              <input id="armory-search-input" type="search" class="armory-search-input" placeholder="Search weapons, armor, potions, artifacts..." />
+              <input id="armory-search-input" type="search" class="armory-search-input" placeholder="Search weapons, armor, potions, scrolls, artifacts, mercenaries..." />
               <button id="armory-usable-toggle" class="armory-usable-toggle hidden" title="Hide items this Hero cannot use">✓ Usable only</button>
             </div>
           </div>
@@ -2709,6 +2714,8 @@
 
   <div id="toast" class="pointer-events-none fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-[#231b15] border border-[#e3b85e]/70 text-xs font-medium text-[#fff2d4] shadow-xl opacity-0 transition-opacity duration-200 max-w-[90vw] text-center"></div>
 
+  <script src="expansions/registry.js"></script>
+  <script src="expansions/frozen-horror.js"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -2735,9 +2742,11 @@
         .filter(x => Boolean(x.item));
 
       const isWizard = heroId === 'wizard';
+      const isBarbarian = heroId === 'barbarian';
       const usable = (it) => {
         if (it.wizardOnly && !isWizard) return false;
         if (it.noWizard && isWizard) return false;
+        if (it.barbarianOnly && !isBarbarian) return false;
         return true;
       };
 
@@ -2770,8 +2779,8 @@
         if (item.slot === 'head') hasHead = true;
         if (item.slot === 'wrist') hasWrist = true;
         if (item.slot === 'offhand') hasShield = true;
-        if (item.bpBonus && !seenPassive.has(item.id)) { bpBonus += item.bpBonus; seenPassive.add(item.id); }
-        if (item.mpBonus && !seenPassive.has(item.id)) { mpBonus += item.mpBonus; seenPassive.add(item.id); }
+        if (item.bpBonus && !seenPassive.has(item.id + ':bp')) { bpBonus += item.bpBonus; seenPassive.add(item.id + ':bp'); }
+        if (item.mpBonus && !seenPassive.has(item.id + ':mp')) { mpBonus += item.mpBonus; seenPassive.add(item.id + ':mp'); }
       });
 
       const bodyDef = bestBody ? (bestBody.defBonus || 0) : 0;
@@ -14759,6 +14768,16 @@
       }
     });
 
+    if (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.mergeIntoApp) {
+      window.HQ_EXPANSIONS.mergeIntoApp({
+        MONSTER_STATS,
+        EMBEDDED_MONSTER_ART,
+        HQ_ITEM_CATALOG,
+        HQ_ITEM_MAP,
+        DEFAULT_MISSIONS
+      });
+    }
+
     /*************************************************************************
      * 6. APPLICATION STATE
      *************************************************************************/
@@ -14787,6 +14806,7 @@
       lastAlarmEvent: null,
       heroPositions: {},
       heroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
+      heroMp: { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 },
       heroInventory: { barbarian: [], dwarf: [], elf: [], wizard: [] },
       heroGold: { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 },
       armoryActiveHero: 'barbarian',
@@ -14833,6 +14853,9 @@
     function saveHeroGoldLocal() {
       try { localStorage.setItem('nightshadow_hero_gold_v1', JSON.stringify(state.heroGold)); } catch (e) {}
     }
+    function saveHeroMpLocal() {
+      try { localStorage.setItem('nightshadow_hero_mp_v1', JSON.stringify(state.heroMp)); } catch (e) {}
+    }
 
     function loadSavedBaseData() {
       try {
@@ -14849,6 +14872,16 @@
           HEROES.forEach(h => {
             if (typeof savedGold[h.id] === 'number' && Number.isFinite(savedGold[h.id])) {
               state.heroGold[h.id] = Math.max(0, Math.round(savedGold[h.id]));
+            }
+          });
+        }
+      } catch (e) {}
+      try {
+        const savedMp = JSON.parse(localStorage.getItem('nightshadow_hero_mp_v1') || 'null');
+        if (savedMp && typeof savedMp === 'object') {
+          HEROES.forEach(h => {
+            if (typeof savedMp[h.id] === 'number' && Number.isFinite(savedMp[h.id])) {
+              state.heroMp[h.id] = Math.max(0, Math.round(savedMp[h.id]));
             }
           });
         }
@@ -14969,7 +15002,7 @@
 
     function isTrapVisibleOnBoard(missionId, tr) {
       const st = getTrapState(missionId, tr);
-      if (st === 'triggered' && (tr.kind === 'Falling Block' || tr.kind === 'Pit Trap')) return true;
+      if (st === 'triggered' && (tr.kind === 'Falling Block' || tr.kind === 'Pit Trap' || tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide' || tr.kind === 'Swinging Axe Trap')) return true;
       return Boolean(state.showZargonIcons);
     }
 
@@ -14990,6 +15023,31 @@
           ? 'SPENT SPEAR TRAP: Already fired once — this square is now harmless normal floor.'
           : 'Hidden Spear Trap: When triggered, deals 1 Body Point of damage unless the Hero rolls a Shield, then becomes spent.';
       }
+      if (tr.kind === 'Wandering Monster Trap') {
+        return st === 'triggered'
+          ? 'AMBUSH SPRUNG: Wandering Monster(s) have already ambushed from this trap!'
+          : 'Hidden Wandering Monster Trap (CANNOT be detected by searching or disarmed!): Immediately place this Quest\'s Wandering Monster(s) adjacent to the Hero and attack!';
+      }
+      if (tr.kind === 'Stalactite Trap') {
+        return st === 'triggered'
+          ? 'FALLEN STALACTITE: Icicle has already crashed down — square is now clear.'
+          : 'Hidden Stalactite Trap (Can be searched & disarmed): Crashes from the ceiling for 1 Body Point of damage (roll 1 combat die; block on a White Shield).';
+      }
+      if (tr.kind === 'Swinging Axe Trap') {
+        return st === 'triggered'
+          ? 'ACTIVE SWINGING AXE: Still swings for EVERY Hero who steps here until disarmed! (2 combat dice damage, no defend!)'
+          : 'Hidden Swinging Axe Trap (Can be searched & disarmed): Strikes with 2 combat dice (NO defend roll) and REPEATS for every Hero who steps on this square until disarmed!';
+      }
+      if (tr.kind === 'Slippery Ice') {
+        return st === 'triggered'
+          ? 'REVEALED SLIPPERY ICE: Every Hero without Snowshoes of Speed entering must roll 1 red die (1–3 = slip & turn ends; 4–6 = continue).'
+          : 'Hidden Slippery Ice (CANNOT be searched or disarmed): Reveals when stepped on; roll 1 red die (1–3 = slip & end turn; Snowshoes of Speed ignore).';
+      }
+      if (tr.kind === 'Ice Slide') {
+        return st === 'triggered'
+          ? 'REVEALED ICE SLIDE: Stepping onto this chute slides the Hero uncontrollably into the connected room!'
+          : 'Hidden Ice Slide (CANNOT be searched or disarmed): Whisks the Hero down an icy chute into the destination room (turn ends).';
+      }
       return tr.note || 'Dungeon trap.';
     }
 
@@ -15000,7 +15058,16 @@
       else state.trapStates[mission.id][key] = nextState;
 
       if (playSfx && nextState === 'triggered') {
-        const sfxMap = { 'Pit Trap': 'pit_trap', 'Spear Trap': 'spear_trap', 'Falling Block': 'falling_block' };
+        const sfxMap = {
+          'Pit Trap': 'pit_trap',
+          'Spear Trap': 'spear_trap',
+          'Falling Block': 'falling_block',
+          'Stalactite Trap': 'falling_block',
+          'Swinging Axe Trap': 'sword_clash',
+          'Wandering Monster Trap': 'monster_growl',
+          'Slippery Ice': 'pit_trap',
+          'Ice Slide': 'pit_trap'
+        };
         audio.playSfx(sfxMap[tr.kind] || 'pit_trap');
       } else if (nextState === 'disarmed') {
         audio.playSfx('disarm_trap');
@@ -15009,6 +15076,11 @@
       if (nextState === 'triggered') {
         if (tr.kind === 'Falling Block') showToast(mission && mission.fallingBlocksNonBlocking ? '🪨 Falling Block triggered! (Quest 13 special rule: square remains passable)' : '🪨 Falling Block triggered — square is now permanently BLOCKED!');
         else if (tr.kind === 'Pit Trap') showToast('🕳️ Pit Trap sprung — open pit now marks the floor!');
+        else if (tr.kind === 'Wandering Monster Trap') showToast('👹 Wandering Monster Trap sprung! Place Wandering Monster(s) adjacent to the Hero!');
+        else if (tr.kind === 'Swinging Axe Trap') showToast('🪓 Swinging Axe Trap triggered (2 dice, no defend) — remains active until disarmed!');
+        else if (tr.kind === 'Stalactite Trap') showToast('🧊 Stalactite Trap triggered — icy spear crashes down!');
+        else if (tr.kind === 'Slippery Ice') showToast('❄️ Slippery Ice revealed! Roll 1 red die (1–3 slips).');
+        else if (tr.kind === 'Ice Slide') showToast('🛷 Ice Slide triggered! Hero slides down the chute!');
         else showToast(`💥 ${tr.kind} triggered (now spent).`);
       } else if (nextState === 'disarmed') {
         showToast(`🛠️ ${tr.kind} disarmed — square is safe.`);
@@ -15032,14 +15104,39 @@
         ...base,
         bp: typeof monster.bp === 'number' ? monster.bp : base.bp,
         atk: typeof monster.atk === 'number' ? monster.atk : base.atk,
+        atkLabel: monster.atkLabel || base.atkLabel || '',
         def: typeof monster.def === 'number' ? monster.def : base.def,
         move: typeof monster.move === 'number' ? monster.move : base.move,
         mp: typeof monster.mp === 'number' ? monster.mp : base.mp,
+        color: monster.color || base.color || '',
+        large: Boolean(monster.large || base.large || (monster.w && monster.w > 1) || (monster.h && monster.h > 1)),
+        isMercenary: Boolean(base.isMercenary),
         isBoss: monster.isBoss !== undefined ? Boolean(monster.isBoss) : Boolean(base.isBoss),
-        spells: monster.spells || '',
+        spells: monster.spells || base.spells || '',
         specialNote: monster.specialNote || '',
         desc
       };
+    }
+
+    function getSpecialTileMeta(tile) {
+      const t = (tile && (tile.kind || tile.type)) || '';
+      const map = {
+        ice_vault:            { icon: '❄️', title: 'Ice Vault',               badge: 'Freezing Chamber',  fill: 'rgba(66, 158, 214, 0.42)', stroke: '#8ce2ff', label: 'ICE VAULT',     defaultNote: 'Bone-chilling vault: Heroes without Ring of Warmth or Armband of Ice suffer freezing effects per Quest Notes.' },
+        living_fog:           { icon: '🌫️', title: 'Living Fog Room',         badge: 'Blinding Mist',     fill: 'rgba(176, 212, 228, 0.45)', stroke: '#d6f2ff', label: 'LIVING FOG',    defaultNote: 'Dense icy fog fills this room — check Quest Notes for visibility/combat limits.' },
+        ice_ledge:            { icon: '🏔️', title: 'Ice Ledge',               badge: 'Cliff Hazard',      fill: 'rgba(84, 156, 206, 0.46)', stroke: '#a8e4ff', label: 'ICE LEDGE',     defaultNote: 'Narrow frozen ledge overhanging a glacial abyss — check Quest Notes.' },
+        bottomless_chasm:     { icon: '🕳️', title: 'Bottomless Chasm',        badge: 'Deadly Abyss',      fill: 'rgba(12, 22, 34, 0.86)',    stroke: '#60b8e8', label: 'CHASM',         defaultNote: 'Bottomless icy chasm! Falling in is fatal unless bridged (e.g. Ice Bridge scroll) or crossed per Quest Notes.' },
+        icy_river:            { icon: '🌊', title: 'Icy River',               badge: 'Freezing Water',    fill: 'rgba(34, 118, 178, 0.62)', stroke: '#7cd8ff', label: 'ICY RIVER',     defaultNote: 'Frigid subterranean river. Entering deals cold damage unless wearing Ring of Warmth or Armband of Ice.' },
+        frozen_crypt:         { icon: '⚰️', title: 'Frozen Crypt',            badge: 'Special Room',      fill: 'rgba(72, 134, 178, 0.44)', stroke: '#9ce0ff', label: 'FROZEN CRYPT',  defaultNote: 'Glacial burial chamber — consult Quest Notes.' },
+        cage_room:            { icon: '⛓️', title: 'Cage Room',               badge: 'Prison Chamber',    fill: 'rgba(56, 86, 108, 0.50)',  stroke: '#94bfd6', label: 'CAGE ROOM',     defaultNote: 'Iron-barred holding cell — consult Quest Notes for prisoners and locks.' },
+        scepter_room:         { icon: '👑', title: 'Scepter Room',            badge: 'Sacred Chamber',    fill: 'rgba(76, 128, 168, 0.42)', stroke: '#f0cf78', label: 'SCEPTER ROOM',  defaultNote: 'Ancient sanctuary housing the Glacial Scepter — consult Quest Notes.' },
+        ice_gremlin_treasure: { icon: '💎', title: 'Ice Gremlin Treasure Room', badge: 'Merged Double Room', fill: 'rgba(64, 148, 198, 0.46)', stroke: '#ffe07d', label: 'TREASURE VAULT', defaultNote: 'Oversized ice chamber spanning both Rooms 13 & 22 (interior wall removed)! Holds stolen Hero items and Ice Gremlin hoard.' },
+        seat_of_power:        { icon: '👑', title: 'Seat of Power Room',      badge: 'Boss Sanctum',      fill: 'rgba(32, 92, 148, 0.52)',  stroke: '#7ce2ff', label: 'SEAT OF POWER', defaultNote: 'Throne chamber of the Frozen Horror! Locked behind the Crystal Key door.' },
+        ice_cave_entrance:    { icon: '🏔️', title: 'Ice Cave Entrance',       badge: 'Quest Entry',       fill: 'rgba(84, 162, 212, 0.48)', stroke: '#b8ecff', label: 'ICE CAVE',      defaultNote: 'Glacial cavern mouth where Heroes enter or exit the Ice Mountain.' },
+        ice_tunnel:           { icon: '🌀', title: 'Ice Tunnel',              badge: 'Teleport Pair',     fill: 'rgba(42, 142, 196, 0.68)', stroke: '#b8f0ff', label: 'TUNNEL',        defaultNote: 'Magical glacial tunnel linking two chambers (move from one tunnel square to its matching pair).' },
+        ice_slide:            { icon: '🛷', title: 'Ice Slide',               badge: 'Hidden Chute',      fill: 'rgba(84, 186, 232, 0.56)', stroke: '#d6f7ff', label: 'SLIDE',         defaultNote: 'Hidden icy chute (cannot be searched or disarmed). Slides any Hero who enters into the destination room.' },
+        slippery_ice:         { icon: '❄️', title: 'Slippery Ice',            badge: 'Hidden Ice',        fill: 'rgba(130, 214, 248, 0.52)', stroke: '#e6f9ff', label: 'ICE',           defaultNote: 'Hidden Slippery Ice (cannot be searched or disarmed). Roll 1 red die: 1–3 slips & ends turn (Snowshoes of Speed ignore).' }
+      };
+      return map[t] || { icon: '❄️', title: tile.label || 'Special Tile', badge: 'Expansion Tile', fill: 'rgba(80, 150, 200, 0.42)', stroke: '#9cd8f5', label: tile.label || 'TILE', defaultNote: tile.note || 'Special expansion tile.' };
     }
 
     function isRoomBlockedForMission(mission, roomId) {
@@ -15476,8 +15573,10 @@
         return { kind: 'hero', heroes: heroesHere };
       }
 
-      // 2. Check Monsters
-      const mon = (mission.monsters || []).find(item => item.x === col && item.y === row);
+      // 2. Check Monsters (supports 2x2 large bosses too)
+      const mon = (mission.monsters || []).find(item =>
+        col >= item.x && col < item.x + (item.w || 1) && row >= item.y && row < item.y + (item.h || 1)
+      );
       if (mon) {
         return { kind: 'monster', monster: mon, stats: getMonsterEffectiveStats(mon) };
       }
@@ -15507,6 +15606,17 @@
         if (col >= mission.stairs.x && col < mission.stairs.x + sw && row >= mission.stairs.y && row < mission.stairs.y + sh) {
           return { kind: 'stairs' };
         }
+      }
+
+      // 6b. Check Expansion Special Tiles (Ice Vault, Ice Tunnel, Ice Slide, Slippery Ice, Chasm, etc.)
+      if (Array.isArray(mission.specialTiles)) {
+        const hiddenTileTypes = new Set(['slippery_ice', 'ice_slide']);
+        const hitTile = mission.specialTiles.find(st => {
+          const stKind = st.kind || st.type;
+          if (hiddenTileTypes.has(stKind) && !state.showZargonIcons) return false;
+          return col >= st.x && col < st.x + (st.w || 1) && row >= st.y && row < st.y + (st.h || 1);
+        });
+        if (hitTile) return { kind: 'specialTile', tile: hitTile };
       }
 
       // 7. Check Solid Rock / Blocked Areas
@@ -15552,12 +15662,12 @@
         const dead = state.defeatedMonsters[mission.id]?.has(m.id);
         return `
           <div class="flex items-center justify-between gap-2">
-            <span class="font-serif-hq font-bold text-[#ffdfad]">${s.isBoss ? '🔥 ' : '👹 '}${getMonsterDisplayName(mission, m)}</span>
+            <span class="font-serif-hq font-bold text-[#ffdfad]">${s.isBoss ? '🔥 ' : (s.isMercenary ? '🛡️ ' : '👹 ')}${getMonsterDisplayName(mission, m)}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${dead ? 'bg-[#403730] text-[#b0a292]' : 'bg-[#7d1f1f] text-[#fff1d6]'}">${dead ? 'DEFEATED' : m.type}</span>
           </div>
           <div class="flex flex-wrap gap-1 mt-1.5">
             ${statPillHtml('BP', s.bp, 'bg-[#4f1919] text-[#ffd6d6] border-[#c94a4a]/50')}
-            ${statPillHtml('ATK', s.atk)}
+            ${statPillHtml('ATK', s.atkLabel || s.atk)}
             ${statPillHtml('DEF', s.def)}
             ${statPillHtml('MOV', s.move)}
           </div>
@@ -15567,20 +15677,23 @@
 
       if (element.kind === 'hero') {
         const h = element.heroes[0];
-        const bp = state.heroBp[h.id] ?? h.maxBp;
+        const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
+        const bp = state.heroBp[h.id] ?? eff.maxBp;
+        const mp = state.heroMp[h.id] ?? eff.mp;
+        const inShock = mp <= 0;
         const extra = element.heroes.length > 1 ? ` (+${element.heroes.length - 1} more)` : '';
         return `
           <div class="flex items-center justify-between gap-2">
             <span class="font-serif-hq font-bold text-white">${h.icon} ${h.name}${extra}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold text-white" style="background:${h.color}">HERO</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold text-white" style="background:${inShock ? '#6e3296' : h.color}">${inShock ? '⚡ SHOCK' : 'HERO'}</span>
           </div>
           <div class="flex flex-wrap gap-1 mt-1.5">
-            ${statPillHtml('BP', `${bp}/${h.maxBp}`, 'bg-[#1f3b26] text-[#c7f5d2] border-[#5eb878]/50')}
-            ${statPillHtml('MIND', h.mp)}
-            ${statPillHtml('ATK', h.atk)}
-            ${statPillHtml('DEF', h.def)}
+            ${statPillHtml('BP', `${bp}/${eff.maxBp}`, 'bg-[#1f3b26] text-[#c7f5d2] border-[#5eb878]/50')}
+            ${statPillHtml('MIND', `${mp}/${eff.mp}`, inShock ? 'bg-[#441d61] text-[#f0d1ff] border-[#b46eff]/60' : undefined)}
+            ${statPillHtml('ATK', inShock ? '1 (Shock)' : eff.atk)}
+            ${statPillHtml('DEF', inShock ? '2 (Shock)' : eff.def)}
           </div>
-          <p class="text-[11px] text-[#cfc0a8] mt-1.5 leading-snug">${h.desc}</p>
+          <p class="text-[11px] text-[#cfc0a8] mt-1.5 leading-snug">${inShock ? '⚡ IN SHOCK (0 Mind Points): 1 Red Die Move · 1 Attack Die · 2 Defend Dice.' : h.desc}</p>
         `;
       }
 
@@ -15593,9 +15706,11 @@
               ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#6e1c1c] text-[#ffd4ce]">BLOCKED</span>'
               : (element.trap.kind === 'Pit Trap'
                 ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#7a3114] text-[#ffe1c7]">OPEN PIT</span>'
-                : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#3c3835] text-[#cfc6ba]">SPENT</span>'))
+                : (element.trap.kind === 'Swinging Axe Trap'
+                  ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#8c1d1d] text-[#ffe0d6]">ACTIVE AXE</span>'
+                  : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#3c3835] text-[#cfc6ba]">TRIGGERED</span>')))
             : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#8c3214] text-[#fff1db]">HIDDEN</span>');
-        const icon = st === 'disarmed' ? '🛠️' : (st === 'triggered' && element.trap.kind === 'Falling Block' ? '🪨' : (st === 'triggered' && element.trap.kind === 'Pit Trap' ? '🕳️' : '⚠️'));
+        const icon = st === 'disarmed' ? '🛠️' : (element.trap.kind === 'Wandering Monster Trap' ? '👹' : (element.trap.kind === 'Stalactite Trap' ? '🧊' : (element.trap.kind === 'Swinging Axe Trap' ? '🪓' : (st === 'triggered' && element.trap.kind === 'Falling Block' ? '🪨' : (st === 'triggered' && element.trap.kind === 'Pit Trap' ? '🕳️' : '⚠️')))));
         return `
           <div class="flex items-center justify-between gap-2">
             <span class="font-serif-hq font-bold text-[#ff9f7a]">${icon} ${element.trap.kind}</span>
@@ -15603,6 +15718,17 @@
           </div>
           <p class="text-[11px] text-[#e3d5be] mt-1 leading-snug">${getTrapRuleSummary(element.trap, st)}</p>
           <div class="text-[10px] text-[#c99b42] mt-1">Click to Trigger, Disarm, or Reset</div>
+        `;
+      }
+
+      if (element.kind === 'specialTile') {
+        const meta = getSpecialTileMeta(element.tile);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-serif-hq font-bold text-[#9edfff]">${meta.icon} ${element.tile.label || meta.title}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-[#18384f] text-[#b8ecff]">${meta.badge}</span>
+          </div>
+          <p class="text-[11px] text-[#d6e9f5] mt-1 leading-snug">${element.tile.note || meta.defaultNote}</p>
         `;
       }
 
@@ -15621,10 +15747,18 @@
           `;
         }
         const isOpen = state.openedDoors[mission.id]?.has(element.idx);
-        const label = element.door.secret ? '🧱 Secret Door' : '🚪 Wooden Door';
+        const label = element.door.ironEntrance
+          ? '🚪 Iron Entrance Door'
+          : (element.door.woodenExit
+            ? '🚪 Wooden Exit Door'
+            : (element.door.locked
+              ? '🔑 Locked Crystal Door'
+              : (element.door.magical
+                ? '✦ Magical Door'
+                : (element.door.secret ? '🧱 Secret Door' : '🚪 Wooden Door'))));
         return `
           <div class="font-serif-hq font-bold text-[#f3dfb8]">${label} (${isOpen ? 'Open' : 'Closed'})</div>
-          <p class="text-[11px] text-[#cfc0a8] mt-1">Click to ${isOpen ? 'close' : 'open'} door & play sound effect.</p>
+          <p class="text-[11px] text-[#cfc0a8] mt-1">${element.door.note || `Click to ${isOpen ? 'close' : 'open'} door & play sound effect.`}</p>
         `;
       }
 
@@ -15763,7 +15897,7 @@
       stampEl.classList.toggle('hidden', !dead);
 
       document.getElementById('mc-stat-move').textContent = stats.move;
-      document.getElementById('mc-stat-atk').textContent = stats.atk;
+      document.getElementById('mc-stat-atk').textContent = stats.atkLabel || stats.atk;
       document.getElementById('mc-stat-def').textContent = stats.def;
       document.getElementById('mc-stat-body').textContent = curBp === maxBp ? `${maxBp}` : `${curBp}/${maxBp}`;
       document.getElementById('mc-stat-mind').textContent = stats.mp;
@@ -15859,7 +15993,7 @@
         descEl.textContent = s.desc;
         statsEl.innerHTML =
           statPillHtml('Body Points', `${curBp} / ${s.bp}`, 'bg-[#4f1919] text-[#ffd6d6] border-[#c94a4a]/50') +
-          statPillHtml('Attack', `${s.atk} Dice`) +
+          statPillHtml('Attack', `${s.atkLabel || s.atk} Dice`) +
           statPillHtml('Defend', `${s.def} Dice`) +
           statPillHtml('Move', `${s.move} sq`) +
           statPillHtml('Mind', s.mp);
@@ -15874,7 +16008,10 @@
         }
       } else if (element.kind === 'hero') {
         const h = element.heroes[0];
-        const bp = state.heroBp[h.id] ?? h.maxBp;
+        const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
+        const bp = state.heroBp[h.id] ?? eff.maxBp;
+        const mp = state.heroMp[h.id] ?? eff.mp;
+        const inShock = mp <= 0;
         const heroArt = getHeroArtUrl(h.id);
         if (portraitEl && heroArt) {
           portraitEl.src = heroArt;
@@ -15883,46 +16020,57 @@
         }
         iconEl.textContent = h.icon;
         titleEl.textContent = element.heroes.map(x => x.name).join(' & ');
-        badgeEl.textContent = 'Hero';
+        badgeEl.textContent = inShock ? '⚡ IN SHOCK (0 MP)' : 'Hero';
         badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white';
-        badgeEl.style.backgroundColor = h.color;
-        descEl.textContent = h.desc;
+        badgeEl.style.backgroundColor = inShock ? '#6e3296' : h.color;
+        descEl.textContent = inShock
+          ? '⚡ IN SHOCK: 0 Mind Points — Hero rolls only 1 Red Die to move, 1 Attack Die, and 2 Defend Dice until Mind Points are restored!'
+          : h.desc;
         statsEl.innerHTML =
-          statPillHtml('Body Points', `${bp} / ${h.maxBp}`, 'bg-[#1f3b26] text-[#c7f5d2] border-[#5eb878]/50') +
-          statPillHtml('Mind', h.mp) +
-          statPillHtml('Attack', `${h.atk} Dice`) +
-          statPillHtml('Defend', `${h.def} Dice`);
+          statPillHtml('Body Points', `${bp} / ${eff.maxBp}`, 'bg-[#1f3b26] text-[#c7f5d2] border-[#5eb878]/50') +
+          statPillHtml('Mind Points', `${mp} / ${eff.mp}`, inShock ? 'bg-[#441d61] text-[#f0d1ff] border-[#b46eff]/60' : undefined) +
+          statPillHtml('Attack', `${inShock ? '1 (Shock)' : eff.atk} Dice`) +
+          statPillHtml('Defend', `${inShock ? '2 (Shock)' : eff.def} Dice`);
 
         addBtn(`🎒 ${h.name}'s Armory`, true, () => {
           openArmoryModal(h.id);
         });
         addBtn('−1 BP', false, () => {
-          state.heroBp[h.id] = Math.max(0, (state.heroBp[h.id] ?? h.maxBp) - 1);
+          state.heroBp[h.id] = Math.max(0, (state.heroBp[h.id] ?? eff.maxBp) - 1);
           renderHeroBpTracker();
           showElementSpotlight(mission, element);
           syncPlayerDisplay(false, true);
         });
         addBtn('+1 BP', false, () => {
-          state.heroBp[h.id] = Math.min(h.maxBp + 4, (state.heroBp[h.id] ?? h.maxBp) + 1);
+          state.heroBp[h.id] = Math.min(eff.maxBp + 4, (state.heroBp[h.id] ?? eff.maxBp) + 1);
           renderHeroBpTracker();
           showElementSpotlight(mission, element);
           syncPlayerDisplay(false, true);
+        });
+        addBtn('🧠 −1 MP', false, () => {
+          adjustHeroMp(h.id, -1);
+          showElementSpotlight(mission, element);
+        });
+        addBtn('🧠 +1 MP', false, () => {
+          adjustHeroMp(h.id, 1);
+          showElementSpotlight(mission, element);
         });
       } else if (element.kind === 'trap') {
         const tr = element.trap;
         const st = getTrapState(mission.id, tr);
         const isBlock = tr.kind === 'Falling Block';
         const isPit = tr.kind === 'Pit Trap';
-        iconEl.textContent = st === 'disarmed' ? '🛠️' : (st === 'triggered' && isBlock ? '🪨' : (st === 'triggered' && isPit ? '🕳️' : '⚠️'));
+        const isUnsearchable = tr.kind === 'Wandering Monster Trap' || tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide';
+        iconEl.textContent = st === 'disarmed' ? '🛠️' : (tr.kind === 'Wandering Monster Trap' ? '👹' : (tr.kind === 'Stalactite Trap' ? '🧊' : (tr.kind === 'Swinging Axe Trap' ? '🪓' : (st === 'triggered' && isBlock ? '🪨' : (st === 'triggered' && isPit ? '🕳️' : '⚠️')))));
         titleEl.textContent = tr.kind;
         if (st === 'disarmed') {
           badgeEl.textContent = '🛠️ Disarmed (Safe)';
           badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#2b6334] text-[#e3ffea]';
         } else if (st === 'triggered') {
-          badgeEl.textContent = isBlock ? '🪨 Triggered — Path Blocked' : (isPit ? '🕳️ Triggered — Open Pit' : '✓ Triggered (Spent)');
-          badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isBlock ? 'bg-[#8f1f1f] text-[#ffe5e2]' : (isPit ? 'bg-[#943a15] text-[#fff1db]' : 'bg-[#453e38] text-[#dfd5c7]')}`;
+          badgeEl.textContent = isBlock ? '🪨 Triggered — Path Blocked' : (isPit ? '🕳️ Triggered — Open Pit' : (tr.kind === 'Swinging Axe Trap' ? '🪓 Triggered — Still Active!' : '✓ Triggered'));
+          badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isBlock || tr.kind === 'Swinging Axe Trap' ? 'bg-[#8f1f1f] text-[#ffe5e2]' : (isPit ? 'bg-[#943a15] text-[#fff1db]' : 'bg-[#453e38] text-[#dfd5c7]')}`;
         } else {
-          badgeEl.textContent = '🔒 Hidden (Armed)';
+          badgeEl.textContent = isUnsearchable ? '🔒 Hidden (Cannot Search/Disarm)' : '🔒 Hidden (Armed)';
           badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#b53d1e] text-[#fff6e5]';
         }
         descEl.textContent = `${getTrapRuleSummary(tr, st)}${tr.note ? ` (${tr.note})` : ''}`;
@@ -15931,11 +16079,11 @@
           addBtn('💥 Trigger Trap', true, () => setTrapState(mission, tr, 'triggered', true));
         } else {
           addBtn('🔊 Replay SFX', false, () => {
-            const sfxMap = { 'Pit Trap': 'pit_trap', 'Spear Trap': 'spear_trap', 'Falling Block': 'falling_block' };
+            const sfxMap = { 'Pit Trap': 'pit_trap', 'Spear Trap': 'spear_trap', 'Falling Block': 'falling_block', 'Stalactite Trap': 'falling_block', 'Swinging Axe Trap': 'sword_clash', 'Wandering Monster Trap': 'monster_growl' };
             audio.playSfx(sfxMap[tr.kind] || 'pit_trap');
           });
         }
-        if (st !== 'disarmed') {
+        if (st !== 'disarmed' && !isUnsearchable) {
           addBtn('🛠️ Disarm', false, () => setTrapState(mission, tr, 'disarmed', false));
         }
         if (st !== 'hidden') {
@@ -15956,6 +16104,13 @@
             });
           });
         }
+      } else if (element.kind === 'specialTile') {
+        const meta = getSpecialTileMeta(element.tile);
+        iconEl.textContent = meta.icon;
+        titleEl.textContent = element.tile.label || meta.title;
+        badgeEl.textContent = meta.badge;
+        badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#16415e] text-[#ccefff]';
+        descEl.textContent = element.tile.note || meta.defaultNote;
       } else if (element.kind === 'prop') {
         iconEl.textContent = '🧰';
         titleEl.textContent = element.prop.kind;
@@ -16002,16 +16157,35 @@
           descEl.textContent = element.door.note || 'False Door — opens onto solid rock and cannot be passed through.';
         } else {
         const isOpen = state.openedDoors[mission.id].has(element.idx);
-        iconEl.textContent = element.door.secret ? '🧱' : '🚪';
-        titleEl.textContent = element.door.secret ? 'Secret Door' : 'Wooden Door';
-        badgeEl.textContent = isOpen ? 'Open' : 'Closed';
-        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isOpen ? 'bg-[#3c6e38] text-white' : 'bg-[#6e5226] text-[#fff2d4]'}`;
-        descEl.textContent = element.door.secret
-          ? 'Hidden stone panel concealed in the dungeon masonry. Heroes must search for secret doors to discover it.'
-          : 'Heavy iron-banded oak door separating dungeon rooms and corridors.';
-        addBtn(isOpen ? 'Close Door' : '🔊 Open Door & Play SFX', true, () => {
+        const lockedKeyId = element.door.locked || null;
+        const partyHasKey = lockedKeyId ? HEROES.some(h => (state.heroInventory[h.id] || []).some(x => (x.id || x.itemId) === lockedKeyId)) : true;
+        iconEl.textContent = element.door.ironEntrance ? '🚪' : (element.door.woodenExit ? '🚪' : (lockedKeyId ? '🔑' : (element.door.magical ? '✦' : (element.door.secret ? '🧱' : '🚪'))));
+        titleEl.textContent = element.door.ironEntrance
+          ? 'Iron Entrance Door'
+          : (element.door.woodenExit
+            ? 'Wooden Exit Door'
+            : (lockedKeyId
+              ? 'Locked Crystal Door'
+              : (element.door.magical
+                ? 'Magical Door'
+                : (element.door.secret ? 'Secret Door' : 'Wooden Door'))));
+        badgeEl.textContent = isOpen ? 'Open' : (lockedKeyId ? (partyHasKey ? '🔑 Key Held — Closed' : '🔒 Locked (Needs Crystal Key)') : 'Closed');
+        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isOpen ? 'bg-[#3c6e38] text-white' : (lockedKeyId && !partyHasKey ? 'bg-[#1a4a6e] text-[#bcebff]' : 'bg-[#6e5226] text-[#fff2d4]')}`;
+        descEl.textContent = element.door.note || (element.door.ironEntrance
+          ? 'Heavy Iron Entrance Door where Heroes begin this quest.'
+          : (element.door.woodenExit
+            ? 'Wooden Exit Door marking the escape route out of the dungeon.'
+            : (lockedKeyId
+              ? (partyHasKey ? 'A Hero carries the Crystal Key! Ready to unlock the Seat of Power.' : 'Sealed by ancient ice magic — requires the Crystal Key from Quest 10 (Frozen Catacombs) to unlock!')
+              : (element.door.secret
+                ? 'Hidden stone panel concealed in the dungeon masonry. Heroes must search for secret doors to discover it.'
+                : 'Heavy iron-banded oak door separating dungeon rooms and corridors.'))));
+        addBtn(isOpen ? 'Close Door' : (lockedKeyId && !partyHasKey ? '🔓 Force Open (No Key)' : '🔊 Open Door & Play SFX'), true, () => {
           if (state.openedDoors[mission.id].has(element.idx)) state.openedDoors[mission.id].delete(element.idx);
           else {
+            if (lockedKeyId && !partyHasKey) {
+              showToast('🔑 Note: No Hero currently holds the Crystal Key in their Armory pack!');
+            }
             state.openedDoors[mission.id].add(element.idx);
             audio.playSfx(element.door.secret ? 'secret_door' : 'door_creak');
             checkQuestAlarmTriggers(mission, { type: 'door', doorIdx: element.idx, door: element.door });
@@ -16100,6 +16274,7 @@
           trapStates: JSON.parse(JSON.stringify(state.trapStates)),
           heroPositions: JSON.parse(JSON.stringify(state.heroPositions)),
           heroBp: { ...state.heroBp },
+          heroMp: { ...state.heroMp },
           heroInventory: JSON.parse(JSON.stringify(state.heroInventory)),
           heroGold: { ...state.heroGold },
           trackedMonsters: JSON.parse(JSON.stringify(state.trackedMonsters)),
@@ -16146,6 +16321,7 @@
       state.trapStates = p.trapStates ? JSON.parse(JSON.stringify(p.trapStates)) : {};
       state.heroPositions = p.heroPositions ? JSON.parse(JSON.stringify(p.heroPositions)) : {};
       state.heroBp = p.heroBp ? { ...p.heroBp } : { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 };
+      state.heroMp = p.heroMp ? { ...p.heroMp } : { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 };
       state.heroInventory = { barbarian: [], dwarf: [], elf: [], wizard: [] };
       if (p.heroInventory && typeof p.heroInventory === 'object') {
         HEROES.forEach(h => {
@@ -16160,6 +16336,7 @@
       }
       saveHeroInventoryLocal();
       saveHeroGoldLocal();
+      saveHeroMpLocal();
       if (typeof updateArmoryBadge === 'function') updateArmoryBadge();
       state.trackedMonsters = p.trackedMonsters ? JSON.parse(JSON.stringify(p.trackedMonsters)) : [];
       state.customRoomDescs = p.customRoomDescs ? { ...p.customRoomDescs } : {};
@@ -16311,30 +16488,46 @@
       getActiveCampaignHeroes().forEach(h => {
         const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
         const bp = state.heroBp[h.id] ?? eff.maxBp;
+        const mp = state.heroMp[h.id] ?? eff.mp;
         const itemCount = (state.heroInventory[h.id] || []).length;
         const fallen = bp <= 0;
+        const inShock = !fallen && mp <= 0;
         const row = document.createElement('div');
-        row.className = `rounded-xl p-2.5 border flex items-center justify-between gap-2 ${
-          fallen ? 'bg-[#1a1010] border-[#cf3c3c]/50 opacity-75' : 'bg-[#17120e] border-[rgba(201,155,66,0.25)]'
+        row.className = `rounded-xl p-2.5 border flex flex-col gap-1.5 ${
+          fallen ? 'bg-[#1a1010] border-[#cf3c3c]/50 opacity-75' : (inShock ? 'bg-[#1a1224] border-[#b46eff]/55' : 'bg-[#17120e] border-[rgba(201,155,66,0.25)]')
         }`;
         const heroPhoto = getHeroArtUrl(h.id);
         row.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            ${heroPhoto
-              ? `<img src="${heroPhoto}" alt="${h.name}" class="w-9 h-9 rounded-full object-cover shrink-0 border border-white/70" />`
-              : `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 border border-white/70" style="background:${h.color}">${h.short}</span>`
-            }
-            <div class="min-w-0">
-              <div class="text-xs font-bold ${fallen ? 'line-through text-[#df6a6a]' : 'text-[#f3dfb8]'}">${h.icon} ${h.name} <span class="text-[10px] font-normal text-[#a99a84]">(${h.className})</span></div>
-              <div class="text-[11px] text-[#9b8c76]">BP ${bp}/${eff.maxBp} • Atk ${eff.atk} • Def ${eff.def} • <span class="text-[#f0cc7a] font-semibold">🪙 ${state.heroGold[h.id] || 0}g</span></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${heroPhoto
+                ? `<img src="${heroPhoto}" alt="${h.name}" class="w-9 h-9 rounded-full object-cover shrink-0 border border-white/70" />`
+                : `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 border border-white/70" style="background:${h.color}">${h.short}</span>`
+              }
+              <div class="min-w-0">
+                <div class="text-xs font-bold ${fallen ? 'line-through text-[#df6a6a]' : 'text-[#f3dfb8]'} flex items-center gap-1.5 flex-wrap">
+                  <span>${h.icon} ${h.name}</span>
+                  <span class="text-[10px] font-normal text-[#a99a84]">(${h.className})</span>
+                  ${inShock ? `<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:#5b238a;color:#f4dbff;border:1px solid #c38aff;" title="0 Mind Points: 1 Red Die Move · 1 Attack Die · 2 Defend Dice">⚡ IN SHOCK</span>` : ''}
+                </div>
+                <div class="text-[11px] text-[#9b8c76]">BP ${bp}/${eff.maxBp} • MP ${mp}/${eff.mp} • Atk ${inShock ? '1*' : eff.atk} • Def ${inShock ? '2*' : eff.def} • <span class="text-[#f0cc7a] font-semibold">🪙 ${state.heroGold[h.id] || 0}g</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${fallen ? `<button class="hbp-fallen-replay hq-btn rounded-lg px-2 h-8 text-xs font-semibold" title="Replay ${h.name}'s Fallen Cinematic on all Player & Hero screens" style="border-color:rgba(220,75,65,0.65);color:#ffb3aa;">💀</button>` : ''}
+              <button class="hbp-gear hq-btn rounded-lg px-2 h-8 text-xs font-semibold" title="Manage ${h.name}'s Inventory">🎒${itemCount > 0 ? ` ${itemCount}` : ''}</button>
+              <button class="hbp-minus hq-btn rounded-lg w-7 h-8 font-bold text-sm" title="−1 Body Point">−</button>
+              <span class="w-5 text-center font-mono text-xs font-bold ${fallen ? 'text-[#cf3c3c]' : 'text-[#fff1d0]'}" title="Body Points">${bp}</span>
+              <button class="hbp-plus hq-btn rounded-lg w-7 h-8 font-bold text-sm" title="+1 Body Point">+</button>
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            ${fallen ? `<button class="hbp-fallen-replay hq-btn rounded-lg px-2 h-9 text-xs font-semibold" title="Replay ${h.name}'s Fallen Cinematic on all Player & Hero screens" style="border-color:rgba(220,75,65,0.65);color:#ffb3aa;">💀</button>` : ''}
-            <button class="hbp-gear hq-btn rounded-lg px-2 h-9 text-xs font-semibold" title="Manage ${h.name}'s Inventory">🎒${itemCount > 0 ? ` ${itemCount}` : ''}</button>
-            <button class="hbp-minus hq-btn rounded-lg w-8 h-9 font-bold text-base">−</button>
-            <span class="w-6 text-center font-mono text-sm font-bold ${fallen ? 'text-[#cf3c3c]' : 'text-[#fff1d0]'}">${bp}</span>
-            <button class="hbp-plus hq-btn rounded-lg w-8 h-9 font-bold text-base">+</button>
+          <div class="flex items-center justify-between gap-2 pt-1" style="border-top:1px solid rgba(201,155,66,0.12);">
+            <span class="text-[10px]" style="color:${inShock ? '#e5b8ff' : '#8f9eb0'};">${inShock ? '⚡ SHOCK: 1d6 Move · 1 Atk · 2 Def' : '🧠 Mind Points'}</span>
+            <div class="flex items-center gap-1">
+              <button class="hmp-minus hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;" title="−1 Mind Point">−</button>
+              <span class="w-8 text-center font-mono text-[11px] font-bold" style="color:${inShock ? '#f0b8ff' : '#9ed4f0'};">${mp}/${eff.mp}</span>
+              <button class="hmp-plus hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;" title="+1 Mind Point">+</button>
+            </div>
           </div>
         `;
         const replayBtn = row.querySelector('.hbp-fallen-replay');
@@ -16355,6 +16548,8 @@
           renderHeroBpTracker();
           syncPlayerDisplay(false, true);
         });
+        row.querySelector('.hmp-minus').addEventListener('click', () => adjustHeroMp(h.id, -1));
+        row.querySelector('.hmp-plus').addEventListener('click', () => adjustHeroMp(h.id, 1));
         list.appendChild(row);
       });
     }
@@ -16878,14 +17073,17 @@
         const fontSize = count === 1 ? 10 : 8.5;
         group.forEach((mon, idx) => {
           const [ox, oy] = offsets[idx] || [0, 0];
+          const mw = mon.w || 1;
+          const mh = mon.h || 1;
+          const isLarge = mw > 1 || mh > 1;
           out.push({
             mon,
             isDead: defeated.has(mon.id),
             stats: getMonsterEffectiveStats(mon),
-            cx: mon.x * T + T / 2 + ox,
-            cy: mon.y * T + T / 2 + oy,
-            rad,
-            fontSize
+            cx: isLarge ? (mon.x + mw / 2) * T : (mon.x * T + T / 2 + ox),
+            cy: isLarge ? (mon.y + mh / 2) * T : (mon.y * T + T / 2 + oy),
+            rad: isLarge ? T * 0.72 : rad,
+            fontSize: isLarge ? 13 : fontSize
           });
         });
       });
@@ -17138,6 +17336,150 @@
         }
       }
 
+      // Expansion Special Tiles (Ice Vault, Living Fog, Chasm, Icy River, Ice Tunnels, Ice Slides, Slippery Ice, Ice Gremlin Treasure Room, Seat of Power)
+      (m.specialTiles || []).forEach(tile => {
+        const tileKind = tile.kind || tile.type || '';
+        const isHiddenIce = (tileKind === 'slippery_ice' || tileKind === 'ice_slide');
+        if (isHiddenIce && !state.showZargonIcons) return;
+        const meta = getSpecialTileMeta(tile);
+        const tx = tile.x * T, ty = tile.y * T;
+        const tw = (tile.w || 1) * T, th = (tile.h || 1) * T;
+        const tcx = tx + tw / 2, tcy = ty + th / 2;
+
+        dCtx.save();
+        if (tileKind === 'ice_gremlin_treasure') {
+          // Seamless merged room covering R13 & R22 (draws cleanly OVER the interior divider wall!)
+          dCtx.fillStyle = '#3b6a82';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          // Re-draw crisp interior grid lines inside the merged chamber
+          dCtx.strokeStyle = 'rgba(206, 240, 255, 0.22)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 1); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 1); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#ffe07d';
+          dCtx.lineWidth = 2.4;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'bottomless_chasm') {
+          dCtx.fillStyle = '#0c1520';
+          dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.strokeStyle = '#5bb8e8';
+          dCtx.lineWidth = 1.8;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = 'rgba(130, 210, 255, 0.24)';
+          dCtx.lineWidth = 1;
+          dCtx.strokeRect(tx + 5, ty + 5, tw - 10, th - 10);
+        } else if (tileKind === 'icy_river') {
+          dCtx.fillStyle = 'rgba(30, 114, 174, 0.68)';
+          dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.strokeStyle = 'rgba(175, 236, 255, 0.62)';
+          dCtx.lineWidth = 1.3;
+          for (let wy = ty + 8; wy < ty + th - 4; wy += 11) {
+            dCtx.beginPath();
+            dCtx.moveTo(tx + 4, wy);
+            dCtx.quadraticCurveTo(tx + tw * 0.25, wy - 3, tx + tw * 0.5, wy);
+            dCtx.quadraticCurveTo(tx + tw * 0.75, wy + 3, tx + tw - 4, wy);
+            dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#8ce2ff';
+          dCtx.lineWidth = 1.5;
+          dCtx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+        } else if (tileKind === 'cage_room') {
+          dCtx.fillStyle = meta.fill;
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = 'rgba(20, 28, 36, 0.65)';
+          dCtx.lineWidth = 1.6;
+          for (let bx = tx + 8; bx < tx + tw - 4; bx += 10) {
+            dCtx.beginPath(); dCtx.moveTo(bx, ty + 2); dCtx.lineTo(bx, ty + th - 2); dCtx.stroke();
+          }
+          dCtx.strokeStyle = meta.stroke;
+          dCtx.lineWidth = 1.8;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'ice_tunnel') {
+          dCtx.fillStyle = meta.fill;
+          dCtx.strokeStyle = meta.stroke;
+          dCtx.lineWidth = 2;
+          dCtx.beginPath();
+          dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.42, 0, Math.PI * 2);
+          dCtx.fill(); dCtx.stroke();
+          dCtx.strokeStyle = 'rgba(255,255,255,0.65)';
+          dCtx.lineWidth = 1.2;
+          dCtx.beginPath();
+          dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.24, 0.2, Math.PI * 1.7);
+          dCtx.stroke();
+          const pairLbl = tile.pairId || tile.pair || tile.label || '';
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 9px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(pairLbl ? `T-${pairLbl}` : 'T', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'ice_slide') {
+          dCtx.fillStyle = meta.fill;
+          dCtx.strokeStyle = meta.stroke;
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 2.5, ty + 2.5, tw - 5, th - 5, 5); dCtx.fill(); dCtx.stroke();
+          const dirGlyph = { N: '↑', S: '↓', E: '→', W: '←' }[tile.dir] || '↘';
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 13px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          const cw = tile.w || 1, ch = tile.h || 1;
+          for (let cc = 0; cc < cw; cc++) {
+            for (let rr = 0; rr < ch; rr++) {
+              dCtx.fillText(dirGlyph, tx + (cc + 0.5) * T, ty + (rr + 0.5) * T + 0.5);
+            }
+          }
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'slippery_ice') {
+          dCtx.fillStyle = meta.fill;
+          dCtx.strokeStyle = meta.stroke;
+          dCtx.lineWidth = 1.5;
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          // Cracked frost lines per square
+          dCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          dCtx.lineWidth = 1;
+          const cw = tile.w || 1, ch = tile.h || 1;
+          for (let cc = 0; cc < cw; cc++) {
+            for (let rr = 0; rr < ch; rr++) {
+              const sx = tx + cc * T, sy = ty + rr * T;
+              const scx = sx + T / 2, scy = sy + T / 2;
+              dCtx.beginPath();
+              dCtx.moveTo(sx + 5, sy + 6); dCtx.lineTo(scx, scy); dCtx.lineTo(sx + T - 5, sy + 8);
+              dCtx.moveTo(scx, scy); dCtx.lineTo(sx + 8, sy + T - 5);
+              dCtx.stroke();
+            }
+          }
+          dCtx.restore();
+          return;
+        } else {
+          dCtx.fillStyle = meta.fill;
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = meta.stroke;
+          dCtx.lineWidth = 1.8;
+          dCtx.setLineDash(tileKind === 'living_fog' ? [5, 3] : []);
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.setLineDash([]);
+        }
+
+        // Crisp banner caption at bottom of multi-square special room tiles
+        const lbl = (tile.label || meta.label || '').toUpperCase();
+        if (lbl && tw >= T * 2) {
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'bottom';
+          dCtx.lineWidth = 2.6;
+          dCtx.strokeStyle = 'rgba(8, 16, 26, 0.9)';
+          dCtx.strokeText(lbl, tcx, ty + th - 4);
+          dCtx.fillStyle = '#dff6ff';
+          dCtx.fillText(lbl, tcx, ty + th - 4);
+        }
+        dCtx.restore();
+      });
+
       // Official 2x2 Spiral Dungeon Stairway
       if (m.stairs) {
         const sx = m.stairs.x * T, sy = m.stairs.y * T;
@@ -17308,8 +17650,28 @@
           dCtx.font = 'bold 7.5px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText('PIT', cx, cy + 0.5);
+        } else if (st === 'triggered' && tr.kind === 'Swinging Axe Trap') {
+          // Swinging Axe stays ACTIVE until disarmed!
+          dCtx.fillStyle = 'rgba(166, 26, 26, 0.92)';
+          dCtx.strokeStyle = '#ffd780';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(x0 + 3, y0 + 3, T - 6, T - 6, 5); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fff5e0';
+          dCtx.font = 'bold 11px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('🪓', cx, cy + 0.5);
+        } else if (st === 'triggered' && (tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide')) {
+          dCtx.fillStyle = 'rgba(104, 198, 240, 0.72)';
+          dCtx.strokeStyle = '#e8f9ff';
+          dCtx.lineWidth = 1.6;
+          dCtx.fillRect(x0 + 2, y0 + 2, T - 4, T - 4);
+          dCtx.strokeRect(x0 + 2, y0 + 2, T - 4, T - 4);
+          dCtx.fillStyle = '#082032';
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tr.kind === 'Ice Slide' ? 'SLIDE' : 'ICE', cx, cy + 0.5);
         } else if (st === 'triggered') {
-          // Spent Spear Trap (safe floor)
+          // Spent Trap (safe floor)
           dCtx.globalAlpha = 0.65;
           dCtx.fillStyle = 'rgba(46, 42, 38, 0.78)';
           dCtx.strokeStyle = '#9e9284';
@@ -17333,6 +17695,47 @@
           dCtx.font = 'bold 10px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText('✓', cx, cy + 0.5);
+        } else if (tr.kind === 'Wandering Monster Trap') {
+          // Hidden Wandering Monster Trap (emerald ambush diamond)
+          dCtx.fillStyle = 'rgba(26, 118, 92, 0.92)';
+          dCtx.strokeStyle = '#9cf5d8';
+          dCtx.lineWidth = 1.5;
+          dCtx.beginPath();
+          dCtx.moveTo(cx, y0 + 3);
+          dCtx.lineTo(x0 + T - 3, cy);
+          dCtx.lineTo(cx, y0 + T - 3);
+          dCtx.lineTo(x0 + 3, cy);
+          dCtx.closePath();
+          dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 7.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('WM', cx, cy + 0.5);
+        } else if (tr.kind === 'Stalactite Trap') {
+          // Hidden Stalactite Trap (inverted icy blue icicle triangle)
+          dCtx.fillStyle = 'rgba(36, 134, 186, 0.92)';
+          dCtx.strokeStyle = '#d4f5ff';
+          dCtx.lineWidth = 1.5;
+          dCtx.beginPath();
+          dCtx.moveTo(x0 + 4, y0 + 5);
+          dCtx.lineTo(x0 + T - 4, y0 + 5);
+          dCtx.lineTo(cx, y0 + T - 4);
+          dCtx.closePath();
+          dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 9px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('❄', cx, cy - 2);
+        } else if (tr.kind === 'Swinging Axe Trap') {
+          // Hidden Swinging Axe Trap (crimson blade badge)
+          dCtx.fillStyle = 'rgba(158, 30, 38, 0.92)';
+          dCtx.strokeStyle = '#ffd780';
+          dCtx.lineWidth = 1.5;
+          dCtx.beginPath(); dCtx.roundRect(x0 + 4, y0 + 4, T - 8, T - 8, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fff5dc';
+          dCtx.font = 'bold 9.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('⚔', cx, cy + 0.5);
         } else {
           // Hidden (Armed) Zargon Trap
           dCtx.fillStyle = 'rgba(217, 72, 38, 0.90)';
@@ -17362,16 +17765,27 @@
         else if (door.side === 'W') { dx -= 4; dy += 6; dw = 8; dh = T - 12; }
         else { dx += T - 4; dy += 6; dw = 8; dh = T - 12; }
 
-        dCtx.fillStyle = door.falseDoor ? '#5c2a2a' : (door.secret ? '#9c3232' : (isOpen ? '#6a8f4e' : '#c99b42'));
-        dCtx.strokeStyle = '#1c120a';
-        dCtx.lineWidth = 1.4;
+        dCtx.fillStyle = door.falseDoor
+          ? '#5c2a2a'
+          : (door.ironEntrance
+            ? (isOpen ? '#4a8ea8' : '#4b7396')
+            : (door.woodenExit
+              ? (isOpen ? '#6a8f4e' : '#c97828')
+              : (door.locked
+                ? (isOpen ? '#4fa87a' : '#2487b5')
+                : (door.magical
+                  ? (isOpen ? '#7e63b8' : '#8045c4')
+                  : (door.secret ? '#9c3232' : (isOpen ? '#6a8f4e' : '#c99b42'))))));
+        dCtx.strokeStyle = door.locked ? '#a8ecff' : (door.ironEntrance ? '#d4eeff' : '#1c120a');
+        dCtx.lineWidth = (door.locked || door.ironEntrance || door.woodenExit) ? 1.8 : 1.4;
         dCtx.fillRect(dx, dy, dw, dh);
         dCtx.strokeRect(dx, dy, dw, dh);
-        if (door.secret || door.falseDoor) {
-          dCtx.fillStyle = door.falseDoor ? '#ffb3aa' : '#fff';
-          dCtx.font = 'bold 8px sans-serif';
+        if (door.secret || door.falseDoor || door.locked || door.magical || door.ironEntrance || door.woodenExit) {
+          dCtx.fillStyle = door.falseDoor ? '#ffb3aa' : '#ffffff';
+          dCtx.font = 'bold 7.5px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText(door.falseDoor ? '✕' : 'S', dx + dw / 2, dy + dh / 2 + 0.5);
+          const glyph = door.falseDoor ? '✕' : (door.locked ? 'K' : (door.magical ? '✦' : (door.ironEntrance ? 'IN' : (door.woodenExit ? 'EX' : 'S'))));
+          dCtx.fillText(glyph, dx + dw / 2, dy + dh / 2 + 0.5);
         } else if (state.showZargonIcons && isDoorAlarmArmed(m, door)) {
           dCtx.fillStyle = '#d92626';
           dCtx.strokeStyle = '#fff2c2';
@@ -17396,9 +17810,9 @@
         if (isBeingDragged) dCtx.globalAlpha = 0.25;
         else if (item.isDead) dCtx.globalAlpha = 0.42;
 
-        dCtx.fillStyle = item.stats.isBoss ? '#5b2878' : '#8f2222';
-        dCtx.strokeStyle = item.stats.isBoss ? '#ffe27a' : '#f2d08a';
-        dCtx.lineWidth = item.stats.isBoss ? 2.4 : 1.6;
+        dCtx.fillStyle = item.stats.color || (item.stats.isBoss ? '#5b2878' : '#8f2222');
+        dCtx.strokeStyle = item.stats.isBoss ? '#ffe27a' : (item.stats.isMercenary ? '#d9e3a8' : '#f2d08a');
+        dCtx.lineWidth = item.stats.isBoss ? 2.6 : 1.6;
         dCtx.beginPath();
         dCtx.arc(item.cx, item.cy, item.rad, 0, Math.PI * 2);
         dCtx.fill(); dCtx.stroke();
@@ -18274,13 +18688,118 @@
     function renderMissionDropdown() {
       const sel = document.getElementById('mission-select');
       sel.innerHTML = '';
+      const baseGroup = [];
+      const customGroup = [];
+      const expMap = new Map();
+
       state.missions.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = m.name;
-        if (m.id === state.currentMissionId) opt.selected = true;
-        sel.appendChild(opt);
+        if (m.id && m.id.startsWith('custom-')) {
+          customGroup.push(m);
+        } else if (m.expansionId) {
+          if (!expMap.has(m.expansionId)) expMap.set(m.expansionId, []);
+          expMap.get(m.expansionId).push(m);
+        } else {
+          baseGroup.push(m);
+        }
       });
+
+      const addGroup = (label, list) => {
+        if (!list || !list.length) return;
+        const og = document.createElement('optgroup');
+        og.label = label;
+        list.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.name;
+          if (m.id === state.currentMissionId) opt.selected = true;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      };
+
+      addGroup('⚔️ Base Game (Quests 1–14)', baseGroup);
+      if (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getAll) {
+        window.HQ_EXPANSIONS.getAll().forEach(exp => {
+          addGroup(`${exp.icon || '📜'} ${exp.name}`, expMap.get(exp.id) || []);
+        });
+      }
+      addGroup('📜 Custom Quests', customGroup);
+    }
+
+    function renderQuestMetaAndExpansionRules(m) {
+      const metaEl = document.getElementById('quest-meta-badges');
+      if (metaEl) {
+        metaEl.innerHTML = '';
+        const addPill = (text, styleStr) => {
+          const sp = document.createElement('span');
+          sp.textContent = text;
+          sp.style.cssText = `font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;${styleStr}`;
+          metaEl.appendChild(sp);
+        };
+        if (m.expansionId && window.HQ_EXPANSIONS) {
+          const exp = window.HQ_EXPANSIONS.get(m.expansionId);
+          if (exp) addPill(`${exp.icon || '📜'} ${exp.shortName || exp.name}`, 'background:rgba(28,88,132,0.45);border:1px solid rgba(126,200,242,0.55);color:#bcebff;');
+        }
+        if (m.questType === 'solo') {
+          addPill('🪓 SOLO QUEST — BARBARIAN', 'background:rgba(138,34,34,0.45);border:1px solid rgba(235,120,108,0.55);color:#ffd4ce;');
+        } else if (m.questType === 'double') {
+          addPill('🔁 LINKED DOUBLE QUEST (NO HEAL)', 'background:rgba(92,42,138,0.45);border:1px solid rgba(192,134,255,0.55);color:#ecd4ff;');
+        } else if (m.questType === 'group') {
+          addPill('⚔️ GROUP QUEST (MERCENARIES OK)', 'background:rgba(46,96,52,0.42);border:1px solid rgba(134,214,142,0.5);color:#d4f7d8;');
+        }
+        if (m.wanderingMonster) {
+          addPill(`👹 Wandering: ${m.wanderingMonster}`, 'background:rgba(82,58,28,0.55);border:1px solid rgba(217,169,78,0.45);color:#f5dea8;');
+        }
+        if (m.linkedQuestId) {
+          const target = state.missions.find(x => x.id === m.linkedQuestId);
+          if (target) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+            btn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(126,200,242,0.65);color:#ccefff;background:rgba(20,66,98,0.65);';
+            btn.textContent = `🪜 Cross Stairway → ${target.name.replace(/^FH\s+/i, '')}`;
+            btn.title = 'Double Quest transition: moves to the linked level WITHOUT restoring Hero BP or MP!';
+            btn.addEventListener('click', () => {
+              loadMission(target.id);
+              showToast(`🪜 Crossed spiral stairway to ${target.name} (Double Quest — BP & MP preserved!)`);
+            });
+            metaEl.appendChild(btn);
+          }
+        }
+      }
+
+      const rulesBox = document.getElementById('expansion-rules-box');
+      if (rulesBox) {
+        const exp = (m.expansionId && window.HQ_EXPANSIONS) ? window.HQ_EXPANSIONS.get(m.expansionId) : null;
+        if (!exp || (!exp.rules.length && !exp.dreadSpells.length)) {
+          rulesBox.classList.add('hidden');
+          rulesBox.innerHTML = '';
+        } else {
+          rulesBox.classList.remove('hidden');
+          const rulesHtml = (exp.rules || []).map(r =>
+            `<div style="font-size:11.5px;color:#d6e9f5;line-height:1.45;"><strong style="color:#9edfff;">${r.title}:</strong> ${r.text}</div>`
+          ).join('');
+          const spellsHtml = (exp.dreadSpells || []).length ? `
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(126,200,242,0.22);">
+              <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#7ce2ff;margin-bottom:4px;">❄️ Expansion Dread Spells (${exp.dreadSpells.length})</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;">
+                ${exp.dreadSpells.map(sp => `<div style="background:rgba(8,18,28,0.68);border:1px solid rgba(126,200,242,0.25);border-radius:6px;padding:6px 8px;font-size:11px;color:#d6e9f5;"><strong style="color:#bcebff;">${sp.name}:</strong> ${sp.desc}</div>`).join('')}
+              </div>
+            </div>
+          ` : '';
+          rulesBox.innerHTML = `
+            <details>
+              <summary style="cursor:pointer;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#9edfff;">
+                ${exp.icon || '📜'} ${exp.name} — Expansion Rules &amp; Dread Spells Reference
+              </summary>
+              <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+                ${rulesHtml}
+                ${spellsHtml}
+              </div>
+            </details>
+          `;
+        }
+      }
     }
 
     function loadMission(missionId, overrideZoneId = null) {
@@ -18294,6 +18813,7 @@
       document.getElementById('quest-scroll-title').textContent = m.name + ' — Briefing & Notes';
       document.getElementById('quest-intro-text').textContent = m.intro || 'No intro parchment written yet.';
       document.getElementById('quest-zargon-notes').value = m.notes || '';
+      renderQuestMetaAndExpansionRules(m);
       document.getElementById('element-spotlight').classList.add('hidden');
 
       renderMissionDropdown();
@@ -18861,13 +19381,15 @@
         showToast("🪨 Solid Rock: That room is inaccessible on this quest.");
         return;
       }
+      const hasMergedGremlinVault = Array.isArray(m.specialTiles) && m.specialTiles.some(t => (t.kind || t.type) === 'ice_gremlin_treasure' && t.x <= 6 && t.y >= 9 && t.y <= 12);
+      const linkedZones = (hasMergedGremlinVault && (z === 'R13' || z === 'R22')) ? ['R13', 'R22'] : [z];
       if (state.revealedZones[m.id].has(z)) {
-        state.revealedZones[m.id].delete(z);
-        showToast(`☁️ Hidden: ${getZoneName(z)}`);
+        linkedZones.forEach(lz => state.revealedZones[m.id].delete(lz));
+        showToast(`☁️ Hidden: ${linkedZones.length > 1 ? 'Ice Gremlin Treasure Room (R13 + R22)' : getZoneName(z)}`);
       } else {
-        state.revealedZones[m.id].add(z);
-        showToast(`👁 Revealed: ${getZoneName(z)}`);
-        checkQuestAlarmTriggers(m, { type: 'room', roomId: z });
+        linkedZones.forEach(lz => state.revealedZones[m.id].add(lz));
+        showToast(`👁 Revealed: ${linkedZones.length > 1 ? 'Ice Gremlin Treasure Room (R13 + R22)' : getZoneName(z)}`);
+        linkedZones.forEach(lz => checkQuestAlarmTriggers(m, { type: 'room', roomId: lz }));
       }
       drawDungeonMap();
       renderRoomInspector();
@@ -20024,6 +20546,7 @@
           bp: curBp,
           maxBp,
           atk: stats.atk,
+          atkLabel: stats.atkLabel || '',
           def: stats.def,
           move: stats.move,
           mp: stats.mp,
@@ -20066,6 +20589,7 @@
         forceLogo: playerSyncState.forceLogo,
         monsters: grouped,
         heroBp: { ...state.heroBp },
+        heroMp: { ...state.heroMp },
         heroInventory: {
           barbarian: (state.heroInventory.barbarian || []).map(x => ({ u: x.u || x.uid, id: x.id || x.itemId })),
           dwarf: (state.heroInventory.dwarf || []).map(x => ({ u: x.u || x.uid, id: x.id || x.itemId })),
@@ -20205,6 +20729,7 @@
         forceLogo: remotePayload.forceLogo,
         monsters: remotePayload.monsters,
         heroBp: remotePayload.heroBp,
+        heroMp: remotePayload.heroMp,
         heroInventory: remotePayload.heroInventory,
         heroGold: remotePayload.heroGold,
         hasCustomLogo: remotePayload.hasCustomLogo,
@@ -20365,6 +20890,22 @@
       syncPlayerDisplay(true, true);
     }
 
+    function adjustHeroMp(heroId, delta) {
+      const hero = HEROES.find(h => h.id === heroId);
+      if (!hero) return;
+      const eff = computeHeroEffectiveStats(heroId, state.heroInventory[heroId]);
+      const cur = state.heroMp[heroId] ?? eff.mp;
+      const next = Math.max(0, Math.min(eff.mp + 4, cur + delta));
+      state.heroMp[heroId] = next;
+      saveHeroMpLocal();
+      renderHeroBpTracker();
+      if (!document.getElementById('dm-armory-modal').classList.contains('hidden')) renderArmoryModal();
+      syncPlayerDisplay(true, true);
+      if (cur > 0 && next === 0) {
+        showToast(`⚡ ${hero.name} dropped to 0 Mind Points and entered SHOCK (1d6 Move · 1 Atk · 2 Def)!`);
+      }
+    }
+
     function handleIncomingHeroDamage(action) {
       if (!action || !action.heroId || !action.uid) return;
       if (processedPotionUids.has(action.uid)) return;
@@ -20420,9 +20961,19 @@
         const after = Math.min(eff.maxBp, before + (item.healBp || 4));
         state.heroBp[hero.id] = after;
         detail = ` (+${after - before} BP → ${after}/${eff.maxBp} BP)`;
+      } else if (item && item.effect === 'heal_roll') {
+        const rolled = (typeof action.rolled === 'number' && action.rolled >= 1) ? action.rolled : (Math.floor(Math.random() * 6) + 1);
+        const before = state.heroBp[hero.id] ?? eff.maxBp;
+        const after = Math.min(eff.maxBp, before + rolled);
+        state.heroBp[hero.id] = after;
+        detail = ` (Rolled ${rolled}: +${after - before} BP → ${after}/${eff.maxBp} BP)`;
       } else if (item && item.effect === 'full_heal') {
         state.heroBp[hero.id] = eff.maxBp;
         detail = ` (Restored to Full ${eff.maxBp}/${eff.maxBp} BP!)`;
+      } else if (item && item.effect === 'full_mp') {
+        state.heroMp[hero.id] = eff.mp;
+        saveHeroMpLocal();
+        detail = ` (Restored to Full ${eff.mp}/${eff.mp} MP — Shock cured!)`;
       } else if (item && item.modSummary) {
         detail = ` (${item.modSummary.replace(/^Use:\s*/i, '')})`;
       }
@@ -20472,11 +21023,15 @@
       if (!Array.isArray(state.heroInventory[heroId])) state.heroInventory[heroId] = [];
       const uid = 'i' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
       state.heroInventory[heroId].push({ u: uid, id: itemId });
-      // If giving Ring of Fortitude and Hero is at previous max BP, bump current BP +1 too!
-      if (item.bpBonus) {
+      // If giving an artifact with bpBonus or mpBonus (e.g. Ring of Fortitude, Amulet of the North, Talisman of Lore), bump current totals too!
+      if (item.bpBonus || item.mpBonus) {
         const eff = computeHeroEffectiveStats(heroId, state.heroInventory[heroId]);
-        if ((state.heroBp[heroId] ?? hero.maxBp) < eff.maxBp) {
+        if (item.bpBonus && !isItemRestrictedForHero(item, heroId) && (state.heroBp[heroId] ?? hero.maxBp) < eff.maxBp) {
           state.heroBp[heroId] = Math.min(eff.maxBp, (state.heroBp[heroId] ?? hero.maxBp) + item.bpBonus);
+        }
+        if (item.mpBonus && !isItemRestrictedForHero(item, heroId) && (state.heroMp[heroId] ?? hero.mp) < eff.mp) {
+          state.heroMp[heroId] = Math.min(eff.mp, (state.heroMp[heroId] ?? hero.mp) + item.mpBonus);
+          saveHeroMpLocal();
         }
       }
       saveHeroInventoryLocal();
@@ -20487,7 +21042,7 @@
       showToast(`Gave ${item.icon} ${item.name} to ${hero.name}!`);
     }
 
-    function removeItemFromHero(heroId, uid) {
+    function removeItemFromHero(heroId, uid, refundGold = 0) {
       const hero = HEROES.find(h => h.id === heroId);
       const list = state.heroInventory[heroId] || [];
       const idx = list.findIndex(x => (x.u || x.uid) === uid);
@@ -20497,16 +21052,37 @@
       state.heroInventory[heroId] = list;
       const eff = computeHeroEffectiveStats(heroId, list);
       if ((state.heroBp[heroId] ?? eff.maxBp) > eff.maxBp) state.heroBp[heroId] = eff.maxBp;
+      if ((state.heroMp[heroId] ?? eff.mp) > eff.mp) {
+        state.heroMp[heroId] = eff.mp;
+        saveHeroMpLocal();
+      }
+      if (refundGold > 0) {
+        state.heroGold[heroId] = Math.max(0, (state.heroGold[heroId] || 0) + refundGold);
+        saveHeroGoldLocal();
+      }
       saveHeroInventoryLocal();
       updateArmoryBadge();
       renderHeroBpTracker();
       renderArmoryModal();
       syncPlayerDisplay(true, true);
-      showToast(`Removed ${item ? item.name : 'item'} from ${hero ? hero.name : heroId}.`);
+      showToast(refundGold > 0
+        ? `🪙 Sold ${item ? item.name : 'item'} for +${refundGold}g (${state.heroGold[heroId]}g total)`
+        : `Removed ${item ? item.name : 'item'} from ${hero ? hero.name : heroId}.`);
     }
 
     function isItemRestrictedForHero(item, heroId) {
-      return Boolean((item.noWizard && heroId === 'wizard') || (item.wizardOnly && heroId !== 'wizard'));
+      return Boolean(
+        (item.noWizard && heroId === 'wizard') ||
+        (item.wizardOnly && heroId !== 'wizard') ||
+        (item.barbarianOnly && heroId !== 'barbarian')
+      );
+    }
+
+    function getRestrictionLabel(item) {
+      if (item.wizardOnly) return 'Wizard only';
+      if (item.barbarianOnly) return 'Barbarian only';
+      if (item.noWizard) return 'No Wizard';
+      return 'Restricted';
     }
 
     function renderArmoryModal() {
@@ -20515,6 +21091,8 @@
       const inv = state.heroInventory[hero.id] || [];
       const eff = computeHeroEffectiveStats(hero.id, inv);
       const curBp = state.heroBp[hero.id] ?? eff.maxBp;
+      const curMp = state.heroMp[hero.id] ?? eff.mp;
+      const inShock = curMp <= 0;
       const curGold = state.heroGold[hero.id] || 0;
       const mode = state.armoryMode === 'shop' ? 'shop' : 'give';
 
@@ -20538,46 +21116,56 @@
         tabsEl.appendChild(btn);
       });
 
-      // 2. Unified Hero Summary (Name/Class + BP Stepper + 4-Column Stat Strip)
+      // 2. Unified Hero Summary (Name/Class + BP & MP Steppers + 4-Column Stat Strip)
       const statsBar = document.getElementById('armory-hero-stats-bar');
-      const atkBoosted = eff.atk > hero.atk;
-      const defBoosted = eff.def > hero.def;
-      const mpBoosted = eff.mp > hero.mp;
-      const moveWarn = eff.move < 2;
+      const atkBoosted = !inShock && eff.atk > hero.atk;
+      const defBoosted = !inShock && eff.def > hero.def;
+      const mpBoosted = !inShock && eff.mp > hero.mp;
+      const moveWarn = inShock || eff.move < 2;
       statsBar.innerHTML = `
         <div class="armory-hero-identity">
           <div>
-            <div class="armory-hero-name">${hero.icon} ${hero.name}</div>
+            <div class="armory-hero-name">${hero.icon} ${hero.name} ${inShock ? '<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:#5b238a;color:#f4dbff;border:1px solid #c38aff;">⚡ SHOCK</span>' : ''}</div>
             <div class="armory-hero-class">${hero.className}</div>
           </div>
-          <div class="armory-bp-pill" title="Adjust Body Points">
-            <span>❤️</span>
-            <button id="armory-bp-minus" class="armory-step-btn" title="Remove 1 BP">−</button>
-            <span id="armory-bp-readout" style="min-width:28px; text-align:center;">${curBp}/${eff.maxBp}</span>
-            <button id="armory-bp-plus" class="armory-step-btn" title="Add 1 BP">+</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <div class="armory-bp-pill" title="Adjust Body Points">
+              <span>❤️</span>
+              <button id="armory-bp-minus" class="armory-step-btn" title="Remove 1 BP">−</button>
+              <span id="armory-bp-readout" style="min-width:28px; text-align:center;">${curBp}/${eff.maxBp}</span>
+              <button id="armory-bp-plus" class="armory-step-btn" title="Add 1 BP">+</button>
+            </div>
+            <div class="armory-bp-pill" style="${inShock ? 'border-color:#c38aff;background:rgba(91,35,138,0.45);' : ''}" title="Adjust Mind Points (0 MP = Shock)">
+              <span>🧠</span>
+              <button id="armory-mp-minus" class="armory-step-btn" title="Remove 1 MP">−</button>
+              <span id="armory-mp-readout" style="min-width:26px; text-align:center;">${curMp}/${eff.mp}</span>
+              <button id="armory-mp-plus" class="armory-step-btn" title="Add 1 MP">+</button>
+            </div>
           </div>
         </div>
         <div class="armory-stat-strip">
           <div class="armory-stat-cell">
             <div class="armory-stat-lbl">Attack</div>
-            <div class="armory-stat-val${atkBoosted ? ' is-boosted' : ''}">⚔️ ${eff.atk}</div>
+            <div class="armory-stat-val${atkBoosted ? ' is-boosted' : (inShock ? ' is-warn' : '')}">⚔️ ${inShock ? '1*' : eff.atk}</div>
           </div>
           <div class="armory-stat-cell">
             <div class="armory-stat-lbl">Defend</div>
-            <div class="armory-stat-val${defBoosted ? ' is-boosted' : ''}">🛡️ ${eff.def}</div>
+            <div class="armory-stat-val${defBoosted ? ' is-boosted' : (inShock ? ' is-warn' : '')}">🛡️ ${inShock ? '2*' : eff.def}</div>
           </div>
           <div class="armory-stat-cell">
             <div class="armory-stat-lbl">Mind</div>
-            <div class="armory-stat-val${mpBoosted ? ' is-boosted' : ''}">🧠 ${eff.mp}</div>
+            <div class="armory-stat-val${mpBoosted ? ' is-boosted' : (inShock ? ' is-warn' : '')}">🧠 ${curMp}/${eff.mp}</div>
           </div>
           <div class="armory-stat-cell">
             <div class="armory-stat-lbl">Move</div>
-            <div class="armory-stat-val${moveWarn ? ' is-warn' : ''}">${eff.move}d6</div>
+            <div class="armory-stat-val${moveWarn ? ' is-warn' : ''}">${inShock ? '1d6*' : `${eff.move}d6`}</div>
           </div>
         </div>
       `;
       document.getElementById('armory-bp-minus').addEventListener('click', () => adjustHeroBp(hero.id, -1));
       document.getElementById('armory-bp-plus').addEventListener('click', () => adjustHeroBp(hero.id, 1));
+      document.getElementById('armory-mp-minus').addEventListener('click', () => adjustHeroMp(hero.id, -1));
+      document.getElementById('armory-mp-plus').addEventListener('click', () => adjustHeroMp(hero.id, 1));
 
       // 3. Compact Inline Gold Strip (expandable custom amount)
       const goldBar = document.getElementById('armory-gold-bar');
@@ -20623,7 +21211,7 @@
         });
       }
 
-      // 4. Grouped Hero Pack (Equipped Gear vs Potions & Artifacts, with clean stack counts)
+      // 4. Grouped Hero Pack (Equipped Gear vs Potions & Artifacts vs Hired Mercenaries, with Sell 50% button)
       const packHeading = document.getElementById('armory-pack-heading');
       packHeading.textContent = inv.length > 0 ? `Pack · ${inv.length} ${inv.length === 1 ? 'Item' : 'Items'}` : 'Pack';
       const clearBtn = document.getElementById('btn-armory-clear-hero');
@@ -20645,8 +21233,10 @@
         });
         const gearGroups = [];
         const bagGroups = [];
+        const mercGroups = [];
         groupMap.forEach(g => {
-          if (g.item.category === 'weapon' || g.item.category === 'armor') gearGroups.push(g);
+          if (g.item.category === 'mercenary') mercGroups.push(g);
+          else if (g.item.category === 'weapon' || g.item.category === 'armor') gearGroups.push(g);
           else bagGroups.push(g);
         });
 
@@ -20661,6 +21251,7 @@
             const lastUid = entries[qty - 1].u || entries[qty - 1].uid;
             const restricted = isItemRestrictedForHero(item, hero.id);
             const shieldPaused = item.slot === 'offhand' && eff.twoHanded;
+            const sellValue = (item.cost > 0 && item.category !== 'mercenary') ? Math.floor(item.cost / 2) : 0;
             const row = document.createElement('div');
             row.className = 'armory-pack-item';
             row.innerHTML = `
@@ -20670,23 +21261,27 @@
                   ${qty > 1 ? `<span class="armory-pack-qty">×${qty}</span>` : ''}
                 </div>
                 <div class="armory-pack-item-sub${item.consumable ? ' is-potion' : ''}">${item.modSummary}</div>
-                ${restricted ? `<div class="armory-pack-warn">⚠️ ${item.wizardOnly ? 'Wizard only' : 'Wizard cannot use'}</div>` : ''}
+                ${restricted ? `<div class="armory-pack-warn">⚠️ ${getRestrictionLabel(item)}</div>` : ''}
                 ${shieldPaused ? `<div class="armory-pack-warn">⏸️ Paused by 2-Handed weapon</div>` : ''}
               </div>
               <div class="armory-pack-actions">
                 ${item.consumable ? `<button class="armory-step-btn btn-add-one" title="Add another ${item.name}">+</button>` : ''}
+                ${sellValue > 0 ? `<button class="armory-step-btn btn-sell-inv" style="width:auto;padding:0 6px;font-size:10px;color:#f3cf7a;" title="Sell back to Armory for 50% gold (+${sellValue}g)">🪙+${sellValue}</button>` : ''}
                 <button class="armory-step-btn btn-rm-inv" style="color:#e58b82;" title="${qty > 1 ? `Remove 1 ${item.name}` : `Remove ${item.name}`}">${qty > 1 ? '−' : '✕'}</button>
               </div>
             `;
             const addOneBtn = row.querySelector('.btn-add-one');
             if (addOneBtn) addOneBtn.addEventListener('click', () => giveItemToHero(hero.id, item.id));
-            row.querySelector('.btn-rm-inv').addEventListener('click', () => removeItemFromHero(hero.id, lastUid));
+            const sellBtn = row.querySelector('.btn-sell-inv');
+            if (sellBtn) sellBtn.addEventListener('click', () => removeItemFromHero(hero.id, lastUid, sellValue));
+            row.querySelector('.btn-rm-inv').addEventListener('click', () => removeItemFromHero(hero.id, lastUid, 0));
             packEl.appendChild(row);
           });
         };
 
         renderGroup('Equipped Gear', gearGroups);
-        renderGroup('Potions & Artifacts', bagGroups);
+        renderGroup('Potions, Scrolls & Artifacts', bagGroups);
+        renderGroup('Hired Mercenaries (This Quest)', mercGroups);
       }
 
       // 5. Mode Switch & Usable Filter
@@ -20715,7 +21310,7 @@
         return true;
       });
 
-      // Keep usable items first so Wizards don't wade through 15 unusable blades to find a Staff or Bracers
+      // Keep usable items first so Wizards/non-Barbarians don't wade through unusable items
       filtered.sort((a, b) => Number(isItemRestrictedForHero(a, hero.id)) - Number(isItemRestrictedForHero(b, hero.id)));
 
       if (filtered.length === 0) {
@@ -20729,7 +21324,7 @@
         const isShopBuy = mode === 'shop' && item.cost > 0;
         const canAfford = curGold >= item.cost;
 
-        let btnLabel = '+ Give';
+        let btnLabel = item.category === 'mercenary' ? '+ Hire' : '+ Give';
         let btnClass = 'armory-action-btn';
         let btnTitle = `Give ${item.name} to ${hero.name}`;
         if (isShopBuy) {
@@ -20738,7 +21333,7 @@
             btnClass += ' is-cant-afford';
             btnTitle = `${hero.name} needs ${item.cost}g (has ${curGold}g)`;
           } else {
-            btnTitle = `Buy ${item.name} for ${item.cost}g`;
+            btnTitle = `${item.category === 'mercenary' ? 'Hire' : 'Buy'} ${item.name} for ${item.cost}g`;
           }
         } else if (restricted) {
           btnClass += ' is-muted';
@@ -20763,7 +21358,7 @@
           <div class="armory-item-meta">
             <span class="armory-mod-pill${item.consumable ? ' is-potion' : ''}">${item.modSummary}</span>
             ${priceMeta}
-            ${restricted ? `<span class="armory-restrict-pill">${item.wizardOnly ? 'Wizard only' : 'No Wizard'}</span>` : ''}
+            ${restricted ? `<span class="armory-restrict-pill">${getRestrictionLabel(item)}</span>` : ''}
           </div>
           <div class="armory-item-desc">${item.desc}</div>
         `;
@@ -20861,15 +21456,19 @@
       { outcome: 'hazard', title: 'Hazard Trap!', icon: '⚠️', gold: 0, itemId: '', desc: 'A hidden dart snaps from the wall! The searching Hero loses 1 Body Point and their turn ends!' },
       { outcome: 'monster', title: 'Wandering Monster!', icon: '👹', gold: 0, itemId: '', desc: 'An enemy ambushes from the shadows! Place a Wandering Monster adjacent to the Hero and attack immediately!' }
     ];
+    if (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.mergeIntoApp) {
+      window.HQ_EXPANSIONS.mergeIntoApp({ HQ_TREASURE_DECK });
+    }
 
     function populateTreasureItemSelect() {
       const sel = document.getElementById('treasure-item-select');
       if (!sel || sel.options.length > 1) return;
       const groups = [
-        { label: 'Potions & Consumables', cat: 'potion' },
+        { label: 'Potions, Scrolls & Consumables', cat: 'potion' },
         { label: 'Artifacts & Relics', cat: 'artifact' },
         { label: 'Weapons', cat: 'weapon' },
-        { label: 'Armor', cat: 'armor' }
+        { label: 'Armor', cat: 'armor' },
+        { label: 'Hireable Mercenaries', cat: 'mercenary' }
       ];
       groups.forEach(g => {
         const og = document.createElement('optgroup');
@@ -21324,8 +21923,14 @@
       const nameInput = document.getElementById('cm-campaign-name-input');
       if (nameInput && document.activeElement !== nameInput) nameInput.value = camp.name || 'HeroQuest Campaign';
       const completedCount = Array.isArray(camp.completedQuests) ? camp.completedQuests.length : 0;
+      const setId = camp.gameSet || 'base_game';
+      const setLabel = (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getSetLabel) ? window.HQ_EXPANSIONS.getSetLabel(setId) : 'Base Game';
+      const setQuests = setId === 'base_game'
+        ? state.missions.filter(x => !x.expansionId && !(x.id && x.id.startsWith('custom-')))
+        : state.missions.filter(x => x.expansionId === setId);
+      const totalInSet = setQuests.length || 14;
       const progEl = document.getElementById('cm-progress-summary');
-      if (progEl) progEl.textContent = `Base Game • ${completedCount}/14 Quests Complete`;
+      if (progEl) progEl.textContent = `${setLabel} • ${completedCount}/${totalInSet} Quests Complete`;
       const tableLink = document.getElementById('cm-open-table-btn');
       if (tableLink) tableLink.href = `player.html?campaign=${encodeURIComponent(camp.code)}&room=${encodeURIComponent(camp.code)}`;
 
@@ -21431,20 +22036,31 @@
         if (!state.activeCampaign.completedQuests.includes(m.id)) {
           state.activeCampaign.completedQuests.push(m.id);
         }
-        // Heal all active heroes back to max BP between quests (HeroQuest rules!)
-        HEROES.forEach(h => {
-          const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
-          state.heroBp[h.id] = eff.maxBp;
-          state.prevSyncedHeroBp[h.id] = eff.maxBp;
-        });
-        const idx = state.missions.findIndex(x => x.id === m.id);
-        const nextMission = (idx >= 0 && idx + 1 < state.missions.length) ? state.missions[idx + 1] : null;
+        const setMissions = m.expansionId
+          ? state.missions.filter(x => x.expansionId === m.expansionId)
+          : state.missions.filter(x => !x.expansionId && !(x.id && x.id.startsWith('custom-')));
+        const idx = setMissions.findIndex(x => x.id === m.id);
+        const nextMission = (idx >= 0 && idx + 1 < setMissions.length) ? setMissions[idx + 1] : null;
+        const isLinkedDouble = Boolean(nextMission && m.linkedQuestId && m.linkedQuestId === nextMission.id);
+        // Heal all active heroes back to max BP & MP between quests — EXCEPT between linked Double Quests (e.g. FH Q9 ↔ Q10)!
+        if (!isLinkedDouble) {
+          HEROES.forEach(h => {
+            const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
+            state.heroBp[h.id] = eff.maxBp;
+            state.heroMp[h.id] = eff.mp;
+            state.prevSyncedHeroBp[h.id] = eff.maxBp;
+          });
+          saveHeroMpLocal();
+        }
         if (nextMission) {
           loadMission(nextMission.id);
-          showToast(`🏆 Completed ${m.name}! Heroes healed & advanced to ${nextMission.name}.`);
+          renderHeroBpTracker();
+          showToast(isLinkedDouble
+            ? `🪜 Linked Double Quest! Advanced to ${nextMission.name} WITHOUT healing BP or MP.`
+            : `🏆 Completed ${m.name}! Heroes restored to full BP & MP and advanced to ${nextMission.name}.`);
         } else {
           renderHeroBpTracker();
-          showToast(`🏆 Completed ${m.name}! All Heroes healed to full Body Points!`);
+          showToast(`🏆 Completed ${m.name}! All Heroes restored to full Body & Mind Points!`);
         }
         syncPlayerDisplay(true, true);
         saveActiveCampaignNow(true);
@@ -21673,6 +22289,9 @@
       'Goblin', 'Orc', 'Skeleton', 'Zombie', 'Mummy',
       'Abomination', 'Dread Warrior', 'Gargoyle', 'Dread Boss'
     ];
+    if (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.mergeIntoApp) {
+      window.HQ_EXPANSIONS.mergeIntoApp({ MONSTER_STATS, SPAWNABLE_MONSTER_ORDER });
+    }
 
     function getSpawnDraftTotal() {
       return Object.values(state.spawnDraft || {}).reduce((s, n) => s + (Number(n) || 0), 0);
@@ -21698,8 +22317,8 @@
           <div class="spawn-card-head">
             <img class="spawn-thumb" src="${art}" alt="${type}" />
             <div class="min-w-0">
-              <div class="spawn-card-name">${st.isBoss ? '🔥 ' : ''}${type}</div>
-              <div class="spawn-card-stats">⚔️ ${st.atk} · 🛡️ ${st.def} · ❤️ ${st.bp} · 🥾 ${st.move}</div>
+              <div class="spawn-card-name">${st.isBoss ? '🔥 ' : (st.isMercenary ? '🛡️ ' : '')}${type}</div>
+              <div class="spawn-card-stats">⚔️ ${st.atkLabel || st.atk} · 🛡️ ${st.def} · ❤️ ${st.bp} · 🥾 ${st.move}</div>
             </div>
           </div>
           <div class="spawn-card-foot">

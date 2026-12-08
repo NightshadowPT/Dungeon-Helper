@@ -607,6 +607,7 @@
         <div>
           <label class="field-label" for="new-camp-quest">3. Select Starting Quest</label>
           <select id="new-camp-quest" class="field-select"></select>
+          <div id="new-camp-quest-hint" style="font-size:0.74rem;color:#9ed4f0;margin-top:6px;display:none;"></div>
         </div>
 
         <div>
@@ -713,6 +714,8 @@
 
   <div id="portal-toast" class="toast"></div>
 
+  <script src="expansions/registry.js"></script>
+  <script src="expansions/frozen-horror.js"></script>
   <script>
     /***************************************************************************
      * NIGHTSHADOW'S DUNGEON HELPER — CAMPAIGN PORTAL ENGINE
@@ -889,15 +892,101 @@
     let selectedGameSet = 'base_game';
     let lastCreatedCampaign = null;
 
-    function initNewCampaignForm() {
+    function getAllKnownQuests() {
+      const expQuests = (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getAllQuests) ? window.HQ_EXPANSIONS.getAllQuests() : [];
+      return [...OFFICIAL_QUESTS, ...expQuests];
+    }
+
+    function getQuestsForGameSet(setId) {
+      if (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getQuestsForSet) {
+        return window.HQ_EXPANSIONS.getQuestsForSet(setId, OFFICIAL_QUESTS);
+      }
+      return OFFICIAL_QUESTS;
+    }
+
+    function getGameSetLabel(setId) {
+      if (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getSetLabel) {
+        return window.HQ_EXPANSIONS.getSetLabel(setId);
+      }
+      return 'Base Game';
+    }
+
+    function updateQuestHintUI() {
       const sel = document.getElementById('new-camp-quest');
+      const hint = document.getElementById('new-camp-quest-hint');
+      if (!sel || !hint) return;
+      const qObj = getAllKnownQuests().find(q => q.id === sel.value);
+      if (qObj && qObj.questType === 'solo') {
+        hint.textContent = '❄️ Solo Quest: Designed for the Barbarian alone (Mercenaries cannot be hired for Quests 1–3).';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.questType === 'double') {
+        hint.textContent = '❄️ Double Quest: Heroes traverse between Quest 9 & Quest 10 via the spiral stairway without healing BP or MP.';
+        hint.style.display = 'block';
+      } else if (selectedGameSet !== 'base_game') {
+        const exp = window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.get(selectedGameSet);
+        hint.textContent = exp && exp.description ? `${exp.icon || '📜'} ${exp.description}` : '';
+        hint.style.display = hint.textContent ? 'block' : 'none';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+
+    function populateQuestDropdownForSet(setId) {
+      const sel = document.getElementById('new-camp-quest');
+      const quests = getQuestsForGameSet(setId);
       sel.innerHTML = '';
-      OFFICIAL_QUESTS.forEach(q => {
+      quests.forEach(q => {
         const opt = document.createElement('option');
         opt.value = q.id;
         opt.textContent = q.name;
         sel.appendChild(opt);
       });
+      const nameInp = document.getElementById('new-camp-name');
+      if (nameInp) {
+        nameInp.placeholder = `e.g. Friday Night Heroes — ${getGameSetLabel(setId)}`;
+      }
+      updateQuestHintUI();
+    }
+
+    function renderGameSetGrid() {
+      const grid = document.getElementById('game-set-grid');
+      if (!grid || !window.HQ_EXPANSIONS || !window.HQ_EXPANSIONS.getGameSetsForPortal) return;
+      const sets = window.HQ_EXPANSIONS.getGameSetsForPortal(OFFICIAL_QUESTS);
+      grid.innerHTML = '';
+      sets.forEach(s => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'set-card' + (s.ready ? '' : ' disabled') + (s.id === selectedGameSet ? ' selected' : '');
+        btn.dataset.set = s.id;
+        if (!s.ready) {
+          btn.disabled = true;
+          btn.title = 'Expansion quest pack coming soon';
+        }
+        btn.innerHTML = `
+          <div class="set-title">${escapeHtml(s.icon)} ${escapeHtml(s.name)}</div>
+          <div class="set-sub">${escapeHtml(s.subtitle)}</div>
+        `;
+        if (s.ready) {
+          btn.addEventListener('click', () => {
+            selectedGameSet = s.id;
+            grid.querySelectorAll('.set-card').forEach(el => {
+              el.classList.toggle('selected', el.dataset.set === selectedGameSet);
+            });
+            populateQuestDropdownForSet(selectedGameSet);
+          });
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function initNewCampaignForm() {
+      renderGameSetGrid();
+      populateQuestDropdownForSet(selectedGameSet);
+      const sel = document.getElementById('new-camp-quest');
+      if (sel && !sel.dataset.boundHint) {
+        sel.dataset.boundHint = '1';
+        sel.addEventListener('change', updateQuestHintUI);
+      }
 
       const grid = document.getElementById('new-camp-heroes-grid');
       grid.innerHTML = '';
@@ -948,6 +1037,7 @@
 
     async function getAllLocalCampaigns() {
       const map = new Map();
+      const allQuests = getAllKnownQuests();
       try {
         const raw = localStorage.getItem(CAMPAIGNS_INDEX_KEY);
         const list = raw ? JSON.parse(raw) : [];
@@ -965,7 +1055,7 @@
           if (!c || !c.code) return;
           const code = normalizeCampaignCode(c.code);
           const qId = (c.snapshot && c.snapshot.payload && c.snapshot.payload.currentMissionId) || c.currentMissionId || c.startingQuestId || 'q1';
-          const qObj = OFFICIAL_QUESTS.find(q => q.id === qId);
+          const qObj = allQuests.find(q => q.id === qId);
           map.set(code, {
             id: code,
             code,
@@ -986,9 +1076,11 @@
     }
 
     async function createNewCampaign() {
-      const questId = document.getElementById('new-camp-quest').value || 'q1';
-      const questObj = OFFICIAL_QUESTS.find(q => q.id === questId) || OFFICIAL_QUESTS[0];
-      const nameVal = document.getElementById('new-camp-name').value.trim() || `${questObj.name.replace(/^Quest\s+\d+:\s*/i, '')} Campaign`;
+      const questsInSet = getQuestsForGameSet(selectedGameSet);
+      const questId = document.getElementById('new-camp-quest').value || (questsInSet[0] && questsInSet[0].id) || 'q1';
+      const questObj = getAllKnownQuests().find(q => q.id === questId) || questsInSet[0] || OFFICIAL_QUESTS[0];
+      const setLabel = getGameSetLabel(selectedGameSet);
+      const nameVal = document.getElementById('new-camp-name').value.trim() || `${questObj.name.replace(/^(?:[A-Z]+\s+)?Quest\s+\d+:\s*/i, '')} Campaign`;
       const activeHeroes = HERO_ROSTER.map(h => h.id).filter(id => selectedHeroesSet.has(id));
       const heroNames = {};
       document.querySelectorAll('.js-hero-name').forEach(inp => {
@@ -1038,6 +1130,7 @@
           forceLogo: false,
           monsters: [],
           heroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
+          heroMp: { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 },
           heroInventory: { barbarian: [], dwarf: [], elf: [], wizard: [] },
           heroGold: { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 },
           ts: Date.now()
@@ -1055,7 +1148,7 @@
         return h ? `${h.icon} ${cn ? cn + ' (' + h.name + ')' : h.name}` : id;
       }).join(' • ');
       document.getElementById('created-summary').innerHTML =
-        `<strong>${escapeHtml(nameVal)}</strong><br/>Base Game • ${escapeHtml(questObj.name)}<br/>${escapeHtml(heroLabel)}`;
+        `<strong>${escapeHtml(nameVal)}</strong><br/>${escapeHtml(setLabel)} • ${escapeHtml(questObj.name)}<br/>${escapeHtml(heroLabel)}`;
       document.getElementById('btn-enter-dm-console').href = `dm.html?campaign=${encodeURIComponent(code)}`;
 
       document.getElementById('panel-dm-new').classList.add('hidden');
@@ -1076,7 +1169,10 @@
           return h ? h.icon : '';
         }).join(' ');
         const dt = c.updatedAt ? new Date(c.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const setQuests = getQuestsForGameSet(c.gameSet || 'base_game');
+        const totalInSet = setQuests.length || 14;
         const doneCount = Array.isArray(c.completedQuests) ? c.completedQuests.length : 0;
+        const setLabel = getGameSetLabel(c.gameSet || 'base_game');
         const row = document.createElement('div');
         row.className = 'campaign-row';
         row.innerHTML = `
@@ -1084,9 +1180,10 @@
             <div class="row-wrap" style="gap:8px;">
               <span class="font-serif-hq" style="font-weight:700;color:#ffe6a3;font-size:0.92rem;">${escapeHtml(c.name || 'HeroQuest Campaign')}</span>
               <span class="code-pill">🔑 ${escapeHtml(c.displayCode || formatCampaignCode(c.code))}</span>
+              ${c.gameSet && c.gameSet !== 'base_game' ? `<span class="code-pill" style="border-color:rgba(126,200,242,0.45);color:#9edfff;">${escapeHtml(setLabel)}</span>` : ''}
             </div>
             <div style="font-size:0.76rem;color:#b0a089;margin-top:4px;">
-              ${escapeHtml(c.currentQuestName || 'Quest 1: The Trial')} • ${doneCount}/14 Complete • ${heroIcons} ${dt ? '• ' + escapeHtml(dt) : ''}
+              ${escapeHtml(c.currentQuestName || 'Quest 1: The Trial')} • ${doneCount}/${totalInSet} Complete • ${heroIcons} ${dt ? '• ' + escapeHtml(dt) : ''}
             </div>
           </div>
           <div class="row-wrap">

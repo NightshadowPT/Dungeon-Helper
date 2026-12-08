@@ -4166,6 +4166,8 @@
     </div>
   </div>
 
+  <script src="expansions/registry.js"></script>
+  <script src="expansions/frozen-horror.js"></script>
   <script id="hero-main-script">
     const HERO_CONFIG = {"id": "barbarian", "name": "Barbarian", "atk": 3, "def": 2, "bp": 8, "mp": 2};
     const DEFAULT_CHAR_NAME = "Caramon";
@@ -4222,6 +4224,7 @@
       activeSlotModal: null,
       consumedUids: new Set(),
       localBpOverride: null,
+      localMpOverride: null,
       localBpAt: 0,
       pendingDamageUids: new Set(),
       toastTimer: null,
@@ -4629,6 +4632,14 @@
     // =========================================================================
     const HQ_ITEM_CATALOG = [{"id":"dagger","name":"Dagger","icon":"\ud83d\udde1\ufe0f","category":"weapon","source":"Armory","cost":25,"atk":1,"twoHanded":false,"noWizard":false,"wizardOnly":false,"modSummary":"1 Atk \u2022 Diagonal / Throw","desc":"Gives 1 Attack Die. May attack diagonally or be thrown at any enemy you can see (lost once thrown)."},{"id":"staff","name":"Staff","icon":"\ud83e\udeb5","category":"weapon","source":"Armory","cost":100,"atk":1,"twoHanded":true,"noWizard":false,"wizardOnly":false,"modSummary":"1 Atk \u2022 Diagonal \u2022 2-Handed","desc":"Gives 1 Attack Die and allows diagonal attacks. Two-handed (cannot be used with a Shield)."},{"id":"shortsword","name":"Shortsword","icon":"\u2694\ufe0f","category":"weapon","source":"Armory","cost":150,"atk":2,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"2 Atk \u2022 Diagonal","desc":"Gives 2 Attack Dice and allows you to attack diagonally. May not be used by the Wizard."},{"id":"hand_axe","name":"Hand Axe","icon":"\ud83e\ude93","category":"weapon","source":"Armory","cost":200,"atk":2,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"2 Atk \u2022 Throwable","desc":"Gives 2 Attack Dice. Can also be thrown at any monster in line of sight (lost once thrown). Not for Wizard."},{"id":"broadsword","name":"Broadsword","icon":"\ud83d\udde1\ufe0f","category":"weapon","source":"Armory","cost":250,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk","desc":"Heavy blade giving 3 Attack Dice in close combat. May not be used by the Wizard."},{"id":"longsword","name":"Longsword","icon":"\u2694\ufe0f","category":"weapon","source":"Armory","cost":350,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk \u2022 Diagonal","desc":"Masterwork blade giving 3 Attack Dice and allowing diagonal attacks. May not be used by the Wizard."},{"id":"crossbow","name":"Crossbow","icon":"\ud83c\udff9","category":"weapon","source":"Armory","cost":350,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk \u2022 Ranged","desc":"Gives 3 Attack Dice against any visible monster (cannot fire at an adjacent enemy). Not for Wizard."},{"id":"battle_axe","name":"Battle Axe","icon":"\ud83e\ude93","category":"weapon","source":"Armory","cost":450,"atk":4,"twoHanded":true,"noWizard":true,"wizardOnly":false,"modSummary":"4 Atk \u2022 2-Handed","desc":"Mighty two-handed axe giving 4 Attack Dice! Cannot be used with a Shield. Not for Wizard."},{"id":"helmet","name":"Helmet","icon":"\ud83e\ude96","category":"armor","slot":"head","source":"Armory","cost":125,"defBonus":1,"noWizard":true,"wizardOnly":false,"modSummary":"+1 Defend Die","desc":"Forged steel helm adding +1 extra Defend Die. May not be used by the Wizard."},{"id":"shield","name":"Shield","icon":"\ud83d\udee1\ufe0f","category":"armor","slot":"offhand","source":"Armory","cost":150,"defBonus":1,"noWizard":true,"wizardOnly":false,"modSummary":"+1 Defend Die (1-Handed)","desc":"Sturdy shield adding +1 extra Defend Die. Cannot be used with a two-handed weapon or by the Wizard."},{"id":"chain_mail","name":"Chain Mail","icon":"\u26d3\ufe0f","category":"armor","slot":"body","source":"Armory","cost":500,"defBonus":1,"noWizard":true,"wizardOnly":false,"modSummary":"+1 Defend Die","desc":"Linked iron armor adding +1 extra Defend Die with no movement penalty. Not for Wizard."},{"id":"plate_mail","name":"Plate Mail","icon":"⚜️","category":"armor","slot":"body","source":"Armory","cost":850,"defBonus":2,"moveOverride":1,"noWizard":true,"wizardOnly":false,"modSummary":"+2 Def \u2022 Move \u2192 1 Red Die","desc":"Heavy full plate adding +2 Defend Dice, but you may only roll 1 Red Die for movement. Not for Wizard."},{"id":"bracers","name":"Bracers","icon":"\ud83e\uddbe","category":"armor","slot":"wrist","source":"Armory","cost":550,"defBonus":1,"noWizard":false,"wizardOnly":false,"modSummary":"+1 Defend Die (Wizard OK)","desc":"Hardened leather & metal bracers adding +1 extra Defend Die. Usable by all Heroes including the Wizard!"},{"id":"potion_healing","name":"Healing Potion","icon":"\ud83e\uddea","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"heal","healBp":4,"modSummary":"Use: Restore +4 BP","desc":"Drink at any time to restore up to 4 lost Body Points (cannot exceed starting max)."},{"id":"potion_strength","name":"Potion of Strength","icon":"\ud83d\udcaa","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"buff_atk","buffAmt":2,"modSummary":"Use: +2 Atk Next Roll","desc":"Drink before attacking to add +2 extra Combat Dice to your very next Attack Roll!"},{"id":"potion_defense","name":"Potion of Defense","icon":"\ud83d\udee1\ufe0f","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"buff_def","buffAmt":2,"modSummary":"Use: +2 Def Next Roll","desc":"Drink before defending to add +2 extra Combat Dice to your very next Defend Roll!"},{"id":"potion_speed","name":"Potion of Speed","icon":"\u26a1","category":"potion","source":"Armory","cost":200,"consumable":true,"effect":"buff_move","buffAmt":2,"modSummary":"Use: +2 Move Dice Next Roll","desc":"Drink before moving to roll +2 extra Red Movement Dice on your very next movement!"},{"id":"heroic_brew","name":"Heroic Brew","icon":"\ud83c\udf7a","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"heroic_brew","modSummary":"Use: 2 Attacks This Turn","desc":"Drink before attacking to make TWO full attacks on your turn instead of one!"},{"id":"holy_water","name":"Holy Water","icon":"\u2728","category":"potion","source":"Armory","cost":400,"consumable":true,"effect":"holy_water","modSummary":"Use: Destroy 1 Undead","desc":"Throw at any Skeleton, Zombie, or Mummy instead of attacking to destroy it instantly!"},{"id":"elixir_of_life","name":"Elixir of Life","icon":"\u2764\ufe0f\u200d\ud83d\udd25","category":"potion","source":"Artifact","cost":0,"consumable":true,"effect":"full_heal","modSummary":"Use: Restore Full BP","desc":"Legendary draught! Immediately restores a Hero to full Body Points\u2014even bringing a Fallen Hero back to life!"},{"id":"tool_kit","name":"Tool Kit","icon":"\ud83e\uddf0","category":"artifact","source":"Armory","cost":250,"noWizard":false,"wizardOnly":false,"modSummary":"Disarm Traps","desc":"Allows any Hero to attempt to disarm discovered traps (roll 1 combat die; on a Skull the trap springs)."},{"id":"borins_armor","name":"Borin's Armor","icon":"\ud83d\udc51","category":"artifact","slot":"body","source":"Artifact","cost":0,"defBonus":2,"moveOverride":null,"noWizard":true,"wizardOnly":false,"modSummary":"+2 Def \u2022 Full 2d6 Move","desc":"Enchanted Plate Mail giving +2 Defend Dice with NO movement penalty! Not for Wizard."},{"id":"spirit_blade","name":"Spirit Blade","icon":"\ud83d\udde1\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk (4 vs. Undead)","desc":"Ancient runed sword giving 3 Attack Dice\u2014or 4 Attack Dice against Skeletons, Zombies, and Mummies!"},{"id":"orcs_bane","name":"Orc's Bane","icon":"\u2694\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":2,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"2 Atk \u2022 2\u00d7 Attacks vs. Orcs","desc":"Elven shortsword giving 2 Attack Dice and letting you attack TWICE if fighting an Orc!"},{"id":"wizards_cloak","name":"Wizard's Cloak","icon":"\ud83e\udde5","category":"artifact","slot":"body","source":"Artifact","cost":0,"defBonus":1,"noWizard":false,"wizardOnly":true,"modSummary":"+1 Defend Die \u2022 Wizard Only","desc":"Mystic protective cloak granting +1 extra Defend Die. May only be worn by the Wizard."},{"id":"wizards_staff","name":"Wizard's Staff","icon":"\ud83e\ude84","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":2,"twoHanded":true,"noWizard":false,"wizardOnly":true,"modSummary":"2 Atk \u2022 Diagonal \u2022 Wizard Only","desc":"Arcane staff granting 2 Attack Dice and diagonal reach. May only be used by the Wizard."},{"id":"talisman_of_lore","name":"Talisman of Lore","icon":"\ud83d\udcff","category":"artifact","source":"Artifact","cost":0,"mpBonus":2,"noWizard":false,"wizardOnly":false,"modSummary":"+2 Mind Points","desc":"Ancient golden amulet that permanently increases your Mind Points by +2 while carried!"},{"id":"ring_of_fortitude","name":"Ring of Fortitude","icon":"\ud83d\udc8d","category":"artifact","source":"Artifact","cost":0,"bpBonus":1,"noWizard":false,"wizardOnly":false,"modSummary":"+1 Max Body Point","desc":"Enchanted iron band that permanently increases your maximum Body Points by +1 while worn!"},{"id":"fortunes_longsword","name":"Fortune's Longsword","icon":"\u2694\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk \u2022 Diagonal \u2022 1 Reroll","desc":"Gives 3 Attack Dice and diagonal attacks. Once per Quest, you may reroll an attack roll. Not for Wizard."},{"id":"phantom_blade","name":"Phantom Blade","icon":"\ud83d\udde1\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":1,"twoHanded":false,"noWizard":false,"wizardOnly":false,"modSummary":"1 Atk \u2022 Unblockable 1\u00d7/Quest","desc":"Gives 1 Attack Die. Once per Quest, make an attack that the enemy cannot defend against!"},{"id":"wand_of_magic","name":"Wand of Magic","icon":"\u2728","category":"artifact","source":"Artifact","cost":0,"noWizard":false,"wizardOnly":false,"modSummary":"Cast 2 Spells / Turn","desc":"Allows a spellcaster to cast TWO separate spells during a single turn."},{"id":"spell_ring","name":"Spell Ring","icon":"\ud83d\udc8d","category":"artifact","source":"Artifact","cost":0,"noWizard":false,"wizardOnly":false,"modSummary":"Recast 1 Spell / Quest","desc":"Stores one spell so you may cast it TWICE during a single Quest."},{"id":"ring_of_return","name":"Ring of Return","icon":"\ud83c\udf00","category":"potion","source":"Artifact","cost":0,"consumable":true,"effect":"ring_return","modSummary":"Use: Teleport to Stairway","desc":"Single-use Artifact! Instantly teleports you and all Heroes in sight back to the entrance stairway."},{"id":"rod_of_telekinesis","name":"Rod of Telekinesis","icon":"\ud83d\udd2e","category":"artifact","source":"Artifact","cost":0,"noWizard":false,"wizardOnly":false,"modSummary":"Remote Trap / Door","desc":"Once per Quest, trap a monster or remotely open a door / spring a trap in line of sight."}];
     const HQ_ITEM_MAP = Object.fromEntries(HQ_ITEM_CATALOG.map(it => [it.id, it]));
+    if (window.HQ_EXPANSIONS) {
+      window.HQ_EXPANSIONS.mergeIntoApp({
+        MONSTER_STATS,
+        EMBEDDED_MONSTER_ART,
+        HQ_ITEM_CATALOG,
+        HQ_ITEM_MAP
+      });
+    }
 
     function showHeroToast(msg) {
       const el = document.getElementById('hero-toast');
@@ -4651,7 +4662,14 @@
       const isWizard = HERO_CONFIG.id === 'wizard';
       if (item.wizardOnly && !isWizard) return false;
       if (item.noWizard && isWizard) return false;
+      if (item.barbarianOnly && HERO_CONFIG.id !== 'barbarian') return false;
       return true;
+    }
+
+    function getHeroRestrictionMessage(item, verbose = false) {
+      if (item.barbarianOnly) return verbose ? '⚠️ Only the Barbarian can use this item.' : 'Barbarian only';
+      if (item.wizardOnly) return verbose ? '⚠️ Only the Wizard can equip this item.' : 'Wizard only';
+      return verbose ? '⚠️ The Wizard cannot equip this item.' : 'Wizard cannot normally use';
     }
 
     const STARTING_WEAPON_META = { name: "Broadsword", atk: 3, icon: "🗡️" };
@@ -4673,8 +4691,8 @@
       if (item.slot === 'body') return 'body';
       if (item.slot === 'offhand') return 'offhand';
       if (item.slot === 'wrist') return 'wrist';
-      if (item.id === 'talisman_of_lore') return 'amulet';
-      if (item.id === 'ring_of_fortitude' || item.id === 'spell_ring') return 'ring';
+      if (item.id === 'talisman_of_lore' || item.id === 'amulet_of_the_north') return 'amulet';
+      if (item.id === 'ring_of_fortitude' || item.id === 'spell_ring' || item.id === 'ring_of_warmth') return 'ring';
       return null;
     }
 
@@ -4821,7 +4839,7 @@
             <div style="min-width:0; flex:1;">
               <div class="slot-option-name">${it.icon} ${escapeHtml(it.name)}</div>
               <div class="slot-option-mod">${escapeHtml(it.modSummary)}</div>
-              <div class="slot-option-desc">${usable ? escapeHtml(it.desc) : (it.wizardOnly ? '⚠️ Only the Wizard can equip this item.' : '⚠️ The Wizard cannot equip this item.')}</div>
+              <div class="slot-option-desc">${usable ? escapeHtml(it.desc) : getHeroRestrictionMessage(it, true)}</div>
             </div>
             <span class="hero-inv-tag">${isSelected ? 'Equipped' : (inOtherRing ? 'Move Here' : (usable ? 'Equip' : 'Locked'))}</span>
           `;
@@ -4894,8 +4912,8 @@
       [amuletEntry, ring1Entry, ring2Entry].forEach(ent => {
         if (!ent) return;
         const it = ent.item;
-        if (it.bpBonus && !seenPassive.has(it.id)) { bpBonus += it.bpBonus; seenPassive.add(it.id); }
-        if (it.mpBonus && !seenPassive.has(it.id)) { mpBonus += it.mpBonus; seenPassive.add(it.id); }
+        if (it.bpBonus && !seenPassive.has(it.id + ':bp')) { bpBonus += it.bpBonus; seenPassive.add(it.id + ':bp'); }
+        if (it.mpBonus && !seenPassive.has(it.id + ':mp')) { mpBonus += it.mpBonus; seenPassive.add(it.id + ':mp'); }
       });
 
       const maxBp = HERO_CONFIG.bp + bpBonus;
@@ -5042,32 +5060,58 @@
         heroPageState.localBpOverride = healed;
         action.healBp = item.healBp || 4;
         showHeroToast(`🧪 Drank ${item.name}! Restored to ${healed} / ${eff.maxBp} BP`);
+      } else if (item.effect === 'heal_roll') {
+        const cur = (heroPageState.localBpOverride !== null)
+          ? heroPageState.localBpOverride
+          : ((heroPageState.liveState && heroPageState.liveState.heroBp && typeof heroPageState.liveState.heroBp[HERO_CONFIG.id] === 'number')
+              ? heroPageState.liveState.heroBp[HERO_CONFIG.id]
+              : eff.maxBp);
+        const rolled = Math.floor(Math.random() * 6) + 1;
+        const healed = Math.min(eff.maxBp, cur + rolled);
+        heroPageState.localBpOverride = healed;
+        action.rolled = rolled;
+        action.healBp = rolled;
+        showHeroToast(`💛 Drank ${item.name}! Rolled ${rolled} → Restored to ${healed} / ${eff.maxBp} BP`);
       } else if (item.effect === 'full_heal') {
         heroPageState.localBpOverride = eff.maxBp;
         action.fullHeal = true;
         showHeroToast(`❤️‍🔥 Drank Elixir of Life! Restored to Full ${eff.maxBp} / ${eff.maxBp} BP!`);
+      } else if (item.effect === 'full_mp') {
+        heroPageState.localMpOverride = eff.mp;
+        action.fullMp = true;
+        showHeroToast(`🧠 Cast ${item.name}! Restored to Full ${eff.mp} / ${eff.mp} MP (Shock cured!)`);
       } else if (item.effect === 'buff_atk') {
-        heroPageState.activeBuffs.atkBonus += (item.buffAmt || 2);
-        showHeroToast(`💪 Drank ${item.name}! +${item.buffAmt || 2} Attack Dice on your next Attack Roll!`);
+        if (item.id === 'potion_icy_strength' || item.buffAmt === 0) {
+          showHeroToast(`🧡 Drank ${item.name}! Your next attack deals DOUBLE Body Point damage!`);
+        } else {
+          heroPageState.activeBuffs.atkBonus += (item.buffAmt || 2);
+          showHeroToast(`💪 Drank ${item.name}! +${item.buffAmt || 2} Attack Dice on your next Attack Roll!`);
+        }
       } else if (item.effect === 'buff_def') {
         heroPageState.activeBuffs.defBonus += (item.buffAmt || 2);
         showHeroToast(`🛡️ Drank ${item.name}! +${item.buffAmt || 2} Defend Dice on your next Defend Roll!`);
       } else if (item.effect === 'buff_move') {
-        heroPageState.activeBuffs.moveBonus += (item.buffAmt || 2);
-        showHeroToast(`⚡ Drank ${item.name}! +${item.buffAmt || 2} Red Dice on your next Movement Roll!`);
+        if (item.id === 'scroll_skate') {
+          showHeroToast(`⛸️ Cast ${item.name}! Add +6 squares to your movement roll & pass through figures!`);
+        } else {
+          heroPageState.activeBuffs.moveBonus += (item.buffAmt || 2);
+          showHeroToast(`⚡ Drank ${item.name}! +${item.buffAmt || 2} Red Dice on your next Movement Roll!`);
+        }
       } else if (item.effect === 'heroic_brew') {
         heroPageState.activeBuffs.heroicBrew = true;
-        showHeroToast(`🍺 Drank Heroic Brew! You may make TWO attacks this turn!`);
+        showHeroToast(`${item.icon || '🍺'} Drank ${item.name}! You may make TWO attacks this turn!`);
       } else if (item.effect === 'holy_water') {
         showHeroToast(`✨ Threw Holy Water! 1 Undead monster is instantly destroyed!`);
       } else if (item.effect === 'ring_return') {
         showHeroToast(`🌀 Used Ring of Return! Heroes in sight teleport back to the stairway!`);
+      } else if (item.effect === 'scroll') {
+        showHeroToast(`${item.icon || '📜'} Cast ${item.name}! ${item.modSummary || ''}`);
       } else {
         showHeroToast(`✨ Used ${item.name}!`);
       }
 
       heroPageState.localBpAt = Date.now();
-      if (action.healBp || action.fullHeal) heroPageState.pendingDamageUids.add(uid);
+      if (action.healBp || action.fullHeal || action.fullMp) heroPageState.pendingDamageUids.add(uid);
       sendPotionActionToDM(action);
       renderHeroSheet();
     }
@@ -5162,8 +5206,16 @@
       document.getElementById('stat-atk-val').textContent = String(atkVal);
       document.getElementById('stat-def-val').textContent = String(defVal);
       document.getElementById('stat-move-val').textContent = `${mvVal} Red ${mvVal === 1 ? 'Die' : 'Dice'}`;
+      const liveDataForMp = heroPageState.demoActive ? DEMO_STATE : heroPageState.liveState;
+      const remoteMp = (liveDataForMp && liveDataForMp.heroMp && typeof liveDataForMp.heroMp[HERO_CONFIG.id] === 'number')
+        ? liveDataForMp.heroMp[HERO_CONFIG.id]
+        : eff.mp;
+      const curMp = (heroPageState.localMpOverride !== null) ? heroPageState.localMpOverride : remoteMp;
+      const inShock = curMp <= 0;
       if (document.getElementById('stat-bp-max-val')) document.getElementById('stat-bp-max-val').textContent = String(eff.maxBp);
-      if (document.getElementById('stat-mp-val')) document.getElementById('stat-mp-val').textContent = String(eff.mp);
+      if (document.getElementById('stat-mp-val')) {
+        document.getElementById('stat-mp-val').textContent = curMp < eff.mp ? `${curMp}/${eff.mp}` : String(eff.mp);
+      }
 
       const atkParts = [];
       if (eff.activeWeaponEntry) atkParts.push(eff.activeWeaponEntry.item.name);
@@ -5190,11 +5242,14 @@
 
       if (bpTile) {
         bpTile.classList.toggle('is-boosted', eff.bpBonus > 0);
-        document.getElementById('stat-bp-sub').textContent = eff.bpBonus > 0 ? `+${eff.bpBonus} Ring` : '';
+        document.getElementById('stat-bp-sub').textContent = eff.bpBonus > 0 ? `+${eff.bpBonus} Gear` : '';
       }
       if (mpTile) {
-        mpTile.classList.toggle('is-boosted', eff.mpBonus > 0);
-        document.getElementById('stat-mp-sub').textContent = eff.mpBonus > 0 ? `+${eff.mpBonus} Talisman` : '';
+        mpTile.classList.toggle('is-boosted', eff.mpBonus > 0 && !inShock);
+        mpTile.classList.toggle('is-penalized', inShock);
+        document.getElementById('stat-mp-sub').textContent = inShock
+          ? '⚡ IN SHOCK'
+          : (eff.mpBonus > 0 ? `+${eff.mpBonus} Gear` : (curMp < eff.mp ? 'Drained' : ''));
       }
     }
 
@@ -5485,6 +5540,11 @@
       buffsEl.innerHTML = '';
       const b = heroPageState.activeBuffs;
       const buffRows = [];
+      const remoteMpNow = (data && data.heroMp && typeof data.heroMp[HERO_CONFIG.id] === 'number') ? data.heroMp[HERO_CONFIG.id] : eff.mp;
+      const curMpNow = (heroPageState.localMpOverride !== null) ? heroPageState.localMpOverride : remoteMpNow;
+      if (curMpNow <= 0) {
+        buffRows.push({ text: `⚡ IN SHOCK (0/${eff.mp} MP): 1 Red Die Move · 1 Attack Die · 2 Defend Dice`, clearable: false, isShock: true });
+      }
       if (b.atkBonus > 0) buffRows.push({ text: `💪 Potion of Strength: +${b.atkBonus} Atk on next roll`, clearable: false });
       if (b.defBonus > 0) buffRows.push({ text: `🛡️ Potion of Defense: +${b.defBonus} Def on next roll`, clearable: false });
       if (b.moveBonus > 0) buffRows.push({ text: `⚡ Potion of Speed: +${b.moveBonus} Red Dice next move`, clearable: false });
@@ -5493,6 +5553,11 @@
       buffRows.forEach(br => {
         const chip = document.createElement('div');
         chip.className = 'hero-buff-chip';
+        if (br.isShock) {
+          chip.style.borderColor = 'rgba(244,63,94,0.75)';
+          chip.style.background = 'rgba(136,19,55,0.45)';
+          chip.style.color = '#fecdd3';
+        }
         chip.innerHTML = `<span>${br.text}</span>` + (br.clearable ? `<button type="button" class="hero-buff-done-btn">✓ Done</button>` : '');
         if (br.clearable) {
           chip.querySelector('.hero-buff-done-btn').addEventListener('click', () => {
@@ -5525,8 +5590,8 @@
       const listEl = document.createElement('div');
       listEl.className = 'hero-inv-list';
 
-      const order = { potion: 0, weapon: 1, armor: 2, artifact: 3 };
-      const sorted = [...packEntries].sort((a, b2) => (order[a.item.category] ?? 4) - (order[b2.item.category] ?? 4));
+      const order = { potion: 0, weapon: 1, armor: 2, artifact: 3, mercenary: 4 };
+      const sorted = [...packEntries].sort((a, b2) => (order[a.item.category] ?? 5) - (order[b2.item.category] ?? 5));
 
       sorted.forEach(entry => {
         const it = entry.item;
@@ -5539,14 +5604,19 @@
 
         let noteHtml = '';
         if (!usable) {
-          noteHtml = `<div class="hero-inv-note">⚠️ ${it.wizardOnly ? 'Wizard only' : 'Wizard cannot normally use'}</div>`;
+          noteHtml = `<div class="hero-inv-note">⚠️ ${escapeHtml(getHeroRestrictionMessage(it, false))}</div>`;
         }
 
         let rightHtml = '';
-        if (it.consumable) {
-          rightHtml = `<button type="button" class="hero-use-potion-btn" data-use-uid="${escapeHtml(entry.uid)}" data-use-id="${escapeHtml(it.id)}">🧪 Use</button>`;
+        if (it.consumable && usable) {
+          const useLabel = it.id.startsWith('scroll_') ? '📜 Cast' : '🧪 Use';
+          rightHtml = `<button type="button" class="hero-use-potion-btn" data-use-uid="${escapeHtml(entry.uid)}" data-use-id="${escapeHtml(it.id)}">${useLabel}</button>`;
+        } else if (it.consumable && !usable) {
+          rightHtml = `<span class="hero-inv-tag">Locked</span>`;
         } else if (eqGroup && usable) {
           rightHtml = `<button type="button" class="hero-equip-mini-btn" data-quick-equip="${escapeHtml(entry.uid)}">Equip</button>`;
+        } else if (it.category === 'mercenary') {
+          rightHtml = `<span class="hero-inv-tag">🛡️ Hired</span>`;
         } else if (usable) {
           rightHtml = `<span class="hero-inv-tag">In Pack</span>`;
         }
@@ -5560,7 +5630,7 @@
           ${rightHtml}
         `;
 
-        if (it.consumable) {
+        if (it.consumable && usable) {
           row.querySelector('.hero-use-potion-btn').addEventListener('click', (ev) => {
             ev.stopPropagation();
             useHeroPotion(entry.uid, it.id);
@@ -5710,6 +5780,7 @@
           ...baseStats,
           move: typeof mon.move === 'number' ? mon.move : baseStats.move,
           atk:  typeof mon.atk  === 'number' ? mon.atk  : baseStats.atk,
+          atkLabel: mon.atkLabel || baseStats.atkLabel || '',
           def:  typeof mon.def  === 'number' ? mon.def  : baseStats.def,
           mp:   typeof mon.mp   === 'number' ? mon.mp   : baseStats.mp,
           desc: mon.desc || baseStats.desc
@@ -5770,7 +5841,7 @@
                 </div>
                 <div class="hq-card-stat-cell">
                   <div class="hq-card-stat-label">Attack Dice</div>
-                  <div class="hq-card-stat-val">${stats.atk}</div>
+                  <div class="hq-card-stat-val">${escapeHtml(String(stats.atkLabel || stats.atk))}</div>
                 </div>
                 <div class="hq-card-stat-cell">
                   <div class="hq-card-stat-label">Defend Dice</div>
@@ -5835,6 +5906,7 @@
       if (heroPageState.pendingDamageUids.size === 0 || (Date.now() - heroPageState.localBpAt > 4000)) {
         heroPageState.pendingDamageUids.clear();
         heroPageState.localBpOverride = null;
+        heroPageState.localMpOverride = null;
       }
       heroPageState.demoActive = false;
       setConnectionStatus(true, sourceLabel);
