@@ -13360,6 +13360,7 @@
         this.folderSfxMeta = {};      // sfxId -> { url, fileName, ext }
         this.folderUnsupportedOgg = {}; // "Folder:id" -> fileName (when Safari sees .ogg)
         this.detectedDirs = { SFX: 'SFX', Music: 'Music' };
+        this.detectedDirsConfirmed = {};
         this.folderScanDone = false;
         this.customMoodMeta = { ...DEFAULT_YOUTUBE_MOODS };
         this.customSfxList = [];
@@ -13370,8 +13371,10 @@
         this.activeSource = null;
         this.activeBus = null;
         this.activeHtmlMusic = null;
+        this.activeHtmlSfx = new Set();
         this.activeYtMusic = false;
         this._iosUnlocked = false;
+        this._silentUnlockUrl = null;
 
         this.lastNonCombatMood = null;
         this.duckedAmbient = null;
@@ -13385,26 +13388,60 @@
         return this.duckedAmbient ? this.duckedAmbient.moodId : this.pendingResumeMood;
       }
 
-      _enablePlaybackSession() {
+      _getSilentUnlockUrl() {
+        if (this._silentUnlockUrl) return this._silentUnlockUrl;
+        try {
+          // 100ms 22.05kHz mono 16-bit silent PCM WAV (reliably activates iOS/iPadOS playback audio session)
+          const sampleRate = 22050;
+          const numSamples = Math.floor(sampleRate * 0.1);
+          const dataSize = numSamples * 2;
+          const buf = new ArrayBuffer(44 + dataSize);
+          const view = new DataView(buf);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + dataSize, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          view.setUint32(40, dataSize, true);
+          this._silentUnlockUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+          return this._silentUnlockUrl;
+        } catch (e) {
+          return SILENT_WAV_URI;
+        }
+      }
+
+      _enablePlaybackSession(forceReplay = false) {
         try {
           if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
             navigator.audioSession.type = 'playback';
           }
         } catch (e) {}
-        if (!this._iosUnlocked) {
-          this._iosUnlocked = true;
+        if (!this._iosUnlocked || forceReplay) {
           try {
-            const a = new Audio(SILENT_WAV_URI);
+            const a = new Audio(this._getSilentUnlockUrl());
             a.setAttribute('playsinline', '');
-            a.volume = 0.01;
+            a.volume = 0.001;
             const p = a.play();
-            if (p && p.catch) p.catch(() => {});
+            if (p && typeof p.then === 'function') {
+              p.then(() => { this._iosUnlocked = true; }).catch(() => {});
+            } else {
+              this._iosUnlocked = true;
+            }
           } catch (e) {}
         }
       }
 
       ensureContext(fromGesture = false) {
-        if (fromGesture) this._enablePlaybackSession();
+        const needsReunlock = Boolean(this.ctx && this.ctx.state !== 'running');
+        if (fromGesture) this._enablePlaybackSession(needsReunlock);
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return null;
@@ -13529,9 +13566,31 @@
             return !ct.includes('text/html');
           } catch (e) { return false; }
         };
-        if (await tryReadme(canonicalFolder)) { this.detectedDirs[canonicalFolder] = canonicalFolder; return canonicalFolder; }
-        if (await tryReadme(lower)) { this.detectedDirs[canonicalFolder] = lower; return lower; }
+        if (await tryReadme(canonicalFolder)) {
+          this.detectedDirs[canonicalFolder] = canonicalFolder;
+          this.detectedDirsConfirmed[canonicalFolder] = true;
+          return canonicalFolder;
+        }
+        if (await tryReadme(lower)) {
+          this.detectedDirs[canonicalFolder] = lower;
+          this.detectedDirsConfirmed[canonicalFolder] = true;
+          return lower;
+        }
         return this.detectedDirs[canonicalFolder] || canonicalFolder;
+      }
+
+      getCachedFolderAudio(folder, id) {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+          return { known: true, hit: null };
+        }
+        const key = folder + ':' + id;
+        if (Object.prototype.hasOwnProperty.call(this.folderAudioCache, key)) {
+          return { known: true, hit: this.folderAudioCache[key] };
+        }
+        if (this.folderScanDone) {
+          return { known: true, hit: null };
+        }
+        return { known: false, hit: null };
       }
 
       async resolveFolderAudio(folder, id) {
@@ -13544,7 +13603,9 @@
 
         const aliases = (FOLDER_AUDIO_ALIASES[folder] && FOLDER_AUDIO_ALIASES[folder][id]) || [id];
         const primaryDir = this.detectedDirs[folder] || folder;
-        const dirsToTry = primaryDir === folder.toLowerCase() ? [primaryDir, folder] : [primaryDir, folder.toLowerCase()];
+        const dirsToTry = this.detectedDirsConfirmed[folder]
+          ? [primaryDir]
+          : (primaryDir === folder.toLowerCase() ? [primaryDir, folder] : [primaryDir, folder.toLowerCase()]);
 
         this.folderAudioPending[key] = (async () => {
           for (const dir of dirsToTry) {
@@ -13614,7 +13675,7 @@
         await this._detectFolderDir('SFX');
         const ids = BUILTIN_SFX.map(s => s.id);
         let foundAny = false;
-        // Scan in small batches of 8 so Netlify CDN stays snappy & never throttles
+        // Scan in small batches of 8 so CDN stays snappy & never throttles
         for (let i = 0; i < ids.length; i += 8) {
           const batch = ids.slice(i, i + 8);
           await Promise.all(batch.map(async (id) => {
@@ -13635,34 +13696,65 @@
         await Promise.all([this.scanMusicFolder(), this.scanSfxFolder()]);
       }
 
-      playHtmlAudioElement(cacheKey, arrayBufferOrDataUri, { loop = false, volume = 0.85, onEnded = null } = {}) {
+      playHtmlAudioElement(cacheKey, arrayBufferOrDataUri, { loop = false, volume = 0.85, onEnded = null, onError = null } = {}) {
         const url = this.getBlobUrl(cacheKey, arrayBufferOrDataUri);
         if (!url) return null;
         try {
           const el = new Audio(url);
           el.setAttribute('playsinline', '');
+          el.preload = 'auto';
           el.loop = loop;
           el.volume = this.muted ? 0 : Math.max(0, Math.min(1, volume));
+          let failed = false;
+          const handleFail = (err) => {
+            if (failed) return;
+            failed = true;
+            if (onError) onError(err);
+          };
+          el.addEventListener('error', handleFail, { once: true });
           if (onEnded) el.addEventListener('ended', onEnded, { once: true });
           const p = el.play();
-          if (p && p.catch) p.catch(() => {});
+          el._playPromise = (p && typeof p.then === 'function')
+            ? p.then(() => true, (err) => { handleFail(err); return false; })
+            : Promise.resolve(true);
           return el;
         } catch (e) {
+          if (onError) onError(e);
           return null;
         }
       }
 
-      playHtmlAudioAsync(cacheKey, arrayBufferOrDataUri, { loop = false, volume = 0.85 } = {}) {
+      playHtmlAudioAsync(cacheKey, arrayBufferOrDataUri, { loop = false, volume = 0.85, playbackRate = 1.0, trackSfx = false } = {}) {
         const url = this.getBlobUrl(cacheKey, arrayBufferOrDataUri);
         if (!url) return Promise.resolve(false);
         return new Promise((resolve) => {
           try {
             const el = new Audio(url);
             el.setAttribute('playsinline', '');
+            el.preload = 'auto';
             el.loop = loop;
             el.volume = this.muted ? 0 : Math.max(0, Math.min(1, volume));
+            if (playbackRate && playbackRate !== 1.0) {
+              try {
+                el.preservesPitch = false;
+                el.mozPreservesPitch = false;
+                el.webkitPreservesPitch = false;
+                el.playbackRate = playbackRate;
+              } catch (e) {}
+            }
+            if (trackSfx) this.activeHtmlSfx.add(el);
+            const cleanup = () => {
+              if (trackSfx) this.activeHtmlSfx.delete(el);
+            };
             let done = false;
-            const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+            const finish = (ok) => {
+              if (!done) {
+                done = true;
+                if (!ok) cleanup();
+                resolve(ok);
+              }
+            };
+            el.addEventListener('ended', cleanup, { once: true });
             el.addEventListener('error', () => finish(false), { once: true });
             const p = el.play();
             if (p && typeof p.then === 'function') {
@@ -13712,21 +13804,37 @@
 
       setMusicVolume(v) {
         this.musicVol = v;
-        if (this.musicGain && this.ctx) this.musicGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+        if (this.musicGain && this.ctx) {
+          const now = this.ctx.currentTime;
+          this.musicGain.gain.cancelScheduledValues(now);
+          this.musicGain.gain.setTargetAtTime(v, now, 0.05);
+        }
         if (this.activeHtmlMusic) this.activeHtmlMusic.volume = this.muted ? 0 : Math.max(0, Math.min(1, v));
         this.sendYouTubeCommand('music', 'setVolume', [Math.round((this.muted ? 0 : v) * 100)]);
       }
 
       setSfxVolume(v) {
         this.sfxVol = v;
-        if (this.sfxGain && this.ctx) this.sfxGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03);
-        this.sendYouTubeCommand('sfx', 'setVolume', [Math.round((this.muted ? 0 : v) * 100)]);
+        if (this.sfxGain && this.ctx) {
+          const now = this.ctx.currentTime;
+          this.sfxGain.gain.cancelScheduledValues(now);
+          this.sfxGain.gain.setTargetAtTime(v, now, 0.03);
+        }
+        const effVol = this.muted ? 0 : Math.max(0, Math.min(1, v));
+        this.activeHtmlSfx.forEach(el => { try { el.volume = effVol; } catch (e) {} });
+        this.sendYouTubeCommand('sfx', 'setVolume', [Math.round(effVol * 100)]);
       }
 
       toggleMute() {
         this.muted = !this.muted;
-        if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.05);
+        if (this.masterGain && this.ctx) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, now, 0.05);
+        }
         if (this.activeHtmlMusic) this.activeHtmlMusic.volume = this.muted ? 0 : Math.max(0, Math.min(1, this.musicVol));
+        const effSfx = this.muted ? 0 : Math.max(0, Math.min(1, this.sfxVol));
+        this.activeHtmlSfx.forEach(el => { try { el.volume = effSfx; } catch (e) {} });
         this.sendYouTubeCommand('music', this.muted ? 'mute' : 'unMute');
         this.sendYouTubeCommand('sfx', this.muted ? 'mute' : 'unMute');
         return this.muted;
@@ -13871,8 +13979,12 @@
         const token = ++this.playToken;
         const customMeta = this.customMoodMeta[trackId];
         const hasUserOverride = Boolean(customMeta && !customMeta.isDefault);
-        const folderMusic = hasUserOverride ? null : await this.resolveFolderAudio('Music', trackId);
-        if (token !== this.playToken) return;
+        let folderMusic = null;
+        if (!hasUserOverride) {
+          const cached = this.getCachedFolderAudio('Music', trackId);
+          folderMusic = cached.known ? cached.hit : await this.resolveFolderAudio('Music', trackId);
+          if (token !== this.playToken) return;
+        }
 
         // Priority 1: User Backoffice YouTube override, OR Priority 3: Default YouTube track (when no Music/ folder file exists)
         const useYouTube = Boolean(
@@ -14027,46 +14139,64 @@
           : (folderMusic ? ('folder_music_' + trackId) : ('builtin_mood_' + trackId));
         if (!rawSource) return;
 
-        // If Web Audio isn't running yet (e.g. Firefox or strict Safari), play immediately via HTML5 <audio> synchronously!
-        const webAudioRunning = Boolean(this.ctx && this.ctx.state === 'running');
-        if (!webAudioRunning) {
-          const ok = await this.resumeReady(180);
-          if (token !== this.playToken) return;
-          if (!ok || !this.ctx || this.ctx.state !== 'running') {
-            this.activeHtmlMusic = this.playHtmlAudioElement(cacheKey, rawSource, {
-              loop: isLoop,
-              volume: this.musicVol,
-              onEnded: !isLoop ? () => {
-                if (this.playToken !== token) return;
-                this.activeHtmlMusic = null;
-                if (this.duckedAmbient) {
-                  const prev = this.duckedAmbient;
-                  this.duckedAmbient = null;
-                  this.currentMood = prev.moodId;
-                  this.isPaused = false;
-                  if (prev.isHtml && prev.el) {
-                    this.activeHtmlMusic = prev.el;
-                    prev.el.volume = this.muted ? 0 : Math.max(0, Math.min(1, this.musicVol));
-                    try { const p = prev.el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-                  } else if (prev.isYouTube) {
-                    this.sendYouTubeCommand('music', 'playVideo');
-                  } else if (prev.isMuse && this.muse) {
-                    this.muse.setDuck(false, 1.0);
-                  }
-                  updateMusicUI();
-                } else if (this.pendingResumeMood) {
-                  const next = this.pendingResumeMood;
-                  this.pendingResumeMood = null;
-                  this.playTrack(next);
-                } else {
-                  this.currentMood = null;
-                  this.isPaused = false;
-                  updateMusicUI();
-                }
-              } : null
-            });
+        const isFastCue = Boolean(item && item.fastCue);
+        const onHtmlCueEnded = !isLoop ? () => {
+          if (this.playToken !== token) return;
+          this.activeHtmlMusic = null;
+          if (this.duckedAmbient) {
+            const prev = this.duckedAmbient;
+            this.duckedAmbient = null;
+            this.currentMood = prev.moodId;
+            this.isPaused = false;
+            if (prev.isHtml && prev.el) {
+              this.activeHtmlMusic = prev.el;
+              prev.el.volume = this.muted ? 0 : Math.max(0, Math.min(1, this.musicVol));
+              try { const p = prev.el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+            } else if (prev.isYouTube) {
+              this.sendYouTubeCommand('music', 'playVideo');
+              const vol = Math.round((this.muted ? 0 : this.musicVol) * 100);
+              this.sendYouTubeCommand('music', 'setVolume', [vol]);
+            } else if (prev.isMuse && this.muse) {
+              this.muse.setDuck(false, isFastCue ? 0.8 : 1.0);
+            } else if (prev.bus) {
+              this.activeBus = prev.bus;
+              this.activeSource = prev.src;
+              this.smoothFadeInBus(prev.bus, isFastCue ? 1.0 : 1.4);
+            }
+            updateMusicUI();
+          } else if (this.pendingResumeMood) {
+            const next = this.pendingResumeMood;
+            this.pendingResumeMood = null;
+            this.playTrack(next);
+          } else {
+            this.currentMood = null;
+            this.isPaused = false;
+            updateMusicUI();
+          }
+        } : null;
+
+        // Play synchronously via HTML5 <audio> first (uses the native Media Playback channel like YouTube,
+        // bypassing iOS/iPadOS silent-switch muting and Web Audio interruption). Fall back to Web Audio if needed.
+        const htmlEl = this.playHtmlAudioElement(cacheKey, rawSource, {
+          loop: isLoop,
+          volume: this.musicVol,
+          onEnded: onHtmlCueEnded
+        });
+        if (htmlEl) {
+          this.activeHtmlMusic = htmlEl;
+          const started = await htmlEl._playPromise;
+          if (token !== this.playToken) {
+            try { htmlEl.pause(); } catch (e) {}
             return;
           }
+          if (started) return;
+          if (this.activeHtmlMusic === htmlEl) this.activeHtmlMusic = null;
+        }
+
+        // Fallback: Web Audio API decode + BufferSource
+        if (!this.ctx || this.ctx.state !== 'running') {
+          await this.resumeReady(250);
+          if (token !== this.playToken) return;
         }
 
         try {
@@ -14088,18 +14218,18 @@
             const dataUri = EMBEDDED_AUDIO_PACK.moods[trackId] || EMBEDDED_AUDIO_PACK.sfx[trackId];
             buf = await this.getDecodedBuffer('builtin_mood_' + trackId, dataUri);
           }
-          if (!buf || token !== this.playToken) return;
-
-          if (!this.ctx || this.ctx.state !== 'running') {
-            this.activeHtmlMusic = this.playHtmlAudioElement(cacheKey, rawSource, { loop: isLoop, volume: this.musicVol });
-            return;
-          }
+          if (!buf || token !== this.playToken || !this.ctx) return;
 
           const now = this.ctx.currentTime;
-          if (!this.muted && this.masterGain) this.masterGain.gain.setValueAtTime(1, now);
-          if (this.musicGain) this.musicGain.gain.setValueAtTime(this.musicVol, now);
+          if (!this.muted && this.masterGain) {
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(1, now);
+          }
+          if (this.musicGain) {
+            this.musicGain.gain.cancelScheduledValues(now);
+            this.musicGain.gain.setValueAtTime(this.musicVol, now);
+          }
 
-          const isFastCue = Boolean(item && item.fastCue);
           const bus = this.ctx.createGain();
           bus.gain.setValueAtTime(isLoop ? 0.12 : 0.85, now);
           bus.connect(this.musicGain);
@@ -14166,10 +14296,7 @@
             };
           }
         } catch (err) {
-          console.error('Audio playback error, using HTML5 fallback:', err);
-          if (token === this.playToken) {
-            this.activeHtmlMusic = this.playHtmlAudioElement(cacheKey, rawSource, { loop: isLoop, volume: this.musicVol });
-          }
+          console.error('Audio playback error:', err);
         }
       }
 
@@ -14227,10 +14354,16 @@
         this.ensureContext(true);
         const ctx = this.ctx;
         if (!ctx) return false;
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
         const now = ctx.currentTime + 0.01;
-        if (!this.muted && this.masterGain) this.masterGain.gain.setValueAtTime(1, now);
-        if (this.sfxGain) this.sfxGain.gain.setValueAtTime(this.sfxVol, now);
+        if (!this.muted && this.masterGain) {
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(1, now);
+        }
+        if (this.sfxGain) {
+          this.sfxGain.gain.cancelScheduledValues(now);
+          this.sfxGain.gain.setValueAtTime(this.sfxVol, now);
+        }
         const dest = this.sfxGain || ctx.destination;
 
         const makeNoiseBuf = (sec) => {
@@ -14400,26 +14533,28 @@
 
       async _tryPlaySfxSource(cacheKey, rawSource, pitchJitter) {
         if (!rawSource) return false;
-        // 1. Instant Web Audio playback if buffer is already decoded & context running
-        if (this.ctx && this.ctx.state === 'running' && this.bufferCache[cacheKey]) {
-          const now = this.ctx.currentTime;
-          if (!this.muted && this.masterGain) this.masterGain.gain.setValueAtTime(1, now);
-          if (this.sfxGain) this.sfxGain.gain.setValueAtTime(this.sfxVol, now);
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.bufferCache[cacheKey];
-          src.playbackRate.value = pitchJitter;
-          src.connect(this.sfxGain);
-          src.start(now);
+        // 1. Primary: Start HTML5 <audio> synchronously inside the click gesture (uses native Media Playback channel
+        // like YouTube, bypassing iOS/iPadOS silent-switch muting and Web Audio interruption).
+        if (await this.playHtmlAudioAsync(cacheKey, rawSource, { loop: false, volume: this.sfxVol, playbackRate: pitchJitter, trackSfx: true })) {
           return true;
         }
-        // 2. Try decoding into Web Audio if AudioContext is running
+        // 2. Fallback: Web Audio API decode + BufferSource
+        if (!this.ctx || this.ctx.state !== 'running') {
+          await this.resumeReady(250);
+        }
         if (this.ctx && this.ctx.state === 'running') {
           try {
-            const buf = await this.getDecodedBuffer(cacheKey, rawSource);
+            const buf = this.bufferCache[cacheKey] || await this.getDecodedBuffer(cacheKey, rawSource);
             if (buf && this.ctx && this.ctx.state === 'running') {
               const now = this.ctx.currentTime;
-              if (!this.muted && this.masterGain) this.masterGain.gain.setValueAtTime(1, now);
-              if (this.sfxGain) this.sfxGain.gain.setValueAtTime(this.sfxVol, now);
+              if (!this.muted && this.masterGain) {
+                this.masterGain.gain.cancelScheduledValues(now);
+                this.masterGain.gain.setValueAtTime(1, now);
+              }
+              if (this.sfxGain) {
+                this.sfxGain.gain.cancelScheduledValues(now);
+                this.sfxGain.gain.setValueAtTime(this.sfxVol, now);
+              }
               const src = this.ctx.createBufferSource();
               src.buffer = buf;
               src.playbackRate.value = pitchJitter;
@@ -14428,11 +14563,10 @@
               return true;
             }
           } catch (e) {
-            console.warn(`Web Audio decode failed for ${cacheKey}, trying HTML5 audio:`, e);
+            console.warn(`Web Audio fallback decode failed for ${cacheKey}:`, e);
           }
         }
-        // 3. Fallback to HTML5 <audio> and verify playback actually started without codec/policy error
-        return await this.playHtmlAudioAsync(cacheKey, rawSource, { loop: false, volume: this.sfxVol });
+        return false;
       }
 
       async playSfx(sfxId) {
@@ -14450,20 +14584,11 @@
           const pitchJitter = this.getSfxPitchJitter(sfxId);
           const hasCustomBuf = Boolean(meta && meta.arrayBuffer);
 
-          // Use pre-scanned folder cache synchronously so we never stall the user click gesture!
+          // Check pre-scanned folder cache synchronously so we never stall the user click gesture!
           let folderSfx = null;
           if (!hasCustomBuf) {
-            const fKey = 'SFX:' + sfxId;
-            if (Object.prototype.hasOwnProperty.call(this.folderAudioCache, fKey)) {
-              folderSfx = this.folderAudioCache[fKey];
-            } else {
-              folderSfx = await this.resolveFolderAudio('SFX', sfxId);
-            }
-          }
-
-          // Ensure Web Audio is unlocked & running before decoding/playing!
-          if (!this.ctx || this.ctx.state !== 'running') {
-            await this.resumeReady(250);
+            const cached = this.getCachedFolderAudio('SFX', sfxId);
+            folderSfx = cached.known ? cached.hit : await this.resolveFolderAudio('SFX', sfxId);
           }
 
           // Priority 1: Backoffice manual override
@@ -14482,7 +14607,10 @@
             if (await this._tryPlaySfxSource('builtin_sfx_' + sfxId, builtinUri, pitchJitter)) return;
           }
 
-          // Priority 4: Built-in Web Audio synth SFX
+          // Priority 4: Built-in Web Audio synth SFX (ensure AudioContext is running before scheduling)
+          if (!this.ctx || this.ctx.state !== 'running') {
+            await this.resumeReady(300);
+          }
           this.playSynthSfx(sfxId, pitchJitter);
         } catch (err) {
           console.error('SFX playback error:', err);
@@ -14618,11 +14746,11 @@
     audio.customSfxOverrides = {};
     audio.activeYtMusic = false;
     const unlockAudioIfNeeded = () => {
-      if (!audio.ctx || audio.ctx.state !== 'running') {
+      if (!audio.ctx || audio.ctx.state !== 'running' || !audio._iosUnlocked) {
         audio.ensureContext(true);
       }
     };
-    ['touchend', 'pointerdown', 'click', 'keydown'].forEach(evt => {
+    ['touchend', 'click', 'keydown'].forEach(evt => {
       window.addEventListener(evt, unlockAudioIfNeeded, { passive: true });
     });
     document.addEventListener('visibilitychange', () => {
@@ -15141,9 +15269,10 @@
         audio.ensureContext(true);
         const ctx = audio.ctx;
         if (!ctx) return;
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
         const now = ctx.currentTime + 0.02;
         const master = ctx.createGain();
-        master.gain.setValueAtTime(Math.min(1, (audio.sfxVolume || 0.85) * 0.72), now);
+        master.gain.setValueAtTime(audio.muted ? 0 : Math.min(1, (audio.sfxVol != null ? audio.sfxVol : 0.85) * 0.72), now);
         master.connect(ctx.destination);
 
         const baseFreq = theme === 'violet' ? 246.94 : (theme === 'amber' ? 293.66 : 329.63);
