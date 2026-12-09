@@ -65,14 +65,14 @@
   };
 
   const FROZEN_HORROR_ART = {
-    'Ice Gremlin':   art({ title: 'Ice Gremlin',   subtitle: 'Frost Thief • Move 10',     glyph: '🧊', bgTop: '#164254', bgBot: '#09151c', ring: '#7ee0ff' }),
-    'Polar Warbear': art({ title: 'Polar Warbear', subtitle: '4/4 Multi-Attack • 6 BP',   glyph: '🐻‍❄️', bgTop: '#1d3852', bgBot: '#0a121c', ring: '#9cd6ff' }),
-    'Yeti':          art({ title: 'Yeti',          subtitle: 'Crushing Hug • 5 BP',       glyph: '❄️', bgTop: '#203b4d', bgBot: '#091118', ring: '#a6e4ff' }),
-    'Frozen Horror': art({ title: 'Frozen Horror', subtitle: 'Lord of Ice Mountain',      glyph: '👑', bgTop: '#143f63', bgBot: '#070f1a', ring: '#7ce2ff', accent: '#ffffff', isBoss: true }),
-    'Crossbowman':   art({ title: 'Crossbowman',   subtitle: 'Mercenary • 75g • Ranged',  glyph: '🏹', bgTop: '#3b3c24', bgBot: '#15150c', ring: '#d9b563' }),
-    'Halberdier':    art({ title: 'Halberdier',    subtitle: 'Mercenary • 75g • Diagonal',glyph: '⚔️', bgTop: '#3b3c24', bgBot: '#15150c', ring: '#d9b563' }),
-    'Scout':         art({ title: 'Scout',         subtitle: 'Mercenary • 50g • Traps',   glyph: '🧭', bgTop: '#263d2b', bgBot: '#0e1710', ring: '#8fd99b' }),
-    'Swordsman':     art({ title: 'Swordsman',     subtitle: 'Mercenary • 100g • Elite',  glyph: '🛡️', bgTop: '#453520', bgBot: '#17110a', ring: '#e8c468' })
+    'Ice Gremlin':   'expansions/assets/frozen-horror/ice_gremlin.webp',
+    'Polar Warbear': 'expansions/assets/frozen-horror/polar_warbear.webp',
+    'Yeti':          'expansions/assets/frozen-horror/yeti.webp',
+    'Frozen Horror': 'expansions/assets/frozen-horror/frozen_horror.webp',
+    'Crossbowman':   'expansions/assets/frozen-horror/crossbowman.webp',
+    'Halberdier':    'expansions/assets/frozen-horror/halberdier.webp',
+    'Scout':         'expansions/assets/frozen-horror/scout.webp',
+    'Swordsman':     'expansions/assets/frozen-horror/swordsman.webp'
   };
 
   const FROZEN_HORROR_ITEMS = [

@@ -4166,8 +4166,10 @@
     </div>
   </div>
 
-  <script src="expansions/registry.js"></script>
-  <script src="expansions/frozen-horror.js"></script>
+  <script src="expansions/registry.js?v=2"></script>
+  <script src="expansions/frozen-horror.js?v=2"></script>
+  <script src="expansions/dread-moon.js?v=2"></script>
+  <script src="expansions/witch-lord.js?v=1"></script>
   <script id="hero-main-script">
     const HERO_CONFIG = {"id": "wizard", "name": "Wizard", "atk": 1, "def": 2, "bp": 4, "mp": 6};
     const DEFAULT_CHAR_NAME = "Raistlin";
@@ -4691,7 +4693,7 @@
       if (item.slot === 'body') return 'body';
       if (item.slot === 'offhand') return 'offhand';
       if (item.slot === 'wrist') return 'wrist';
-      if (item.id === 'talisman_of_lore' || item.id === 'amulet_of_the_north') return 'amulet';
+      if (item.id === 'talisman_of_lore' || item.id === 'amulet_of_the_north' || item.id === 'lunar_charm') return 'amulet';
       if (item.id === 'ring_of_fortitude' || item.id === 'spell_ring' || item.id === 'ring_of_warmth') return 'ring';
       return null;
     }
@@ -5076,6 +5078,24 @@
         heroPageState.localBpOverride = eff.maxBp;
         action.fullHeal = true;
         showHeroToast(`❤️‍🔥 Drank Elixir of Life! Restored to Full ${eff.maxBp} / ${eff.maxBp} BP!`);
+      } else if (item.effect === 'heal_bp_mp') {
+        const curBp = (heroPageState.localBpOverride !== null)
+          ? heroPageState.localBpOverride
+          : ((heroPageState.liveState && heroPageState.liveState.heroBp && typeof heroPageState.liveState.heroBp[HERO_CONFIG.id] === 'number')
+              ? heroPageState.liveState.heroBp[HERO_CONFIG.id]
+              : eff.maxBp);
+        const curMp = (heroPageState.localMpOverride !== null)
+          ? heroPageState.localMpOverride
+          : ((heroPageState.liveState && heroPageState.liveState.heroMp && typeof heroPageState.liveState.heroMp[HERO_CONFIG.id] === 'number')
+              ? heroPageState.liveState.heroMp[HERO_CONFIG.id]
+              : eff.mp);
+        const nextBp = Math.min(eff.maxBp, curBp + (item.healBp || 1));
+        const nextMp = Math.min(eff.mp, curMp + (item.healMp || 1));
+        heroPageState.localBpOverride = nextBp;
+        heroPageState.localMpOverride = nextMp;
+        action.healBp = item.healBp || 1;
+        action.healMp = item.healMp || 1;
+        showHeroToast(`🧪 Drank ${item.name}! Restored to ${nextBp}/${eff.maxBp} BP & ${nextMp}/${eff.mp} MP`);
       } else if (item.effect === 'full_mp') {
         heroPageState.localMpOverride = eff.mp;
         action.fullMp = true;
@@ -5545,6 +5565,9 @@
       if (curMpNow <= 0) {
         buffRows.push({ text: `⚡ IN SHOCK (0/${eff.mp} MP): 1 Red Die Move · 1 Attack Die · 2 Defend Dice`, clearable: false, isShock: true });
       }
+      if (data && data.heroDisguised && data.heroDisguised[HERO_CONFIG.id]) {
+        buffRows.push({ text: `🎭 DISGUISED: No spells · Only Bracers/Helmet & Dagger/Shortsword/Handaxe/Staff`, clearable: false });
+      }
       if (b.atkBonus > 0) buffRows.push({ text: `💪 Potion of Strength: +${b.atkBonus} Atk on next roll`, clearable: false });
       if (b.defBonus > 0) buffRows.push({ text: `🛡️ Potion of Defense: +${b.defBonus} Def on next roll`, clearable: false });
       if (b.moveBonus > 0) buffRows.push({ text: `⚡ Potion of Speed: +${b.moveBonus} Red Dice next move`, clearable: false });
@@ -5782,6 +5805,7 @@
           atk:  typeof mon.atk  === 'number' ? mon.atk  : baseStats.atk,
           atkLabel: mon.atkLabel || baseStats.atkLabel || '',
           def:  typeof mon.def  === 'number' ? mon.def  : baseStats.def,
+          defLabel: mon.defLabel || baseStats.defLabel || '',
           mp:   typeof mon.mp   === 'number' ? mon.mp   : baseStats.mp,
           desc: mon.desc || baseStats.desc
         };
@@ -5845,7 +5869,7 @@
                 </div>
                 <div class="hq-card-stat-cell">
                   <div class="hq-card-stat-label">Defend Dice</div>
-                  <div class="hq-card-stat-val">${stats.def}</div>
+                  <div class="hq-card-stat-val">${escapeHtml(String(stats.defLabel || stats.def))}</div>
                 </div>
               </div>
               <div class="hq-card-stats-row bottom-row">

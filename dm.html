@@ -2001,6 +2001,20 @@
           <h3 class="font-serif-hq text-sm font-bold text-[#e8d1a7]">🛡️ Hero Party Body Points</h3>
           <button id="btn-heal-heroes" class="hq-btn rounded-lg px-2.5 text-xs">Reset Full BP</button>
         </div>
+        <div id="elethorn-party-tokens" class="hidden rounded-lg p-2 border flex flex-wrap items-center justify-between gap-2" style="background:rgba(48,24,68,0.34);border-color:rgba(192,134,255,0.4);">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold" style="color:#f5d88e;" title="Award +1 after each Dread Moon quest. Spend for NPC favors, unlocking mercenaries, or 250g at Underground Market.">🏅 Reputation</span>
+            <button id="btn-rep-minus" type="button" class="hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;">−</button>
+            <span id="val-rep-tokens" class="font-mono text-xs font-bold text-[#ffeaa3] w-5 text-center">0</span>
+            <button id="btn-rep-plus" type="button" class="hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;">+</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold" style="color:#c8dcff;" title="Sacred Lunar Charms of Elethorn: protect against Temple traps, enter Mirror Gates, or refine into Lunarium.">🌙 Lunar Charms</span>
+            <button id="btn-lunar-minus" type="button" class="hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;">−</button>
+            <span id="val-lunar-charms" class="font-mono text-xs font-bold text-[#d8e8ff] w-5 text-center">0</span>
+            <button id="btn-lunar-plus" type="button" class="hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;">+</button>
+          </div>
+        </div>
         <div id="hero-bp-list" class="grid grid-cols-1 gap-2"></div>
       </div>
 
@@ -2714,8 +2728,10 @@
 
   <div id="toast" class="pointer-events-none fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-[#231b15] border border-[#e3b85e]/70 text-xs font-medium text-[#fff2d4] shadow-xl opacity-0 transition-opacity duration-200 max-w-[90vw] text-center"></div>
 
-  <script src="expansions/registry.js"></script>
-  <script src="expansions/frozen-horror.js"></script>
+  <script src="expansions/registry.js?v=2"></script>
+  <script src="expansions/frozen-horror.js?v=2"></script>
+  <script src="expansions/dread-moon.js?v=2"></script>
+  <script src="expansions/witch-lord.js?v=1"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -14807,6 +14823,9 @@
       heroPositions: {},
       heroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
       heroMp: { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 },
+      heroDisguised: { barbarian: false, dwarf: false, elf: false, wizard: false },
+      reputationTokens: 0,
+      lunarCharms: 0,
       heroInventory: { barbarian: [], dwarf: [], elf: [], wizard: [] },
       heroGold: { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 },
       armoryActiveHero: 'barbarian',
@@ -14936,7 +14955,11 @@
           mon.y = savedPos.y;
         }
       });
-      if (!state.openedDoors[m.id]) state.openedDoors[m.id] = new Set();
+      if (!state.openedDoors[m.id]) {
+        const initOpen = new Set();
+        (m.doors || []).forEach((d, i) => { if (d && d.open) initOpen.add(i); });
+        state.openedDoors[m.id] = initOpen;
+      }
       if (!state.openedChests[m.id]) state.openedChests[m.id] = new Set();
       if (!state.trapStates[m.id]) state.trapStates[m.id] = {};
       if (!state.heroPositions[m.id]) {
@@ -15038,6 +15061,11 @@
           ? 'ACTIVE SWINGING AXE: Still swings for EVERY Hero who steps here until disarmed! (2 combat dice damage, no defend!)'
           : 'Hidden Swinging Axe Trap (Can be searched & disarmed): Strikes with 2 combat dice (NO defend roll) and REPEATS for every Hero who steps on this square until disarmed!';
       }
+      if (tr.kind === 'Caltrops') {
+        return st === 'triggered'
+          ? 'CALTROPS TRIGGERED: Roll 1 combat die — White Shield continues movement; any other result ends movement. Remove if figure ends turn here.'
+          : 'Hidden Caltrops Trap: Monsters ignore map caltrops (heroes trigger them). Roll 1 combat die: White Shield = continue; else movement ends.';
+      }
       if (tr.kind === 'Slippery Ice') {
         return st === 'triggered'
           ? 'REVEALED SLIPPERY ICE: Every Hero without Snowshoes of Speed entering must roll 1 red die (1–3 = slip & turn ends; 4–6 = continue).'
@@ -15065,6 +15093,7 @@
           'Stalactite Trap': 'falling_block',
           'Swinging Axe Trap': 'sword_clash',
           'Wandering Monster Trap': 'monster_growl',
+          'Caltrops': 'spear_trap',
           'Slippery Ice': 'pit_trap',
           'Ice Slide': 'pit_trap'
         };
@@ -15078,6 +15107,7 @@
         else if (tr.kind === 'Pit Trap') showToast('🕳️ Pit Trap sprung — open pit now marks the floor!');
         else if (tr.kind === 'Wandering Monster Trap') showToast('👹 Wandering Monster Trap sprung! Place Wandering Monster(s) adjacent to the Hero!');
         else if (tr.kind === 'Swinging Axe Trap') showToast('🪓 Swinging Axe Trap triggered (2 dice, no defend) — remains active until disarmed!');
+        else if (tr.kind === 'Caltrops') showToast('✦ Caltrops triggered! Roll 1 combat die (White Shield = continue, else movement ends).');
         else if (tr.kind === 'Stalactite Trap') showToast('🧊 Stalactite Trap triggered — icy spear crashes down!');
         else if (tr.kind === 'Slippery Ice') showToast('❄️ Slippery Ice revealed! Roll 1 red die (1–3 slips).');
         else if (tr.kind === 'Ice Slide') showToast('🛷 Ice Slide triggered! Hero slides down the chute!');
@@ -15106,6 +15136,7 @@
         atk: typeof monster.atk === 'number' ? monster.atk : base.atk,
         atkLabel: monster.atkLabel || base.atkLabel || '',
         def: typeof monster.def === 'number' ? monster.def : base.def,
+        defLabel: monster.defLabel || base.defLabel || '',
         move: typeof monster.move === 'number' ? monster.move : base.move,
         mp: typeof monster.mp === 'number' ? monster.mp : base.mp,
         color: monster.color || base.color || '',
@@ -15134,7 +15165,22 @@
         ice_cave_entrance:    { icon: '🏔️', title: 'Ice Cave Entrance',       badge: 'Quest Entry',       fill: 'rgba(84, 162, 212, 0.48)', stroke: '#b8ecff', label: 'ICE CAVE',      defaultNote: 'Glacial cavern mouth where Heroes enter or exit the Ice Mountain.' },
         ice_tunnel:           { icon: '🌀', title: 'Ice Tunnel',              badge: 'Teleport Pair',     fill: 'rgba(42, 142, 196, 0.68)', stroke: '#b8f0ff', label: 'TUNNEL',        defaultNote: 'Magical glacial tunnel linking two chambers (move from one tunnel square to its matching pair).' },
         ice_slide:            { icon: '🛷', title: 'Ice Slide',               badge: 'Hidden Chute',      fill: 'rgba(84, 186, 232, 0.56)', stroke: '#d6f7ff', label: 'SLIDE',         defaultNote: 'Hidden icy chute (cannot be searched or disarmed). Slides any Hero who enters into the destination room.' },
-        slippery_ice:         { icon: '❄️', title: 'Slippery Ice',            badge: 'Hidden Ice',        fill: 'rgba(130, 214, 248, 0.52)', stroke: '#e6f9ff', label: 'ICE',           defaultNote: 'Hidden Slippery Ice (cannot be searched or disarmed). Roll 1 red die: 1–3 slips & ends turn (Snowshoes of Speed ignore).' }
+        slippery_ice:         { icon: '❄️', title: 'Slippery Ice',            badge: 'Hidden Ice',        fill: 'rgba(130, 214, 248, 0.52)', stroke: '#e6f9ff', label: 'ICE',           defaultNote: 'Hidden Slippery Ice (cannot be searched or disarmed). Roll 1 red die: 1–3 slips & ends turn (Snowshoes of Speed ignore).' },
+        waterway:             { icon: '🌊', title: 'Underground Waterway',    badge: 'Canal Hazard',      fill: 'rgba(26, 98, 162, 0.62)',   stroke: '#72c6ff', label: 'WATERWAY',      defaultNote: 'Flooded waterway: Heroes cannot search for traps here. Rolling doubles on red movement dice drags the Hero toward the nearest Pit Trap Drain!' },
+        hideout:              { icon: '🏠', title: 'Elethorn Hideout',        badge: 'Safe Refuge',       fill: 'rgba(54, 46, 86, 0.58)',    stroke: '#e8c474', label: 'HIDEOUT',       defaultNote: 'Safe refuge with makeshift Alchemist\'s Bench! Wandering Monster/Hazard cards have no effect here. Once/quest as an action, roll 1 red die and split healing between BP & MP.' },
+        plaza:                { icon: '🏛️', title: 'City Plaza',              badge: 'Open-Air Square',   fill: 'rgba(72, 68, 92, 0.66)',    stroke: '#c6b4e8', label: 'PLAZA',         defaultNote: 'Large open-air Elethorn plaza (walls inside do not apply; cannot be searched for treasure). Enemies here remain inactive unless attacked or an undisguised Hero enters line of sight.' },
+        mirror_gate:          { icon: '🪞', title: 'Mirror Gate',             badge: 'Arcane Portal',     fill: 'rgba(92, 54, 152, 0.72)',   stroke: '#e0c2ff', label: 'MIRROR GATE',   defaultNote: 'Standing Mirror Gate connecting Elethorn to the Realm of Reflection — consult Quest Notes (often requires a Lunar Charm or Lunarium).' },
+        trap_door:            { icon: '🚪', title: 'Secret Trap Door',        badge: 'Tunnel Pair',       fill: 'rgba(122, 82, 42, 0.72)',   stroke: '#f2ca78', label: 'TRAP DOOR',     defaultNote: 'Links two unconnected rooms via an unseen tunnel. Landing here moves you instantly to the matching Trap Door and ends movement.' },
+        stranger:             { icon: '👤', title: 'Elethorn Stranger',       badge: 'NPC Encounter',     fill: 'rgba(56, 122, 134, 0.75)',  stroke: '#ffe394', label: 'STRANGER',      defaultNote: 'A mysterious Elethorn citizen, informant, or merchant — consult Quest Notes for Reputation Token offers or rescue rules (flees if attacked).' },
+        statue:               { icon: '🗿', title: 'Elven Champion Statue',   badge: 'Ancient Sculpture', fill: 'rgba(104, 112, 126, 0.68)', stroke: '#e2e6f0', label: 'STATUE',        defaultNote: 'Impressive sculpture of an ancient elf champion — consult Quest Notes (may hold a Lunar Charm, secret switch, or animate as a Gargoyle!).' },
+        arcane_prison:        { icon: '⛓️', title: 'Arcane Prison',           badge: 'Dread Cage',        fill: 'rgba(94, 28, 122, 0.68)',   stroke: '#e89eff', label: 'ARCANE PRISON', defaultNote: 'Crackling cage of Dread energy holding Queen Terrellia captive until Magrian the Dread Wraith is defeated!' },
+        revolving_room:       { icon: '🌀', title: 'Revolving Room',          badge: 'Rotating Chamber',  fill: 'rgba(84, 72, 46, 0.88)',    stroke: '#f2c86b', label: 'REVOLVING',     defaultNote: 'Disorienting rotating room! Roll 1 red die when exiting: 1–2 = Door 1 (W), 3 = Door 2 (N), 4–5 = Door 3 (S), 6 = Door 4 (E).' },
+        coffin:               { icon: '⚰️', title: 'Stone Coffin',            badge: 'Undead Tomb',       fill: 'rgba(78, 70, 82, 0.82)',    stroke: '#d6c8e0', label: 'COFFIN',        defaultNote: 'Ancient stone coffin of Kalos — may hold an undead guardian, treasure, or trap.' },
+        death_mist_zone:      { icon: '☠️', title: 'Death Mist Corridor',     badge: 'Shaded Patrol Zone', fill: 'rgba(32, 92, 68, 0.24)',    stroke: 'rgba(98, 224, 166, 0.45)', label: '', defaultNote: 'Shaded corridor where the Death Mist may drift (up to 6 squares per Zargon turn; deals 1 BP pass-through to Heroes).' },
+        throne_room:          { icon: '👑', title: "Witch Lord's Throne Room", badge: 'Final Sanctum',    fill: 'rgba(42, 22, 54, 0.78)',    stroke: '#d89bff', label: 'THRONE ROOM',   defaultNote: 'The High Throne of Kalos! Secret compartment under the Throne holds 500 gold coins.' },
+        orc_statue:           { icon: '🗿', title: 'Magical Orc Statue',      badge: 'Weapon-Breaker',    fill: 'rgba(66, 76, 62, 0.90)',    stroke: '#b6d9a0', label: 'ORC-A',         defaultNote: 'Immovable magical statue blocking the corridor! Attacking it SHATTERS any weapon (even Magical Throwing Dagger or Crossbow) except the Spirit Blade.' },
+        spawn_x:              { icon: '☠️', title: 'Undead Spawn Point (X)',  badge: 'Reinforcement',     fill: 'rgba(120, 22, 34, 0.56)',   stroke: '#ff7a8a', label: 'X',             defaultNote: 'At the start of each Zargon turn, place up to 2 available Skeletons, Zombies, or Mummies on any two X spaces.' },
+        chained_hero:         { icon: '⛓️', title: 'Chained Prisoner (X)',    badge: 'Rescue Spot',       fill: 'rgba(116, 74, 24, 0.65)',   stroke: '#ffd278', label: 'X',             defaultNote: 'Barbarian & Elf start chained here (hidden until Wizard or Dwarf opens the door to the Hall of the Witch Lord!).' }
       };
       return map[t] || { icon: '❄️', title: tile.label || 'Special Tile', badge: 'Expansion Tile', fill: 'rgba(80, 150, 200, 0.42)', stroke: '#9cd8f5', label: tile.label || 'TILE', defaultNote: tile.note || 'Special expansion tile.' };
     }
@@ -15668,7 +15714,7 @@
           <div class="flex flex-wrap gap-1 mt-1.5">
             ${statPillHtml('BP', s.bp, 'bg-[#4f1919] text-[#ffd6d6] border-[#c94a4a]/50')}
             ${statPillHtml('ATK', s.atkLabel || s.atk)}
-            ${statPillHtml('DEF', s.def)}
+            ${statPillHtml('DEF', s.defLabel || s.def)}
             ${statPillHtml('MOV', s.move)}
           </div>
           <p class="text-[11px] text-[#cfc0a8] mt-1.5 leading-snug">${s.desc}</p>
@@ -15898,7 +15944,7 @@
 
       document.getElementById('mc-stat-move').textContent = stats.move;
       document.getElementById('mc-stat-atk').textContent = stats.atkLabel || stats.atk;
-      document.getElementById('mc-stat-def').textContent = stats.def;
+      document.getElementById('mc-stat-def').textContent = stats.defLabel || stats.def;
       document.getElementById('mc-stat-body').textContent = curBp === maxBp ? `${maxBp}` : `${curBp}/${maxBp}`;
       document.getElementById('mc-stat-mind').textContent = stats.mp;
       document.getElementById('mc-flavor').textContent = stats.desc;
@@ -15994,7 +16040,7 @@
         statsEl.innerHTML =
           statPillHtml('Body Points', `${curBp} / ${s.bp}`, 'bg-[#4f1919] text-[#ffd6d6] border-[#c94a4a]/50') +
           statPillHtml('Attack', `${s.atkLabel || s.atk} Dice`) +
-          statPillHtml('Defend', `${s.def} Dice`) +
+          statPillHtml('Defend', s.defLabel ? String(s.defLabel) : `${s.def} Dice`) +
           statPillHtml('Move', `${s.move} sq`) +
           statPillHtml('Mind', s.mp);
 
@@ -16111,6 +16157,13 @@
         badgeEl.textContent = meta.badge;
         badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#16415e] text-[#ccefff]';
         descEl.textContent = element.tile.note || meta.defaultNote;
+        if ((element.tile.kind || element.tile.type) === 'revolving_room') {
+          addBtn('🎲 Roll Exit Door (1d6)', true, () => {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            const exit = roll <= 2 ? 'Door 1 (West)' : (roll === 3 ? 'Door 2 (North)' : (roll <= 5 ? 'Door 3 (South)' : 'Door 4 (East)'));
+            showToast(`🌀 Revolving Room rolled ${roll} → Exit via ${exit}!`);
+          });
+        }
       } else if (element.kind === 'prop') {
         iconEl.textContent = '🧰';
         titleEl.textContent = element.prop.kind;
@@ -16275,6 +16328,9 @@
           heroPositions: JSON.parse(JSON.stringify(state.heroPositions)),
           heroBp: { ...state.heroBp },
           heroMp: { ...state.heroMp },
+          heroDisguised: { ...state.heroDisguised },
+          reputationTokens: state.reputationTokens || 0,
+          lunarCharms: state.lunarCharms || 0,
           heroInventory: JSON.parse(JSON.stringify(state.heroInventory)),
           heroGold: { ...state.heroGold },
           trackedMonsters: JSON.parse(JSON.stringify(state.trackedMonsters)),
@@ -16322,6 +16378,9 @@
       state.heroPositions = p.heroPositions ? JSON.parse(JSON.stringify(p.heroPositions)) : {};
       state.heroBp = p.heroBp ? { ...p.heroBp } : { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 };
       state.heroMp = p.heroMp ? { ...p.heroMp } : { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 };
+      state.heroDisguised = p.heroDisguised ? { ...p.heroDisguised } : { barbarian: false, dwarf: false, elf: false, wizard: false };
+      state.reputationTokens = typeof p.reputationTokens === 'number' ? p.reputationTokens : 0;
+      state.lunarCharms = typeof p.lunarCharms === 'number' ? p.lunarCharms : 0;
       state.heroInventory = { barbarian: [], dwarf: [], elf: [], wizard: [] };
       if (p.heroInventory && typeof p.heroInventory === 'object') {
         HEROES.forEach(h => {
@@ -16482,10 +16541,45 @@
       return HEROES.filter(h => ids.includes(h.id));
     }
 
+    function renderElethornTokensBar() {
+      const bar = document.getElementById('elethorn-party-tokens');
+      if (!bar) return;
+      const m = getCurrentMission();
+      const show = Boolean(m && m.expansionId === 'dread_moon');
+      bar.classList.toggle('hidden', !show);
+      if (!show) return;
+      const repEl = document.getElementById('val-rep-tokens');
+      const lunEl = document.getElementById('val-lunar-charms');
+      if (repEl) repEl.textContent = String(state.reputationTokens || 0);
+      if (lunEl) lunEl.textContent = String(state.lunarCharms || 0);
+    }
+
+    function bindElethornTokenButtons() {
+      const adj = (key, delta, label) => {
+        state[key] = Math.max(0, (state[key] || 0) + delta);
+        try { localStorage.setItem('hq_elethorn_tokens', JSON.stringify({ rep: state.reputationTokens, lunar: state.lunarCharms })); } catch (e) {}
+        renderElethornTokensBar();
+        showToast(`${label}: ${state[key]}`);
+      };
+      const rm = document.getElementById('btn-rep-minus');
+      const rp = document.getElementById('btn-rep-plus');
+      const lm = document.getElementById('btn-lunar-minus');
+      const lp = document.getElementById('btn-lunar-plus');
+      if (rm && !rm.dataset.bound) { rm.dataset.bound = '1'; rm.addEventListener('click', () => adj('reputationTokens', -1, '🏅 Reputation Tokens')); }
+      if (rp && !rp.dataset.bound) { rp.dataset.bound = '1'; rp.addEventListener('click', () => adj('reputationTokens', 1, '🏅 Reputation Tokens')); }
+      if (lm && !lm.dataset.bound) { lm.dataset.bound = '1'; lm.addEventListener('click', () => adj('lunarCharms', -1, '🌙 Lunar Charms')); }
+      if (lp && !lp.dataset.bound) { lp.dataset.bound = '1'; lp.addEventListener('click', () => adj('lunarCharms', 1, '🌙 Lunar Charms')); }
+    }
+
     function renderHeroBpTracker() {
+      bindElethornTokenButtons();
+      renderElethornTokensBar();
+      const curM = getCurrentMission();
+      const allowDisguise = Boolean(curM && curM.disguisesAllowed);
       const list = document.getElementById('hero-bp-list');
       list.innerHTML = '';
       getActiveCampaignHeroes().forEach(h => {
+        const isDisguised = Boolean(allowDisguise && state.heroDisguised && state.heroDisguised[h.id]);
         const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
         const bp = state.heroBp[h.id] ?? eff.maxBp;
         const mp = state.heroMp[h.id] ?? eff.mp;
@@ -16509,6 +16603,7 @@
                   <span>${h.icon} ${h.name}</span>
                   <span class="text-[10px] font-normal text-[#a99a84]">(${h.className})</span>
                   ${inShock ? `<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:#5b238a;color:#f4dbff;border:1px solid #c38aff;" title="0 Mind Points: 1 Red Die Move · 1 Attack Die · 2 Defend Dice">⚡ IN SHOCK</span>` : ''}
+                  ${isDisguised ? `<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:#1f4852;color:#b8f2ff;border:1px solid #6bd6ea;" title="Disguised: No spells · Only Bracers/Helmet & Dagger/Shortsword/Handaxe/Staff">🎭 DISGUISED</span>` : ''}
                 </div>
                 <div class="text-[11px] text-[#9b8c76]">BP ${bp}/${eff.maxBp} • MP ${mp}/${eff.mp} • Atk ${inShock ? '1*' : eff.atk} • Def ${inShock ? '2*' : eff.def} • <span class="text-[#f0cc7a] font-semibold">🪙 ${state.heroGold[h.id] || 0}g</span></div>
               </div>
@@ -16524,6 +16619,7 @@
           <div class="flex items-center justify-between gap-2 pt-1" style="border-top:1px solid rgba(201,155,66,0.12);">
             <span class="text-[10px]" style="color:${inShock ? '#e5b8ff' : '#8f9eb0'};">${inShock ? '⚡ SHOCK: 1d6 Move · 1 Atk · 2 Def' : '🧠 Mind Points'}</span>
             <div class="flex items-center gap-1">
+              ${allowDisguise ? `<button class="hdisg-toggle hq-btn rounded px-1.5 text-[10px] font-bold" style="min-height:22px;height:22px;${isDisguised ? 'border-color:#6bd6ea;color:#b8f2ff;background:rgba(31,72,82,0.55);' : ''}" title="Toggle Disguise Token for ${h.name}">🎭 ${isDisguised ? 'On' : 'Off'}</button>` : ''}
               <button class="hmp-minus hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;" title="−1 Mind Point">−</button>
               <span class="w-8 text-center font-mono text-[11px] font-bold" style="color:${inShock ? '#f0b8ff' : '#9ed4f0'};">${mp}/${eff.mp}</span>
               <button class="hmp-plus hq-btn rounded px-1.5 text-[11px] font-bold" style="min-height:22px;height:22px;" title="+1 Mind Point">+</button>
@@ -16548,6 +16644,16 @@
           renderHeroBpTracker();
           syncPlayerDisplay(false, true);
         });
+        const disgBtn = row.querySelector('.hdisg-toggle');
+        if (disgBtn) {
+          disgBtn.addEventListener('click', () => {
+            if (!state.heroDisguised) state.heroDisguised = {};
+            state.heroDisguised[h.id] = !state.heroDisguised[h.id];
+            renderHeroBpTracker();
+            syncPlayerDisplay(false, true);
+            showToast(state.heroDisguised[h.id] ? `🎭 ${h.name} is now DISGUISED` : `🎭 ${h.name} lost their disguise!`);
+          });
+        }
         row.querySelector('.hmp-minus').addEventListener('click', () => adjustHeroMp(h.id, -1));
         row.querySelector('.hmp-plus').addEventListener('click', () => adjustHeroMp(h.id, 1));
         list.appendChild(row);
@@ -17076,14 +17182,19 @@
           const mw = mon.w || 1;
           const mh = mon.h || 1;
           const isLarge = mw > 1 || mh > 1;
+          const isRectLarge = isLarge && mw !== mh;
           out.push({
             mon,
+            mw,
+            mh,
+            isLarge,
+            isRectLarge,
             isDead: defeated.has(mon.id),
             stats: getMonsterEffectiveStats(mon),
             cx: isLarge ? (mon.x + mw / 2) * T : (mon.x * T + T / 2 + ox),
             cy: isLarge ? (mon.y + mh / 2) * T : (mon.y * T + T / 2 + oy),
-            rad: isLarge ? T * 0.72 : rad,
-            fontSize: isLarge ? 13 : fontSize
+            rad: isRectLarge ? Math.max(mw, mh) * T * 0.42 : (isLarge ? T * 0.72 : rad),
+            fontSize: isLarge ? 12.5 : fontSize
           });
         });
       });
@@ -17372,6 +17483,201 @@
           dCtx.strokeStyle = 'rgba(130, 210, 255, 0.24)';
           dCtx.lineWidth = 1;
           dCtx.strokeRect(tx + 5, ty + 5, tw - 10, th - 10);
+        } else if (tileKind === 'plaza') {
+          // Seamless open-air Elethorn plaza covering interior room walls
+          dCtx.fillStyle = '#3a394c';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(210, 198, 240, 0.2)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 1); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 1); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#c6b4e8';
+          dCtx.lineWidth = 2.2;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'hideout') {
+          // Seamless Elethorn Hideout tile covering interior room walls
+          dCtx.fillStyle = '#2d2746';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(232, 196, 116, 0.22)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 1); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 1); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#e8c474';
+          dCtx.lineWidth = 2.2;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'revolving_room') {
+          // Seamless 4x4 rotating stone mechanism covering interior room walls + 1-4 exit badges
+          dCtx.fillStyle = '#3c3425';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(242, 200, 107, 0.22)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 4); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 4); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          const rr = Math.min(tw, th) * 0.45;
+          dCtx.strokeStyle = '#f2c86b';
+          dCtx.lineWidth = 2.4;
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, rr, 0, Math.PI * 2); dCtx.stroke();
+          dCtx.setLineDash([5, 4]);
+          dCtx.strokeStyle = 'rgba(242, 200, 107, 0.72)';
+          dCtx.lineWidth = 1.4;
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, rr * 0.72, 0, Math.PI * 2); dCtx.stroke();
+          dCtx.setLineDash([]);
+          dCtx.fillStyle = '#ffe9a8';
+          dCtx.font = 'bold 9.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('1', tx + 9, tcy);
+          dCtx.fillText('2', tcx, ty + 10);
+          dCtx.fillText('3', tcx, ty + th - 10);
+          dCtx.fillText('4', tx + tw - 9, tcy);
+          dCtx.fillText('🌀 REVOLVING', tcx, tcy);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'throne_room') {
+          // Dark obsidian & crimson skull-mosaic royal throne room
+          dCtx.fillStyle = '#281834';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(216, 155, 255, 0.20)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 6); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 5); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          // Subtle decorative skull-mosaic medallion in floor center
+          dCtx.strokeStyle = 'rgba(220, 165, 255, 0.35)';
+          dCtx.lineWidth = 1.6;
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.34, 0, Math.PI * 2); dCtx.stroke();
+          dCtx.strokeStyle = '#d89bff';
+          dCtx.lineWidth = 2.4;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'coffin') {
+          // Carved stone sarcophagus
+          dCtx.fillStyle = '#47404e';
+          dCtx.strokeStyle = '#d6c8e0';
+          dCtx.lineWidth = 1.6;
+          dCtx.beginPath(); dCtx.roundRect(tx + 4, ty + 4, tw - 8, th - 8, 5); dCtx.fill(); dCtx.stroke();
+          dCtx.strokeStyle = 'rgba(240, 226, 250, 0.55)';
+          dCtx.lineWidth = 1.2;
+          if (tw >= th) {
+            dCtx.beginPath();
+            dCtx.moveTo(tx + 10, tcy); dCtx.lineTo(tx + tw - 10, tcy);
+            dCtx.moveTo(tx + tw * 0.35, ty + 8); dCtx.lineTo(tx + tw * 0.35, ty + th - 8);
+            dCtx.stroke();
+          } else {
+            dCtx.beginPath();
+            dCtx.moveTo(tcx, ty + 10); dCtx.lineTo(tcx, ty + th - 10);
+            dCtx.moveTo(tx + 8, ty + th * 0.35); dCtx.lineTo(tx + tw - 8, ty + th * 0.35);
+            dCtx.stroke();
+          }
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'death_mist_zone') {
+          dCtx.fillStyle = 'rgba(34, 118, 86, 0.25)';
+          dCtx.fillRect(tx, ty, tw, th);
+          dCtx.strokeStyle = 'rgba(104, 232, 174, 0.42)';
+          dCtx.lineWidth = 1.2;
+          dCtx.setLineDash([4, 4]);
+          dCtx.strokeRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.setLineDash([]);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'orc_statue') {
+          dCtx.fillStyle = 'rgba(66, 78, 62, 0.92)';
+          dCtx.strokeStyle = '#b6d9a0';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 3, tw - 6, th - 6, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#efffe6';
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('🗿A', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'spawn_x' || tileKind === 'chained_hero') {
+          dCtx.fillStyle = tileKind === 'spawn_x' ? 'rgba(138, 24, 38, 0.72)' : 'rgba(128, 78, 22, 0.78)';
+          dCtx.strokeStyle = tileKind === 'spawn_x' ? '#ff8a96' : '#ffd278';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 4, ty + 4, tw - 8, th - 8, 5); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fff5e6';
+          dCtx.font = 'bold 12px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tile.label || 'X', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'waterway') {
+          dCtx.fillStyle = 'rgba(24, 96, 162, 0.70)';
+          dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.strokeStyle = 'rgba(150, 220, 255, 0.55)';
+          dCtx.lineWidth = 1.2;
+          for (let wy = ty + 8; wy < ty + th - 4; wy += 11) {
+            dCtx.beginPath();
+            dCtx.moveTo(tx + 4, wy);
+            dCtx.quadraticCurveTo(tx + tw * 0.25, wy - 2.5, tx + tw * 0.5, wy);
+            dCtx.quadraticCurveTo(tx + tw * 0.75, wy + 2.5, tx + tw - 4, wy);
+            dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#6ec6ff';
+          dCtx.lineWidth = 1.4;
+          dCtx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+        } else if (tileKind === 'mirror_gate') {
+          dCtx.fillStyle = 'rgba(92, 48, 156, 0.85)';
+          dCtx.strokeStyle = '#e5caff';
+          dCtx.lineWidth = 2;
+          dCtx.beginPath(); dCtx.roundRect(tx + 2, ty + 2, tw - 4, th - 4, 6); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 8.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tile.label || 'MIR', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'trap_door') {
+          dCtx.fillStyle = 'rgba(116, 74, 34, 0.88)';
+          dCtx.strokeStyle = '#f2ca78';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 3, tw - 6, th - 6, 4); dCtx.fill(); dCtx.stroke();
+          const tdLbl = tile.pairId || tile.label || '';
+          dCtx.fillStyle = '#fff3d0';
+          dCtx.font = 'bold 8.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tdLbl ? `TD-${tdLbl}` : 'TD', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'stranger') {
+          dCtx.fillStyle = 'rgba(34, 114, 128, 0.90)';
+          dCtx.strokeStyle = '#ffe394';
+          dCtx.lineWidth = 2;
+          dCtx.beginPath();
+          dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.40, 0, Math.PI * 2);
+          dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fff9e6';
+          dCtx.font = 'bold 9.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tile.label || 'NPC', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'statue') {
+          dCtx.fillStyle = 'rgba(104, 112, 126, 0.85)';
+          dCtx.strokeStyle = '#eef2fa';
+          dCtx.lineWidth = 1.6;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 3, tw - 6, th - 6, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 8.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tile.noteLetter ? `ST-${tile.noteLetter}` : 'ST', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
         } else if (tileKind === 'icy_river') {
           dCtx.fillStyle = 'rgba(30, 114, 174, 0.68)';
           dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
@@ -17726,6 +18032,16 @@
           dCtx.font = 'bold 9px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText('❄', cx, cy - 2);
+        } else if (tr.kind === 'Caltrops') {
+          // Hidden Caltrops Trap (silver-slate iron spike badge)
+          dCtx.fillStyle = 'rgba(74, 84, 102, 0.92)';
+          dCtx.strokeStyle = '#dce8ff';
+          dCtx.lineWidth = 1.4;
+          dCtx.beginPath(); dCtx.roundRect(x0 + 4, y0 + 4, T - 8, T - 8, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#ffffff';
+          dCtx.font = 'bold 9px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('✦', cx, cy + 0.5);
         } else if (tr.kind === 'Swinging Axe Trap') {
           // Hidden Swinging Axe Trap (crimson blade badge)
           dCtx.fillStyle = 'rgba(158, 30, 38, 0.92)';
@@ -17780,11 +18096,18 @@
         dCtx.lineWidth = (door.locked || door.ironEntrance || door.woodenExit) ? 1.8 : 1.4;
         dCtx.fillRect(dx, dy, dw, dh);
         dCtx.strokeRect(dx, dy, dw, dh);
-        if (door.secret || door.falseDoor || door.locked || door.magical || door.ironEntrance || door.woodenExit) {
+        if (door.secret || door.falseDoor || door.locked || door.barricaded || door.magical || door.ironEntrance || door.woodenExit) {
           dCtx.fillStyle = door.falseDoor ? '#ffb3aa' : '#ffffff';
           dCtx.font = 'bold 7.5px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          const glyph = door.falseDoor ? '✕' : (door.locked ? 'K' : (door.magical ? '✦' : (door.ironEntrance ? 'IN' : (door.woodenExit ? 'EX' : 'S'))));
+          const glyph = door.falseDoor ? '✕'
+            : (door.locked === 'x_door' ? 'X'
+              : (door.locked === 'amulet' ? '★'
+                : (door.barricaded ? 'B'
+                  : (door.locked ? 'K'
+                    : (door.magical ? '✦'
+                      : (door.ironEntrance ? 'IN'
+                        : (door.woodenExit ? 'EX' : 'S')))))));
           dCtx.fillText(glyph, dx + dw / 2, dy + dh / 2 + 0.5);
         } else if (state.showZargonIcons && isDoorAlarmArmed(m, door)) {
           dCtx.fillStyle = '#d92626';
@@ -17814,7 +18137,16 @@
         dCtx.strokeStyle = item.stats.isBoss ? '#ffe27a' : (item.stats.isMercenary ? '#d9e3a8' : '#f2d08a');
         dCtx.lineWidth = item.stats.isBoss ? 2.6 : 1.6;
         dCtx.beginPath();
-        dCtx.arc(item.cx, item.cy, item.rad, 0, Math.PI * 2);
+        if (item.isRectLarge) {
+          const pad = 3;
+          const rw = item.mw * T - pad * 2;
+          const rh = item.mh * T - pad * 2;
+          const rx = item.mon.x * T + pad;
+          const ry = item.mon.y * T + pad;
+          dCtx.roundRect(rx, ry, rw, rh, Math.min(rw, rh) * 0.45);
+        } else {
+          dCtx.arc(item.cx, item.cy, item.rad, 0, Math.PI * 2);
+        }
         dCtx.fill(); dCtx.stroke();
 
         dCtx.fillStyle = '#fff8e7';
@@ -17832,8 +18164,8 @@
         } else {
           const ord = monOrdinals.get(item.mon.id);
           if (ord) {
-            const bx = item.cx + item.rad * 0.72;
-            const by = item.cy + item.rad * 0.72;
+            const bx = item.isRectLarge ? (item.mon.x + item.mw) * T - 5 : item.cx + item.rad * 0.72;
+            const by = item.isRectLarge ? (item.mon.y + item.mh) * T - 5 : item.cy + item.rad * 0.72;
             dCtx.fillStyle = '#1b120c';
             dCtx.strokeStyle = '#ffe27a';
             dCtx.lineWidth = 1.2;
@@ -18747,9 +19079,31 @@
         } else if (m.questType === 'group') {
           addPill('⚔️ GROUP QUEST (MERCENARIES OK)', 'background:rgba(46,96,52,0.42);border:1px solid rgba(134,214,142,0.5);color:#d4f7d8;');
         }
+        if (m.dreadMoonEmpowered) {
+          addPill('🌙 DREAD MOON: +1 MONSTER ATK DIE', 'background:rgba(128,24,48,0.55);border:1px solid rgba(255,118,148,0.65);color:#ffd6e0;');
+        }
+        if (m.disguisesAllowed) {
+          addPill('🎭 DISGUISES ALLOWED', 'background:rgba(28,84,96,0.52);border:1px solid rgba(107,214,234,0.55);color:#c2f5ff;');
+        }
+        if (m.noShopsAfter) {
+          addPill('🚫 NO SHOPS AFTER QUEST', 'background:rgba(92,52,24,0.48);border:1px solid rgba(235,168,94,0.48);color:#ffe2be;');
+        }
+        if (m.noHealAfter) {
+          addPill('🩸 NO AUTO-HEAL AFTER QUEST', 'background:rgba(116,28,36,0.52);border:1px solid rgba(235,104,116,0.55);color:#ffd4d8;');
+        }
+        if (m.noExitCapture) {
+          addPill('⛓️ CAPTURE QUEST (NO EXIT / NO RING OF RETURN)', 'background:rgba(122,22,42,0.58);border:1px solid rgba(255,112,138,0.65);color:#ffd6de;');
+        }
+        if (m.splitStart) {
+          addPill('⛓️ SPLIT START: RESCUE BARBARIAN & ELF', 'background:rgba(104,58,20,0.55);border:1px solid rgba(245,186,98,0.58);color:#ffe8bd;');
+        }
+        if (m.undeadSpawnsPerTurn) {
+          addPill(`☠️ ZARGON TURN: +${m.undeadSpawnsPerTurn} UNDEAD ON X`, 'background:rgba(92,26,96,0.55);border:1px solid rgba(216,136,245,0.6);color:#f2d4ff;');
+        }
         if (m.wanderingMonster) {
           addPill(`👹 Wandering: ${m.wanderingMonster}`, 'background:rgba(82,58,28,0.55);border:1px solid rgba(217,169,78,0.45);color:#f5dea8;');
         }
+        renderHeroBpTracker();
         if (m.linkedQuestId) {
           const target = state.missions.find(x => x.id === m.linkedQuestId);
           if (target) {
@@ -20547,6 +20901,7 @@
           maxBp,
           atk: stats.atk,
           atkLabel: stats.atkLabel || '',
+          defLabel: stats.defLabel || '',
           def: stats.def,
           move: stats.move,
           mp: stats.mp,
@@ -20590,6 +20945,7 @@
         monsters: grouped,
         heroBp: { ...state.heroBp },
         heroMp: { ...state.heroMp },
+        heroDisguised: { ...state.heroDisguised },
         heroInventory: {
           barbarian: (state.heroInventory.barbarian || []).map(x => ({ u: x.u || x.uid, id: x.id || x.itemId })),
           dwarf: (state.heroInventory.dwarf || []).map(x => ({ u: x.u || x.uid, id: x.id || x.itemId })),
@@ -20730,6 +21086,7 @@
         monsters: remotePayload.monsters,
         heroBp: remotePayload.heroBp,
         heroMp: remotePayload.heroMp,
+        heroDisguised: remotePayload.heroDisguised,
         heroInventory: remotePayload.heroInventory,
         heroGold: remotePayload.heroGold,
         hasCustomLogo: remotePayload.hasCustomLogo,
@@ -20970,6 +21327,15 @@
       } else if (item && item.effect === 'full_heal') {
         state.heroBp[hero.id] = eff.maxBp;
         detail = ` (Restored to Full ${eff.maxBp}/${eff.maxBp} BP!)`;
+      } else if (item && item.effect === 'heal_bp_mp') {
+        const bpBefore = state.heroBp[hero.id] ?? eff.maxBp;
+        const bpAfter = Math.min(eff.maxBp, bpBefore + (item.healBp || 1));
+        state.heroBp[hero.id] = bpAfter;
+        const mpBefore = state.heroMp[hero.id] ?? eff.mp;
+        const mpAfter = Math.min(eff.mp, mpBefore + (item.healMp || 1));
+        state.heroMp[hero.id] = mpAfter;
+        saveHeroMpLocal();
+        detail = ` (+${bpAfter - bpBefore} BP → ${bpAfter}/${eff.maxBp}, +${mpAfter - mpBefore} MP → ${mpAfter}/${eff.mp})`;
       } else if (item && item.effect === 'full_mp') {
         state.heroMp[hero.id] = eff.mp;
         saveHeroMpLocal();
@@ -22041,8 +22407,13 @@
           : state.missions.filter(x => !x.expansionId && !(x.id && x.id.startsWith('custom-')));
         const idx = setMissions.findIndex(x => x.id === m.id);
         const nextMission = (idx >= 0 && idx + 1 < setMissions.length) ? setMissions[idx + 1] : null;
-        const isLinkedDouble = Boolean(nextMission && m.linkedQuestId && m.linkedQuestId === nextMission.id);
-        // Heal all active heroes back to max BP & MP between quests — EXCEPT between linked Double Quests (e.g. FH Q9 ↔ Q10)!
+        const isLinkedDouble = Boolean(m.noHealAfter || (nextMission && m.linkedQuestId && m.linkedQuestId === nextMission.id));
+        if (m.expansionId === 'dread_moon') {
+          state.reputationTokens = (state.reputationTokens || 0) + 1;
+          try { localStorage.setItem('hq_elethorn_tokens', JSON.stringify({ rep: state.reputationTokens, lunar: state.lunarCharms || 0 })); } catch (e) {}
+        }
+        state.heroDisguised = { barbarian: false, dwarf: false, elf: false, wizard: false };
+        // Heal all active heroes back to max BP & MP between quests — EXCEPT between linked Double Quests or noHealAfter (FH Q9↔Q10, RotDM Q9→Q10)!
         if (!isLinkedDouble) {
           HEROES.forEach(h => {
             const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
@@ -22318,7 +22689,7 @@
             <img class="spawn-thumb" src="${art}" alt="${type}" />
             <div class="min-w-0">
               <div class="spawn-card-name">${st.isBoss ? '🔥 ' : (st.isMercenary ? '🛡️ ' : '')}${type}</div>
-              <div class="spawn-card-stats">⚔️ ${st.atkLabel || st.atk} · 🛡️ ${st.def} · ❤️ ${st.bp} · 🥾 ${st.move}</div>
+              <div class="spawn-card-stats">⚔️ ${st.atkLabel || st.atk} · 🛡️ ${st.defLabel || st.def} · ❤️ ${st.bp} · 🥾 ${st.move}</div>
             </div>
           </div>
           <div class="spawn-card-foot">

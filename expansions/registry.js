@@ -144,7 +144,10 @@
         quests: reg.quests.map(q => ({ id: q.id, name: q.name, questType: q.questType || 'group' }))
       });
     });
-    return sets;
+    // Show ready/playable sets first (Base Game + installed expansions), followed by Coming Soon stubs
+    const readySets = sets.filter(s => s.ready);
+    const comingSoonSets = sets.filter(s => !s.ready);
+    return [...readySets, ...comingSoonSets];
   }
 
   function getAllQuests() {

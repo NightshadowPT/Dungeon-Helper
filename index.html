@@ -336,8 +336,16 @@
       background: linear-gradient(180deg, #2d1f14 0%, #1a120c 100%);
       box-shadow: 0 0 18px rgba(217, 155, 58, 0.2);
     }
+    .set-card:not(.disabled):not(.selected) {
+      border-color: rgba(201, 155, 66, 0.44);
+      background: linear-gradient(180deg, #1d1510 0%, #130e0b 100%);
+    }
+    .set-card:not(.disabled):hover {
+      border-color: #f0ca6e;
+      transform: translateY(-1px);
+    }
     .set-card.disabled {
-      opacity: 0.48;
+      opacity: 0.42;
       cursor: not-allowed;
     }
     .set-title { font-size: 0.82rem; font-weight: 700; color: var(--gold-bright); }
@@ -714,8 +722,10 @@
 
   <div id="portal-toast" class="toast"></div>
 
-  <script src="expansions/registry.js"></script>
-  <script src="expansions/frozen-horror.js"></script>
+  <script src="expansions/registry.js?v=2"></script>
+  <script src="expansions/frozen-horror.js?v=2"></script>
+  <script src="expansions/dread-moon.js?v=2"></script>
+  <script src="expansions/witch-lord.js?v=1"></script>
   <script>
     /***************************************************************************
      * NIGHTSHADOW'S DUNGEON HELPER — CAMPAIGN PORTAL ENGINE
@@ -921,6 +931,21 @@
         hint.style.display = 'block';
       } else if (qObj && qObj.questType === 'double') {
         hint.textContent = '❄️ Double Quest: Heroes traverse between Quest 9 & Quest 10 via the spiral stairway without healing BP or MP.';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.dreadMoonEmpowered) {
+        hint.textContent = '🌙 Dread Moon Empowerment: All monsters in this quest roll +1 additional Attack Die!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.disguisesAllowed) {
+        hint.textContent = '🎭 Disguises Allowed: Heroes may begin this quest with a Disguise Token to infiltrate Elethorn unseen.';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.noExitCapture) {
+        hint.textContent = '⛓️ Capture Quest: Confront Bellthor together — there is no exit (Ring of Return does not work) and the Heroes are captured into Quest 6!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.splitStart) {
+        hint.textContent = '⛓️ Split Start: Only the Wizard & Dwarf act at first until they rescue the chained Barbarian & Elf from the Hall of the Witch Lord!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.undeadSpawnsPerTurn) {
+        hint.textContent = `☠️ Endless Undead: At the start of each Zargon turn, ${qObj.undeadSpawnsPerTurn} undead spawn on the X passages!`;
         hint.style.display = 'block';
       } else if (selectedGameSet !== 'base_game') {
         const exp = window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.get(selectedGameSet);
