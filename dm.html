@@ -2729,7 +2729,7 @@
 
   <div id="toast" class="pointer-events-none fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-[#231b15] border border-[#e3b85e]/70 text-xs font-medium text-[#fff2d4] shadow-xl opacity-0 transition-opacity duration-200 max-w-[90vw] text-center"></div>
 
-  <script src="expansions/registry.js?v=2"></script>
+  <script src="expansions/registry.js?v=3"></script>
   <script src="expansions/frozen-horror.js?v=2"></script>
   <script src="expansions/dread-moon.js?v=2"></script>
   <script src="expansions/witch-lord.js?v=1"></script>
@@ -12098,9 +12098,10 @@
           const finish = (val) => {
             if (settled) return;
             settled = true;
+            if (!val) this.dbPromise = null;
             resolve(val);
           };
-          const timer = setTimeout(() => finish(null), 1500);
+          const timer = setTimeout(() => finish(null), 1200);
           try {
             if (typeof indexedDB === 'undefined') { clearTimeout(timer); finish(null); return; }
             const req = indexedDB.open('ZargonScreenDB_v2', 3);
@@ -12112,7 +12113,13 @@
               if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'id' });
               if (!db.objectStoreNames.contains('campaigns')) db.createObjectStore('campaigns', { keyPath: 'id' });
             };
-            req.onsuccess = () => { clearTimeout(timer); finish(req.result); };
+            req.onsuccess = () => {
+              clearTimeout(timer);
+              const db = req.result;
+              db.onversionchange = () => { try { db.close(); } catch (e) {} this.dbPromise = null; };
+              db.onclose = () => { this.dbPromise = null; };
+              finish(db);
+            };
             req.onerror = () => { clearTimeout(timer); finish(null); };
             req.onblocked = () => { clearTimeout(timer); finish(null); };
           } catch (e) { clearTimeout(timer); finish(null); }
@@ -12121,52 +12128,64 @@
       },
       async save(store, record) {
         const db = await this.open();
-        if (!db) return false;
+        if (!db || !db.objectStoreNames.contains(store)) return false;
         return new Promise((resolve) => {
+          let done = false;
+          const finish = (v) => { if (!done) { done = true; resolve(v); } };
+          const timer = setTimeout(() => finish(false), 1200);
           try {
             const tx = db.transaction(store, 'readwrite');
             tx.objectStore(store).put(record);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-            tx.onabort = () => resolve(false);
-          } catch (e) { resolve(false); }
+            tx.oncomplete = () => { clearTimeout(timer); finish(true); };
+            tx.onerror = () => { clearTimeout(timer); finish(false); };
+            tx.onabort = () => { clearTimeout(timer); finish(false); };
+          } catch (e) { clearTimeout(timer); finish(false); }
         });
       },
       async remove(store, id) {
         const db = await this.open();
-        if (!db) return false;
+        if (!db || !db.objectStoreNames.contains(store)) return false;
         return new Promise((resolve) => {
+          let done = false;
+          const finish = (v) => { if (!done) { done = true; resolve(v); } };
+          const timer = setTimeout(() => finish(false), 1200);
           try {
             const tx = db.transaction(store, 'readwrite');
             tx.objectStore(store).delete(id);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-            tx.onabort = () => resolve(false);
-          } catch (e) { resolve(false); }
+            tx.oncomplete = () => { clearTimeout(timer); finish(true); };
+            tx.onerror = () => { clearTimeout(timer); finish(false); };
+            tx.onabort = () => { clearTimeout(timer); finish(false); };
+          } catch (e) { clearTimeout(timer); finish(false); }
         });
       },
       async get(store, id) {
         const db = await this.open();
-        if (!db) return null;
+        if (!db || !db.objectStoreNames.contains(store)) return null;
         return new Promise((resolve) => {
+          let done = false;
+          const finish = (v) => { if (!done) { done = true; resolve(v); } };
+          const timer = setTimeout(() => finish(null), 1200);
           try {
             const tx = db.transaction(store, 'readonly');
             const req = tx.objectStore(store).get(id);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          } catch (e) { resolve(null); }
+            req.onsuccess = () => { clearTimeout(timer); finish(req.result || null); };
+            req.onerror = () => { clearTimeout(timer); finish(null); };
+          } catch (e) { clearTimeout(timer); finish(null); }
         });
       },
       async getAll(store) {
         const db = await this.open();
-        if (!db) return [];
+        if (!db || !db.objectStoreNames.contains(store)) return [];
         return new Promise((resolve) => {
+          let done = false;
+          const finish = (v) => { if (!done) { done = true; resolve(v); } };
+          const timer = setTimeout(() => finish([]), 1200);
           try {
             const tx = db.transaction(store, 'readonly');
             const req = tx.objectStore(store).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-          } catch (e) { resolve([]); }
+            req.onsuccess = () => { clearTimeout(timer); finish(req.result || []); };
+            req.onerror = () => { clearTimeout(timer); finish([]); };
+          } catch (e) { clearTimeout(timer); finish([]); }
         });
       }
     };

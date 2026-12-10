@@ -2474,7 +2474,7 @@
     </div>
   </div>
 
-  <script src="expansions/registry.js?v=2"></script>
+  <script src="expansions/registry.js?v=3"></script>
   <script src="expansions/frozen-horror.js?v=2"></script>
   <script src="expansions/dread-moon.js?v=2"></script>
   <script src="expansions/witch-lord.js?v=1"></script>
@@ -2694,15 +2694,22 @@
           const t = setTimeout(() => finish(null), 1500);
           try {
             if (typeof indexedDB === 'undefined') { clearTimeout(t); finish(null); return; }
-            const req = indexedDB.open('ZargonScreenDB_v2', 2);
+            const req = indexedDB.open('ZargonScreenDB_v2', 3);
             req.onupgradeneeded = () => {
               const db = req.result;
               if (!db.objectStoreNames.contains('moods')) db.createObjectStore('moods', { keyPath: 'id' });
               if (!db.objectStoreNames.contains('sfx')) db.createObjectStore('sfx', { keyPath: 'id' });
               if (!db.objectStoreNames.contains('saves')) db.createObjectStore('saves', { keyPath: 'id' });
               if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('campaigns')) db.createObjectStore('campaigns', { keyPath: 'id' });
             };
-            req.onsuccess = () => { clearTimeout(t); finish(req.result); };
+            req.onsuccess = () => {
+              clearTimeout(t);
+              const db = req.result;
+              db.onversionchange = () => { try { db.close(); } catch (e) {} this.dbPromise = null; };
+              db.onclose = () => { this.dbPromise = null; };
+              finish(db);
+            };
             req.onerror = () => { clearTimeout(t); finish(null); };
             req.onblocked = () => { clearTimeout(t); finish(null); };
           } catch (e) { clearTimeout(t); finish(null); }
