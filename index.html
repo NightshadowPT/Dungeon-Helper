@@ -726,6 +726,9 @@
   <script src="expansions/frozen-horror.js?v=2"></script>
   <script src="expansions/dread-moon.js?v=2"></script>
   <script src="expansions/witch-lord.js?v=1"></script>
+  <script src="expansions/ogre-horde.js?v=1"></script>
+  <script src="expansions/mage-mirror.js?v=1"></script>
+  <script src="expansions/kellars-keep.js?v=1"></script>
   <script>
     /***************************************************************************
      * NIGHTSHADOW'S DUNGEON HELPER — CAMPAIGN PORTAL ENGINE
@@ -927,10 +930,17 @@
       if (!sel || !hint) return;
       const qObj = getAllKnownQuests().find(q => q.id === sel.value);
       if (qObj && qObj.questType === 'solo') {
-        hint.textContent = '❄️ Solo Quest: Designed for the Barbarian alone (Mercenaries cannot be hired for Quests 1–3).';
+        hint.textContent = qObj.soloHero === 'elf'
+          ? '🪞 Elf Solo Quest: Designed for the Elf alone (Mercenaries cannot be hired for Quests 1–3).'
+          : '❄️ Solo Quest: Designed for the Barbarian alone (Mercenaries cannot be hired for Quests 1–3).';
         hint.style.display = 'block';
       } else if (qObj && qObj.questType === 'double') {
-        hint.textContent = '❄️ Double Quest: Heroes traverse between Quest 9 & Quest 10 via the spiral stairway without healing BP or MP.';
+        hint.textContent = qObj.expansionId === 'mage_mirror'
+          ? '🪞 Double Quest: Heroes cross between Silvermane\'s Lair (Q9) & the Realm of Reflection (Q10) via Mirror & Trap Door without healing BP or MP.'
+          : '❄️ Double Quest: Heroes traverse between Quest 9 & Quest 10 via the spiral stairway without healing BP or MP.';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.werewolfCurse) {
+        hint.textContent = '🐺 Werewolf Curse: Heroes injured by Werewolves or Werewolf\'s Curse roll 2 red dice each turn (10–12 transforms into a Wolf under Zargon\'s control!).';
         hint.style.display = 'block';
       } else if (qObj && qObj.dreadMoonEmpowered) {
         hint.textContent = '🌙 Dread Moon Empowerment: All monsters in this quest roll +1 additional Attack Die!';
@@ -946,6 +956,29 @@
         hint.style.display = 'block';
       } else if (qObj && qObj.undeadSpawnsPerTurn) {
         hint.textContent = `☠️ Endless Undead: At the start of each Zargon turn, ${qObj.undeadSpawnsPerTurn} undead spawn on the X passages!`;
+        hint.style.display = 'block';
+      } else if (qObj && qObj.questType === 'tournament') {
+        hint.textContent = qObj.multiPhaseBoss
+          ? '🏟️ World\'s End Tournament Arena: Open-arena match with Trophy Tiles, 2d6 Arena Chests, and a secret Multi-Phase Boss!'
+          : '🏟️ World\'s End Tournament Arena: Open-arena championship match with Trophy Tiles and 2d6 Arena Chests!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.holdCentralRoom) {
+        hint.textContent = '🛡️ Hold the War Room: Heroes must clear and hold the Central Chamber for 1 full Hero turn against the Ogre Horde!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.pitOfDreadObjective) {
+        hint.textContent = '🌀 Pit of Dread: Defeat Festral and collapse the Pit of Dread before its dark power engulfs the fortress!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.escapeAlarm) {
+        hint.textContent = '🚨 Alarm Escape: Roll 1d6 each Zargon turn to awaken 1–2 rooms while 3 Orcs pursue from the Spiral Stairway!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.hasRollingBoulder) {
+        hint.textContent = '🪨 Giant Stone Boulder: Falls on square A after the last Hero passes and rolls 2d6 squares East each Zargon turn (5 Combat Dice, no defense!).';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.warPartyPursuit) {
+        hint.textContent = '📯 War Party Pursuit: Once the first Hero passes square A, Zargon rolls 1d6 every turn to send reinforcements through the Iron Entrance Door!';
+        hint.style.display = 'block';
+      } else if (qObj && qObj.hasShapechanger) {
+        hint.textContent = '🌀 Shapechanger & Mind Attack: Defeat Borokk before his 2-die Mind Attack drains you to 0 MP, and pass the dwarven Mind-locked East Gate!';
         hint.style.display = 'block';
       } else if (selectedGameSet !== 'base_game') {
         const exp = window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.get(selectedGameSet);

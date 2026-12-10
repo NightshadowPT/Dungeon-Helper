@@ -2362,6 +2362,7 @@
 
       <!-- Clean Gameplay Action Bar -->
       <div class="stone-panel rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-1.5">
+        <button id="mc-btn-phase" class="hidden hq-btn hq-btn-active rounded-lg px-3 text-xs font-bold">⚡ Advance Phase</button>
         <button id="mc-btn-sfx" class="hq-btn rounded-lg px-3 text-xs font-semibold">🔊 Sound</button>
         <button id="mc-btn-defeat" class="hq-btn rounded-lg px-3 text-xs font-semibold">💀 Mark Defeated</button>
         <button id="mc-btn-close" class="hq-btn rounded-lg px-3 text-xs font-semibold">✕ Close</button>
@@ -2450,13 +2451,13 @@
             </div>
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
               <div class="w-40 h-24 rounded-lg overflow-hidden border border-[rgba(201,155,66,0.35)] bg-[#0f0b08] flex items-center justify-center shrink-0">
-                <img id="bo-logo-preview" src="" alt="Player Logo Preview" class="hidden w-full h-full object-contain" />
-                <span id="bo-logo-default-badge" class="text-xs font-serif-hq text-[#c99b42] text-center px-2">Default Hero Quest Crest</span>
+                <img id="bo-logo-preview" src="assets/dungeon-helper-splash.webp" alt="Player Splash Preview" class="w-full h-full object-cover" />
+                <span id="bo-logo-default-badge" class="hidden text-xs font-serif-hq text-[#c99b42] text-center px-2">Default Dungeon Helper Splash</span>
               </div>
               <div class="flex-1 w-full space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <label for="bo-logo-file-input" class="hq-btn hq-btn-active rounded-lg px-3 text-xs font-semibold cursor-pointer">🖼️ Upload Logo File</label>
-                  <button id="bo-btn-reset-logo" class="hq-btn rounded-lg px-3 text-xs">↺ Restore Default Crest</button>
+                  <button id="bo-btn-reset-logo" class="hq-btn rounded-lg px-3 text-xs">↺ Restore Default Splash</button>
                 </div>
                 <div class="flex gap-2">
                   <input id="bo-logo-url-input" type="url" placeholder="Or paste direct image URL (https://... .png / .jpg) for iPad sync" class="flex-1 rounded-lg bg-[#231c17] border border-[rgba(201,155,66,0.32)] px-2.5 py-2 text-xs text-[#f0e6d2]" />
@@ -2732,6 +2733,9 @@
   <script src="expansions/frozen-horror.js?v=2"></script>
   <script src="expansions/dread-moon.js?v=2"></script>
   <script src="expansions/witch-lord.js?v=1"></script>
+  <script src="expansions/ogre-horde.js?v=1"></script>
+  <script src="expansions/mage-mirror.js?v=1"></script>
+  <script src="expansions/kellars-keep.js?v=1"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -14813,6 +14817,7 @@
       revealedZones: {},
       defeatedMonsters: {},
       monsterBp: {},
+      monsterPhase: {},
       monsterPositions: {},
       spawnedMonsters: {},
       spawnDraft: {},
@@ -14936,6 +14941,7 @@
       if (!state.revealedZones[m.id]) state.revealedZones[m.id] = new Set(m.initialRevealed || ['R12']);
       if (!state.defeatedMonsters[m.id]) state.defeatedMonsters[m.id] = new Set();
       if (!state.monsterBp[m.id]) state.monsterBp[m.id] = {};
+      if (!state.monsterPhase[m.id]) state.monsterPhase[m.id] = {};
       if (!state.monsterPositions[m.id]) state.monsterPositions[m.id] = {};
       if (!state.spawnedMonsters[m.id]) state.spawnedMonsters[m.id] = [];
       if (!state.triggeredAlarms[m.id]) state.triggeredAlarms[m.id] = new Set();
@@ -14963,21 +14969,28 @@
       if (!state.openedChests[m.id]) state.openedChests[m.id] = new Set();
       if (!state.trapStates[m.id]) state.trapStates[m.id] = {};
       if (!state.heroPositions[m.id]) {
-        const base = m.startHero || { x: 3, y: 15 };
+        const ironDoor = (m.doors || []).find(d => d && d.ironEntrance);
+        const base = m.startHero || m.startPos || (ironDoor ? { x: ironDoor.x, y: ironDoor.y } : { x: 3, y: 15 });
         const startZone = getZoneId(base.x, base.y);
-        const startRoom = BOARD_ROOMS.find(r => r.id === startZone);
+        const startRoom = m.questType === 'tournament' ? null : BOARD_ROOMS.find(r => r.id === startZone);
+        const isCorridorStart = !startRoom && m.questType !== 'tournament' && getRoomIdAt(base.x, base.y) === null;
         const candidates = [
           { x: base.x, y: base.y },
           { x: base.x + 1, y: base.y },
-          { x: base.x, y: base.y + 1 },
-          { x: base.x + 1, y: base.y + 1 },
           { x: base.x - 1, y: base.y },
+          { x: base.x, y: base.y + 1 },
           { x: base.x, y: base.y - 1 },
+          { x: base.x + 2, y: base.y },
+          { x: base.x - 2, y: base.y },
+          { x: base.x, y: base.y + 2 },
+          { x: base.x, y: base.y - 2 },
+          { x: base.x + 1, y: base.y + 1 },
           { x: base.x - 1, y: base.y + 1 },
           { x: base.x + 1, y: base.y - 1 }
         ].filter(pt =>
           pt.x >= 0 && pt.x < BOARD_COLS && pt.y >= 0 && pt.y < BOARD_ROWS &&
           (!startRoom || roomHasCell(startRoom, pt.x, pt.y)) &&
+          (!isCorridorStart || getRoomIdAt(pt.x, pt.y) === null) &&
           !isSquareSolidRock(m, pt.x, pt.y)
         );
         const pick = (i) => candidates[i] || candidates[0] || { x: base.x, y: base.y };
@@ -15025,7 +15038,7 @@
 
     function isTrapVisibleOnBoard(missionId, tr) {
       const st = getTrapState(missionId, tr);
-      if (st === 'triggered' && (tr.kind === 'Falling Block' || tr.kind === 'Pit Trap' || tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide' || tr.kind === 'Swinging Axe Trap')) return true;
+      if (st === 'triggered' && (tr.kind === 'Falling Block' || tr.kind === 'Pit Trap' || tr.kind === 'Pit of Darkness' || tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide' || tr.kind === 'Swinging Axe Trap')) return true;
       return Boolean(state.showZargonIcons);
     }
 
@@ -15040,6 +15053,11 @@
         return st === 'triggered'
           ? 'OPEN PIT: Remains an open hazard on the floor. Heroes must jump over it (or suffer −1 Attack/Defend die inside).'
           : 'Hidden Pit Trap: When triggered, the Hero falls in, loses 1 Body Point, ends their turn, and leaves an open pit.';
+      }
+      if (tr.kind === 'Pit of Darkness') {
+        return st === 'triggered'
+          ? 'OPEN PIT OF DARKNESS (30 ft deep): Remains open! Falling in deals 1 BP (no armor), 2 BP (helmet/chainmail/bracers/cloak), or 3 BP (plate mail); −1 Atk/Def inside.'
+          : 'Hidden Pit of Darkness (CANNOT be disarmed!): 30-ft deep shaft — deals 1 BP (unarmored), 2 BP (metal armor), or 3 BP (plate mail), ends turn, and remains open!';
       }
       if (tr.kind === 'Spear Trap') {
         return st === 'triggered'
@@ -15088,6 +15106,7 @@
       if (playSfx && nextState === 'triggered') {
         const sfxMap = {
           'Pit Trap': 'pit_trap',
+          'Pit of Darkness': 'pit_trap',
           'Spear Trap': 'spear_trap',
           'Falling Block': 'falling_block',
           'Stalactite Trap': 'falling_block',
@@ -15105,6 +15124,7 @@
       if (nextState === 'triggered') {
         if (tr.kind === 'Falling Block') showToast(mission && mission.fallingBlocksNonBlocking ? '🪨 Falling Block triggered! (Quest 13 special rule: square remains passable)' : '🪨 Falling Block triggered — square is now permanently BLOCKED!');
         else if (tr.kind === 'Pit Trap') showToast('🕳️ Pit Trap sprung — open pit now marks the floor!');
+        else if (tr.kind === 'Pit of Darkness') showToast('🕳️ Pit of Darkness sprung (30 ft)! 1 BP unarmored · 2 BP metal · 3 BP plate mail!');
         else if (tr.kind === 'Wandering Monster Trap') showToast('👹 Wandering Monster Trap sprung! Place Wandering Monster(s) adjacent to the Hero!');
         else if (tr.kind === 'Swinging Axe Trap') showToast('🪓 Swinging Axe Trap triggered (2 dice, no defend) — remains active until disarmed!');
         else if (tr.kind === 'Caltrops') showToast('✦ Caltrops triggered! Roll 1 combat die (White Shield = continue, else movement ends).');
@@ -15123,28 +15143,137 @@
       showElementSpotlight(mission, { kind: 'trap', trap: tr });
     }
 
-    function getMonsterEffectiveStats(monster) {
+    function getMonsterPhaseIndex(monster, missionId = state.currentMissionId) {
+      if (!monster || !Array.isArray(monster.phases) || monster.phases.length === 0) return 0;
+      const saved = state.monsterPhase[missionId]?.[monster.id];
+      const idx = typeof saved === 'number' ? saved : 0;
+      return Math.max(0, Math.min(monster.phases.length - 1, idx));
+    }
+
+    function hasNextMonsterPhase(monster, missionId = state.currentMissionId) {
+      if (!monster || !Array.isArray(monster.phases) || monster.phases.length <= 1) return false;
+      return getMonsterPhaseIndex(monster, missionId) < monster.phases.length - 1;
+    }
+
+    function advanceMonsterPhase(mission, monster) {
+      if (!mission || !monster || !Array.isArray(monster.phases)) return false;
+      ensureMissionRuntime(mission);
+      const curIdx = getMonsterPhaseIndex(monster, mission.id);
+      if (curIdx >= monster.phases.length - 1) return false;
+      const nextIdx = curIdx + 1;
+      const nextPhase = monster.phases[nextIdx];
+      state.monsterPhase[mission.id][monster.id] = nextIdx;
+      if (nextPhase.label) monster.label = nextPhase.label;
+      const newBp = typeof nextPhase.bp === 'number' ? nextPhase.bp : (getMonsterEffectiveStats(monster, mission.id).bp || 1);
+      state.monsterBp[mission.id][monster.id] = newBp;
+      state.defeatedMonsters[mission.id].delete(monster.id);
+      state.trackedMonsters.forEach(tm => {
+        if (tm.mapMonsterId === monster.id) {
+          tm.bp = newBp;
+          tm.maxBp = newBp;
+          if (nextPhase.label) tm.name = nextPhase.label;
+        }
+      });
+      audio.playSfx('boss_horn');
+      showToast(`⚡ PHASE ${nextIdx + 1}/${monster.phases.length} UNLEASHED: ${nextPhase.label || monster.type} (${nextPhase.atk} Atk · ${nextPhase.def} Def · ${nextPhase.move} Mov · ${newBp} BP)!`);
+      drawDungeonMap();
+      renderRoomInspector();
+      renderMonsterTracker();
+      const updatedStats = getMonsterEffectiveStats(monster, mission.id);
+      if (state.activeCardContext && state.activeCardContext.monster.id === monster.id) {
+        openMonsterCard(mission, monster);
+      }
+      showElementSpotlight(mission, { kind: 'monster', monster, stats: updatedStats });
+      if (typeof syncPlayerDisplay === 'function') syncPlayerDisplay(true, true);
+      return true;
+    }
+
+    function spawnTournamentWave(mission, waveNumber) {
+      if (!mission || !Array.isArray(mission.tournamentWaves)) return false;
+      ensureMissionRuntime(mission);
+      const wave = mission.tournamentWaves.find(w => w.waveNumber === waveNumber);
+      if (!wave || !Array.isArray(wave.monsters)) return false;
+      const existing = new Set((mission.monsters || []).map(x => x.id));
+      let added = 0;
+      wave.monsters.forEach(wm => {
+        if (!existing.has(wm.id)) {
+          mission.monsters.push(JSON.parse(JSON.stringify(wm)));
+          existing.add(wm.id);
+          added++;
+        }
+      });
+      if (added === 0) {
+        showToast(`⚔️ ${wave.name} is already on the Arena board!`);
+        return false;
+      }
+      audio.playSfx(waveNumber >= 3 ? 'boss_horn' : 'monster_growl');
+      showToast(`🏟️ ${wave.name} enters the Defender Gate (${added} combatant${added > 1 ? 's' : ''})!`);
+      drawDungeonMap();
+      renderRoomInspector();
+      renderQuestMetaAndExpansionRules(mission);
+      if (typeof syncPlayerDisplay === 'function') syncPlayerDisplay(true, true);
+      return true;
+    }
+
+    function rollArenaChest2d6() {
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const sum = d1 + d2;
+      let outcome = '';
+      if (sum === 2) { outcome = '💥 EXPLOSIVE TRAP! Hero loses 3 Body Points!'; audio.playSfx('falling_block'); }
+      else if (sum <= 4) { outcome = '☠️ POISON GAS TRAP! Hero loses 2 Body Points!'; audio.playSfx('pit_trap'); }
+      else if (sum <= 6) { outcome = '🏹 ARROW TRAP! Hero loses 1 Body Point!'; audio.playSfx('spear_trap'); }
+      else if (sum === 7) { outcome = '🪓 BONE BATTLEAXE! (4 Atk, 2-handed — award from Armory!)'; audio.playSfx('treasure_found'); }
+      else if (sum <= 9) { outcome = '🪙 100 GOLD COINS!'; audio.playSfx('treasure_found'); }
+      else if (sum <= 11) { outcome = '🪙 200 GOLD COINS!'; audio.playSfx('treasure_found'); }
+      else { outcome = '💰 300 GOLD COINS (JACKPOT)!'; audio.playSfx('treasure_found'); }
+      showToast(`🎲 Arena Chest (${d1}+${d2} = ${sum}): ${outcome}`);
+      return { d1, d2, sum, outcome };
+    }
+
+    function drawArenaTrophyTile() {
+      const pool = [
+        '🛡️ White Shield — Add +1 Defend Die to any defense roll (or discard for +2 Move Burst of Speed).',
+        '🛡️ Black Shield — Add +1 Defend Die to any defense roll (or discard for +2 Move Burst of Speed).',
+        '💀 White Skull — Add +1 Attack Die to any attack roll (or discard for +2 Move Burst of Speed).',
+        '💀💀 Double Skull — Add +2 Attack Dice to any attack roll (or discard for +2 Move Burst of Speed).',
+        '🧪 +2 Healing Potion — Restore up to 2 lost Body Points (or discard for +2 Move Burst of Speed).',
+        '⚔️ Riposte — Counter-attack immediately after defending against an adjacent foe (or discard for +2 Move).'
+      ];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      audio.playSfx('treasure_found');
+      showToast(`🏆 Trophy Tile Drawn: ${pick}`);
+      return pick;
+    }
+
+    function getMonsterEffectiveStats(monster, missionId = state.currentMissionId) {
       const base = MONSTER_STATS[monster && monster.type] || MONSTER_STATS['Orc'];
       if (!monster) return base;
+      const phaseIdx = getMonsterPhaseIndex(monster, missionId);
+      const activePhase = (Array.isArray(monster.phases) && monster.phases.length > 0) ? monster.phases[phaseIdx] : null;
+      const effNote = (activePhase && activePhase.specialNote) || monster.specialNote || '';
       const customDescParts = [];
-      if (monster.specialNote) customDescParts.push(monster.specialNote);
+      if (effNote) customDescParts.push(effNote);
       if (monster.spells) customDescParts.push(`Dread Spells: ${monster.spells}.`);
       const desc = customDescParts.length > 0 ? customDescParts.join(' ') : base.desc;
       return {
         ...base,
-        bp: typeof monster.bp === 'number' ? monster.bp : base.bp,
-        atk: typeof monster.atk === 'number' ? monster.atk : base.atk,
-        atkLabel: monster.atkLabel || base.atkLabel || '',
-        def: typeof monster.def === 'number' ? monster.def : base.def,
-        defLabel: monster.defLabel || base.defLabel || '',
-        move: typeof monster.move === 'number' ? monster.move : base.move,
-        mp: typeof monster.mp === 'number' ? monster.mp : base.mp,
+        bp: (activePhase && typeof activePhase.bp === 'number') ? activePhase.bp : (typeof monster.bp === 'number' ? monster.bp : base.bp),
+        atk: (activePhase && typeof activePhase.atk === 'number') ? activePhase.atk : (typeof monster.atk === 'number' ? monster.atk : base.atk),
+        atkLabel: (activePhase && activePhase.atkLabel) || monster.atkLabel || base.atkLabel || '',
+        def: (activePhase && typeof activePhase.def === 'number') ? activePhase.def : (typeof monster.def === 'number' ? monster.def : base.def),
+        defLabel: (activePhase && activePhase.defLabel) || monster.defLabel || base.defLabel || '',
+        move: (activePhase && typeof activePhase.move === 'number') ? activePhase.move : (typeof monster.move === 'number' ? monster.move : base.move),
+        mp: (activePhase && typeof activePhase.mp === 'number') ? activePhase.mp : (typeof monster.mp === 'number' ? monster.mp : base.mp),
         color: monster.color || base.color || '',
         large: Boolean(monster.large || base.large || (monster.w && monster.w > 1) || (monster.h && monster.h > 1)),
         isMercenary: Boolean(base.isMercenary),
         isBoss: monster.isBoss !== undefined ? Boolean(monster.isBoss) : Boolean(base.isBoss),
         spells: monster.spells || base.spells || '',
-        specialNote: monster.specialNote || '',
+        specialNote: effNote,
+        phaseIndex: phaseIdx,
+        phaseCount: Array.isArray(monster.phases) ? monster.phases.length : 0,
+        phaseLabel: (activePhase && activePhase.label) || monster.label || '',
         desc
       };
     }
@@ -15179,8 +15308,35 @@
         death_mist_zone:      { icon: '☠️', title: 'Death Mist Corridor',     badge: 'Shaded Patrol Zone', fill: 'rgba(32, 92, 68, 0.24)',    stroke: 'rgba(98, 224, 166, 0.45)', label: '', defaultNote: 'Shaded corridor where the Death Mist may drift (up to 6 squares per Zargon turn; deals 1 BP pass-through to Heroes).' },
         throne_room:          { icon: '👑', title: "Witch Lord's Throne Room", badge: 'Final Sanctum',    fill: 'rgba(42, 22, 54, 0.78)',    stroke: '#d89bff', label: 'THRONE ROOM',   defaultNote: 'The High Throne of Kalos! Secret compartment under the Throne holds 500 gold coins.' },
         orc_statue:           { icon: '🗿', title: 'Magical Orc Statue',      badge: 'Weapon-Breaker',    fill: 'rgba(66, 76, 62, 0.90)',    stroke: '#b6d9a0', label: 'ORC-A',         defaultNote: 'Immovable magical statue blocking the corridor! Attacking it SHATTERS any weapon (even Magical Throwing Dagger or Crossbow) except the Spirit Blade.' },
-        spawn_x:              { icon: '☠️', title: 'Undead Spawn Point (X)',  badge: 'Reinforcement',     fill: 'rgba(120, 22, 34, 0.56)',   stroke: '#ff7a8a', label: 'X',             defaultNote: 'At the start of each Zargon turn, place up to 2 available Skeletons, Zombies, or Mummies on any two X spaces.' },
-        chained_hero:         { icon: '⛓️', title: 'Chained Prisoner (X)',    badge: 'Rescue Spot',       fill: 'rgba(116, 74, 24, 0.65)',   stroke: '#ffd278', label: 'X',             defaultNote: 'Barbarian & Elf start chained here (hidden until Wizard or Dwarf opens the door to the Hall of the Witch Lord!).' }
+        spawn_x:              { icon: '☠️', title: 'Spawn / Trigger Point (X)', badge: 'Quest Trigger',   fill: 'rgba(120, 22, 34, 0.56)',   stroke: '#ff7a8a', label: 'X',             defaultNote: 'Quest trigger or reinforcement point — consult Quest Notes.' },
+        chained_hero:         { icon: '⛓️', title: 'Chained Prisoner (X)',    badge: 'Rescue Spot',       fill: 'rgba(116, 74, 24, 0.65)',   stroke: '#ffd278', label: 'X',             defaultNote: 'Barbarian & Elf start chained here (hidden until Wizard or Dwarf opens the door to the Hall of the Witch Lord!).' },
+        arena_floor:          { icon: '🏟️', title: "World's End Arena",       badge: 'Tournament Hall',   fill: 'rgba(156, 126, 86, 0.92)',  stroke: '#e8b95c', label: "WORLD'S END ARENA", defaultNote: 'Central 9×8 Tournament Hall on the ancient ruins of Alvakryn. Teams alternate activating 1 combatant at a time (Defender goes first each round).' },
+        arena_challenger:     { icon: '🛡️', title: 'Challenger Starting Zone', badge: 'Heroes Gate',      fill: 'rgba(34, 78, 122, 0.86)',   stroke: '#7cc8ff', label: 'CHALLENGER',    defaultNote: 'Challenger Team 4×4 starting zone (West). Heroes and any Wolf allies deploy here.' },
+        arena_defender:       { icon: '⚔️', title: 'Defender Starting Zone',  badge: 'Zargon Gate',       fill: 'rgba(128, 34, 34, 0.86)',   stroke: '#ff9688', label: 'DEFENDER',      defaultNote: 'Defender Team 4×4 starting zone (East). Zargon deploys Defender combatants & tournament waves here!' },
+        trophy_tile:          { icon: '🏆', title: 'Arena Trophy Tile',       badge: 'Combat Bonus',      fill: 'rgba(176, 128, 28, 0.92)',  stroke: '#fff0a8', label: '🏆',            defaultNote: 'End a figure\'s turn on this square to collect a facedown Trophy Tile into your team\'s pool (boosts Atk/Def/Heal/Riposte, or discard for +2 Move Burst of Speed!).' },
+        arena_chest:          { icon: '🧰', title: 'Arena Treasure Chest',    badge: '2d6 Chest Roll',    fill: 'rgba(148, 88, 24, 0.94)',   stroke: '#ffe394', label: 'CHEST',         defaultNote: 'Search adjacent or diagonally & roll 2d6: 2 = -3 BP, 3–4 = -2 BP, 5–6 = -1 BP, 7 = Bone Battleaxe, 8–9 = 100g, 10–11 = 200g, 12 = 300g!' },
+        swinging_blade_trigger:{ icon: '⚔️', title: 'Swinging Blade Trigger', badge: 'Red Trap Trigger',  fill: 'rgba(176, 28, 34, 0.88)',   stroke: '#ffd878', label: 'BLADE',         defaultNote: 'Red Swinging Blade Trigger! Stepping here sweeps blades across all 3 linked squares for 2 Attack Dice (all figures in the 3-square sweep defend normally).' },
+        swinging_blade_zone:  { icon: '🗡️', title: 'Swinging Blade Sweep',    badge: '3-Square Path',     fill: 'rgba(218, 224, 232, 0.56)', stroke: '#e65a52', label: 'SWEEP',         defaultNote: 'White Swinging Blade Sweep Square: Harmless alone, but struck for 2 Attack Dice whenever its linked Red Trigger square (or rigged chest) is sprung!' },
+        supply_crate:         { icon: '📦', title: "Gruzbella's Supply Crate", badge: '+4 Supply Potions', fill: 'rgba(92, 46, 134, 0.90)',  stroke: '#e6b8ff', label: 'CRATE',         defaultNote: 'Smuggled purple Supply Crate! The first Hero to search this room receives 4 Potions of Healing (1d6 BP each, shareable with allies!).' },
+        overground_tile:      { icon: '🌲', title: 'Overground Wilderness',   badge: 'Fortress Entrance', fill: 'rgba(72, 92, 54, 0.92)',    stroke: '#b6d98a', label: 'OVERGROUND',    defaultNote: 'Craggy northern wilderness outside the Dirgrusht Ogre Fortress (covers interior walls of R20 & R21).' },
+        pit_of_dread:         { icon: '🌀', title: 'The Pit of Dread',        badge: 'Dread Vortex',      fill: 'rgba(54, 18, 72, 0.92)',    stroke: '#ff70b8', label: 'PIT OF DREAD',  defaultNote: 'Huge 8×7 Dread chasm spanning the Central Chamber! Defeat Festral and collapse the Pit of Dread per Quest 8 Notes.' },
+        carpet_room:          { icon: '🟥', title: "Festral's Carpet Room",   badge: 'Arcane Study',      fill: 'rgba(116, 28, 42, 0.72)',   stroke: '#f0c76e', label: 'CARPET ROOM',   defaultNote: 'Ornate crimson-carpeted sanctum where Festral hides his Ring of Power.' },
+        abyss_chasm:          { icon: '🕳️', title: 'Fortress Abyss',          badge: 'Deadly Chasm',      fill: 'rgba(14, 10, 18, 0.92)',    stroke: '#a85878', label: 'ABYSS',         defaultNote: 'Bottomless subterranean chasm splitting the Dirgrusht Fortress — cross via the stone bridge!' },
+        abyss_bridge:         { icon: '🌉', title: 'Stone Bridge',            badge: 'Chasm Crossing',    fill: 'rgba(128, 114, 96, 0.94)',  stroke: '#f0d8a8', label: 'BRIDGE',        defaultNote: 'Narrow carved stone span crossing the Fortress Abyss.' },
+        all_seeing_eye:       { icon: '👁️', title: 'All-Seeing Eye Chamber',  badge: 'Dread Scrying',     fill: 'rgba(58, 28, 86, 0.78)',    stroke: '#e2a8ff', label: 'ALL-SEEING EYE',defaultNote: 'Arcane scrying floor watched by Xenloth — alerts the Ogre Lord if intruders linger!' },
+        long_pit:             { icon: '🕳️', title: 'Long Pit Trap (2×1)',     badge: '2-Square Pit',      fill: 'rgba(20, 14, 10, 0.90)',    stroke: '#e08a38', label: 'LONG PIT',      defaultNote: 'Two-square pit trap! Jumping the short side works like a normal pit; jumping the long way takes ≥3 Move & 1 combat die (Black Shield clears; else fall in for 2 BP, roll 5–6 on 1d6 next turn to climb out).' },
+        quicksand:            { icon: '⏳', title: 'Bottomless Quicksand',    badge: 'Sinking Hazard',    fill: 'rgba(140, 107, 50, 0.88)',  stroke: '#f5d98a', label: 'QUICKSAND',     defaultNote: 'Treacherous bottomless quicksand! To jump across, roll 1 combat die: Black Shield lands safely across; any other result sinks & forces discarding 2 items/weapons/potions!' },
+        inner_sanctum:        { icon: '👑', title: "Sinestra's Inner Sanctum", badge: 'Boss Sanctum',     fill: 'rgba(54, 20, 63, 0.78)',    stroke: '#e49cff', label: 'INNER SANCTUM', defaultNote: 'Archmage Sinestra\'s mirrored inner sanctum! The Sanctum Wall along the West side cannot be bypassed except via the northern door.' },
+        spiral_stairs_exit:   { icon: '🪜', title: 'Exit Spiral Stairway',    badge: 'Next Level',        fill: 'rgba(92, 73, 56, 0.92)',    stroke: '#f0c76e', label: 'EXIT STAIRS',   defaultNote: 'Second spiral stairway descending deeper into Sinestra\'s realm — consult Quest Notes to complete the quest.' },
+        prospector_tile:      { icon: '⛏️', title: 'Royal Prospector (PRO)',  badge: 'Rescue Ally',       fill: 'rgba(34, 107, 122, 0.92)',  stroke: '#ffe394', label: 'PRO',           defaultNote: 'Queen Terrellia\'s captured Royal Prospector! Move him safely back to the Spiral Stairway so he can identify Lunarium for Quest 5.' },
+        princess_tile:        { icon: '👑', title: 'Princess Millandriell (MIL)', badge: 'Rescue Ally',   fill: 'rgba(143, 94, 22, 0.92)',   stroke: '#fff0a8', label: 'MIL',           defaultNote: 'Princess Millandriell imprisoned in the Realm of Reflection! Escort her safely back through the Trap Door & out of Silvermane\'s Lair to win the campaign!' },
+        weapons_forge:        { icon: '🔥', title: 'Dwarven Weapons Forge',   badge: 'Blazing Embers',    fill: 'rgba(168, 56, 20, 0.88)',   stroke: '#ffcf5c', label: 'FORGE',         defaultNote: 'Blazing Dwarven Weapons Forge! Any non-Dwarf Hero moving adjacent rolls 1 Combat Die — Skull deals 1 BP burn (Dwarf is immune!).' },
+        rolling_boulder:      { icon: '🪨', title: 'Giant Stone Boulder (A)', badge: 'Rolling Trap',      fill: 'rgba(116, 108, 100, 0.92)', stroke: '#ffb86c', label: 'BOULDER A',     defaultNote: 'Giant Stone Boulder falls on square A after the last Hero passes and rolls 2d6 squares East each Zargon turn (5 Combat Dice, NO defense!).' },
+        boulder_crash:        { icon: '💥', title: 'Boulder Crash Point',     badge: 'Blocked Impact',    fill: 'rgba(156, 44, 28, 0.90)',   stroke: '#ffcf6e', label: 'CRASH',         defaultNote: 'Impact point where the Giant Stone Boulder smashes into the corridor wall and blocks this square permanently.' },
+        short_stairs:         { icon: '🪜', title: 'Short Stairway (3 Sq)',   badge: '3-Square Stairs',   fill: 'rgba(128, 114, 96, 0.90)',  stroke: '#e8d4b0', label: '3 SQ',          defaultNote: 'Dwarven Short Stairway (3 squares) leading up or down between stone corridor levels.' },
+        long_stairs:          { icon: '🪜', title: 'Long Stairway (5 Sq)',    badge: '5-Square Stairs',   fill: 'rgba(118, 104, 86, 0.90)',  stroke: '#f0dcba', label: '5 SQ',          defaultNote: 'Grand Dwarven Long Stairway (5 squares) descending deeper into the mountain halls of Kellar\'s Keep.' },
+        cliff_corridor:       { icon: '⛰️', title: "Grin's Crag (Cliff Corridor)", badge: 'Abyss Ledge',   fill: 'rgba(92, 82, 72, 0.92)',    stroke: '#d8c2a0', label: "GRIN'S CRAG",   defaultNote: 'Precarious rocky ledge overhanging a bottomless mountain gorge! Move single-file past square C & X toward the Crag Guardian.' },
+        cloud_of_dread:       { icon: '☁️', title: 'Cloud of Dread Room',     badge: 'Blinding Mist',     fill: 'rgba(86, 36, 134, 0.84)',   stroke: '#e2a8ff', label: 'CLOUD OF DREAD',defaultNote: 'Magical purple Cloud of Dread! Roll 1 red die on entry/turn: 1–2 = corridor 1/2; 3 = W door (R17); 4 = N door (R18); 5 = E door (R21); 6 = Cloud attacks with 1 Combat Die!' }
       };
       return map[t] || { icon: '❄️', title: tile.label || 'Special Tile', badge: 'Expansion Tile', fill: 'rgba(80, 150, 200, 0.42)', stroke: '#9cd8f5', label: tile.label || 'TILE', defaultNote: tile.note || 'Special expansion tile.' };
     }
@@ -15350,6 +15506,7 @@
 
     function isCellRevealed(mission, col, row) {
       if (!mission) return false;
+      if (mission.questType === 'tournament') return true;
       ensureMissionRuntime(mission);
       const revealed = state.revealedZones[mission.id] || new Set();
       const rid = getRoomIdAt(col, row);
@@ -15654,15 +15811,24 @@
         }
       }
 
-      // 6b. Check Expansion Special Tiles (Ice Vault, Ice Tunnel, Ice Slide, Slippery Ice, Chasm, etc.)
+      // 6b. Check Expansion Special Tiles (smallest-area wins so Trophy/Chest/Bridge tiles inside larger zones are clickable!)
       if (Array.isArray(mission.specialTiles)) {
         const hiddenTileTypes = new Set(['slippery_ice', 'ice_slide']);
-        const hitTile = mission.specialTiles.find(st => {
+        let bestTile = null;
+        let bestArea = Infinity;
+        for (const st of mission.specialTiles) {
           const stKind = st.kind || st.type;
-          if (hiddenTileTypes.has(stKind) && !state.showZargonIcons) return false;
-          return col >= st.x && col < st.x + (st.w || 1) && row >= st.y && row < st.y + (st.h || 1);
-        });
-        if (hitTile) return { kind: 'specialTile', tile: hitTile };
+          if (hiddenTileTypes.has(stKind) && !state.showZargonIcons) continue;
+          const sw = st.w || 1, sh = st.h || 1;
+          if (col >= st.x && col < st.x + sw && row >= st.y && row < st.y + sh) {
+            const area = sw * sh;
+            if (area <= bestArea) {
+              bestArea = area;
+              bestTile = st;
+            }
+          }
+        }
+        if (bestTile) return { kind: 'specialTile', tile: bestTile };
       }
 
       // 7. Check Solid Rock / Blocked Areas
@@ -15709,7 +15875,7 @@
         return `
           <div class="flex items-center justify-between gap-2">
             <span class="font-serif-hq font-bold text-[#ffdfad]">${s.isBoss ? '🔥 ' : (s.isMercenary ? '🛡️ ' : '👹 ')}${getMonsterDisplayName(mission, m)}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${dead ? 'bg-[#403730] text-[#b0a292]' : 'bg-[#7d1f1f] text-[#fff1d6]'}">${dead ? 'DEFEATED' : m.type}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${dead ? 'bg-[#403730] text-[#b0a292]' : 'bg-[#7d1f1f] text-[#fff1d6]'}">${dead ? 'DEFEATED' : (s.phaseCount > 1 ? `PHASE ${s.phaseIndex + 1}/${s.phaseCount}` : m.type)}</span>
           </div>
           <div class="flex flex-wrap gap-1 mt-1.5">
             ${statPillHtml('BP', s.bp, 'bg-[#4f1919] text-[#ffd6d6] border-[#c94a4a]/50')}
@@ -15750,13 +15916,13 @@
           : (st === 'triggered'
             ? (element.trap.kind === 'Falling Block'
               ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#6e1c1c] text-[#ffd4ce]">BLOCKED</span>'
-              : (element.trap.kind === 'Pit Trap'
+              : (element.trap.kind === 'Pit Trap' || element.trap.kind === 'Pit of Darkness'
                 ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#7a3114] text-[#ffe1c7]">OPEN PIT</span>'
                 : (element.trap.kind === 'Swinging Axe Trap'
                   ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#8c1d1d] text-[#ffe0d6]">ACTIVE AXE</span>'
                   : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#3c3835] text-[#cfc6ba]">TRIGGERED</span>')))
             : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#8c3214] text-[#fff1db]">HIDDEN</span>');
-        const icon = st === 'disarmed' ? '🛠️' : (element.trap.kind === 'Wandering Monster Trap' ? '👹' : (element.trap.kind === 'Stalactite Trap' ? '🧊' : (element.trap.kind === 'Swinging Axe Trap' ? '🪓' : (st === 'triggered' && element.trap.kind === 'Falling Block' ? '🪨' : (st === 'triggered' && element.trap.kind === 'Pit Trap' ? '🕳️' : '⚠️')))));
+        const icon = st === 'disarmed' ? '🛠️' : (element.trap.kind === 'Wandering Monster Trap' ? '👹' : (element.trap.kind === 'Stalactite Trap' ? '🧊' : (element.trap.kind === 'Swinging Axe Trap' ? '🪓' : (st === 'triggered' && element.trap.kind === 'Falling Block' ? '🪨' : (element.trap.kind === 'Pit of Darkness' || (st === 'triggered' && element.trap.kind === 'Pit Trap') ? '🕳️' : '⚠️')))));
         return `
           <div class="flex items-center justify-between gap-2">
             <span class="font-serif-hq font-bold text-[#ff9f7a]">${icon} ${element.trap.kind}</span>
@@ -15795,13 +15961,23 @@
         const isOpen = state.openedDoors[mission.id]?.has(element.idx);
         const label = element.door.ironEntrance
           ? '🚪 Iron Entrance Door'
-          : (element.door.woodenExit
-            ? '🚪 Wooden Exit Door'
-            : (element.door.locked
-              ? '🔑 Locked Crystal Door'
-              : (element.door.magical
-                ? '✦ Magical Door'
-                : (element.door.secret ? '🧱 Secret Door' : '🚪 Wooden Door'))));
+          : (element.door.locked === 'kk_east_gate'
+            ? '🔑 The East Gate (Mind Lock)'
+            : (element.door.locked === 'kk_crag_guardian'
+              ? '🔒 Wooden Exit Door (Crag Guardian)'
+              : (element.door.locked === 'kk_body_lock'
+                ? '🔒 Ancient Locked Door (2d6 < Start BP)'
+                : (element.door.woodenExit
+                  ? '🚪 Wooden Exit Door'
+                  : (element.door.portcullis
+                    ? (element.door.locked === 'brass_key' ? '⛓️ Iron Portcullis (Brass Key)' : '⛓️ Iron Portcullis')
+                    : (element.door.stoneDoor
+                      ? '🪨 Stone Doorway (2 Skulls to Force)'
+                      : (element.door.locked
+                        ? (element.door.locked === 'brass_key' ? '🔑 Locked Door (Brass Key)' : '🔑 Locked Crystal Door')
+                        : (element.door.magical
+                          ? '✦ Magical Door'
+                          : (element.door.secret ? '🧱 Secret Door' : '🚪 Wooden Door')))))))));
         return `
           <div class="font-serif-hq font-bold text-[#f3dfb8]">${label} (${isOpen ? 'Open' : 'Closed'})</div>
           <p class="text-[11px] text-[#cfc0a8] mt-1">${element.door.note || `Click to ${isOpen ? 'close' : 'open'} door & play sound effect.`}</p>
@@ -15881,7 +16057,7 @@
 
     function setMonsterCurrentBp(mission, monster, newBp) {
       ensureMissionRuntime(mission);
-      const stats = getMonsterEffectiveStats(monster);
+      const stats = getMonsterEffectiveStats(monster, mission.id);
       const maxBp = stats ? stats.bp : 1;
       const clamped = Math.max(0, Math.min(maxBp + 6, newBp));
       state.monsterBp[mission.id][monster.id] = clamped;
@@ -15892,6 +16068,11 @@
       state.trackedMonsters.forEach(tm => {
         if (tm.mapMonsterId === monster.id) tm.bp = clamped;
       });
+
+      if (clamped <= 0 && hasNextMonsterPhase(monster, mission.id)) {
+        const nextPhase = monster.phases[getMonsterPhaseIndex(monster, mission.id) + 1];
+        showToast(`⚡ ${monster.label || monster.type} reached 0 BP — DO NOT REMOVE! Click ⚡ Advance Phase to unleash ${nextPhase.label || 'next phase'}!`);
+      }
 
       drawDungeonMap();
       renderRoomInspector();
@@ -15904,7 +16085,7 @@
 
     function openMonsterCard(mission, monster) {
       if (!monster) return;
-      const stats = getMonsterEffectiveStats(monster);
+      const stats = getMonsterEffectiveStats(monster, mission.id);
       if (!stats) return;
       ensureMissionRuntime(mission);
 
@@ -15922,14 +16103,15 @@
       const stampEl = document.getElementById('mc-defeated-stamp');
 
       bannerEl.classList.toggle('is-boss', Boolean(stats.isBoss));
+      const phaseTag = stats.phaseCount > 1 ? ` • Phase ${stats.phaseIndex + 1}/${stats.phaseCount}` : '';
       if (monster.label && monster.label !== monster.type) {
         titleEl.textContent = monster.label;
-        subEl.textContent = `${monster.type}${stats.isBoss ? ' • Quest Boss' : ''}`;
+        subEl.textContent = `${monster.type}${stats.isBoss ? ' • Quest Boss' : ''}${phaseTag}`;
         subEl.classList.remove('hidden');
       } else {
         titleEl.textContent = getMonsterDisplayName(mission, monster);
-        if (stats.isBoss) {
-          subEl.textContent = 'Quest Boss';
+        if (stats.isBoss || phaseTag) {
+          subEl.textContent = `${stats.isBoss ? 'Quest Boss' : ''}${phaseTag}`.replace(/^\s*•\s*/, '');
           subEl.classList.remove('hidden');
         } else {
           subEl.textContent = '';
@@ -15951,7 +16133,10 @@
 
       // Render Inline Live Body Points Tracker inside the card
       const readoutEl = document.getElementById('mc-hp-readout');
-      readoutEl.textContent = dead ? `DEFEATED (0 / ${maxBp} BP)` : `${curBp} / ${maxBp} BP`;
+      const canAdvance = hasNextMonsterPhase(monster, mission.id);
+      readoutEl.textContent = dead
+        ? (canAdvance ? `PHASE COMPLETE (0 / ${maxBp} BP) — ADVANCE!` : `DEFEATED (0 / ${maxBp} BP)`)
+        : `${curBp} / ${maxBp} BP`;
       readoutEl.classList.toggle('is-dead', dead);
 
       const pipsEl = document.getElementById('mc-bp-pips');
@@ -15969,6 +16154,16 @@
       document.getElementById('mc-bp-minus').disabled = curBp <= 0;
       document.getElementById('mc-bp-plus').disabled = curBp >= maxBp + 6;
       document.getElementById('mc-btn-defeat').textContent = dead ? '↺ Revive' : '💀 Mark Defeated';
+      const phaseBtn = document.getElementById('mc-btn-phase');
+      if (phaseBtn) {
+        if (canAdvance) {
+          const nextP = monster.phases[getMonsterPhaseIndex(monster, mission.id) + 1];
+          phaseBtn.textContent = `⚡ Advance Phase (${stats.phaseIndex + 2}/${stats.phaseCount}: ${nextP.label || 'Next'})`;
+          phaseBtn.classList.remove('hidden');
+        } else {
+          phaseBtn.classList.add('hidden');
+        }
+      }
       document.getElementById('monster-card-modal').classList.remove('hidden');
     }
 
@@ -16023,9 +16218,10 @@
 
       if (element.kind === 'monster') {
         const m = element.monster;
-        const s = element.stats;
+        const s = getMonsterEffectiveStats(m, mission.id);
         const curBp = getMonsterCurrentBp(mission.id, m);
         const dead = curBp <= 0;
+        const canAdvance = hasNextMonsterPhase(m, mission.id);
         const artUrl = getMonsterArtUrl(m.type);
         if (portraitEl && artUrl) {
           portraitEl.src = artUrl;
@@ -16034,8 +16230,10 @@
         }
         iconEl.textContent = s.isBoss ? '🔥' : '👹';
         titleEl.textContent = m.label ? `${m.label} (${m.type})` : m.type;
-        badgeEl.textContent = dead ? 'Defeated' : (s.isBoss ? 'Quest Boss' : 'Monster');
-        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${dead ? 'bg-[#453a32] text-[#c7b9a6]' : 'bg-[#7d1f1f] text-[#fff2d6]'}`;
+        badgeEl.textContent = dead
+          ? (canAdvance ? `⚡ Phase ${s.phaseIndex + 1} Done — Advance!` : 'Defeated')
+          : (s.phaseCount > 1 ? `Boss • Phase ${s.phaseIndex + 1}/${s.phaseCount}` : (s.isBoss ? 'Quest Boss' : 'Monster'));
+        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${dead && !canAdvance ? 'bg-[#453a32] text-[#c7b9a6]' : 'bg-[#7d1f1f] text-[#fff2d6]'}`;
         descEl.textContent = s.desc;
         statsEl.innerHTML =
           statPillHtml('Body Points', `${curBp} / ${s.bp}`, 'bg-[#4f1919] text-[#ffd6d6] border-[#c94a4a]/50') +
@@ -16044,7 +16242,35 @@
           statPillHtml('Move', `${s.move} sq`) +
           statPillHtml('Mind', s.mp);
 
-        addBtn('🃏 Monster Card & HP', true, () => openMonsterCard(mission, m));
+        if (canAdvance) {
+          const nextP = m.phases[getMonsterPhaseIndex(m, mission.id) + 1];
+          addBtn(`⚡ Advance Phase → ${nextP.label || 'Next Form'}`, true, () => advanceMonsterPhase(mission, m));
+        }
+        addBtn('🃏 Monster Card & HP', !canAdvance, () => openMonsterCard(mission, m));
+        if (m.type === 'Borokk') {
+          addBtn('🧠 Mind Attack (2 Combat Dice)', false, () => {
+            let skulls = 0;
+            const faces = [];
+            for (let i = 0; i < 2; i++) {
+              const r = Math.floor(Math.random() * 6);
+              if (r < 3) { skulls++; faces.push('💀'); }
+              else if (r < 5) faces.push('🛡️');
+              else faces.push('🖤');
+            }
+            audio.playSfx('boss_horn');
+            showToast(skulls > 0
+              ? `🧠 Borokk's Mind Attack rolled ${faces.join(' ')} → Target Hero loses ${skulls} Mind Point${skulls > 1 ? 's' : ''}! (0 MP = PERMANENT DEATH unless Elixir of Life!)`
+              : `🧠 Borokk's Mind Attack rolled ${faces.join(' ')} → No skulls! Target Hero resists the mental assault!`);
+          });
+        }
+        if (m.type === 'Shapechanger') {
+          addBtn('🌀 Draw New Monster Form', false, () => {
+            const deck = ['Goblin', 'Orc', 'Abomination', 'Dread Warrior', 'Gargoyle', 'Skeleton', 'Zombie', 'Mummy'];
+            const pick = deck[Math.floor(Math.random() * deck.length)];
+            audio.playSfx('magic_cast');
+            showToast(`🌀 Shapechanger card drawn: ${pick}! (Changes into ${pick} with full BP — dies PERMANENTLY only if drawn card matches its current form!)`);
+          });
+        }
         addBtn('−1 BP', false, () => setMonsterCurrentBp(mission, m, curBp - 1));
         addBtn('+1 BP', false, () => setMonsterCurrentBp(mission, m, curBp + 1));
         addBtn(dead ? '↺ Revive' : '💀 Defeated', false, () => setMonsterCurrentBp(mission, m, dead ? s.bp : 0));
@@ -16105,18 +16331,18 @@
         const tr = element.trap;
         const st = getTrapState(mission.id, tr);
         const isBlock = tr.kind === 'Falling Block';
-        const isPit = tr.kind === 'Pit Trap';
-        const isUnsearchable = tr.kind === 'Wandering Monster Trap' || tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide';
-        iconEl.textContent = st === 'disarmed' ? '🛠️' : (tr.kind === 'Wandering Monster Trap' ? '👹' : (tr.kind === 'Stalactite Trap' ? '🧊' : (tr.kind === 'Swinging Axe Trap' ? '🪓' : (st === 'triggered' && isBlock ? '🪨' : (st === 'triggered' && isPit ? '🕳️' : '⚠️')))));
+        const isPit = tr.kind === 'Pit Trap' || tr.kind === 'Pit of Darkness';
+        const isUnsearchable = tr.kind === 'Wandering Monster Trap' || tr.kind === 'Slippery Ice' || tr.kind === 'Ice Slide' || tr.kind === 'Pit of Darkness';
+        iconEl.textContent = st === 'disarmed' ? '🛠️' : (tr.kind === 'Wandering Monster Trap' ? '👹' : (tr.kind === 'Stalactite Trap' ? '🧊' : (tr.kind === 'Swinging Axe Trap' ? '🪓' : (st === 'triggered' && isBlock ? '🪨' : (tr.kind === 'Pit of Darkness' || (st === 'triggered' && isPit) ? '🕳️' : '⚠️')))));
         titleEl.textContent = tr.kind;
         if (st === 'disarmed') {
           badgeEl.textContent = '🛠️ Disarmed (Safe)';
           badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#2b6334] text-[#e3ffea]';
         } else if (st === 'triggered') {
-          badgeEl.textContent = isBlock ? '🪨 Triggered — Path Blocked' : (isPit ? '🕳️ Triggered — Open Pit' : (tr.kind === 'Swinging Axe Trap' ? '🪓 Triggered — Still Active!' : '✓ Triggered'));
+          badgeEl.textContent = isBlock ? '🪨 Triggered — Path Blocked' : (tr.kind === 'Pit of Darkness' ? '🕳️ Open Pit of Darkness (1/2/3 BP)' : (isPit ? '🕳️ Triggered — Open Pit' : (tr.kind === 'Swinging Axe Trap' ? '🪓 Triggered — Still Active!' : '✓ Triggered')));
           badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isBlock || tr.kind === 'Swinging Axe Trap' ? 'bg-[#8f1f1f] text-[#ffe5e2]' : (isPit ? 'bg-[#943a15] text-[#fff1db]' : 'bg-[#453e38] text-[#dfd5c7]')}`;
         } else {
-          badgeEl.textContent = isUnsearchable ? '🔒 Hidden (Cannot Search/Disarm)' : '🔒 Hidden (Armed)';
+          badgeEl.textContent = tr.kind === 'Pit of Darkness' ? '🔒 Hidden (Cannot Disarm!)' : (isUnsearchable ? '🔒 Hidden (Cannot Search/Disarm)' : '🔒 Hidden (Armed)');
           badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#b53d1e] text-[#fff6e5]';
         }
         descEl.textContent = `${getTrapRuleSummary(tr, st)}${tr.note ? ` (${tr.note})` : ''}`;
@@ -16125,7 +16351,7 @@
           addBtn('💥 Trigger Trap', true, () => setTrapState(mission, tr, 'triggered', true));
         } else {
           addBtn('🔊 Replay SFX', false, () => {
-            const sfxMap = { 'Pit Trap': 'pit_trap', 'Spear Trap': 'spear_trap', 'Falling Block': 'falling_block', 'Stalactite Trap': 'falling_block', 'Swinging Axe Trap': 'sword_clash', 'Wandering Monster Trap': 'monster_growl' };
+            const sfxMap = { 'Pit Trap': 'pit_trap', 'Pit of Darkness': 'pit_trap', 'Spear Trap': 'spear_trap', 'Falling Block': 'falling_block', 'Stalactite Trap': 'falling_block', 'Swinging Axe Trap': 'sword_clash', 'Wandering Monster Trap': 'monster_growl' };
             audio.playSfx(sfxMap[tr.kind] || 'pit_trap');
           });
         }
@@ -16152,16 +16378,139 @@
         }
       } else if (element.kind === 'specialTile') {
         const meta = getSpecialTileMeta(element.tile);
+        const tk = element.tile.kind || element.tile.type;
         iconEl.textContent = meta.icon;
         titleEl.textContent = element.tile.label || meta.title;
         badgeEl.textContent = meta.badge;
         badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#16415e] text-[#ccefff]';
         descEl.textContent = element.tile.note || meta.defaultNote;
-        if ((element.tile.kind || element.tile.type) === 'revolving_room') {
+        if (tk === 'revolving_room') {
           addBtn('🎲 Roll Exit Door (1d6)', true, () => {
             const roll = Math.floor(Math.random() * 6) + 1;
             const exit = roll <= 2 ? 'Door 1 (West)' : (roll === 3 ? 'Door 2 (North)' : (roll <= 5 ? 'Door 3 (South)' : 'Door 4 (East)'));
             showToast(`🌀 Revolving Room rolled ${roll} → Exit via ${exit}!`);
+          });
+        } else if (tk === 'arena_chest') {
+          addBtn('🎲 Roll Arena Chest (2d6)', true, () => rollArenaChest2d6());
+        } else if (tk === 'trophy_tile') {
+          addBtn('🏆 Draw Trophy Tile', true, () => drawArenaTrophyTile());
+        } else if (tk === 'arena_defender' && Array.isArray(mission.tournamentWaves)) {
+          mission.tournamentWaves.forEach(w => {
+            const alreadySpawned = w.monsters.every(wm => (mission.monsters || []).some(em => em.id === wm.id));
+            addBtn(alreadySpawned ? `✓ Wave ${w.waveNumber} Spawned` : `⚔️ Spawn ${w.name}`, !alreadySpawned, () => {
+              spawnTournamentWave(mission, w.waveNumber);
+              showElementSpotlight(mission, element);
+            });
+          });
+        } else if (tk === 'supply_crate') {
+          addBtn('🧪 Open Armory (Supply Potions)', true, () => {
+            showToast("📦 Gruzbella's Supply Crate: Award 4 Supply Crate Potions (1d6 BP each) from Armory!");
+            openArmoryModal('barbarian');
+          });
+        } else if (tk === 'long_pit') {
+          addBtn('🎲 Jump Long Way (1 Combat Die)', true, () => {
+            const r = Math.floor(Math.random() * 6);
+            if (r === 5) {
+              showToast('🕳️ Long Pit Jump: 🖤 BLACK SHIELD! Hero clears both squares cleanly (uses 3 Move)!');
+            } else {
+              audio.playSfx('trap_trigger');
+              const sym = r < 3 ? '💀 Skull' : '🛡️ White Shield';
+              showToast(`🕳️ Long Pit Jump: ${sym} — Hero falls in & loses 2 BP! (Next turn roll 5–6 on 1d6 to climb out; -1 Atk/Def inside.)`);
+            }
+          });
+          addBtn('🎲 Climb Out Attempt (1d6, need 5–6)', false, () => {
+            const d = Math.floor(Math.random() * 6) + 1;
+            if (d >= 5) showToast(`🪜 Climb Out rolled ${d} — SUCCESS! Hero climbs out of the Long Pit!`);
+            else showToast(`🕳️ Climb Out rolled ${d} — Still trapped inside Long Pit (need 5 or 6)!`);
+          });
+        } else if (tk === 'quicksand') {
+          addBtn('🎲 Jump Quicksand (1 Combat Die)', true, () => {
+            const r = Math.floor(Math.random() * 6);
+            if (r === 5) {
+              showToast('⏳ Quicksand Jump: 🖤 BLACK SHIELD! Hero leaps safely across!');
+            } else {
+              audio.playSfx('trap_trigger');
+              const sym = r < 3 ? '💀 Skull' : '🛡️ White Shield';
+              showToast(`⏳ Quicksand Jump: ${sym} — SINKING! Hero must discard 2 items/weapons/potions to pull free!`);
+            }
+          });
+        } else if (tk === 'trap_door') {
+          addBtn('🎲 Roll Tunnel Hazard (1 Combat Die)', true, () => {
+            const r = Math.floor(Math.random() * 6);
+            if (r < 3) {
+              audio.playSfx('trap_trigger');
+              showToast('🚪 Trap Door Tunnel: 💀 SKULL! Hero loses 1 Body Point in the dark tunnel and ends turn!');
+            } else {
+              showToast(`🚪 Trap Door Tunnel: ${r < 5 ? '🛡️ White Shield' : '🖤 Black Shield'} — Safe passage! Hero emerges at paired Trap Door & ends turn.`);
+            }
+          });
+          if (mission.linkedQuestId) {
+            const target = state.missions.find(x => x.id === mission.linkedQuestId);
+            if (target) {
+              addBtn(`🚪 Cross Tunnel → ${target.name.replace(/^MM\s+/i, '')}`, false, () => {
+                loadMission(target.id);
+                showToast(`🚪 Crossed Trap Door tunnel to ${target.name} (Double Quest — BP & MP preserved!)`);
+              });
+            }
+          }
+        } else if (tk === 'mirror_gate' && mission.id === 'mm9' && mission.linkedQuestId) {
+          const target = state.missions.find(x => x.id === mission.linkedQuestId);
+          if (target) {
+            addBtn('🪞 Rub Lunarium → Enter Realm of Reflection (Q10)', true, () => {
+              loadMission(target.id);
+              showToast(`🪞 Stepped through Sinestra's Mirror into ${target.name} (Double Quest — BP & MP preserved!)`);
+            });
+          }
+        } else if (tk === 'weapons_forge') {
+          addBtn('🔥 Roll Forge Embers (1 Combat Die)', true, () => {
+            const r = Math.floor(Math.random() * 6);
+            if (r < 3) {
+              audio.playSfx('trap_trigger');
+              showToast('🔥 Forge Embers: 💀 SKULL! Non-Dwarf Hero loses 1 Body Point from flying sparks (Dwarf is immune)!');
+            } else {
+              const sym = r < 5 ? '🛡️ White Shield' : '🖤 Black Shield';
+              showToast(`🔥 Forge Embers: ${sym} — Hero dodges the blazing sparks unscathed!`);
+            }
+          });
+        } else if (tk === 'rolling_boulder') {
+          addBtn('🪨 Roll Boulder Move (2d6)', true, () => {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            audio.playSfx('falling_block');
+            showToast(`🪨 Giant Stone Boulder rolls ${d1} + ${d2} = ${d1 + d2} squares East! (Hits every figure in its path for 5 Combat Dice, NO defense!)`);
+          });
+          addBtn('💥 Roll Boulder Hit (5 Combat Dice, No Def)', false, () => {
+            let skulls = 0;
+            const faces = [];
+            for (let i = 0; i < 5; i++) {
+              const r = Math.floor(Math.random() * 6);
+              if (r < 3) { skulls++; faces.push('💀'); }
+              else if (r < 5) faces.push('🛡️');
+              else faces.push('🖤');
+            }
+            audio.playSfx('falling_block');
+            showToast(`💥 Boulder Impact rolled ${faces.join(' ')} → ${skulls} Body Point${skulls === 1 ? '' : 's'} lost (NO defense dice allowed)!`);
+          });
+        } else if (tk === 'cloud_of_dread') {
+          addBtn('☁️ Roll Cloud of Dread (1d6)', true, () => {
+            const d = Math.floor(Math.random() * 6) + 1;
+            if (d <= 2) {
+              showToast(`☁️ Cloud of Dread rolled ${d} → Hero stumbles back out to Corridor (Exit 1/2)!`);
+            } else if (d === 3) {
+              showToast('☁️ Cloud of Dread rolled 3 → Hero exits West door into Room 17!');
+            } else if (d === 4) {
+              showToast('☁️ Cloud of Dread rolled 4 → Hero exits North door into Room 18!');
+            } else if (d === 5) {
+              showToast('☁️ Cloud of Dread rolled 5 → Hero exits East door into Room 21!');
+            } else {
+              const r = Math.floor(Math.random() * 6);
+              audio.playSfx('boss_horn');
+              if (r < 3) {
+                showToast('☁️ Cloud of Dread rolled 6 → THE CLOUD ATTACKS! Rolled 💀 SKULL (Hero defends normally, stays in room)!');
+              } else {
+                showToast(`☁️ Cloud of Dread rolled 6 → THE CLOUD ATTACKS! Rolled ${r < 5 ? '🛡️ White Shield' : '🖤 Black Shield'} (miss, Hero stays in room)!`);
+              }
+            }
           });
         }
       } else if (element.kind === 'prop') {
@@ -16211,36 +16560,121 @@
         } else {
         const isOpen = state.openedDoors[mission.id].has(element.idx);
         const lockedKeyId = element.door.locked || null;
-        const partyHasKey = lockedKeyId ? HEROES.some(h => (state.heroInventory[h.id] || []).some(x => (x.id || x.itemId) === lockedKeyId)) : true;
-        iconEl.textContent = element.door.ironEntrance ? '🚪' : (element.door.woodenExit ? '🚪' : (lockedKeyId ? '🔑' : (element.door.magical ? '✦' : (element.door.secret ? '🧱' : '🚪'))));
+        const isKkSpecialLock = lockedKeyId === 'kk_body_lock' || lockedKeyId === 'kk_east_gate' || lockedKeyId === 'kk_crag_guardian';
+        const keyLabel = lockedKeyId === 'brass_key' ? 'Brass Key'
+          : (lockedKeyId === 'amulet' ? 'Amulet'
+            : (lockedKeyId === 'kk_body_lock' ? '2d6 < Start BP'
+              : (lockedKeyId === 'kk_east_gate' ? 'Mind Lock'
+                : (lockedKeyId === 'kk_crag_guardian' ? 'Crag Guardian' : 'Crystal Key'))));
+        const partyHasKey = (!lockedKeyId || isKkSpecialLock) ? true : HEROES.some(h => (state.heroInventory[h.id] || []).some(x => (x.id || x.itemId) === lockedKeyId));
+        iconEl.textContent = element.door.ironEntrance ? '🚪' : (isKkSpecialLock ? '🔒' : (element.door.woodenExit ? '🚪' : (element.door.portcullis ? '⛓️' : (element.door.stoneDoor ? '🪨' : (lockedKeyId ? '🔑' : (element.door.magical ? '✦' : (element.door.secret ? '🧱' : '🚪')))))));
         titleEl.textContent = element.door.ironEntrance
           ? 'Iron Entrance Door'
-          : (element.door.woodenExit
-            ? 'Wooden Exit Door'
-            : (lockedKeyId
-              ? 'Locked Crystal Door'
-              : (element.door.magical
-                ? 'Magical Door'
-                : (element.door.secret ? 'Secret Door' : 'Wooden Door'))));
-        badgeEl.textContent = isOpen ? 'Open' : (lockedKeyId ? (partyHasKey ? '🔑 Key Held — Closed' : '🔒 Locked (Needs Crystal Key)') : 'Closed');
-        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isOpen ? 'bg-[#3c6e38] text-white' : (lockedKeyId && !partyHasKey ? 'bg-[#1a4a6e] text-[#bcebff]' : 'bg-[#6e5226] text-[#fff2d4]')}`;
+          : (lockedKeyId === 'kk_body_lock'
+            ? 'Ancient Locked Door (2d6 < Start BP)'
+            : (lockedKeyId === 'kk_east_gate'
+              ? 'The East Gate (Mind Lock)'
+              : (lockedKeyId === 'kk_crag_guardian'
+                ? 'Wooden Exit Door (Crag Guardian)'
+                : (element.door.woodenExit
+                  ? 'Wooden Exit Door'
+                  : (element.door.portcullis
+                    ? 'Iron Portcullis'
+                    : (element.door.stoneDoor
+                      ? 'Stone Doorway'
+                      : (lockedKeyId
+                        ? `Locked Door (${keyLabel})`
+                        : (element.door.magical
+                          ? 'Magical Door'
+                          : (element.door.secret ? 'Secret Door' : 'Wooden Door')))))))));
+        badgeEl.textContent = isOpen
+          ? (element.door.portcullis ? 'Raised (Open)' : 'Open')
+          : (lockedKeyId === 'kk_body_lock'
+            ? '🔒 Locked (2d6 < Start BP)'
+            : (lockedKeyId === 'kk_east_gate'
+              ? '🔒 Mind-Locked Gate'
+              : (lockedKeyId === 'kk_crag_guardian'
+                ? '🔒 Slay Crag Guardian'
+                : (element.door.portcullis
+                  ? (lockedKeyId ? (partyHasKey ? `🔑 ${keyLabel} Held — Lowered` : `⛓️ Locked (Needs ${keyLabel})`) : '⛓️ Iron Portcullis — Lowered')
+                  : (element.door.stoneDoor
+                    ? '🪨 Heavy Stone (2 Skulls)'
+                    : (lockedKeyId ? (partyHasKey ? `🔑 ${keyLabel} Held — Closed` : `🔒 Locked (Needs ${keyLabel})`) : 'Closed'))))));
+        badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isOpen ? 'bg-[#3c6e38] text-white' : (isKkSpecialLock ? 'bg-[#6b2d18] text-[#ffe8be]' : (element.door.portcullis ? 'bg-[#465568] text-[#e6f0fa]' : (element.door.stoneDoor ? 'bg-[#4f5d6b] text-[#e4eef8]' : (lockedKeyId && !partyHasKey ? 'bg-[#1a4a6e] text-[#bcebff]' : 'bg-[#6e5226] text-[#fff2d4]'))))}`;
         descEl.textContent = element.door.note || (element.door.ironEntrance
           ? 'Heavy Iron Entrance Door where Heroes begin this quest.'
           : (element.door.woodenExit
             ? 'Wooden Exit Door marking the escape route out of the dungeon.'
-            : (lockedKeyId
-              ? (partyHasKey ? 'A Hero carries the Crystal Key! Ready to unlock the Seat of Power.' : 'Sealed by ancient ice magic — requires the Crystal Key from Quest 10 (Frozen Catacombs) to unlock!')
-              : (element.door.secret
-                ? 'Hidden stone panel concealed in the dungeon masonry. Heroes must search for secret doors to discover it.'
-                : 'Heavy iron-banded oak door separating dungeon rooms and corridors.'))));
-        addBtn(isOpen ? 'Close Door' : (lockedKeyId && !partyHasKey ? '🔓 Force Open (No Key)' : '🔊 Open Door & Play SFX'), true, () => {
+            : (element.door.portcullis
+              ? (lockedKeyId
+                ? (partyHasKey ? `A Hero carries the ${keyLabel}! Raise this heavy iron Portcullis (blocks line of sight while lowered).` : `Heavy iron Portcullis blocking line of sight! Requires the ${keyLabel} (or check Quest Notes for trap/brute-force rules).`)
+                : 'Heavy iron Portcullis blocking line of sight until raised by a lever, trap, key, or brute strength.')
+              : (element.door.stoneDoor
+                ? 'Heavy Ogre Stone Doorway! Adjacent Hero uses an Action and rolls their BASE Attack Dice (no weapon bonus); 2+ skulls forces it open (Monsters open freely).'
+                : (lockedKeyId
+                  ? (partyHasKey ? `A Hero carries the ${keyLabel}! Ready to unlock.` : `Locked — requires the ${keyLabel} to unlock!`)
+                  : (element.door.secret
+                    ? 'Hidden stone panel concealed in the dungeon masonry. Heroes must search for secret doors to discover it.'
+                    : 'Heavy iron-banded oak door separating dungeon rooms and corridors.'))))));
+        if (lockedKeyId === 'kk_body_lock' && !isOpen) {
+          addBtn('🎲 Force Ancient Door (2d6 < Start BP)', false, () => {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            const total = d1 + d2;
+            showToast(`🔒 Ancient Door Roll: ${d1} + ${d2} = ${total} — Opens if ${total} is LESS than the Hero's STARTING Body Points (else turn ends)!`);
+          });
+        }
+        if (lockedKeyId === 'kk_east_gate' && !isOpen) {
+          addBtn('🔑 Test East Gate (2d6 ≤ MP)', false, () => {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            const total = d1 + d2;
+            showToast(`🔑 East Gate Mind Lock (Non-Dwarf): ${d1} + ${d2} = ${total} — Opens if ${total} ≤ Hero's current Mind Points (else turn ends)!`);
+          });
+          addBtn('⛏️ Dwarf Test (1d6 ≤ MP)', false, () => {
+            const d = Math.floor(Math.random() * 6) + 1;
+            showToast(`⛏️ East Gate Mind Lock (Dwarf): rolled ${d} — Opens if ${d} ≤ Dwarf's current Mind Points (else turn ends)!`);
+          });
+        }
+        if (element.door.portcullis && !isOpen) {
+          addBtn('🎲 Force Portcullis (2d6 < BP)', false, () => {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            const total = d1 + d2;
+            showToast(`⛓️ Force Portcullis rolled ${d1} + ${d2} = ${total} — Opens if ${total} is LESS than the Hero's current Body Points!`);
+          });
+        }
+        if (element.door.stoneDoor && !isOpen) {
+          addBtn('🎲 Force Roll (3 Base Atk)', false, () => {
+            let skulls = 0;
+            const faces = [];
+            for (let i = 0; i < 3; i++) {
+              const r = Math.floor(Math.random() * 6);
+              if (r < 3) { skulls++; faces.push('💀'); }
+              else if (r < 5) faces.push('🛡️');
+              else faces.push('🖤');
+            }
+            if (skulls >= 2) {
+              state.openedDoors[mission.id].add(element.idx);
+              audio.playSfx('secret_door');
+              showToast(`🪨 Stone Door FORCED OPEN! Rolled ${faces.join(' ')} (${skulls} skulls)!`);
+              drawDungeonMap();
+              renderRoomInspector();
+              showElementSpotlight(mission, element);
+            } else {
+              audio.playSfx('locked_door');
+              showToast(`🪨 Stone Door holds! Rolled ${faces.join(' ')} (${skulls}/2 skulls needed).`);
+            }
+          });
+        }
+        addBtn(isOpen ? (element.door.portcullis ? 'Lower Portcullis' : 'Close Door') : (lockedKeyId && !partyHasKey ? '🔓 Force Open (No Key)' : (element.door.portcullis ? '⛓️ Raise Portcullis & Play SFX' : '🔊 Open Door & Play SFX')), true, () => {
           if (state.openedDoors[mission.id].has(element.idx)) state.openedDoors[mission.id].delete(element.idx);
           else {
-            if (lockedKeyId && !partyHasKey) {
-              showToast('🔑 Note: No Hero currently holds the Crystal Key in their Armory pack!');
+            if (lockedKeyId && !isKkSpecialLock && !partyHasKey) {
+              showToast(`🔑 Note: No Hero currently holds the ${keyLabel} in their Armory pack!`);
             }
             state.openedDoors[mission.id].add(element.idx);
-            audio.playSfx(element.door.secret ? 'secret_door' : 'door_creak');
+            audio.playSfx((element.door.secret || element.door.stoneDoor || element.door.portcullis) ? 'secret_door' : 'door_creak');
             checkQuestAlarmTriggers(mission, { type: 'door', doorIdx: element.idx, door: element.door });
             // If a hero is inside the room adjacent to this newly opened corridor door, select the corridor LOS outside it!
             const d = element.door;
@@ -16320,6 +16754,7 @@
           revealedZones: serializeSetMap(state.revealedZones),
           defeatedMonsters: serializeSetMap(state.defeatedMonsters),
           monsterBp: JSON.parse(JSON.stringify(state.monsterBp)),
+          monsterPhase: JSON.parse(JSON.stringify(state.monsterPhase || {})),
           monsterPositions: JSON.parse(JSON.stringify(state.monsterPositions)),
           spawnedMonsters: JSON.parse(JSON.stringify(state.spawnedMonsters || {})),
           openedDoors: serializeSetMap(state.openedDoors),
@@ -16366,6 +16801,7 @@
       state.revealedZones = hydrateSets(p.revealedZones);
       state.defeatedMonsters = hydrateSets(p.defeatedMonsters);
       state.monsterBp = p.monsterBp ? JSON.parse(JSON.stringify(p.monsterBp)) : {};
+      state.monsterPhase = p.monsterPhase ? JSON.parse(JSON.stringify(p.monsterPhase)) : {};
       state.monsterPositions = p.monsterPositions ? JSON.parse(JSON.stringify(p.monsterPositions)) : {};
       state.spawnedMonsters = p.spawnedMonsters ? JSON.parse(JSON.stringify(p.spawnedMonsters)) : {};
       // Clean previously attached spawned monsters before re-hydrating from snapshot
@@ -17258,11 +17694,54 @@
       ensureMissionRuntime(m);
       const revealed = state.revealedZones[m.id];
       const drag = (state.gridDrag && state.gridDrag.dragging) ? state.gridDrag : null;
+      const isTournament = m.questType === 'tournament';
 
       const W = dungeonCanvas.width;
       const H = dungeonCanvas.height;
       const T = TILE_SIZE;
 
+      const drawRockBlocks = () => {
+        (m.rockBlocks || []).forEach(rb => {
+          const bx = rb.x * T, by = rb.y * T, bw = (rb.w || 1) * T, bh = (rb.h || 1) * T;
+          dCtx.save();
+          dCtx.fillStyle = isTournament ? '#564c42' : '#47423e';
+          dCtx.fillRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
+          dCtx.strokeStyle = isTournament ? '#e8b95c' : '#181411';
+          dCtx.lineWidth = 2;
+          dCtx.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
+          // Stone masonry seams
+          dCtx.strokeStyle = 'rgba(20, 16, 14, 0.65)';
+          dCtx.lineWidth = 1.2;
+          const midY = by + bh * 0.5;
+          dCtx.beginPath();
+          dCtx.moveTo(bx + 3, midY); dCtx.lineTo(bx + bw - 3, midY);
+          for (let sx = bx + T * 0.45; sx < bx + bw - 5; sx += T * 0.65) {
+            dCtx.moveTo(sx, by + 3); dCtx.lineTo(sx, midY);
+            dCtx.moveTo(sx + 8, midY); dCtx.lineTo(sx + 8, by + bh - 3);
+          }
+          dCtx.stroke();
+          dCtx.strokeStyle = 'rgba(255, 248, 236, 0.16)';
+          dCtx.strokeRect(bx + 3.5, by + 3.5, bw - 7, bh - 7);
+          dCtx.restore();
+        });
+      };
+
+      if (isTournament) {
+        // World's End Tournament Arena obsidian surround + crisp reference grid
+        dCtx.fillStyle = '#1b1613';
+        dCtx.fillRect(0, 0, W, H);
+        dCtx.strokeStyle = 'rgba(220, 185, 118, 0.08)';
+        dCtx.lineWidth = 1;
+        for (let c = 0; c <= BOARD_COLS; c++) {
+          dCtx.beginPath(); dCtx.moveTo(c * T + 0.5, 0); dCtx.lineTo(c * T + 0.5, H); dCtx.stroke();
+        }
+        for (let r = 0; r <= BOARD_ROWS; r++) {
+          dCtx.beginPath(); dCtx.moveTo(0, r * T + 0.5); dCtx.lineTo(W, r * T + 0.5); dCtx.stroke();
+        }
+        dCtx.strokeStyle = '#3b2d20';
+        dCtx.lineWidth = 4;
+        dCtx.strokeRect(1, 1, W - 2, H - 2);
+      } else {
       // Authentic HeroQuest warm weathered limestone corridor base (matched to HQ_Board.jpg)
       dCtx.fillStyle = '#a28c74';
       dCtx.fillRect(0, 0, W, H);
@@ -17396,29 +17875,7 @@
       dCtx.restore();
 
       // Single & Double Blocked-Square Masonry Rock Tiles (corridor stone blocks)
-      (m.rockBlocks || []).forEach(rb => {
-        const bx = rb.x * T, by = rb.y * T, bw = (rb.w || 1) * T, bh = (rb.h || 1) * T;
-        dCtx.save();
-        dCtx.fillStyle = '#47423e';
-        dCtx.fillRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
-        dCtx.strokeStyle = '#181411';
-        dCtx.lineWidth = 2;
-        dCtx.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
-        // Stone masonry seams
-        dCtx.strokeStyle = 'rgba(20, 16, 14, 0.65)';
-        dCtx.lineWidth = 1.2;
-        const midY = by + bh * 0.5;
-        dCtx.beginPath();
-        dCtx.moveTo(bx + 3, midY); dCtx.lineTo(bx + bw - 3, midY);
-        for (let sx = bx + T * 0.45; sx < bx + bw - 5; sx += T * 0.65) {
-          dCtx.moveTo(sx, by + 3); dCtx.lineTo(sx, midY);
-          dCtx.moveTo(sx + 8, midY); dCtx.lineTo(sx + 8, by + bh - 3);
-        }
-        dCtx.stroke();
-        dCtx.strokeStyle = 'rgba(255, 248, 236, 0.16)';
-        dCtx.strokeRect(bx + 3.5, by + 3.5, bw - 7, bh - 7);
-        dCtx.restore();
-      });
+      drawRockBlocks();
 
       // Clean room labels (skip blocked solid-rock rooms so playable rooms pop!)
       dCtx.textAlign = 'left';
@@ -17445,6 +17902,7 @@
           dCtx.fillStyle = 'rgba(30, 18, 10, 0.86)';
           dCtx.fillText(label, room.x * T + 4, room.y * T + 3);
         }
+      }
       }
 
       // Expansion Special Tiles (Ice Vault, Living Fog, Chasm, Icy River, Ice Tunnels, Ice Slides, Slippery Ice, Ice Gremlin Treasure Room, Seat of Power)
@@ -17762,6 +18220,480 @@
           }
           dCtx.restore();
           return;
+        } else if (tileKind === 'arena_floor') {
+          // Central 9x8 World's End Tournament Arena sandstone floor with carved ring emblem
+          dCtx.fillStyle = '#b49770';
+          dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.strokeStyle = 'rgba(42, 28, 16, 0.34)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 9); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 8); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          // Decorative Alvakryn combat ring in arena center
+          dCtx.strokeStyle = 'rgba(92, 54, 24, 0.32)';
+          dCtx.lineWidth = 2.4;
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.33, 0, Math.PI * 2); dCtx.stroke();
+          dCtx.strokeStyle = '#e8b95c';
+          dCtx.lineWidth = 3;
+          dCtx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+        } else if (tileKind === 'arena_challenger' || tileKind === 'arena_defender') {
+          const isChal = tileKind === 'arena_challenger';
+          dCtx.fillStyle = isChal ? '#224569' : '#691f23';
+          dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.strokeStyle = isChal ? 'rgba(148, 212, 255, 0.25)' : 'rgba(255, 166, 152, 0.25)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 4); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 4); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          dCtx.strokeStyle = isChal ? '#7cc8ff' : '#ff9688';
+          dCtx.lineWidth = 2.6;
+          dCtx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+        } else if (tileKind === 'trophy_tile') {
+          dCtx.fillStyle = 'rgba(176, 126, 26, 0.94)';
+          dCtx.strokeStyle = '#fff0a8';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 3, tw - 6, th - 6, 6); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fff9d6';
+          dCtx.font = 'bold 12px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('🏆', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'arena_chest') {
+          dCtx.fillStyle = '#a66218';
+          dCtx.strokeStyle = '#ffe394';
+          dCtx.lineWidth = 1.9;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 4, tw - 6, th - 8, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#2c1808';
+          dCtx.fillRect(tx + 3, tcy - 1.5, tw - 6, 3);
+          dCtx.fillStyle = '#fff8dc';
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('2d6', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'swinging_blade_trigger') {
+          if (!state.showZargonIcons) { dCtx.restore(); return; }
+          dCtx.fillStyle = 'rgba(176, 28, 34, 0.90)';
+          dCtx.strokeStyle = '#ffd878';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 3, tw - 6, th - 6, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fff6dc';
+          dCtx.font = 'bold 11px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('⚔', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'swinging_blade_zone') {
+          if (!state.showZargonIcons) { dCtx.restore(); return; }
+          dCtx.fillStyle = 'rgba(232, 238, 246, 0.54)';
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = '#e65a52';
+          dCtx.lineWidth = 1.4;
+          dCtx.setLineDash([4, 3]);
+          dCtx.strokeRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+          dCtx.setLineDash([]);
+          dCtx.strokeStyle = 'rgba(176, 28, 34, 0.65)';
+          dCtx.lineWidth = 1.2;
+          dCtx.beginPath();
+          dCtx.moveTo(tx + 6, ty + th - 6); dCtx.lineTo(tx + tw - 6, ty + 6);
+          dCtx.stroke();
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'supply_crate') {
+          dCtx.fillStyle = '#5b2c86';
+          dCtx.strokeStyle = '#e6b8ff';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath(); dCtx.roundRect(tx + 3, ty + 3, tw - 6, th - 6, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.strokeStyle = 'rgba(230, 184, 255, 0.35)';
+          dCtx.lineWidth = 1;
+          dCtx.beginPath();
+          dCtx.moveTo(tx + 5, ty + 5); dCtx.lineTo(tx + tw - 5, ty + th - 5);
+          dCtx.moveTo(tx + tw - 5, ty + 5); dCtx.lineTo(tx + 5, ty + th - 5);
+          dCtx.stroke();
+          dCtx.fillStyle = '#fff5ff';
+          dCtx.font = 'bold 10px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('📦', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'overground_tile') {
+          // Seamless 8x5 outdoor northern wilderness entrance covering R20/R21 interior walls
+          dCtx.fillStyle = '#475c36';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(182, 217, 138, 0.22)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 8); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 5); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#b6d98a';
+          dCtx.lineWidth = 2.4;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'pit_of_dread') {
+          // Seamless 8x7 cracked obsidian chamber + swirling crimson-purple Dread vortex in center
+          dCtx.fillStyle = '#2d183b';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(255, 112, 184, 0.20)';
+          dCtx.lineWidth = 1;
+          for (let c = 1; c < (tile.w || 8); c++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + c * T + 0.5, ty + 2); dCtx.lineTo(tx + c * T + 0.5, ty + th - 2); dCtx.stroke();
+          }
+          for (let r = 1; r < (tile.h || 7); r++) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 2, ty + r * T + 0.5); dCtx.lineTo(tx + tw - 2, ty + r * T + 0.5); dCtx.stroke();
+          }
+          // Abyssal vortex center
+          const vr = Math.min(tw, th) * 0.34;
+          const grad = dCtx.createRadialGradient(tcx, tcy, 4, tcx, tcy, vr);
+          grad.addColorStop(0, '#07020a');
+          grad.addColorStop(0.55, '#46104f');
+          grad.addColorStop(1, 'rgba(214, 58, 134, 0.0)');
+          dCtx.fillStyle = grad;
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, vr, 0, Math.PI * 2); dCtx.fill();
+          dCtx.strokeStyle = '#ff70b8';
+          dCtx.lineWidth = 2;
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, vr * 0.72, 0.2, Math.PI * 1.65); dCtx.stroke();
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, vr * 0.42, 1.4, Math.PI * 2.8); dCtx.stroke();
+          dCtx.strokeStyle = '#ff70b8';
+          dCtx.lineWidth = 2.4;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'carpet_room') {
+          dCtx.fillStyle = 'rgba(116, 28, 42, 0.74)';
+          dCtx.fillRect(tx + 3, ty + 3, tw - 6, th - 6);
+          dCtx.strokeStyle = '#f0c76e';
+          dCtx.lineWidth = 2;
+          dCtx.strokeRect(tx + 4, ty + 4, tw - 8, th - 8);
+          dCtx.strokeStyle = 'rgba(240, 199, 110, 0.45)';
+          dCtx.lineWidth = 1;
+          dCtx.strokeRect(tx + 8, ty + 8, tw - 16, th - 16);
+        } else if (tileKind === 'abyss_chasm') {
+          dCtx.fillStyle = '#0d0812';
+          dCtx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
+          dCtx.strokeStyle = '#a85878';
+          dCtx.lineWidth = 1.8;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = 'rgba(196, 104, 142, 0.25)';
+          dCtx.lineWidth = 1;
+          dCtx.strokeRect(tx + 6, ty + 6, tw - 12, th - 12);
+        } else if (tileKind === 'abyss_bridge') {
+          dCtx.fillStyle = '#8a7a64';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = '#3b2e22';
+          dCtx.lineWidth = 1.1;
+          for (let py = ty + 8; py < ty + th - 4; py += 9) {
+            dCtx.beginPath(); dCtx.moveTo(tx + 3, py); dCtx.lineTo(tx + tw - 3, py); dCtx.stroke();
+          }
+          dCtx.strokeStyle = '#f0d8a8';
+          dCtx.lineWidth = 2.4;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'all_seeing_eye') {
+          dCtx.fillStyle = 'rgba(58, 28, 86, 0.80)';
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = '#e2a8ff';
+          dCtx.lineWidth = 2;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          // Stylized All-Seeing Eye glyph
+          const ew = Math.min(tw, th) * 0.42;
+          dCtx.strokeStyle = 'rgba(242, 204, 118, 0.85)';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath();
+          dCtx.moveTo(tcx - ew, tcy);
+          dCtx.quadraticCurveTo(tcx, tcy - ew * 0.72, tcx + ew, tcy);
+          dCtx.quadraticCurveTo(tcx, tcy + ew * 0.72, tcx - ew, tcy);
+          dCtx.stroke();
+          dCtx.fillStyle = '#f2cc76';
+          dCtx.beginPath(); dCtx.arc(tcx, tcy, ew * 0.24, 0, Math.PI * 2); dCtx.fill();
+        } else if (tileKind === 'long_pit') {
+          // Recessed 2-square Long Pit Trap with amber-orange double rim
+          dCtx.fillStyle = '#140e0a';
+          dCtx.fillRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+          dCtx.strokeStyle = '#e08a38';
+          dCtx.lineWidth = 2.1;
+          dCtx.strokeRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+          dCtx.strokeStyle = 'rgba(255, 214, 152, 0.32)';
+          dCtx.lineWidth = 1.1;
+          dCtx.strokeRect(tx + 6, ty + 6, tw - 12, th - 12);
+          dCtx.fillStyle = '#f7c278';
+          dCtx.font = 'bold 7.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(tw > th ? 'LONG PIT' : 'PIT', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'quicksand') {
+          // Swirling golden-ochre Bottomless Quicksand hazard
+          dCtx.fillStyle = '#8c6b32';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.strokeStyle = 'rgba(245, 217, 138, 0.52)';
+          dCtx.lineWidth = 1.3;
+          const cw = tile.w || 1, ch = tile.h || 1;
+          for (let cc = 0; cc < cw; cc++) {
+            for (let rr = 0; rr < ch; rr++) {
+              const scx = tx + (cc + 0.5) * T, scy = ty + (rr + 0.5) * T;
+              dCtx.beginPath(); dCtx.arc(scx, scy, T * 0.32, 0.2, Math.PI * 1.65); dCtx.stroke();
+              dCtx.beginPath(); dCtx.arc(scx, scy, T * 0.16, 1.3, Math.PI * 2.5); dCtx.stroke();
+            }
+          }
+          dCtx.strokeStyle = '#f5d98a';
+          dCtx.lineWidth = 1.8;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'inner_sanctum') {
+          // Sinestra's Inner Sanctum (royal violet-crimson mirrored sanctum + Sanctum Wall accent on West edge)
+          dCtx.fillStyle = 'rgba(54, 20, 63, 0.80)';
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = 'rgba(228, 156, 255, 0.26)';
+          dCtx.lineWidth = 1;
+          dCtx.strokeRect(tx + 7, ty + 7, tw - 14, th - 14);
+          // Sanctum Wall crimson-violet bar along West edge
+          dCtx.fillStyle = '#a838c8';
+          dCtx.fillRect(tx + 1.5, ty + 2, 4.5, th - 4);
+          dCtx.strokeStyle = '#e49cff';
+          dCtx.lineWidth = 2.2;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+        } else if (tileKind === 'spiral_stairs_exit') {
+          // Authentic curved 2x2 Exit Spiral Stairway matching m.stairs
+          const corner = tile.corner || 'NW';
+          dCtx.fillStyle = '#5c4938';
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = '#f0c76e';
+          dCtx.lineWidth = 2;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          const pivX = (corner === 'NE' || corner === 'SE') ? tx + tw - 3 : tx + 3;
+          const pivY = (corner === 'SW' || corner === 'SE') ? ty + th - 3 : ty + 3;
+          const a0 = corner === 'NW' ? 0 : (corner === 'NE' ? Math.PI * 0.5 : (corner === 'SE' ? Math.PI : Math.PI * 1.5));
+          const maxR = Math.min(tw, th) - 6;
+          dCtx.fillStyle = '#c8b391';
+          dCtx.beginPath();
+          dCtx.moveTo(pivX, pivY);
+          dCtx.arc(pivX, pivY, maxR, a0, a0 + Math.PI * 0.5);
+          dCtx.closePath();
+          dCtx.fill();
+          dCtx.strokeStyle = '#2d1c10';
+          dCtx.lineWidth = 1.4;
+          dCtx.stroke();
+          for (let i = 1; i <= 6; i++) {
+            const ang = a0 + (i / 7) * (Math.PI * 0.5);
+            dCtx.beginPath();
+            dCtx.moveTo(pivX, pivY);
+            dCtx.lineTo(pivX + Math.cos(ang) * maxR, pivY + Math.sin(ang) * maxR);
+            dCtx.stroke();
+          }
+          dCtx.fillStyle = '#24140c';
+          dCtx.beginPath();
+          dCtx.moveTo(pivX, pivY);
+          dCtx.arc(pivX, pivY, maxR * 0.34, a0, a0 + Math.PI * 0.5);
+          dCtx.closePath();
+          dCtx.fill();
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'bottom';
+          dCtx.lineWidth = 2.4;
+          dCtx.strokeStyle = 'rgba(8, 12, 18, 0.92)';
+          dCtx.strokeText('EXIT', tcx, ty + th - 3);
+          dCtx.fillStyle = '#ffe59c';
+          dCtx.fillText('EXIT', tcx, ty + th - 3);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'prospector_tile' || tileKind === 'princess_tile') {
+          const isPrincess = tileKind === 'princess_tile';
+          dCtx.fillStyle = isPrincess ? '#8f5e16' : '#226b7a';
+          dCtx.strokeStyle = isPrincess ? '#fff0a8' : '#ffe394';
+          dCtx.lineWidth = 2.2;
+          dCtx.beginPath();
+          dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.41, 0, Math.PI * 2);
+          dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#fffaf0';
+          dCtx.font = 'bold 9px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(isPrincess ? 'MIL' : 'PRO', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'weapons_forge') {
+          dCtx.fillStyle = '#332520';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          const fGrad = dCtx.createRadialGradient(tcx, tcy, 2, tcx, tcy, Math.max(tw, th) * 0.52);
+          fGrad.addColorStop(0, '#fff09c');
+          fGrad.addColorStop(0.45, '#e85e1e');
+          fGrad.addColorStop(1, '#4a1c12');
+          dCtx.fillStyle = fGrad;
+          dCtx.fillRect(tx + 4, ty + 4, tw - 8, th - 8);
+          dCtx.strokeStyle = '#ffcf5c';
+          dCtx.lineWidth = 1.8;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.save();
+          dCtx.translate(tcx, tcy);
+          if (th > tw) dCtx.rotate(-Math.PI / 2);
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.lineWidth = 2.4; dCtx.strokeStyle = 'rgba(20, 8, 4, 0.92)';
+          dCtx.strokeText('FORGE', 0, 0);
+          dCtx.fillStyle = '#fff5d0';
+          dCtx.fillText('FORGE', 0, 0);
+          dCtx.restore();
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'rolling_boulder') {
+          const r = Math.min(tw, th) * 0.42;
+          const bGrad = dCtx.createRadialGradient(tcx - r * 0.3, tcy - r * 0.3, r * 0.12, tcx, tcy, r);
+          bGrad.addColorStop(0, '#cfc7bd');
+          bGrad.addColorStop(0.55, '#8b847c');
+          bGrad.addColorStop(1, '#3d3732');
+          dCtx.fillStyle = bGrad;
+          dCtx.beginPath();
+          dCtx.arc(tcx, tcy, r, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.strokeStyle = '#ff9f43';
+          dCtx.lineWidth = 2.2;
+          dCtx.stroke();
+          dCtx.font = 'bold 11px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.lineWidth = 2.4; dCtx.strokeStyle = 'rgba(18, 12, 8, 0.92)';
+          dCtx.strokeText('A', tcx, tcy + 0.5);
+          dCtx.fillStyle = '#fff5dc';
+          dCtx.fillText('A', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'boulder_crash') {
+          const outerR = Math.min(tw, th) * 0.44;
+          const innerR = outerR * 0.52;
+          dCtx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const ang = (i * Math.PI) / 8;
+            const rr = i % 2 === 0 ? outerR : innerR;
+            const px = tcx + Math.cos(ang) * rr;
+            const py = tcy + Math.sin(ang) * rr;
+            if (i === 0) dCtx.moveTo(px, py);
+            else dCtx.lineTo(px, py);
+          }
+          dCtx.closePath();
+          dCtx.fillStyle = '#b83a24';
+          dCtx.fill();
+          dCtx.strokeStyle = '#ffcf6e';
+          dCtx.lineWidth = 1.6;
+          dCtx.stroke();
+          dCtx.font = 'bold 10px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillStyle = '#fff5dc';
+          dCtx.fillText('💥', tcx, tcy + 0.5);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'short_stairs' || tileKind === 'long_stairs') {
+          const isHoriz = tw >= th;
+          const steps = tileKind === 'long_stairs' ? 10 : 6;
+          dCtx.fillStyle = '#6f6254';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          for (let i = 0; i < steps; i++) {
+            dCtx.fillStyle = i % 2 === 0 ? '#a8967f' : '#857562';
+            if (isHoriz) {
+              const swStep = (tw - 4) / steps;
+              dCtx.fillRect(tx + 2 + i * swStep, ty + 2, swStep, th - 4);
+              dCtx.strokeStyle = '#2d2219';
+              dCtx.lineWidth = 1;
+              dCtx.beginPath();
+              dCtx.moveTo(tx + 2 + i * swStep, ty + 2);
+              dCtx.lineTo(tx + 2 + i * swStep, ty + th - 2);
+              dCtx.stroke();
+            } else {
+              const shStep = (th - 4) / steps;
+              dCtx.fillRect(tx + 2, ty + 2 + i * shStep, tw - 4, shStep);
+              dCtx.strokeStyle = '#2d2219';
+              dCtx.lineWidth = 1;
+              dCtx.beginPath();
+              dCtx.moveTo(tx + 2, ty + 2 + i * shStep);
+              dCtx.lineTo(tx + tw - 2, ty + 2 + i * shStep);
+              dCtx.stroke();
+            }
+          }
+          dCtx.strokeStyle = '#e8d4b0';
+          dCtx.lineWidth = 1.6;
+          dCtx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          dCtx.save();
+          dCtx.translate(tcx, tcy);
+          if (!isHoriz) dCtx.rotate(-Math.PI / 2);
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.lineWidth = 2.4; dCtx.strokeStyle = 'rgba(18, 12, 8, 0.92)';
+          const stLbl = tileKind === 'long_stairs' ? '5 SQ' : '3 SQ';
+          dCtx.strokeText(stLbl, 0, 0);
+          dCtx.fillStyle = '#fff0c8';
+          dCtx.fillText(stLbl, 0, 0);
+          dCtx.restore();
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'cliff_corridor') {
+          const ledgeH = th * 0.62;
+          dCtx.fillStyle = '#7c7062';
+          dCtx.fillRect(tx + 1.5, ty + 1.5, tw - 3, ledgeH - 1.5);
+          dCtx.fillStyle = '#141118';
+          dCtx.fillRect(tx + 1.5, ty + ledgeH, tw - 3, th - ledgeH - 1.5);
+          // Jagged cliff drop edge
+          dCtx.strokeStyle = '#40352c';
+          dCtx.lineWidth = 1.6;
+          dCtx.beginPath();
+          for (let sx = tx + 2; sx <= tx + tw - 2; sx += 8) {
+            const jy = ty + ledgeH + ((Math.floor(sx / 8) % 2 === 0) ? -1.5 : 1.5);
+            if (sx === tx + 2) dCtx.moveTo(sx, jy);
+            else dCtx.lineTo(sx, jy);
+          }
+          dCtx.stroke();
+          dCtx.strokeStyle = '#d8c2a0';
+          dCtx.lineWidth = 1.6;
+          dCtx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+          // Official Note C at (16,0) and Note X at (17,0)
+          const markCell = (colOff, glyph, colFill) => {
+            const mx = tx + colOff * T + T / 2;
+            const my = ty + ledgeH * 0.55;
+            dCtx.font = 'bold 10px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.lineWidth = 2.6; dCtx.strokeStyle = 'rgba(12, 10, 14, 0.95)';
+            dCtx.strokeText(glyph, mx, my);
+            dCtx.fillStyle = colFill;
+            dCtx.fillText(glyph, mx, my);
+          };
+          markCell(0, 'C', '#ffe594');
+          markCell(1, 'X', '#ff8e8e');
+          dCtx.font = 'bold 8px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'bottom';
+          dCtx.lineWidth = 2.4; dCtx.strokeStyle = 'rgba(10, 8, 12, 0.95)';
+          dCtx.strokeText("GRIN'S CRAG", tx + tw * 0.62, ty + th - 2);
+          dCtx.fillStyle = '#f0dec0';
+          dCtx.fillText("GRIN'S CRAG", tx + tw * 0.62, ty + th - 2);
+          dCtx.restore();
+          return;
+        } else if (tileKind === 'cloud_of_dread') {
+          dCtx.fillStyle = 'rgba(86, 36, 134, 0.84)';
+          dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+          dCtx.strokeStyle = '#e2a8ff';
+          dCtx.lineWidth = 1.8;
+          dCtx.strokeRect(tx + 2, ty + 2, tw - 4, th - 4);
+          // Concentric arcane mist swirls
+          for (let rIdx = 1; rIdx <= 3; rIdx++) {
+            dCtx.strokeStyle = `rgba(226, 168, 255, ${0.52 - rIdx * 0.12})`;
+            dCtx.lineWidth = 1.4;
+            dCtx.beginPath();
+            dCtx.ellipse(tcx, tcy, (tw * 0.14) * rIdx, (th * 0.14) * rIdx, 0, 0, Math.PI * 1.65);
+            dCtx.stroke();
+          }
+          // Exit directional markers: 1/2 (South), 3 (West), 4 (North), 5 (East), 6 (Center)
+          const drawCloudNum = (txt, x, y, clr = '#f5deff') => {
+            dCtx.font = 'bold 9px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.lineWidth = 2.5; dCtx.strokeStyle = 'rgba(22, 8, 36, 0.94)';
+            dCtx.strokeText(txt, x, y);
+            dCtx.fillStyle = clr;
+            dCtx.fillText(txt, x, y);
+          };
+          drawCloudNum('4', tcx, ty + 11);
+          drawCloudNum('3', tx + 11, tcy);
+          drawCloudNum('5', tx + tw - 11, tcy);
+          drawCloudNum('1/2', tcx, ty + th - 19);
+          drawCloudNum('6', tcx, tcy, '#ff9ec8');
         } else {
           dCtx.fillStyle = meta.fill;
           dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
@@ -17772,19 +18704,26 @@
           dCtx.setLineDash([]);
         }
 
-        // Crisp banner caption at bottom of multi-square special room tiles
+        // Crisp banner caption at bottom of multi-square special room tiles (or above Arena Hall to avoid South Chest!)
         const lbl = (tile.label || meta.label || '').toUpperCase();
         if (lbl && tw >= T * 2) {
-          dCtx.font = 'bold 8px sans-serif';
-          dCtx.textAlign = 'center'; dCtx.textBaseline = 'bottom';
+          dCtx.font = tileKind === 'arena_floor' ? 'bold 10px sans-serif' : 'bold 8px sans-serif';
+          dCtx.textAlign = 'center';
+          dCtx.textBaseline = 'bottom';
+          const lblY = tileKind === 'arena_floor' ? (ty - 5) : (ty + th - 4);
           dCtx.lineWidth = 2.6;
-          dCtx.strokeStyle = 'rgba(8, 16, 26, 0.9)';
-          dCtx.strokeText(lbl, tcx, ty + th - 4);
-          dCtx.fillStyle = '#dff6ff';
-          dCtx.fillText(lbl, tcx, ty + th - 4);
+          dCtx.strokeStyle = 'rgba(8, 16, 26, 0.92)';
+          dCtx.strokeText(lbl, tcx, lblY);
+          dCtx.fillStyle = tileKind === 'arena_floor' ? '#ffe7a0' : '#dff6ff';
+          dCtx.fillText(lbl, tcx, lblY);
         }
         dCtx.restore();
       });
+
+      // On Tournament Arena quests, render the 2 Stone Pillars cleanly ON TOP of arena_floor!
+      if (isTournament) {
+        drawRockBlocks();
+      }
 
       // Official 2x2 Spiral Dungeon Stairway
       if (m.stairs) {
@@ -17942,20 +18881,21 @@
           dCtx.font = 'bold 8px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText('✕', cx, cy + 0.5);
-        } else if (st === 'triggered' && tr.kind === 'Pit Trap') {
-          // Open Recessed Abyss Pit (persistent floor hazard)
-          dCtx.fillStyle = '#140f0c';
+        } else if (st === 'triggered' && (tr.kind === 'Pit Trap' || tr.kind === 'Pit of Darkness')) {
+          // Open Recessed Abyss Pit (persistent floor hazard; Pit of Darkness is 30 ft deep crimson-black!)
+          const isDark = tr.kind === 'Pit of Darkness';
+          dCtx.fillStyle = isDark ? '#09040c' : '#140f0c';
           dCtx.fillRect(x0 + 3, y0 + 3, T - 6, T - 6);
-          dCtx.strokeStyle = '#d98a3c';
+          dCtx.strokeStyle = isDark ? '#e04872' : '#d98a3c';
           dCtx.lineWidth = 1.8;
           dCtx.strokeRect(x0 + 3, y0 + 3, T - 6, T - 6);
-          dCtx.strokeStyle = 'rgba(255, 224, 175, 0.25)';
+          dCtx.strokeStyle = isDark ? 'rgba(240, 108, 152, 0.35)' : 'rgba(255, 224, 175, 0.25)';
           dCtx.lineWidth = 1;
           dCtx.strokeRect(x0 + 6, y0 + 6, T - 12, T - 12);
-          dCtx.fillStyle = '#f2b86b';
-          dCtx.font = 'bold 7.5px sans-serif';
+          dCtx.fillStyle = isDark ? '#ff9cb8' : '#f2b86b';
+          dCtx.font = 'bold 7px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText('PIT', cx, cy + 0.5);
+          dCtx.fillText(isDark ? 'POD' : 'PIT', cx, cy + 0.5);
         } else if (st === 'triggered' && tr.kind === 'Swinging Axe Trap') {
           // Swinging Axe stays ACTIVE until disarmed!
           dCtx.fillStyle = 'rgba(166, 26, 26, 0.92)';
@@ -18001,6 +18941,16 @@
           dCtx.font = 'bold 10px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText('✓', cx, cy + 0.5);
+        } else if (tr.kind === 'Pit of Darkness') {
+          // Hidden Pit of Darkness (30-ft abyssal black-crimson badge, cannot disarm!)
+          dCtx.fillStyle = 'rgba(24, 10, 30, 0.94)';
+          dCtx.strokeStyle = '#e04872';
+          dCtx.lineWidth = 1.6;
+          dCtx.beginPath(); dCtx.roundRect(x0 + 4, y0 + 4, T - 8, T - 8, 4); dCtx.fill(); dCtx.stroke();
+          dCtx.fillStyle = '#ff9cb8';
+          dCtx.font = 'bold 7.5px sans-serif';
+          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText('PD', cx, cy + 0.5);
         } else if (tr.kind === 'Wandering Monster Trap') {
           // Hidden Wandering Monster Trap (emerald ambush diamond)
           dCtx.fillStyle = 'rgba(26, 118, 92, 0.92)';
@@ -18087,27 +19037,33 @@
             ? (isOpen ? '#4a8ea8' : '#4b7396')
             : (door.woodenExit
               ? (isOpen ? '#6a8f4e' : '#c97828')
-              : (door.locked
-                ? (isOpen ? '#4fa87a' : '#2487b5')
-                : (door.magical
-                  ? (isOpen ? '#7e63b8' : '#8045c4')
-                  : (door.secret ? '#9c3232' : (isOpen ? '#6a8f4e' : '#c99b42'))))));
-        dCtx.strokeStyle = door.locked ? '#a8ecff' : (door.ironEntrance ? '#d4eeff' : '#1c120a');
-        dCtx.lineWidth = (door.locked || door.ironEntrance || door.woodenExit) ? 1.8 : 1.4;
+              : (door.portcullis
+                ? (isOpen ? '#4f8f78' : '#4a5568')
+                : (door.stoneDoor
+                  ? (isOpen ? '#5c8f78' : '#6c7885')
+                  : (door.locked
+                    ? (isOpen ? '#4fa87a' : '#2487b5')
+                    : (door.magical
+                      ? (isOpen ? '#7e63b8' : '#8045c4')
+                      : (door.secret ? '#9c3232' : (isOpen ? '#6a8f4e' : '#c99b42'))))))));
+        dCtx.strokeStyle = door.portcullis ? '#dce8f5' : (door.locked ? '#a8ecff' : (door.stoneDoor ? '#dce8f2' : (door.ironEntrance ? '#d4eeff' : '#1c120a')));
+        dCtx.lineWidth = (door.portcullis || door.locked || door.stoneDoor || door.ironEntrance || door.woodenExit) ? 1.8 : 1.4;
         dCtx.fillRect(dx, dy, dw, dh);
         dCtx.strokeRect(dx, dy, dw, dh);
-        if (door.secret || door.falseDoor || door.locked || door.barricaded || door.magical || door.ironEntrance || door.woodenExit) {
+        if (door.secret || door.falseDoor || door.portcullis || door.stoneDoor || door.locked || door.barricaded || door.magical || door.ironEntrance || door.woodenExit) {
           dCtx.fillStyle = door.falseDoor ? '#ffb3aa' : '#ffffff';
           dCtx.font = 'bold 7.5px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           const glyph = door.falseDoor ? '✕'
-            : (door.locked === 'x_door' ? 'X'
-              : (door.locked === 'amulet' ? '★'
-                : (door.barricaded ? 'B'
-                  : (door.locked ? 'K'
-                    : (door.magical ? '✦'
-                      : (door.ironEntrance ? 'IN'
-                        : (door.woodenExit ? 'EX' : 'S')))))));
+            : (door.portcullis ? 'PC'
+              : (door.stoneDoor ? 'ST'
+                : (door.locked === 'x_door' ? 'X'
+                  : (door.locked === 'amulet' ? '★'
+                    : (door.barricaded ? 'B'
+                      : (door.locked ? 'K'
+                        : (door.magical ? '✦'
+                          : (door.ironEntrance ? 'IN'
+                            : (door.woodenExit ? 'EX' : 'S')))))))));
           dCtx.fillText(glyph, dx + dw / 2, dy + dh / 2 + 0.5);
         } else if (state.showZargonIcons && isDoorAlarmArmed(m, door)) {
           dCtx.fillStyle = '#d92626';
@@ -18181,7 +19137,8 @@
         dCtx.restore();
       });
 
-      // Fog of War overlay (per-square for corridors, per-room for rooms; solid rock stays distinctly grayed out)
+      // Fog of War overlay (skipped on open-air World's End Tournament Arena quests!)
+      if (!isTournament) {
       const heroCorridorLOS = getHeroCorridorLOSData(m);
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
@@ -18215,9 +19172,10 @@
         });
         dCtx.restore();
       }
+      }
 
       // Golden selection highlight around currently inspected Room OR Line-of-Sight Corridor cells
-      const selRoom = BOARD_ROOMS.find(r => r.id === state.selectedZoneId);
+      const selRoom = isTournament ? null : BOARD_ROOMS.find(r => r.id === state.selectedZoneId);
       if (selRoom) {
         dCtx.save();
         dCtx.strokeStyle = '#f2c763';
@@ -18225,7 +19183,7 @@
         traceRoomPath(dCtx, selRoom, T, 2);
         dCtx.stroke();
         dCtx.restore();
-      } else if (state.selectedCorridorCells && state.selectedCorridorCells.size > 0) {
+      } else if (!isTournament && state.selectedCorridorCells && state.selectedCorridorCells.size > 0) {
         const selSet = state.selectedCorridorCells;
         dCtx.save();
         dCtx.fillStyle = 'rgba(242, 199, 99, 0.20)';
@@ -19073,11 +20031,41 @@
           if (exp) addPill(`${exp.icon || '📜'} ${exp.shortName || exp.name}`, 'background:rgba(28,88,132,0.45);border:1px solid rgba(126,200,242,0.55);color:#bcebff;');
         }
         if (m.questType === 'solo') {
-          addPill('🪓 SOLO QUEST — BARBARIAN', 'background:rgba(138,34,34,0.45);border:1px solid rgba(235,120,108,0.55);color:#ffd4ce;');
+          if (m.soloHero === 'elf') {
+            addPill('🧝 SOLO QUEST — ELF', 'background:rgba(52,88,108,0.52);border:1px solid rgba(164,224,255,0.62);color:#e0f4ff;');
+          } else {
+            addPill('🪓 SOLO QUEST — BARBARIAN', 'background:rgba(138,34,34,0.45);border:1px solid rgba(235,120,108,0.55);color:#ffd4ce;');
+          }
         } else if (m.questType === 'double') {
           addPill('🔁 LINKED DOUBLE QUEST (NO HEAL)', 'background:rgba(92,42,138,0.45);border:1px solid rgba(192,134,255,0.55);color:#ecd4ff;');
+        } else if (m.questType === 'tournament') {
+          addPill("🏟️ WORLD'S END TOURNAMENT ARENA", 'background:rgba(148,96,24,0.52);border:1px solid rgba(242,198,98,0.65);color:#fff0c2;');
         } else if (m.questType === 'group') {
           addPill('⚔️ GROUP QUEST (MERCENARIES OK)', 'background:rgba(46,96,52,0.42);border:1px solid rgba(134,214,142,0.5);color:#d4f7d8;');
+        }
+        if (m.werewolfCurse) {
+          addPill('🐺 WEREWOLF CURSE ACTIVE', 'background:rgba(96,28,76,0.58);border:1px solid rgba(232,148,255,0.65);color:#f5d6ff;');
+        }
+        if (m.multiPhaseBoss) {
+          addPill('⚡ MULTI-PHASE BOSS', 'background:rgba(128,32,96,0.55);border:1px solid rgba(255,142,216,0.62);color:#ffd8f2;');
+        }
+        if (m.holdCentralRoom) {
+          addPill('🛡️ HOLD CENTRAL CHAMBER (1 FULL TURN)', 'background:rgba(42,88,128,0.52);border:1px solid rgba(134,206,255,0.58);color:#d4efff;');
+        }
+        if (m.pitOfDreadObjective) {
+          addPill('🌀 COLLAPSE THE PIT OF DREAD', 'background:rgba(92,24,116,0.58);border:1px solid rgba(255,112,184,0.65);color:#ffd8ee;');
+        }
+        if (m.escapeAlarm) {
+          addPill('🚨 ALARM ESCAPE: 1–2 ROOMS/TURN + 3 ORCS/TURN', 'background:rgba(148,26,26,0.62);border:1px solid rgba(255,126,112,0.7);color:#ffe0dc;');
+        }
+        if (m.hasRollingBoulder) {
+          addPill('🪨 GIANT STONE BOULDER (2d6/TURN)', 'background:rgba(136,68,24,0.60);border:1px solid rgba(255,184,108,0.68);color:#ffebd2;');
+        }
+        if (m.warPartyPursuit) {
+          addPill('📯 WAR PARTY PURSUIT (1d6/TURN)', 'background:rgba(148,34,26,0.60);border:1px solid rgba(255,146,112,0.68);color:#ffe2da;');
+        }
+        if (m.hasShapechanger) {
+          addPill('🌀 SHAPECHANGER + MIND-LOCKED EAST GATE', 'background:rgba(76,34,118,0.60);border:1px solid rgba(212,158,255,0.68);color:#f2e0ff;');
         }
         if (m.dreadMoonEmpowered) {
           addPill('🌙 DREAD MOON: +1 MONSTER ATK DIE', 'background:rgba(128,24,48,0.55);border:1px solid rgba(255,118,148,0.65);color:#ffd6e0;');
@@ -19104,18 +20092,136 @@
           addPill(`👹 Wandering: ${m.wanderingMonster}`, 'background:rgba(82,58,28,0.55);border:1px solid rgba(217,169,78,0.45);color:#f5dea8;');
         }
         renderHeroBpTracker();
-        if (m.linkedQuestId) {
-          const target = state.missions.find(x => x.id === m.linkedQuestId);
-          if (target) {
+        if (Array.isArray(m.tournamentWaves) && m.tournamentWaves.length > 0) {
+          m.tournamentWaves.forEach(w => {
+            const spawned = w.monsters.every(wm => (m.monsters || []).some(em => em.id === wm.id));
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
-            btn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(126,200,242,0.65);color:#ccefff;background:rgba(20,66,98,0.65);';
-            btn.textContent = `🪜 Cross Stairway → ${target.name.replace(/^FH\s+/i, '')}`;
+            btn.dataset.waveSpawn = String(w.waveNumber);
+            btn.style.cssText = spawned
+              ? 'min-height:24px;height:24px;border-color:rgba(134,214,142,0.5);color:#c8f7d0;background:rgba(36,84,44,0.55);'
+              : 'min-height:24px;height:24px;border-color:rgba(242,198,98,0.7);color:#fff0c2;background:rgba(138,52,24,0.75);';
+            btn.textContent = spawned ? `✓ Wave ${w.waveNumber} Active` : `⚔️ Spawn Wave ${w.waveNumber}`;
+            btn.title = w.name;
+            btn.addEventListener('click', () => spawnTournamentWave(m, w.waveNumber));
+            metaEl.appendChild(btn);
+          });
+        }
+        if (m.werewolfCurse) {
+          const wwBtn = document.createElement('button');
+          wwBtn.type = 'button';
+          wwBtn.id = 'btn-roll-werewolf';
+          wwBtn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+          wwBtn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(224,148,255,0.75);color:#f7deff;background:rgba(92,28,96,0.78);';
+          wwBtn.textContent = '🐺 Roll Werewolf Curse (2d6)';
+          wwBtn.title = "Werewolf Curse check at start of cursed Hero's turn: 2–9 stays Hero; 10–12 transforms into a Wolf under Zargon's control (drops Weapon Pack)!";
+          wwBtn.addEventListener('click', () => {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            const total = d1 + d2;
+            if (total >= 10) {
+              audio.playSfx('boss_horn');
+              showToast(`🐺 Werewolf Curse rolled ${d1}+${d2} = ${total} → TRANSFORMATION! Hero becomes a Wolf under Zargon's control for 1 turn (drop Weapon Pack)!`);
+            } else {
+              showToast(`🐺 Werewolf Curse rolled ${d1}+${d2} = ${total} → Hero resists the beast and stays in Hero form this turn!`);
+            }
+          });
+          metaEl.appendChild(wwBtn);
+        }
+        if (m.escapeAlarm) {
+          const alarmBtn = document.createElement('button');
+          alarmBtn.type = 'button';
+          alarmBtn.id = 'btn-roll-escape-alarm';
+          alarmBtn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+          alarmBtn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(255,126,112,0.75);color:#ffe4de;background:rgba(148,28,28,0.75);';
+          alarmBtn.textContent = '🎲 Roll Alarm Activation (1d6)';
+          alarmBtn.title = 'Quest 10 Escape Alarm: 1–5 activates 1 unopened room; 6 activates 2 unopened rooms! Plus 3 Orcs spawn at Spiral Stairway.';
+          alarmBtn.addEventListener('click', () => {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            audio.playSfx('boss_horn');
+            const rooms = roll === 6 ? 2 : 1;
+            showToast(`🚨 Escape Alarm rolled ${roll} → Open & activate ${rooms} unopened room${rooms > 1 ? 's' : ''} (plus 3 Orcs from Spiral Stairway)!`);
+          });
+          metaEl.appendChild(alarmBtn);
+        }
+        if (m.hasRollingBoulder) {
+          const bldBtn = document.createElement('button');
+          bldBtn.type = 'button';
+          bldBtn.id = 'btn-roll-boulder';
+          bldBtn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+          bldBtn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(255,184,108,0.75);color:#ffefd6;background:rgba(136,62,22,0.78);';
+          bldBtn.textContent = '🪨 Roll Boulder (2d6 Move)';
+          bldBtn.title = 'Giant Stone Boulder: rolls 2d6 squares East each Zargon turn, striking every figure in its path with 5 Combat Dice (no defense)!';
+          bldBtn.addEventListener('click', () => {
+            const d1 = Math.floor(Math.random() * 6) + 1;
+            const d2 = Math.floor(Math.random() * 6) + 1;
+            audio.playSfx('falling_block');
+            showToast(`🪨 Giant Stone Boulder rolls ${d1} + ${d2} = ${d1 + d2} squares East! (Hits any figure in path for 5 Combat Dice, NO defense!)`);
+          });
+          metaEl.appendChild(bldBtn);
+        }
+        if (m.warPartyPursuit) {
+          const wpBtn = document.createElement('button');
+          wpBtn.type = 'button';
+          wpBtn.id = 'btn-roll-war-party';
+          wpBtn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+          wpBtn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(255,146,112,0.75);color:#ffe4de;background:rgba(148,34,26,0.78);';
+          wpBtn.textContent = '📯 Roll War Party (1d6 Monsters)';
+          wpBtn.title = 'Once a Hero passes square A, roll 1d6 each Zargon turn for the number of monsters entering through the Iron Entrance Door (1–3 Orcs/Goblins, up to pool)!';
+          wpBtn.addEventListener('click', () => {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            audio.playSfx('boss_horn');
+            const wave = roll === 1 ? '1 Orc enters' : `${roll} War Party monsters enter (from remaining Orc/Goblin/Abomination/Dread Warrior pool)`;
+            showToast(`📯 War Party Pursuit rolled ${roll} → ${wave} through the Iron Entrance Door!`);
+          });
+          metaEl.appendChild(wpBtn);
+        }
+        if (m.hasRandomScrolls) {
+          const scBtn = document.createElement('button');
+          scBtn.type = 'button';
+          scBtn.id = 'btn-draw-kk-scroll';
+          scBtn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+          scBtn.style.cssText = 'min-height:24px;height:24px;border-color:rgba(242,204,116,0.75);color:#fff2cc;background:rgba(116,74,22,0.78);';
+          scBtn.textContent = '📜 Draw Random Spell Scroll (1 of 8)';
+          scBtn.title = "Draws 1 of the 8 official Kellar's Keep Spell Scrolls (Heal Body, Tempest, Ball of Flame, Courage, Fire of Wrath, Sleep, Rock Skin, Genie).";
+          scBtn.addEventListener('click', () => {
+            const scrolls = [
+              { id: 'scroll_heal_body', name: 'Spell Scroll: Heal Body', fx: 'Restores up to 4 lost BP' },
+              { id: 'scroll_tempest', name: 'Spell Scroll: Tempest', fx: 'Target monster loses its next turn' },
+              { id: 'scroll_ball_of_flame', name: 'Spell Scroll: Ball of Flame', fx: '2 BP fire damage (target rolls 2 red dice; 5–6 reduces by 1)' },
+              { id: 'scroll_courage', name: 'Spell Scroll: Courage', fx: '+2 Attack Dice until no monsters are visible' },
+              { id: 'scroll_fire_of_wrath', name: 'Spell Scroll: Fire of Wrath', fx: '1 BP damage to any monster anywhere (5–6 on 1d6 resists)' },
+              { id: 'scroll_sleep', name: 'Spell Scroll: Sleep', fx: 'Target falls asleep (1 red die per MP; 6 resists)' },
+              { id: 'scroll_rock_skin', name: 'Spell Scroll: Rock Skin', fx: '+1 Defend Die until Hero suffers 1 BP of damage' },
+              { id: 'scroll_genie', name: 'Spell Scroll: Genie', fx: 'Open any door on board OR attack any monster with 5 Combat Dice' }
+            ];
+            const pick = scrolls[Math.floor(Math.random() * scrolls.length)];
+            audio.playSfx('magic_cast');
+            showToast(`📜 Random Scroll Drawn: ${pick.name} — ${pick.fx}! (Award in Armory)`);
+          });
+          metaEl.appendChild(scBtn);
+        }
+        if (m.linkedQuestId) {
+          const target = state.missions.find(x => x.id === m.linkedQuestId);
+          if (target) {
+            const isMirror = m.expansionId === 'mage_mirror';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'btn-cross-double-quest';
+            btn.className = 'hq-btn rounded-lg px-2.5 text-[10px] font-bold';
+            btn.style.cssText = isMirror
+              ? 'min-height:24px;height:24px;border-color:rgba(218,164,255,0.75);color:#f3dfff;background:rgba(76,34,116,0.78);'
+              : 'min-height:24px;height:24px;border-color:rgba(126,200,242,0.65);color:#ccefff;background:rgba(20,66,98,0.65);';
+            btn.textContent = isMirror
+              ? `🪞 Cross to ${target.name.replace(/^MM\s+/i, '')}`
+              : `🪜 Cross Stairway → ${target.name.replace(/^FH\s+/i, '')}`;
             btn.title = 'Double Quest transition: moves to the linked level WITHOUT restoring Hero BP or MP!';
             btn.addEventListener('click', () => {
               loadMission(target.id);
-              showToast(`🪜 Crossed spiral stairway to ${target.name} (Double Quest — BP & MP preserved!)`);
+              showToast(isMirror
+                ? `🪞 Crossed to ${target.name} (Double Quest — BP & MP preserved!)`
+                : `🪜 Crossed spiral stairway to ${target.name} (Double Quest — BP & MP preserved!)`);
             });
             metaEl.appendChild(btn);
           }
@@ -19131,11 +20237,12 @@
         } else {
           rulesBox.classList.remove('hidden');
           const rulesHtml = (exp.rules || []).map(r =>
-            `<div style="font-size:11.5px;color:#d6e9f5;line-height:1.45;"><strong style="color:#9edfff;">${r.title}:</strong> ${r.text}</div>`
+            `<div style="font-size:11.5px;color:#d6e9f5;line-height:1.45;"><strong style="color:#9edfff;">${r.title}:</strong> ${r.text || r.body || ''}</div>`
           ).join('');
+          const spellsTitle = exp.id === 'mage_mirror' ? 'Dread & Elven Spells' : 'Expansion Dread Spells';
           const spellsHtml = (exp.dreadSpells || []).length ? `
             <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(126,200,242,0.22);">
-              <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#7ce2ff;margin-bottom:4px;">❄️ Expansion Dread Spells (${exp.dreadSpells.length})</div>
+              <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#7ce2ff;margin-bottom:4px;">${exp.icon || '✦'} ${spellsTitle} (${exp.dreadSpells.length})</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;">
                 ${exp.dreadSpells.map(sp => `<div style="background:rgba(8,18,28,0.68);border:1px solid rgba(126,200,242,0.25);border-radius:6px;padding:6px 8px;font-size:11px;color:#d6e9f5;"><strong style="color:#bcebff;">${sp.name}:</strong> ${sp.desc}</div>`).join('')}
               </div>
@@ -20132,6 +21239,12 @@
       const dead = getMonsterCurrentBp(m.id, ctx.monster) <= 0;
       setMonsterCurrentBp(m, ctx.monster, dead ? (stats ? stats.bp : 1) : 0);
     });
+    document.getElementById('mc-btn-phase').addEventListener('click', () => {
+      const ctx = state.activeCardContext;
+      if (!ctx) return;
+      const m = getCurrentMission();
+      advanceMonsterPhase(m, ctx.monster);
+    });
 
     /*************************************************************************
      * 15B. BACKOFFICE STUDIO CONTROLLER (AUDIO/YOUTUBE, CARDS/LOGO, MAPS, BACKUP)
@@ -20315,12 +21428,15 @@
       const logoUrlIn = document.getElementById('bo-logo-url-input');
       if (state.customPlayerLogo) {
         logoPrev.src = state.customPlayerLogo;
-        logoPrev.classList.remove('hidden');
+        logoPrev.classList.remove('hidden', 'object-cover');
+        logoPrev.classList.add('object-contain');
         logoDef.classList.add('hidden');
         logoUrlIn.value = state.customPlayerLogo.startsWith('http') ? state.customPlayerLogo : '';
       } else {
-        logoPrev.classList.add('hidden');
-        logoDef.classList.remove('hidden');
+        logoPrev.src = 'assets/dungeon-helper-splash.webp';
+        logoPrev.classList.remove('hidden', 'object-contain');
+        logoPrev.classList.add('object-cover');
+        logoDef.classList.add('hidden');
         logoUrlIn.value = '';
       }
 
@@ -20632,7 +21748,7 @@
       notifyPlayerCardsUpdated();
       syncPlayerDisplay(true, true);
       renderBackofficeCards();
-      showToast('Restored default Hero Quest crest logo!');
+      showToast('Restored default Dungeon Helper splash!');
     });
 
     document.getElementById('bo-btn-switch-img-mode').addEventListener('click', () => {

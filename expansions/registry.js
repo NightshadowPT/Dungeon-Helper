@@ -19,7 +19,8 @@
     { id: 'witch_lord',    name: 'Return of the Witch Lord', icon: '☠️', subtitle: 'Expansion • Coming Soon' },
     { id: 'frozen_horror', name: 'The Frozen Horror',        icon: '❄️', subtitle: 'Expansion • Coming Soon' },
     { id: 'mage_mirror',   name: 'Mage of the Mirror',       icon: '🪞', subtitle: 'Expansion • Coming Soon' },
-    { id: 'dread_moon',    name: 'Rise of the Dread Moon',   icon: '🌙', subtitle: 'Expansion • Coming Soon' }
+    { id: 'dread_moon',    name: 'Rise of the Dread Moon',   icon: '🌙', subtitle: 'Expansion • Coming Soon' },
+    { id: 'ogre_horde',    name: 'Against the Ogre Horde',   icon: '🪓', subtitle: 'Expansion • Coming Soon' }
   ];
 
   const registered = new Map();
