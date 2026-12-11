@@ -3691,244 +3691,1674 @@
       100% { background-position: 50.9px 0; }
     }
 
+    /* =========================================================================
+       WIZARD SPELLBOOK REFRESHED DASHBOARD THEME (DH_Wizard_Spellbook_0)
+       ========================================================================= */
+    :root {
+      --wiz-wood-dark: #1d120b;
+      --wiz-wood-mid: #2f1d13;
+      --wiz-wood-panel: #2b1910;
+      --wiz-bronze: #a98349;
+      --wiz-bronze-light: #e2be78;
+      --wiz-bronze-dark: #583f22;
+      --wiz-gold-bright: #f5d482;
+      --wiz-parchment: #e7d1a7;
+      --wiz-parchment-deep: #cfb17b;
+      --wiz-ink: #24170c;
+    }
+
+    body.wiz-refreshed {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #160e09;
+      background-image: url('assets/wizard/wood-table-bg.webp');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #f3e4c8;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    body.wiz-refreshed .dungeon-bg {
+      background:
+        radial-gradient(ellipse 68% 58% at 62% 48%, rgba(185, 118, 46, 0.14), transparent 68%),
+        radial-gradient(ellipse 95% 95% at 50% 50%, transparent 48%, rgba(6, 3, 2, 0.62) 100%);
+    }
+    body.wiz-refreshed .embers-layer { opacity: 0.42; }
+
+    /* ----- TOP ORNAMENTAL WOOD & BRONZE HEADER BAR ----- */
+    .wiz-topbar {
+      position: relative;
+      z-index: 20;
+      height: 54px;
+      flex-shrink: 0;
+      background:
+        linear-gradient(180deg, #321d13 0%, #26150d 55%, #1a0e08 100%);
+      border-bottom: 2px solid #8c6a3b;
+      box-shadow:
+        inset 0 1px 0 rgba(236, 198, 126, 0.28),
+        inset 0 -2px 0 rgba(16, 9, 5, 0.9),
+        0 6px 22px rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+    }
+    .wiz-topbar-corner {
+      position: absolute;
+      top: 0;
+      width: 44px;
+      height: 54px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .wiz-topbar-corner.is-left { left: 0; }
+    .wiz-topbar-corner.is-right { right: 0; transform: scaleX(-1); }
+
+    .wiz-header-crest-wrap {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      height: 78px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .wiz-header-crest {
+      height: 76px;
+      width: auto;
+      display: block;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85));
+      user-select: none;
+    }
+
+    .wiz-topbar-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+      min-width: 0;
+    }
+    .wiz-top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(176, 138, 78, 0.42);
+      background: linear-gradient(180deg, rgba(46, 29, 18, 0.88) 0%, rgba(24, 15, 9, 0.94) 100%);
+      color: #e4cfa6;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.12s;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 156, 0.16), 0 2px 6px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .wiz-top-pill:hover {
+      border-color: #e2be78;
+      color: #fff2cf;
+      background: linear-gradient(180deg, rgba(66, 42, 24, 0.94) 0%, rgba(34, 21, 13, 0.96) 100%);
+    }
+    .wiz-top-pill:active { transform: scale(0.97); }
+    .wiz-top-pill .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9c7b48;
+      flex-shrink: 0;
+    }
+    .wiz-top-pill .status-dot.live {
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+    }
+    .wiz-top-pill .status-txt {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 0.67rem;
+      letter-spacing: 0.01em;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-pack-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(217, 169, 78, 0.25);
+      border: 1px solid rgba(232, 195, 112, 0.55);
+      color: #ffe7a8;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.64rem;
+      font-weight: 800;
+    }
+    .wiz-top-pill.sound-needs-tap {
+      border-color: #f5b951;
+      color: #ffe8a3;
+      box-shadow: 0 0 12px rgba(245, 185, 81, 0.4);
+    }
+
+    /* ----- MAIN TABLETOP WORKSPACE ----- */
+    html body.wiz-refreshed .hero-shell.wiz-tabletop {
+      position: relative;
+      z-index: 5;
+      flex: 1 1 auto;
+      min-height: 0 !important;
+      display: grid !important;
+      grid-template-columns: clamp(396px, 33.5vw, 452px) 1fr !important;
+      gap: 20px !important;
+      padding: 16px 24px 10px !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 1680px !important;
+      margin: 0 auto !important;
+    }
+
+    /* ----- LEFT MAHOGANY & BRASS HERO PANEL ----- */
+    html body.wiz-refreshed .hero-panel.wiz-wood-panel {
+      position: relative !important;
+      top: auto !important;
+      width: 100% !important;
+      max-width: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: calc(100vh - 152px) !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0px, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 18px),
+        linear-gradient(180deg, #3b2316 0%, #2a180f 48%, #21120b 100%) !important;
+      border: 2px solid #8a673a !important;
+      border-radius: 6px !important;
+      padding: 16px 14px 11px !important;
+      box-shadow:
+        inset 0 0 0 2px #1a0f09,
+        inset 0 0 28px rgba(0, 0, 0, 0.68),
+        0 18px 40px rgba(0, 0, 0, 0.82) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 9px !important;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(186, 146, 82, 0.45) transparent;
+    }
+    html body.wiz-refreshed .hero-panel.wiz-wood-panel::before,
+    html body.wiz-refreshed .hero-panel.wiz-wood-panel::after { content: none !important; }
+
+    /* 4 Riveted Brass Corner Plates */
+    .wiz-corner-plate {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .wiz-corner-plate.tl { top: 2px; left: 2px; }
+    .wiz-corner-plate.tr { top: 2px; right: 2px; transform: scaleX(-1); }
+    .wiz-corner-plate.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+    .wiz-corner-plate.br { bottom: 2px; right: 2px; transform: scale(-1); }
+
+    /* Top Nameplate Ribbon (RAISTLIN) */
+    .wiz-nameplate {
+      position: relative;
+      margin: -10px auto 2px;
+      min-width: 64%;
+      max-width: 84%;
+      padding: 5px 22px;
+      background: linear-gradient(180deg, #3a2317 0%, #24140d 55%, #190d08 100%);
+      border: 1.5px solid #9f7a46;
+      border-radius: 3px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 158, 0.28),
+        0 4px 12px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wiz-nameplate::before,
+    .wiz-nameplate::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5d68a 0%, #8b6532 75%, #3d2810 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .wiz-nameplate::before { left: 8px; }
+    .wiz-nameplate::after { right: 8px; }
+
+    .wiz-wood-panel .hero-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .wiz-wood-panel .hero-name {
+      font-family: 'Cinzel', Georgia, serif !important;
+      font-size: 1.05rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase;
+      color: #f7e7c4 !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+      line-height: 1.1;
+      cursor: pointer;
+    }
+    .wiz-wood-panel .hero-name-edit-btn {
+      background: transparent;
+      border: none;
+      color: rgba(226, 190, 120, 0.6);
+      font-size: 0.72rem;
+      padding: 1px 3px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .wiz-wood-panel .hero-name-edit-btn:hover { color: #ffe8a8; }
+    .wiz-wood-panel .hero-name-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .wiz-wood-panel .hero-name-input {
+      flex: 1;
+      min-width: 0;
+      background: #140c08;
+      border: 1px solid #c99b42;
+      border-radius: 3px;
+      color: #fff2cf;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      outline: none;
+    }
+    .wiz-wood-panel .hero-name-save-btn {
+      background: #7c5826;
+      border: 1px solid #e2be78;
+      color: #fff;
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Upper Row: Portrait Frame + Body/Mind Point Crystal Orbs */
+    .wiz-top-identity {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .wiz-portrait-frame {
+      position: relative;
+      border: 2px solid #9d7844;
+      border-radius: 4px;
+      background: #140c08;
+      box-shadow:
+        inset 0 0 0 2px #26160d,
+        0 6px 16px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    .wiz-portrait-inner {
+      position: relative;
+      flex: 1;
+      min-height: 108px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #121822;
+    }
+    .wiz-portrait-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .wiz-wood-panel .gender-toggle {
+      position: absolute !important;
+      top: -10px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 6;
+      display: inline-flex;
+      background: #1d120b;
+      border: 1.5px solid #b48c4f;
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      padding: 0 !important;
+      gap: 0 !important;
+    }
+    .wiz-wood-panel .gender-btn {
+      min-width: 22px;
+      height: 18px;
+      padding: 0 5px;
+      border: none;
+      background: transparent;
+      color: #a89474;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+    .wiz-wood-panel .gender-btn.is-active {
+      background: linear-gradient(180deg, #b88435 0%, #7d5318 100%);
+      color: #fff6dc;
+      box-shadow: inset 0 1px 0 rgba(255, 232, 168, 0.5);
+    }
+    .wiz-class-ribbon {
+      position: relative;
+      margin: -11px -4px -2px;
+      z-index: 5;
+      text-align: center;
+      padding: 3px 6px;
+      background: linear-gradient(180deg, #432a1a 0%, #26160d 60%, #1a0f08 100%);
+      border: 1.5px solid #b18b50;
+      border-radius: 3px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #f6e4bc;
+      text-transform: uppercase;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Body Points & Mind Points Recessed Orb Trackers */
+    .wiz-vitals-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .wiz-vital-box {
+      background: linear-gradient(180deg, rgba(20, 11, 7, 0.92) 0%, rgba(30, 18, 11, 0.88) 100%);
+      border: 1.5px solid #755630;
+      border-radius: 4px;
+      padding: 6px 8px 7px;
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(232, 194, 120, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .wiz-vital-box.is-shock {
+      border-color: #d9466a;
+      box-shadow: inset 0 0 12px rgba(190, 24, 93, 0.45);
+    }
+    .wiz-vital-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .wiz-vital-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ead7b3;
+      text-transform: uppercase;
+    }
+    .wiz-vital-val {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fff3d4;
+      letter-spacing: 0.03em;
+    }
+    .wiz-vital-val.is-fallen { color: #ff7c7c; }
+    .wiz-vital-val.is-low { color: #ffb968; }
+    .wiz-vital-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .wiz-orb-strip {
+      display: flex;
+      align-items: center;
+      gap: 3.5px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .wiz-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid #6b5234;
+      background: radial-gradient(circle at 38% 35%, #2b211a 0%, #120c08 70%, #090604 100%);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+      transition: transform 0.16s, box-shadow 0.2s, background 0.2s;
+    }
+    .wiz-orb.is-bp-filled {
+      border-color: #ff9c8a;
+      background: radial-gradient(circle at 32% 30%, #ff9988 0%, #d42626 42%, #7d0c0c 82%, #3a0404 100%);
+      box-shadow: 0 0 6px rgba(235, 52, 52, 0.72), inset 0 -1px 2px rgba(40, 0, 0, 0.8);
+    }
+    .wiz-orb.is-bp-bonus {
+      border-color: #ffe394;
+      background: radial-gradient(circle at 32% 30%, #fff2b2 0%, #e67e22 45%, #8f1d1d 85%);
+      box-shadow: 0 0 7px rgba(245, 184, 72, 0.8);
+    }
+    .wiz-orb.is-mp-filled {
+      border-color: #9ed4ff;
+      background: radial-gradient(circle at 32% 30%, #bce6ff 0%, #2f7ae5 42%, #143782 82%, #071538 100%);
+      box-shadow: 0 0 6px rgba(59, 130, 246, 0.75), inset 0 -1px 2px rgba(5, 16, 48, 0.8);
+    }
+    .wiz-orb.is-beyond-max {
+      opacity: 0.42;
+      border-color: #463522;
+    }
+    .wiz-step-btns {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .wiz-step-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      border: 1.5px solid #967241;
+      background: linear-gradient(180deg, #4b3120 0%, #2b1a10 100%);
+      color: #f3dfb8;
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 158, 0.25), 0 2px 4px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    }
+    .wiz-step-btn:hover:not(:disabled) {
+      border-color: #f0cc78;
+      background: linear-gradient(180deg, #644129 0%, #3a2315 100%);
+      color: #fff;
+    }
+    .wiz-step-btn:active:not(:disabled) { transform: scale(0.92); }
+    .wiz-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Middle Row: ATTACK / DEFEND / GOLD COINS Plaques */
+    .wiz-stat-plaques {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 7px;
+    }
+    .wiz-plaque {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 8px;
+      border-radius: 4px;
+      border: 1.5px solid #967342;
+      background: linear-gradient(180deg, #3c2518 0%, #25150d 62%, #1b0f09 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 226, 162, 0.24),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.55),
+        0 3px 8px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+      min-width: 0;
+    }
+    .wiz-plaque:hover {
+      border-color: #f0c975;
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 232, 175, 0.38),
+        0 4px 12px rgba(201, 155, 66, 0.28);
+    }
+    .wiz-plaque:active { transform: translateY(0); }
+    .wiz-plaque.is-boosted { border-color: #e8c370; }
+    .wiz-plaque.is-gold {
+      background: linear-gradient(180deg, #d7b269 0%, #b5893e 52%, #8e6526 100%);
+      border-color: #f5da92;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 214, 0.65),
+        inset 0 -2px 6px rgba(68, 42, 10, 0.55),
+        0 3px 10px rgba(0, 0, 0, 0.68);
+    }
+    .wiz-plaque.is-gold:hover {
+      border-color: #fff1bf;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 250, 224, 0.8),
+        0 4px 14px rgba(232, 195, 112, 0.42);
+    }
+    .wiz-plaque-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wiz-plaque-icon svg { width: 100%; height: 100%; display: block; }
+    .wiz-plaque-copy { min-width: 0; flex: 1; }
+    .wiz-plaque-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f3e0bc;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .wiz-plaque-val {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #d6be92;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-plaque.is-gold .wiz-plaque-title {
+      color: #2c1a08;
+      text-shadow: 0 1px 0 rgba(255, 240, 195, 0.45);
+    }
+    .wiz-plaque.is-gold .wiz-plaque-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #211204;
+      text-shadow: 0 1px 0 rgba(255, 240, 195, 0.55);
+      margin-top: 1px;
+    }
+
+    /* Active Buffs Strip inside Wood Panel */
+    .wiz-wood-panel .hero-buffs-bar {
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .wiz-wood-panel .hero-buff-chip {
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(20, 12, 8, 0.85);
+      border: 1px solid rgba(226, 190, 120, 0.55);
+      color: #ffe8b0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* ----- EQUIPPED GEAR PAPER-DOLL SECTION (MATCHES MOCKUP!) ----- */
+    .wiz-gear-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .wiz-section-rule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wiz-section-rule::before,
+    .wiz-section-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(186, 146, 82, 0.65), transparent);
+    }
+    .wiz-section-rule-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ecdab5;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .wiz-doll-stage {
+      position: relative;
+      width: 100%;
+      height: 224px;
+      background: radial-gradient(ellipse 68% 72% at 50% 52%, rgba(92, 56, 30, 0.24) 0%, rgba(16, 9, 5, 0.36) 100%);
+      border: 1px solid rgba(138, 103, 58, 0.34);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .wiz-doll-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .wiz-doll-slots {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Individual Paper-Doll Gear Slot Box (Positioned to match DH_Wizard_Spellbook_0) */
+    .wiz-gslot {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 4px;
+      border: 1.5px solid #7f633e;
+      background: linear-gradient(180deg, rgba(22, 16, 13, 0.90) 0%, rgba(12, 9, 8, 0.95) 100%);
+      box-shadow:
+        inset 0 1px 4px rgba(0, 0, 0, 0.85),
+        0 2px 8px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+      z-index: 3;
+    }
+    .wiz-gslot:hover {
+      border-color: #f3cf7c;
+      transform: scale(1.06);
+      z-index: 8;
+      box-shadow: 0 0 14px rgba(232, 195, 112, 0.45);
+    }
+    .wiz-gslot.is-filled {
+      border-color: #d6a954;
+      background: linear-gradient(180deg, rgba(48, 30, 17, 0.94) 0%, rgba(22, 13, 8, 0.96) 100%);
+      box-shadow:
+        inset 0 0 10px rgba(226, 180, 92, 0.24),
+        0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    .wiz-gslot.is-starting {
+      border-color: #a98349;
+      background: linear-gradient(180deg, rgba(38, 25, 16, 0.92) 0%, rgba(20, 13, 9, 0.95) 100%);
+    }
+    .wiz-gslot.is-locked {
+      border-color: #6b3b2e;
+      opacity: 0.72;
+    }
+    .wiz-gslot-lbl {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.48rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #c2ae89;
+      text-transform: uppercase;
+      line-height: 1;
+      text-align: center;
+    }
+    .wiz-gslot-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+    }
+    .wiz-gslot.is-empty .wiz-gslot-icon {
+      display: none;
+    }
+    .wiz-gslot.is-empty .wiz-gslot-lbl {
+      font-size: 0.56rem;
+      color: #b49f7b;
+    }
+    .wiz-gslot-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+    .wiz-gslot-toptag {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #b8a381;
+      white-space: nowrap;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    /* Side Callouts (WIZARD'S STAFF / WAND / BRACERS) matching mockup */
+    .wiz-gslot-callout {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 102px;
+      pointer-events: none;
+      line-height: 1.15;
+    }
+    .wiz-gslot-callout.is-left {
+      right: calc(100% + 7px);
+      text-align: right;
+    }
+    .wiz-gslot-callout.is-right {
+      left: calc(100% + 7px);
+      text-align: left;
+    }
+    .wiz-gslot-callout-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #f6e4bc;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+    .wiz-gslot-callout-mod {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.54rem;
+      font-weight: 500;
+      color: #cbb894;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Exact Coordinates for All 10 Mockup Slots */
+    .wiz-gslot[data-gear-slot="cloak"]   { left: 17%; top: 9px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="head"]    { left: 50%; top: 11px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="amulet"]  { left: 83%; top: 9px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="weapon"]  { left: 32%; top: 65px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="body"]    { left: 50%; top: 65px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="offhand"] { left: 68%; top: 65px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="ring1"]   { left: 18%; top: 121px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="belt"]    { left: 50%; top: 119px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="wrist"]   { left: 68%; top: 119px; transform: translateX(-50%); }
+    .wiz-gslot[data-gear-slot="feet"]    { left: 68%; top: 168px; transform: translateX(-50%); }
+
+    .wiz-gslot[data-gear-slot]:hover { transform: translateX(-50%) scale(1.07); }
+
+    /* ----- RIGHT STAGE: LEATHER-BOUND SPELLBOOK TOME & ACTIVE MONSTERS ----- */
+    .wiz-stage {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .wiz-stage #logo-view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 !important;
+      min-height: 0 !important;
+    }
+
+    .wiz-spellbook-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+    }
+    .wiz-spellbook-btn:hover {
+      transform: translateY(-4px) scale(1.015);
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(226, 178, 86, 0.28));
+    }
+    .wiz-spellbook-btn:active {
+      transform: translateY(-1px) scale(0.995);
+    }
+    .wiz-spellbook-img {
+      display: block;
+      height: min(68vh, 510px);
+      width: auto;
+      max-width: 100%;
+      border-radius: 6px;
+      user-select: none;
+      pointer-events: none;
+    }
+    /* Dynamic Live Quest Inscription positioned inside the lower leather cover panel */
+    .wiz-book-inscription {
+      position: absolute;
+      left: 19%;
+      right: 16%;
+      bottom: 11.4%;
+      height: 16.5%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 6px;
+    }
+    .wiz-book-expansion {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.58rem, 0.95vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #dfc38d;
+      text-transform: uppercase;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      line-height: 1.15;
+    }
+    .wiz-book-rule {
+      width: 72%;
+      height: 1px;
+      margin: 4px auto 4px;
+      background: linear-gradient(90deg, transparent, rgba(220, 180, 104, 0.78), transparent);
+    }
+    .wiz-book-qnum {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.55rem, 0.88vw, 0.72rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #d6c3a1;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      line-height: 1.15;
+    }
+    .wiz-book-qtitle {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.78rem, 1.38vw, 1.08rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fbf0d9;
+      text-transform: uppercase;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
+      line-height: 1.12;
+      margin-top: 2px;
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Optional Custom DM Logo Override */
+    .wiz-custom-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .wiz-custom-logo-wrap img {
+      max-height: min(56vh, 410px);
+      max-width: 90%;
+      border-radius: 10px;
+      border: 2px solid #9c7641;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82);
+    }
+
+    /* Active Monster Encounter View on Tabletop */
+    .wiz-stage #monsters-view {
+      width: 100%;
+      max-height: calc(100vh - 168px);
+      overflow-y: auto;
+      padding: 6px 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(186, 146, 82, 0.45) transparent;
+    }
+    .wiz-stage .encounter-header {
+      background: linear-gradient(180deg, rgba(44, 27, 17, 0.92) 0%, rgba(24, 14, 9, 0.94) 100%);
+      border: 1.5px solid #8c6a3b;
+      border-radius: 6px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+    }
+
+    /* ----- BOTTOM CONSOLE DOCK (DICE TRAY + HERO LOG PARCHMENT) ----- */
+    .wiz-bottom-dock {
+      position: relative;
+      z-index: 15;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 0;
+      align-items: end;
+      padding: 0;
+      width: 100%;
+    }
+
+    /* Shared Angled Bronze Tab Label */
+    .wiz-dock-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .wiz-dock-tab {
+      position: relative;
+      align-self: flex-start;
+      margin-left: 22px;
+      margin-bottom: -2px;
+      z-index: 3;
+      padding: 4px 20px 3px;
+      background: linear-gradient(180deg, #4b301f 0%, #2c1a10 100%);
+      border: 1.5px solid #a07c47;
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #f3dfb8;
+      text-transform: uppercase;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 158, 0.28), 0 -2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Bottom-Left: DICE TRAY */
+    .wiz-dice-bar {
+      position: relative;
+      min-height: 62px;
+      padding: 8px 22px 9px 20px;
+      background: linear-gradient(180deg, #2d1b11 0%, #190e08 65%, #110905 100%);
+      border-top: 2px solid #967241;
+      border-right: 2px solid #967241;
+      border-top-right-radius: 10px;
+      box-shadow:
+        inset 0 2px 10px rgba(0, 0, 0, 0.78),
+        0 -6px 24px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .wiz-dock-dice-preview {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .wiz-dock-dice-preview:hover { transform: scale(1.04); }
+    .wiz-mini-die {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #faf1dd 0%, #e4d1ad 58%, #bfa57a 100%);
+      border: 1.5px solid #6b5231;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.8),
+        inset 0 -3px 4px rgba(72, 48, 22, 0.45),
+        0 4px 10px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: transform 0.2s ease;
+    }
+    .wiz-mini-die:nth-child(1) { transform: rotate(-9deg); }
+    .wiz-mini-die:nth-child(2) { transform: rotate(7deg) translateY(2px); }
+    .wiz-mini-die:nth-child(3) { transform: rotate(-6deg); }
+    .wiz-mini-die.is-red {
+      background: linear-gradient(145deg, #dc3830 0%, #9f1b16 62%, #680d0a 100%);
+      border-color: #f08a7a;
+    }
+    .wiz-mini-die svg { width: 100%; height: 100%; }
+    .wiz-mini-die .die-pip-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+    .wiz-mini-die .die-pip-dot {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff7e6;
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .wiz-dock-roll-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+    }
+    .wiz-roll-btn {
+      padding: 9px 13px;
+      border-radius: 4px;
+      border: 1.5px solid #a47f49;
+      background: linear-gradient(180deg, #4b311e 0%, #2a190f 58%, #1e1109 100%);
+      color: #f3e0b8;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.71rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 158, 0.30),
+        0 3px 10px rgba(0, 0, 0, 0.72);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s, color 0.15s;
+    }
+    .wiz-roll-btn:hover {
+      border-color: #f4ce7c;
+      color: #fff8e2;
+      transform: translateY(-1px);
+    }
+    .wiz-roll-btn:active { transform: translateY(0); }
+    .wiz-roll-btn.is-active {
+      border-color: #ffe399;
+      background: linear-gradient(180deg, #dfab4e 0%, #b57a25 55%, #8a5614 100%);
+      color: #fffaf0;
+      text-shadow: 0 1px 3px rgba(64, 34, 4, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 214, 0.75),
+        0 0 16px rgba(240, 180, 68, 0.62),
+        0 3px 10px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Bottom-Right: HERO LOG Rolled Parchment Scroll */
+    .wiz-log-bar {
+      position: relative;
+      min-height: 62px;
+      padding: 5px 14px 5px 12px;
+      background: linear-gradient(180deg, rgba(24, 14, 9, 0.94) 0%, rgba(14, 8, 5, 0.98) 100%);
+      border-top: 2px solid #8c6a3b;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: stretch;
+    }
+    .wiz-parchment-scroll {
+      position: relative;
+      flex: 1;
+      height: 52px;
+      padding: 4px 16px;
+      border-radius: 3px;
+      background:
+        linear-gradient(90deg, rgba(118, 82, 42, 0.42) 0%, transparent 4%, transparent 96%, rgba(118, 82, 42, 0.42) 100%),
+        linear-gradient(180deg, #ebd7b0 0%, #e0c693 52%, #cfa96d 100%);
+      border-top: 1px solid #f7e9c8;
+      border-bottom: 1.5px solid #8b6332;
+      box-shadow:
+        inset 0 2px 6px rgba(96, 62, 24, 0.25),
+        0 3px 10px rgba(0, 0, 0, 0.72);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 82, 38, 0.55) transparent;
+    }
+    .wiz-parchment-scroll::before,
+    .wiz-parchment-scroll::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 9px;
+      background: linear-gradient(90deg, #8c6230 0%, #e6cea0 45%, #a87a40 100%);
+      border-radius: 3px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .wiz-parchment-scroll::before { left: 0; }
+    .wiz-parchment-scroll::after { right: 0; }
+
+    .wiz-log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+      padding: 0 4px;
+    }
+    .wiz-log-item {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.72rem;
+      line-height: 1.28;
+      color: var(--wiz-ink);
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .wiz-log-item::before {
+      content: '•';
+      color: #5a3816;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .wiz-log-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: #5b3b19;
+      flex-shrink: 0;
+    }
+    .wiz-log-item strong { color: #190d04; font-weight: 800; }
+
+    /* ----- PACK, COIN BAG & WIZARD LORE MODAL (DARK WOOD & BRONZE) ----- */
+    .wiz-pack-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(6, 3, 2, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wiz-pack-backdrop.hidden { display: none !important; }
+    .wiz-pack-card {
+      width: min(520px, 100%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #352014 0%, #22130b 100%);
+      border: 2px solid #a47f49;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 2px #160c07, 0 22px 54px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+    .wiz-pack-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, #472c1c 0%, #29170d 100%);
+      border-bottom: 1.5px solid #8a673a;
+    }
+    .wiz-pack-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f6e4bc;
+      text-transform: uppercase;
+    }
+    .wiz-pack-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wiz-pack-gold-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #d7b269 0%, #9d722c 100%);
+      border: 1.5px solid #f7df9d;
+      color: #241304;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 900;
+    }
+
+    /* Enforce hidden utility & hide legacy chrome cleanly */
+    html body.wiz-refreshed .hidden,
+    html body.wiz-refreshed .floating-bar,
+    html body.wiz-refreshed .phone-stage-divider,
+    html body.wiz-refreshed #device-mode-chip { display: none !important; }
+    html body.wiz-refreshed .hero-toast { top: 68px !important; }
+
+    /* Compact Desktop Fit (e.g. 1280x720) — zero vertical scroll inside left panel */
+    @media (max-height: 770px) and (min-width: 1025px) {
+      html body.wiz-refreshed .hero-shell.wiz-tabletop {
+        padding: 10px 22px 6px !important;
+      }
+      html body.wiz-refreshed .hero-panel.wiz-wood-panel {
+        padding: 14px 12px 8px !important;
+        gap: 7px !important;
+        max-height: calc(100vh - 134px) !important;
+      }
+      .wiz-portrait-inner { min-height: 98px; }
+      .wiz-vital-box { padding: 5px 8px 6px; gap: 4px; }
+      .wiz-plaque { padding: 5px 7px; }
+      .wiz-doll-stage { height: 214px; }
+      .wiz-gslot { width: 42px; height: 42px; }
+      .wiz-gslot[data-gear-slot="feet"] { top: 164px; }
+      .wiz-spellbook-img { height: min(67vh, 476px); }
+    }
+
+    /* ----- RESPONSIVE BREAKPOINTS (TABLET & PHONE) ----- */
+    @media (max-width: 1024px) {
+      .wiz-topbar { padding: 0 12px; height: 52px; }
+      .wiz-header-crest { height: 64px; }
+      .wiz-topbar-corner { display: none; }
+      .wiz-top-pill .status-txt { max-width: 84px; }
+      html body.wiz-refreshed .hero-shell.wiz-tabletop {
+        grid-template-columns: 1fr !important;
+        padding: 18px 14px 14px !important;
+        gap: 18px !important;
+        align-items: start !important;
+      }
+      html body.wiz-refreshed .hero-panel.wiz-wood-panel {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+      .wiz-spellbook-img { height: min(52vh, 380px); }
+      .wiz-bottom-dock {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .wiz-dice-bar {
+        border-right: none;
+        border-radius: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .wiz-dock-roll-btns { justify-content: center; flex-wrap: wrap; }
+      .wiz-parchment-scroll { height: 76px; }
+    }
+    @media (max-width: 520px) {
+      .wiz-topbar { padding: 0 8px; height: 48px; }
+      .wiz-header-crest-wrap { height: 56px; }
+      .wiz-header-crest { height: 52px; }
+      .wiz-top-pill { padding: 4px 7px; gap: 4px; }
+      .wiz-top-pill .hide-sm,
+      .wiz-top-pill .status-txt,
+      .wiz-top-pill .hide-xs,
+      .wiz-top-pill.sound-needs-tap span { display: none; }
+      .wiz-top-identity { grid-template-columns: 104px 1fr; }
+      .wiz-stat-plaques { grid-template-columns: 1fr 1fr; }
+      .wiz-plaque.is-gold { grid-column: span 2; justify-content: center; }
+      .wiz-gslot-callout { display: none; }
+      .wiz-roll-btn { padding: 8px 9px; font-size: 0.65rem; }
+    }
+
   </style>
 </head>
-<body>
+<body class="wiz-refreshed">
   <div class="dungeon-bg"></div>
   <div class="embers-layer" id="embers-layer"></div>
   <div id="hero-toast" class="hero-toast hidden" role="status"></div>
 
-  <div class="hero-shell">
-    <!-- HERO SHEET PANEL: First on Phone, Left 1/4 Sidebar on Tablet/PC -->
-    <aside class="hero-panel" aria-label="Wizard Character Sheet">
-      <div class="hero-header-card">
-        <div class="hero-banner">
-          <div class="hero-banner-text">
-            <div id="hero-name-row" class="hero-name-row">
-              <h1 id="hero-char-name" class="hero-name is-editable" title="Tap to edit character name">Raistlin</h1>
-              <button type="button" id="btn-edit-hero-name" class="hero-name-edit-btn" aria-label="Edit Character Name" title="Edit Character Name">✏️</button>
-            </div>
-            <div id="hero-name-input-wrap" class="hero-name-input-wrap hidden">
-              <input id="hero-name-input" class="hero-name-input" type="text" maxlength="28" placeholder="Character name…" aria-label="Character Name" />
-              <button type="button" id="btn-save-hero-name" class="hero-name-save-btn" aria-label="Save Name">✓</button>
-            </div>
-            <div class="hero-class-line">
-              <span class="hero-class-pill">Wizard</span>
-              <span class="hero-title" style="margin-top:0;">Keeper of the Elemental Lore</span>
-            </div>
-          </div>
-        </div>
+  <!-- TOP ORNAMENTAL WOOD & BRONZE HEADER BAR -->
+  <header class="wiz-topbar" aria-label="Dungeon Helper Navigation">
+    <!-- Ornate Left & Right Brass Corner Filigree -->
+    <svg class="wiz-topbar-corner is-left" viewBox="0 0 44 58" fill="none" aria-hidden="true">
+      <path d="M0 0 H38 C28 6 20 14 14 26 C8 38 6 48 0 56 Z" fill="#2c1b10"/>
+      <path d="M0 2 H34 C24 8 18 16 12 28 C8 38 6 48 2 56" stroke="#b99052" stroke-width="2"/>
+      <path d="M4 12 C12 12 16 18 12 24 C9 28 4 26 4 22" stroke="#e2be78" stroke-width="1.4" fill="none"/>
+      <circle cx="9" cy="9" r="2.2" fill="#e8c370"/>
+      <circle cx="10" cy="44" r="2" fill="#b99052"/>
+    </svg>
+    <svg class="wiz-topbar-corner is-right" viewBox="0 0 44 58" fill="none" aria-hidden="true">
+      <path d="M0 0 H38 C28 6 20 14 14 26 C8 38 6 48 0 56 Z" fill="#2c1b10"/>
+      <path d="M0 2 H34 C24 8 18 16 12 28 C8 38 6 48 2 56" stroke="#b99052" stroke-width="2"/>
+      <path d="M4 12 C12 12 16 18 12 24 C9 28 4 26 4 22" stroke="#e2be78" stroke-width="1.4" fill="none"/>
+      <circle cx="9" cy="9" r="2.2" fill="#e8c370"/>
+      <circle cx="10" cy="44" r="2" fill="#b99052"/>
+    </svg>
 
-        <div class="hero-portrait-wrap">
+    <div class="wiz-topbar-side">
+      <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
+      <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-txt" id="status-text">Waiting for DM…</span>
+      </button>
+    </div>
+
+    <div class="wiz-header-crest-wrap">
+      <img src="assets/wizard/header-crest.webp" alt="Dungeon Helper" class="wiz-header-crest" />
+    </div>
+
+    <div class="wiz-topbar-side">
+      <button type="button" class="wiz-top-pill" id="btn-open-pack" title="Open Backpack, Potions, Scrolls & Wizard Lore">
+        🎒 <span class="hide-sm">Pack</span>
+        <span class="wiz-pack-badge" id="pack-count-pill">0</span>
+      </button>
+      <button type="button" class="wiz-top-pill" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-sm">Sound</span></button>
+      <button type="button" class="wiz-top-pill" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <!-- MAIN DARK WALNUT TABLETOP WORKSPACE -->
+  <div class="hero-shell wiz-tabletop">
+    <!-- LEFT: ORNATE MAHOGANY & BRASS WIZARD SHEET PANEL -->
+    <aside class="hero-panel wiz-wood-panel" aria-label="Wizard Character Sheet">
+      <!-- 4 Riveted Brass Corner Plates -->
+      <svg class="wiz-corner-plate tl" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
+        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
+        <defs><linearGradient id="wizCornerGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e5c177"/><stop offset="55%" stop-color="#9c753d"/><stop offset="100%" stop-color="#5a3f1d"/></linearGradient></defs>
+      </svg>
+      <svg class="wiz-corner-plate tr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
+        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
+      </svg>
+      <svg class="wiz-corner-plate bl" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
+        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
+      </svg>
+      <svg class="wiz-corner-plate br" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
+        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
+      </svg>
+
+      <!-- Riveted Top Nameplate Banner -->
+      <div class="wiz-nameplate">
+        <div id="hero-name-row" class="hero-name-row">
+          <h1 id="hero-char-name" class="hero-name is-editable" title="Tap to edit character name">Raistlin</h1>
+          <button type="button" id="btn-edit-hero-name" class="hero-name-edit-btn" aria-label="Edit Character Name" title="Edit Character Name">✏️</button>
+        </div>
+        <div id="hero-name-input-wrap" class="hero-name-input-wrap hidden">
+          <input id="hero-name-input" class="hero-name-input" type="text" maxlength="28" placeholder="Character name…" aria-label="Character Name" />
+          <button type="button" id="btn-save-hero-name" class="hero-name-save-btn" aria-label="Save Name">✓</button>
+        </div>
+      </div>
+
+      <!-- Portrait Frame (with M/F toggle & WIZARD Ribbon) + BP / MP Crystal Orb Bars -->
+      <div class="wiz-top-identity">
+        <div class="wiz-portrait-frame">
           <div class="gender-toggle" role="group" aria-label="Switch Male or Female Portrait">
             <button type="button" id="btn-gender-m" class="gender-btn is-active" data-gender="M" aria-pressed="true" title="Male Wizard Portrait">M</button>
             <button type="button" id="btn-gender-f" class="gender-btn" data-gender="F" aria-pressed="false" title="Female Wizard Portrait">F</button>
           </div>
-          <img id="hero-portrait-img" src="" alt="Wizard Portrait" />
-          <div class="hero-portrait-vignette"></div>
-          <div id="hero-fallen-stamp" class="hero-fallen-stamp hidden">
-            <span>FALLEN</span>
+          <div class="wiz-portrait-inner">
+            <img id="hero-portrait-img" src="assets/wizard/wizard-portrait-m.webp" alt="Wizard Portrait" />
+            <div class="hero-portrait-vignette"></div>
+            <div id="hero-fallen-stamp" class="hero-fallen-stamp hidden">
+              <span>FALLEN</span>
+            </div>
           </div>
+          <div class="wiz-class-ribbon">WIZARD</div>
         </div>
 
-        <div class="hero-bp-box">
-          <div class="hero-bp-head">
-            <span class="hero-bp-label"><span class="hero-bp-heart">♥</span> Body Points</span>
-            <span id="hero-bp-value" class="hero-bp-value">4 / 4</span>
+        <div class="wiz-vitals-stack">
+          <!-- BODY POINTS TRACKER -->
+          <div id="tile-bp-max" class="wiz-vital-box">
+            <div class="wiz-vital-head">
+              <span class="wiz-vital-label">Body Points</span>
+              <span id="hero-bp-value" class="wiz-vital-val">4 / 4</span>
+            </div>
+            <div class="wiz-vital-row">
+              <div id="hero-bp-pips" class="wiz-orb-strip" aria-label="Body Point Crystals"></div>
+              <div class="wiz-step-btns">
+                <button type="button" id="btn-hero-take-dmg" class="wiz-step-btn" title="Take 1 Body Point of damage (syncs to DM)" aria-label="Decrease Body Points">−</button>
+                <button type="button" id="btn-hero-heal-bp" class="wiz-step-btn" title="Restore 1 Body Point (syncs to DM)" aria-label="Increase Body Points">+</button>
+              </div>
+            </div>
+            <span id="stat-bp-max-val" class="hidden">4</span>
+            <span id="stat-bp-sub" class="hidden"></span>
           </div>
-          <div class="hero-bp-row">
-            <div id="hero-bp-pips" class="hero-bp-pips"></div>
-            <button type="button" id="btn-hero-take-dmg" class="hero-dmg-btn" title="Take 1 Body Point of damage (syncs to DM)">🩸 −1</button>
+
+          <!-- MIND POINTS TRACKER -->
+          <div id="tile-mp" class="wiz-vital-box">
+            <div class="wiz-vital-head">
+              <span class="wiz-vital-label">Mind Points</span>
+              <span id="stat-mp-val" class="wiz-vital-val">6 / 6</span>
+            </div>
+            <div class="wiz-vital-row">
+              <div id="hero-mp-pips" class="wiz-orb-strip" aria-label="Mind Point Crystals"></div>
+              <div class="wiz-step-btns">
+                <button type="button" id="btn-hero-mp-minus" class="wiz-step-btn" title="Lose 1 Mind Point" aria-label="Decrease Mind Points">−</button>
+                <button type="button" id="btn-hero-mp-plus" class="wiz-step-btn" title="Restore 1 Mind Point" aria-label="Increase Mind Points">+</button>
+              </div>
+            </div>
+            <span id="stat-mp-sub" class="hidden"></span>
           </div>
         </div>
       </div>
 
-      <div class="hero-stats-grid">
-        <button type="button" id="btn-roll-attack" class="hero-stat-tile is-rollable is-atk" title="Tap to roll Attack Dice">
-          <div class="hero-stat-lbl">⚔️ Attack Dice</div>
-          <div id="stat-atk-val" class="hero-stat-num">1</div>
-          <div id="stat-atk-sub" class="hero-stat-sub"></div>
-          <span class="roll-hint-pill">🎲 Roll Attack</span>
-        </button>
-        <button type="button" id="btn-roll-defend" class="hero-stat-tile is-rollable is-def" title="Tap to roll Defend Dice">
-          <div class="hero-stat-lbl">🛡️ Defend Dice</div>
-          <div id="stat-def-val" class="hero-stat-num">2</div>
-          <div id="stat-def-sub" class="hero-stat-sub"></div>
-          <span class="roll-hint-pill">🎲 Roll Defend</span>
-        </button>
-        <div id="tile-bp-max" class="hero-stat-tile">
-          <div class="hero-stat-lbl">Max Body</div>
-          <div id="stat-bp-max-val" class="hero-stat-num is-body">4</div>
-          <div id="stat-bp-sub" class="hero-stat-sub"></div>
-        </div>
-        <div id="tile-mp" class="hero-stat-tile">
-          <div class="hero-stat-lbl">Mind Points</div>
-          <div id="stat-mp-val" class="hero-stat-num is-mind">6</div>
-          <div id="stat-mp-sub" class="hero-stat-sub"></div>
-        </div>
-        <button type="button" id="btn-roll-move" class="hero-stat-tile is-rollable is-move span-2" title="Tap to roll 2 Red Movement Dice">
-          <div>
-            <div class="hero-stat-lbl">Movement</div>
-            <div id="stat-move-val" class="hero-stat-num">2 Red Dice</div>
-            <div id="stat-move-sub" class="hero-stat-sub"></div>
+      <!-- ATTACK / DEFEND / GOLD COINS PLAQUES -->
+      <div class="wiz-stat-plaques">
+        <button type="button" id="btn-roll-attack" class="wiz-plaque" title="Tap to roll Attack Dice">
+          <span class="wiz-plaque-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path d="M5 23 L17 11" stroke="#c89e56" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M16 7 C18.5 4.5 22.5 5.5 23 8.5 C23.4 11 20.5 13 18 12.2" stroke="#f3d286" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <circle cx="19.5" cy="8.8" r="2.6" fill="#ffbe55" stroke="#fff2c2" stroke-width="0.8"/>
+              <path d="M13 15 L15.5 12.5" stroke="#f0cc7a" stroke-width="2"/>
+            </svg>
+          </span>
+          <div class="wiz-plaque-copy">
+            <div class="wiz-plaque-title">Attack</div>
+            <div id="stat-atk-val" class="wiz-plaque-val">1 DICE</div>
+            <div id="stat-atk-sub" class="hidden"></div>
           </div>
-          <span class="roll-hint-pill">🎲 Roll Move</span>
+        </button>
+
+        <button type="button" id="btn-roll-defend" class="wiz-plaque" title="Tap to roll Defend Dice">
+          <span class="wiz-plaque-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path d="M14 3 L23 6.5 V13.5 C23 19.2 19 23.2 14 25 C9 23.2 5 19.2 5 13.5 V6.5 L14 3 Z" fill="#463222" stroke="#e4be73" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M14 6.5 L20 9 V13.6 C20 17.6 17.4 20.4 14 21.8 C10.6 20.4 8 17.6 8 13.6 V9 L14 6.5 Z" fill="#8b6b42" fill-opacity="0.45"/>
+              <path d="M14 7.5 V21.5 M9 13 H19" stroke="#f5d88f" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="wiz-plaque-copy">
+            <div class="wiz-plaque-title">Defend</div>
+            <div id="stat-def-val" class="wiz-plaque-val">2 DICE</div>
+            <div id="stat-def-sub" class="hidden"></div>
+          </div>
+        </button>
+
+        <button type="button" id="hero-coin-bag" class="wiz-plaque is-gold" aria-label="Hero Coin Bag and Pack" title="Tap to open Pack, Potions, Scrolls & Coin Bag">
+          <span class="wiz-plaque-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <ellipse cx="13" cy="23" rx="7.5" ry="3.2" fill="#8d5d16" stroke="#3b2205" stroke-width="1.2"/>
+              <ellipse cx="13" cy="20.5" rx="7.5" ry="3.2" fill="#d9a43b" stroke="#3b2205" stroke-width="1.2"/>
+              <ellipse cx="13" cy="18" rx="7.5" ry="3.2" fill="#f6d26e" stroke="#3b2205" stroke-width="1.2"/>
+              <ellipse cx="13" cy="15.5" rx="7.5" ry="3.2" fill="#ffe699" stroke="#5c3809" stroke-width="1.1"/>
+              <circle cx="21.5" cy="21" r="6.2" fill="#f1c154" stroke="#3b2205" stroke-width="1.3"/>
+              <circle cx="21.5" cy="21" r="4.2" fill="none" stroke="#8a5812" stroke-width="1"/>
+              <path d="M21.5 18.5 V23.5" stroke="#6c4209" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="wiz-plaque-copy">
+            <div class="wiz-plaque-title">Gold Coins</div>
+            <div id="hero-coin-amount" class="wiz-plaque-val">0 GP</div>
+          </div>
         </button>
       </div>
 
+      <!-- Hidden movement stat readout mirrors (for legacy JS sync compatibility) -->
+      <button type="button" id="btn-roll-move" class="hidden" aria-hidden="true">
+        <span id="stat-move-val">2 Red Dice</span>
+        <span id="stat-move-sub"></span>
+      </button>
+
+      <!-- Active Potion / Shock / Disguise Buffs -->
       <div id="hero-active-buffs" class="hero-buffs-bar hidden"></div>
 
-      <section id="hero-gear-card" class="hero-gear-card" aria-label="Equipped Gear">
-        <div class="hero-gear-head">
-          <span class="hero-gear-title">⚔️ Equipped Gear</span>
-          <span class="hero-gear-hint">Tap slot to equip</span>
+      <!-- EQUIPPED GEAR PAPER-DOLL SECTION -->
+      <section id="hero-gear-card" class="wiz-gear-section" aria-label="Equipped Gear">
+        <div class="wiz-section-rule">
+          <span class="wiz-section-rule-title">Equipped Gear</span>
         </div>
-        <div class="diablo-doll-stage">
-          <svg class="diablo-silhouette-svg" viewBox="0 0 280 298" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+
+        <div class="wiz-doll-stage">
+          <!-- Hooded Wizard Silhouette + Anatomical Bronze Callout Leader Lines -->
+          <svg class="wiz-doll-svg" viewBox="0 0 360 224" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
             <defs>
-              <linearGradient id="dollBodyGrad" x1="140" y1="14" x2="140" y2="288" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#f5d589" stop-opacity="0.62"/>
-                <stop offset="48%" stop-color="#c9933c" stop-opacity="0.46"/>
-                <stop offset="100%" stop-color="#7c4e18" stop-opacity="0.30"/>
+              <linearGradient id="wizRobeGrad" x1="180" y1="16" x2="180" y2="216" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3c322c" stop-opacity="0.92"/>
+                <stop offset="48%" stop-color="#221b18" stop-opacity="0.94"/>
+                <stop offset="100%" stop-color="#130e0c" stop-opacity="0.96"/>
               </linearGradient>
-              <radialGradient id="dollAura" cx="50%" cy="44%" r="46%">
-                <stop offset="0%" stop-color="#e8a842" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#e8a842" stop-opacity="0"/>
+              <radialGradient id="wizDollGlow" cx="50%" cy="46%" r="36%">
+                <stop offset="0%" stop-color="#d89b42" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#d89b42" stop-opacity="0"/>
               </radialGradient>
             </defs>
 
-            <!-- Soft torchlit aura behind the hero figure -->
-            <ellipse cx="140" cy="144" rx="94" ry="124" fill="url(#dollAura)"/>
+            <ellipse cx="180" cy="110" rx="108" ry="96" fill="url(#wizDollGlow)"/>
 
-            <!-- Flowing heroic cloak behind shoulders & legs -->
-            <path d="M108 72 C95 82 88 128 84 244 Q140 258 196 244 C192 128 185 82 172 72 Z"
-                  fill="#4b2f13" fill-opacity="0.24" stroke="#c99b42" stroke-opacity="0.22" stroke-width="1"/>
+            <!-- Hooded Robed Wizard Figure -->
+            <path d="M180 18 C164 18 156 30 156 46 C156 54 162 60 168 62 L144 74 C132 82 124 102 118 136 L112 150 C110 156 116 161 122 157 L138 138 L146 112 L144 166 L134 212 H166 L174 176 H186 L194 212 H226 L216 166 L214 112 L222 138 L238 157 C244 161 250 156 248 150 L242 136 C236 102 228 82 216 74 L192 62 C198 60 204 54 204 46 C204 30 196 18 180 18 Z"
+                  fill="url(#wizRobeGrad)" stroke="#8d6e46" stroke-opacity="0.58" stroke-width="1.3" stroke-linejoin="round"/>
+            <!-- Flowing Wizard Staff Silhouette Behind Left Arm -->
+            <path d="M132 48 L112 208" stroke="#6f5534" stroke-opacity="0.52" stroke-width="3" stroke-linecap="round"/>
+            <!-- Robe Shoulders, Collar & Belt Trim -->
+            <path d="M150 74 Q180 90 210 74" stroke="#c8a05d" stroke-opacity="0.42" stroke-width="1.2"/>
+            <path d="M146 142 H214 M146 150 H214" stroke="#c8a05d" stroke-opacity="0.45" stroke-width="1.1"/>
+            <path d="M180 86 V142" stroke="#c8a05d" stroke-opacity="0.28" stroke-width="1"/>
 
-            <!-- Head & Neck -->
-            <path d="M140 16 C128 16 122 25 123 38 C124 48 131 55 140 55 C149 55 156 48 157 38 C158 25 152 16 140 16 Z"
-                  fill="url(#dollBodyGrad)" stroke="#f0cc7a" stroke-opacity="0.68" stroke-width="1.5"/>
-            <path d="M132 54 L131 68 L149 68 L148 54 Z" fill="url(#dollBodyGrad)"/>
-
-            <!-- Athletic Torso, Natural Shoulders, Articulated Arms & Heroic Stance Legs -->
-            <path d="
-              M131 67
-              C115 68 99 73 91 83
-              C83 93 80 112 77 132
-              C75 146 72 162 70 175
-              C68 184 70 194 76 196
-              C81 198 86 192 88 183
-              C91 169 94 152 97 137
-              C99 126 102 114 106 104
-              L109 148
-              L104 176
-              C102 194 104 228 106 258
-              L101 278 C100 284 107 287 116 286 L124 282 L126 256 L133 200 L140 193 L147 200 L154 256 L156 282 L164 286 C173 287 180 284 179 278 L174 258
-              C176 228 178 194 176 176
-              L171 148
-              L174 104
-              C178 114 181 126 183 137
-              C186 152 189 169 192 183
-              C194 192 199 198 204 196
-              C210 194 212 184 210 175
-              C208 162 205 146 203 132
-              C200 112 197 93 189 83
-              C181 73 165 68 149 67 Z"
-              fill="url(#dollBodyGrad)" stroke="#f0cc7a" stroke-opacity="0.64" stroke-width="1.5" stroke-linejoin="round"/>
-
-            <!-- Engraved Armor Details (Pauldron seams, breastplate V, belt & buckle, wrist bracers, knee guards) -->
-            <path d="M92 84 Q106 95 113 84 M188 84 Q174 95 167 84" stroke="#ffe4a3" stroke-opacity="0.45" stroke-width="1.2"/>
-            <path d="M113 85 Q140 102 167 85" stroke="#ffe4a3" stroke-opacity="0.45" stroke-width="1.2"/>
-            <path d="M140 94 L140 154" stroke="#ffe4a3" stroke-opacity="0.28" stroke-width="1.1"/>
-            <path d="M107 154 L173 154 M106 164 L174 164" stroke="#ffe4a3" stroke-opacity="0.52" stroke-width="1.3"/>
-            <rect x="133" y="153" width="14" height="12" rx="2" fill="#e8c370" fill-opacity="0.5"/>
-            <!-- Wrist Bracer Bands -->
-            <path d="M72 164 L91 167 M189 167 L208 164" stroke="#ffe4a3" stroke-opacity="0.58" stroke-width="1.6"/>
-            <path d="M74 152 L93 155 M187 155 L206 152" stroke="#ffe4a3" stroke-opacity="0.42" stroke-width="1.2"/>
-            <!-- Knee & Boot lines -->
-            <path d="M105 228 Q117 234 128 228 M152 228 Q163 234 175 228" stroke="#ffe4a3" stroke-opacity="0.38" stroke-width="1.2"/>
-
-            <!-- Subtle Anatomical Dotted Gold Pointers (Neck -> throat, Wrists -> bracers, Rings -> hands) -->
-            <path d="M148 61 L202 38" stroke="#e8c370" stroke-opacity="0.42" stroke-width="1.1" stroke-dasharray="3 3"/>
-            <circle cx="148" cy="61" r="2.4" fill="#f0cc7a" fill-opacity="0.78"/>
-            <path d="M84 168 L118 232 M196 168 L162 232" stroke="#e8c370" stroke-opacity="0.32" stroke-width="1.1" stroke-dasharray="3 3"/>
-            <path d="M76 196 L52 228 M204 196 L228 228" stroke="#e8c370" stroke-opacity="0.42" stroke-width="1.1" stroke-dasharray="3 3"/>
-            <circle cx="76" cy="196" r="2.4" fill="#f0cc7a" fill-opacity="0.78"/>
-            <circle cx="204" cy="196" r="2.4" fill="#f0cc7a" fill-opacity="0.78"/>
+            <!-- Crisp Callout Leader Lines matching DH_Wizard_Spellbook_0 -->
+            <!-- Cloak -> Left Shoulder -->
+            <path d="M80 32 H122 L144 74" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
+            <!-- Neck -> Collar -->
+            <path d="M280 32 H234 L196 66" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
+            <!-- Main Hand -> Left Hand -->
+            <path d="M134 90 H148 L138 122" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
+            <!-- Off Hand -> Right Hand -->
+            <path d="M226 90 H212 L222 122" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
+            <!-- Finger -> Left Hand Ring -->
+            <path d="M88 148 H114 L124 140" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
+            <!-- Bracers -> Right Wrist -->
+            <path d="M226 146 H214 L228 138" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
+            <!-- Feet -> Boots -->
+            <path d="M226 196 H208" stroke="#d9c398" stroke-opacity="0.45" stroke-width="1.1"/>
           </svg>
-          <div id="diablo-slots-grid" class="diablo-slots-grid"></div>
+
+          <!-- Interactive 10-Slot Paper-Doll Grid -->
+          <div id="diablo-slots-grid" class="wiz-doll-slots"></div>
         </div>
       </section>
-
-      <div id="hero-coin-bag" class="hero-coin-bag" aria-label="Hero Coin Bag">
-        <div class="hero-coin-left">
-          <div class="hero-coin-icon">🪙</div>
-          <div>
-            <div class="hero-coin-label">Coin Bag</div>
-            <div class="hero-coin-sub">Gold Coins (DM Managed)</div>
-          </div>
-        </div>
-        <div id="hero-coin-amount" class="hero-coin-amount">0g</div>
-      </div>
-
-      <section id="hero-inventory-card" class="hero-inv-card" aria-label="Hero Inventory">
-        <div class="hero-inv-head">
-          <span class="hero-inv-title">🎒 Inventory</span>
-          <span id="hero-inv-badge" class="hero-inv-badge">DM Managed</span>
-        </div>
-        <div id="hero-inv-body"></div>
-      </section>
-
-      <div class="hero-info-card">
-        <div class="hero-info-row">
-          <span class="hero-info-k">⚔️ Starting Weapon</span>
-          <span class="hero-info-v">Dagger (1 Attack Die)</span>
-        </div>
-        <div class="hero-info-row">
-          <span class="hero-info-k">🛡️ Armor &amp; Defense</span>
-          <span class="hero-info-v">No Metal Armor (2 Defend Dice)</span>
-        </div>
-        <div class="hero-info-row">
-          <span class="hero-info-k">✨ Heroic Trait</span>
-          <span class="hero-info-v">Master of Magic: Commands the remaining 3 Elemental Spell Groups (9 Spells total). Avoid close melee!</span>
-        </div>
-        <div class="hero-lore">"You are the Wizard, master of forbidden arts. Though frail in body, your spells turn the tide of battle."</div>
-      </div>
     </aside>
 
-    <!-- PLAYERS DISPLAY STAGE: Below on Phone, Right ~3/4 on Tablet/PC -->
-    <main class="player-stage" aria-label="Active Dungeon Encounter">
-      <div class="phone-stage-divider">
-        <span>Active Dungeon View</span>
-      </div>
+    <!-- RIGHT: LEATHER-BOUND SPELLBOOK TOME & ACTIVE DUNGEON ENCOUNTER -->
+    <main class="player-stage wiz-stage" aria-label="Wizard Spellbook and Active Dungeon Encounter">
+      <div class="phone-stage-divider"><span>Active Dungeon View</span></div>
 
-      <!-- DEFAULT VIEW: HeroQuest Logo Emblem -->
+      <!-- LANDING / EXPLORING VIEW: CLOSED LEATHER SPELLBOOK TOME -->
       <section id="logo-view">
-        <div class="emblem-stage">
-          <div class="emblem-frame" id="emblem-frame">
-            <img id="emblem-img" src="" alt="Dungeon Helper Splash" />
-            <div class="emblem-vignette" id="emblem-vignette"></div>
+        <button type="button" id="wiz-spellbook-btn" class="wiz-spellbook-btn" title="Tap to inspect Quest Details & Wizard Pack">
+          <img src="assets/wizard/spellbook-tome.webp" alt="Dungeon Helper Wizard Spellbook" class="wiz-spellbook-img" />
+          <div class="wiz-book-inscription">
+            <div id="book-expansion-name" class="wiz-book-expansion">BASE GAME</div>
+            <div class="wiz-book-rule"></div>
+            <div id="book-quest-num" class="wiz-book-qnum">QUEST 1</div>
+            <div id="logo-quest-name" class="wiz-book-qtitle">THE TRIAL</div>
           </div>
-          <div class="logo-title-block" id="logo-title-block">
-            <h2 class="hq-logo-wordmark">DUNGEON HELPER</h2>
-            <div class="hq-logo-rule"></div>
-            <div class="hq-quest-subtitle" id="logo-quest-name">NightShadow's Dungeon</div>
-          </div>
+        </button>
+
+        <!-- Custom DM Logo Override Container (hidden unless DM uploads a custom emblem) -->
+        <div class="wiz-custom-logo-wrap hidden" id="emblem-frame">
+          <img id="emblem-img" src="" alt="Dungeon Helper Custom Emblem" />
+          <div class="hidden" id="emblem-vignette"></div>
+          <div class="hidden" id="logo-title-block"></div>
         </div>
-        <p class="logo-tagline" id="logo-tagline">Awaiting what lurks beyond the next door…</p>
+        <p class="hidden" id="logo-tagline">Awaiting what lurks beyond the next door…</p>
       </section>
 
-      <!-- ACTIVE ENCOUNTER VIEW: Revealed Undefeated Monster Cards -->
+      <!-- ACTIVE ENCOUNTER VIEW: REVEALED UNDEFEATED MONSTER CARDS -->
       <section id="monsters-view" class="hidden">
         <header class="encounter-header">
           <div>
             <div class="encounter-quest" id="encounter-quest-name">Quest 1: The Trial</div>
-            <div style="font-size:0.74rem; color:#b8a78e;">Revealed Undefeated Monsters • Tap any card to hear its cry</div>
+            <div style="font-size:0.74rem; color:#c8b28e;">Revealed Undefeated Monsters • Tap any card to hear its cry</div>
           </div>
-          <div class="encounter-badge" id="encounter-count-badge">0 Enemies in Sight</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="encounter-badge" id="encounter-count-badge">0 Enemies in Sight</div>
+            <button type="button" id="btn-peek-spellbook" class="wiz-top-pill" title="Peek at Spellbook cover">📖 Tome</button>
+          </div>
         </header>
         <div class="cards-stage" id="cards-stage"></div>
       </section>
     </main>
+  </div>
+
+  <!-- BOTTOM CONSOLE DOCK: DICE TRAY (LEFT) + HERO LOG PARCHMENT (RIGHT) -->
+  <footer class="wiz-bottom-dock" aria-label="Dice Tray and Hero Log">
+    <!-- DICE TRAY -->
+    <div class="wiz-dock-panel">
+      <div class="wiz-dock-tab">Dice Tray</div>
+      <div class="wiz-dice-bar">
+        <div id="dock-dice-preview" class="wiz-dock-dice-preview" title="Tap dice to roll again" role="button" tabindex="0"></div>
+        <div class="wiz-dock-roll-btns">
+          <button type="button" id="btn-dock-roll-attack" class="wiz-roll-btn">Roll Attack</button>
+          <button type="button" id="btn-dock-roll-defend" class="wiz-roll-btn is-active">Roll Defend</button>
+          <button type="button" id="btn-dock-roll-move" class="wiz-roll-btn">Roll Movement</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO LOG -->
+    <div class="wiz-dock-panel">
+      <div class="wiz-dock-tab">Hero Log</div>
+      <div class="wiz-log-bar">
+        <div class="wiz-parchment-scroll" id="hero-log-scroll">
+          <ul id="hero-log-list" class="wiz-log-list" aria-live="polite"></ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PACK, POTIONS, SCROLLS & WIZARD LORE MODAL -->
+  <div id="pack-drawer-modal" class="wiz-pack-backdrop hidden" role="dialog" aria-modal="true" aria-label="Wizard Pack and Lore">
+    <div class="wiz-pack-card">
+      <div class="wiz-pack-head">
+        <div class="wiz-pack-title">🎒 Wizard's Pack &amp; Coin Bag</div>
+        <button type="button" id="btn-close-pack-modal" class="dice-close-btn" aria-label="Close Pack">✕</button>
+      </div>
+      <div class="wiz-pack-body">
+        <div class="wiz-pack-gold-banner">
+          <span>🪙 Gold Coins (DM Managed)</span>
+          <span id="pack-modal-gold">0 GP</span>
+        </div>
+
+        <section id="hero-inventory-card" class="hero-inv-card" aria-label="Hero Inventory">
+          <div class="hero-inv-head">
+            <span class="hero-inv-title">🎒 Inventory &amp; Consumables</span>
+            <span id="hero-inv-badge" class="hero-inv-badge">DM Managed</span>
+          </div>
+          <div id="hero-inv-body"></div>
+        </section>
+
+        <div class="hero-info-card">
+          <div class="hero-info-row">
+            <span class="hero-info-k">⚔️ Starting Weapon</span>
+            <span class="hero-info-v">Dagger (1 Attack Die)</span>
+          </div>
+          <div class="hero-info-row">
+            <span class="hero-info-k">🛡️ Armor &amp; Defense</span>
+            <span class="hero-info-v">No Metal Armor (2 Defend Dice)</span>
+          </div>
+          <div class="hero-info-row">
+            <span class="hero-info-k">✨ Heroic Trait</span>
+            <span class="hero-info-v">Master of Magic: Commands the remaining 3 Elemental Spell Groups (9 Spells total). Avoid close melee!</span>
+          </div>
+          <div class="hero-lore">"You are the Wizard, master of forbidden arts. Though frail in body, your spells turn the tide of battle."</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- DIABLO EQUIPMENT SLOT PICKER MODAL -->
@@ -3977,19 +5407,9 @@
     </div>
   </div>
 
-  <!-- Floating Bottom-Right Status & Quick Controls Bar -->
-  <div class="floating-bar">
-    <div class="bar-controls">
-      <div class="bar-pill">
-        <span class="status-dot" id="status-dot"></span>
-        <span id="status-text">Waiting for Dungeon Master…</span>
-        <span class="device-chip" id="device-mode-chip">Tablet / PC</span>
-      </div>
-      <button class="ctrl-btn" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-xs">Sound</span></button>
-      <button class="ctrl-btn" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-xs">Portal</span></button>
-      <button class="ctrl-btn" id="btn-fullscreen" title="Toggle Fullscreen">⛶ <span class="hide-xs">Fullscreen</span></button>
-    </div>
-  </div>
+  <span id="device-mode-chip" class="hidden" aria-hidden="true"></span>
+
+
 
   <!-- Room Code Modal -->
   <div class="modal-backdrop hidden" id="room-modal">
@@ -4224,7 +5644,7 @@
       hasInitializedMonsters: false,
       prevMonsterCounts: {},
       preferredWeaponUid: null,
-      equippedSlots: { head: null, amulet: null, weapon: null, body: null, offhand: null, wrist: null, ring1: null, ring2: null },
+      equippedSlots: { cloak: null, head: null, amulet: null, weapon: null, body: null, offhand: null, ring1: null, belt: null, wrist: null, feet: null, ring2: null },
       manualSlotChoice: {},
       activeSlotModal: null,
       consumedUids: new Set(),
@@ -4236,7 +5656,12 @@
       portraitGender: DEFAULT_HERO_GENDER,
       preferGenderPortrait: false,
       charName: DEFAULT_CHAR_NAME,
-      activeBuffs: { atkBonus: 0, defBonus: 0, moveBonus: 0, heroicBrew: false }
+      activeBuffs: { atkBonus: 0, defBonus: 0, moveBonus: 0, heroicBrew: false },
+      heroLog: [],
+      peekSpellbook: false,
+      lastLoggedQuest: '',
+      lastLoggedGold: null,
+      lastDockDice: { mode: 'defend', faces: ['white', 'white', 'skull'] }
     };
 
     // =========================================================================
@@ -4573,6 +5998,26 @@
 
       playDamageThud() {
         this._playRealHeroSfx('damage_hit', 0.92, 0.95 + Math.random() * 0.1);
+      },
+
+      playEquipClick() {
+        if (!this.enabled) return;
+        try {
+          const ctx = this.ensureContext();
+          if (!ctx || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.055);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } catch (e) {}
       }
     };
 
@@ -4677,27 +6122,32 @@
       return verbose ? '⚠️ The Wizard cannot equip this item.' : 'Wizard cannot normally use';
     }
 
-    const STARTING_WEAPON_META = { name: "Dagger", atk: 1, icon: "🗡️" };
+    const STARTING_WEAPON_META = { name: "Dagger", atk: 1, icon: "🗡️", shortMod: "Weapon (1 Attack Die)" };
     const DIABLO_SLOTS = [
+      { key: 'cloak',   label: 'Cloak',     emptyIcon: '🧥', accept: 'cloak',   title: 'Cloak & Cape' },
       { key: 'head',    label: 'Head',      emptyIcon: '🪖', accept: 'head',    title: 'Helmet & Headgear' },
       { key: 'amulet',  label: 'Neck',      emptyIcon: '📿', accept: 'amulet',  title: 'Amulet & Talisman' },
-      { key: 'weapon',  label: 'Main Hand', emptyIcon: '⚔️', accept: 'weapon',  title: 'Equipped Weapon' },
-      { key: 'body',    label: 'Chest',     emptyIcon: '⚜️', accept: 'body',    title: 'Body Armor / Cloak' },
-      { key: 'offhand', label: 'Off-Hand',  emptyIcon: '🛡️', accept: 'offhand', title: 'Shield' },
-      { key: 'ring1',   label: 'Ring L',    emptyIcon: '💍', accept: 'ring',    title: 'Left Hand Ring' },
-      { key: 'wrist',   label: 'Wrists',    emptyIcon: '🦾', accept: 'wrist',   title: 'Bracers' },
-      { key: 'ring2',   label: 'Ring R',    emptyIcon: '💍', accept: 'ring',    title: 'Right Hand Ring' }
+      { key: 'weapon',  label: 'Main Hand', emptyIcon: '🪄', accept: 'weapon',  title: 'Equipped Weapon', topTag: 'Main Hand', calloutSide: 'left' },
+      { key: 'body',    label: 'Torso',     emptyIcon: '⚜️', accept: 'body',    title: 'Body Armor & Robes' },
+      { key: 'offhand', label: 'Off Hand',  emptyIcon: '✨', accept: 'offhand', title: 'Wand, Rod & Off-Hand', topTag: 'Off Hand', calloutSide: 'right' },
+      { key: 'ring1',   label: 'Finger',    emptyIcon: '💍', accept: 'ring',    title: 'Arcane Ring' },
+      { key: 'belt',    label: 'Belt',      emptyIcon: '🧰', accept: 'belt',    title: 'Belt & Utility Gear' },
+      { key: 'wrist',   label: 'Bracers',   emptyIcon: '🦾', accept: 'wrist',   title: 'Wrist Bracers', calloutSide: 'right' },
+      { key: 'feet',    label: 'Feet',      emptyIcon: '🥾', accept: 'feet',    title: 'Boots & Footwear' }
     ];
 
     function getItemEquipGroup(item) {
       if (!item || item.consumable) return null;
+      if (item.id === 'wizards_cloak' || item.slot === 'cloak') return 'cloak';
       if (item.category === 'weapon' || item.isWeapon) return 'weapon';
       if (item.slot === 'head') return 'head';
       if (item.slot === 'body') return 'body';
-      if (item.slot === 'offhand') return 'offhand';
-      if (item.slot === 'wrist') return 'wrist';
+      if (item.slot === 'offhand' || item.id === 'wand_of_magic' || item.id === 'rod_of_telekinesis' || item.id === 'bone_wand' || item.id === 'sky_orb') return 'offhand';
+      if (item.slot === 'wrist' || item.id === 'bracers' || item.id === 'elven_bracers' || item.id === 'armband_of_ice' || item.id === 'arm_band_of_healing') return 'wrist';
+      if (item.slot === 'feet' || item.id === 'snowshoes_of_speed' || item.id === 'elven_boots' || item.id === 'rabbits_boots') return 'feet';
+      if (item.id === 'tool_kit' || item.slot === 'belt') return 'belt';
       if (item.id === 'talisman_of_lore' || item.id === 'amulet_of_the_north' || item.id === 'lunar_charm') return 'amulet';
-      if (item.id === 'ring_of_fortitude' || item.id === 'spell_ring' || item.id === 'ring_of_warmth') return 'ring';
+      if (item.id === 'ring_of_fortitude' || item.id === 'spell_ring' || item.id === 'ring_of_warmth' || item.id === 'fire_ring' || item.id === 'festrals_ring_of_power') return 'ring';
       return null;
     }
 
@@ -4765,6 +6215,8 @@
 
     function equipSlotChoice(slotKey, uidOrNone) {
       const eq = heroPageState.equippedSlots;
+      const entries = getMyInventoryEntries();
+      const prevUid = eq[slotKey];
       // If equipping an item already in another ring slot, clear the other ring slot
       if (uidOrNone && uidOrNone !== '__none__') {
         Object.keys(eq).forEach(k => {
@@ -4776,6 +6228,21 @@
       saveEquippedSlotPrefs();
       PlayerAudio.unlock();
       PlayerAudio.playEquipClick();
+
+      const hName = escapeHtml(heroPageState.charName || HERO_CONFIG.name);
+      if (uidOrNone && uidOrNone !== '__none__') {
+        const picked = entries.find(e => e.uid === uidOrNone);
+        if (picked) {
+          appendHeroLog(`${hName} equips <strong>${escapeHtml(picked.item.name)}</strong> (${escapeHtml(picked.item.modSummary || slotKey)})`);
+        }
+      } else if (slotKey === 'weapon') {
+        appendHeroLog(`${hName} readies starting <strong>${escapeHtml(STARTING_WEAPON_META.name)}</strong>`);
+      } else if (prevUid && prevUid !== '__none__') {
+        const prev = entries.find(e => e.uid === prevUid);
+        if (prev) {
+          appendHeroLog(`${hName} stows <strong>${escapeHtml(prev.item.name)}</strong> into the pack`);
+        }
+      }
       renderHeroSheet();
     }
 
@@ -4890,6 +6357,7 @@
         return (found && isItemUsableByMe(found.item)) ? found : null;
       };
 
+      const cloakEntry = getSlotEntry('cloak');
       const activeWeaponEntry = getSlotEntry('weapon');
       const headEntry = getSlotEntry('head');
       const bodyEntry = getSlotEntry('body');
@@ -4897,24 +6365,28 @@
       const wristEntry = getSlotEntry('wrist');
       const amuletEntry = getSlotEntry('amulet');
       const ring1Entry = getSlotEntry('ring1');
+      const beltEntry = getSlotEntry('belt');
+      const feetEntry = getSlotEntry('feet');
       const ring2Entry = getSlotEntry('ring2');
 
       const gearAtk = activeWeaponEntry ? (activeWeaponEntry.item.atk || HERO_CONFIG.atk) : HERO_CONFIG.atk;
       const twoHanded = Boolean(activeWeaponEntry && activeWeaponEntry.item.twoHanded);
 
+      const cloakDef = cloakEntry ? (cloakEntry.item.defBonus || 0) : 0;
       const bodyDef = bodyEntry ? (bodyEntry.item.defBonus || 0) : 0;
-      const headDef = headEntry ? (headEntry.item.defBonus || 1) : 0;
-      const wristDef = wristEntry ? (wristEntry.item.defBonus || 1) : 0;
-      const shieldActive = Boolean(offhandEntry) && !twoHanded;
-      const shieldDef = shieldActive ? (offhandEntry.item.defBonus || 1) : 0;
+      const headDef = headEntry ? (headEntry.item.defBonus || 0) : 0;
+      const wristDef = wristEntry ? (wristEntry.item.defBonus || 0) : 0;
+      const isOffhandShield = Boolean(offhandEntry && offhandEntry.item.slot === 'offhand');
+      const shieldActive = Boolean(offhandEntry) && (!isOffhandShield || !twoHanded);
+      const shieldDef = (shieldActive && offhandEntry && offhandEntry.item.defBonus) ? offhandEntry.item.defBonus : 0;
 
-      const gearDef = HERO_CONFIG.def + bodyDef + headDef + wristDef + shieldDef;
+      const gearDef = HERO_CONFIG.def + cloakDef + bodyDef + headDef + wristDef + shieldDef;
       const gearMove = (bodyEntry && bodyEntry.item.moveOverride) ? bodyEntry.item.moveOverride : 2;
 
       let bpBonus = 0;
       let mpBonus = 0;
       const seenPassive = new Set();
-      [amuletEntry, ring1Entry, ring2Entry].forEach(ent => {
+      [cloakEntry, amuletEntry, ring1Entry, ring2Entry, beltEntry, wristEntry, feetEntry, offhandEntry].forEach(ent => {
         if (!ent) return;
         const it = ent.item;
         if (it.bpBonus && !seenPassive.has(it.id + ':bp')) { bpBonus += it.bpBonus; seenPassive.add(it.id + ':bp'); }
@@ -4930,7 +6402,7 @@
       const move = gearMove + (buffs.moveBonus || 0);
 
       const equippedUidSet = new Set(
-        [activeWeaponEntry, headEntry, bodyEntry, offhandEntry, wristEntry, amuletEntry, ring1Entry, ring2Entry]
+        [cloakEntry, activeWeaponEntry, headEntry, bodyEntry, offhandEntry, wristEntry, amuletEntry, ring1Entry, beltEntry, feetEntry, ring2Entry]
           .filter(Boolean)
           .map(e => e.uid)
       );
@@ -4939,16 +6411,16 @@
         atk, def, move, maxBp, mp,
         gearAtk, gearDef, gearMove,
         activeWeaponEntry,
-        bestBody: bodyEntry ? bodyEntry.item : null,
+        bestBody: (bodyEntry || cloakEntry) ? (bodyEntry || cloakEntry).item : null,
         hasHead: Boolean(headEntry),
         hasWrist: Boolean(wristEntry),
         hasShield: Boolean(offhandEntry),
         shieldActive, twoHanded,
         bpBonus, mpBonus,
         slotEntries: {
-          head: headEntry, amulet: amuletEntry, weapon: activeWeaponEntry,
+          cloak: cloakEntry, head: headEntry, amulet: amuletEntry, weapon: activeWeaponEntry,
           body: bodyEntry, offhand: offhandEntry, wrist: wristEntry,
-          ring1: ring1Entry, ring2: ring2Entry
+          ring1: ring1Entry, belt: beltEntry, feet: feetEntry, ring2: ring2Entry
         },
         equippedUidSet,
         entries
@@ -4961,61 +6433,57 @@
       grid.innerHTML = '';
 
       DIABLO_SLOTS.forEach(slot => {
-        if (slot.spacer) {
-          const sp = document.createElement('div');
-          sp.className = 'gear-slot-spacer';
-          grid.appendChild(sp);
-          return;
-        }
+        if (slot.spacer) return;
 
         const entry = eff.slotEntries[slot.key];
         const isWeaponStarting = (slot.key === 'weapon' && !entry);
-        const isLocked2H = (slot.key === 'offhand' && eff.twoHanded);
+        const isLocked2H = (slot.key === 'offhand' && entry && entry.item.slot === 'offhand' && eff.twoHanded);
         const packCandidates = eff.entries.filter(e =>
           getItemEquipGroup(e.item) === slot.accept &&
           isItemUsableByMe(e.item) &&
           !eff.equippedUidSet.has(e.uid)
         );
 
+        const hasVisualItem = Boolean(entry || isWeaponStarting);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'gear-slot' +
-          (entry ? ' is-filled' : (isWeaponStarting ? ' is-starting' : '')) +
+        btn.className = 'wiz-gslot' +
+          (entry ? ' is-filled' : (isWeaponStarting ? ' is-starting' : ' is-empty')) +
           (isLocked2H ? ' is-locked' : '');
         btn.dataset.gearSlot = slot.key;
 
         let icon = slot.emptyIcon;
-        let nameText = 'Empty';
-        let statBadge = '';
+        let calloutTitle = '';
+        let calloutMod = '';
 
         if (entry) {
           const it = entry.item;
-          icon = it.icon;
-          nameText = it.name;
-          if (slot.key === 'weapon') statBadge = `<span class="gear-slot-stat">${it.atk} Atk${it.twoHanded ? ' 2H' : ''}</span>`;
-          else if (slot.key === 'offhand' && isLocked2H) statBadge = `<span class="gear-slot-stat is-warn">🔒 2H</span>`;
-          else if (it.defBonus && it.moveOverride) statBadge = `<span class="gear-slot-stat is-warn">+${it.defBonus} Def • 1d6</span>`;
-          else if (it.defBonus) statBadge = `<span class="gear-slot-stat">+${it.defBonus} Def</span>`;
-          else if (it.bpBonus) statBadge = `<span class="gear-slot-stat">+${it.bpBonus} BP</span>`;
-          else if (it.mpBonus) statBadge = `<span class="gear-slot-stat">+${it.mpBonus} Mind</span>`;
-          else statBadge = `<span class="gear-slot-stat">Active</span>`;
+          icon = it.icon || slot.emptyIcon;
+          calloutTitle = it.name;
+          calloutMod = it.modSummary || '';
         } else if (isWeaponStarting) {
           icon = STARTING_WEAPON_META.icon;
-          nameText = STARTING_WEAPON_META.name;
-          statBadge = `<span class="gear-slot-stat">${STARTING_WEAPON_META.atk} Atk</span>`;
-        } else if (isLocked2H) {
-          nameText = '2H Active';
-          statBadge = `<span class="gear-slot-stat is-warn">🔒 2H</span>`;
+          calloutTitle = STARTING_WEAPON_META.name;
+          calloutMod = STARTING_WEAPON_META.shortMod || `${STARTING_WEAPON_META.atk} Attack Die`;
         }
 
-        const availDot = packCandidates.length > 0 ? `<span class="gear-slot-avail-dot" title="${packCandidates.length} item(s) in pack can be equipped here"></span>` : '';
+        const availDot = packCandidates.length > 0
+          ? `<span class="wiz-gslot-dot" title="${packCandidates.length} item(s) in pack can be equipped here"></span>`
+          : '';
+        const topTagHtml = slot.topTag ? `<span class="wiz-gslot-toptag">${escapeHtml(slot.topTag)}</span>` : '';
+        const calloutHtml = (slot.calloutSide && hasVisualItem)
+          ? `<div class="wiz-gslot-callout is-${slot.calloutSide}">
+               <div class="wiz-gslot-callout-name">${escapeHtml(calloutTitle)}:</div>
+               <div class="wiz-gslot-callout-mod">${escapeHtml(calloutMod)}</div>
+             </div>`
+          : '';
+
         btn.title = `${slot.label}: ${entry ? entry.item.name : (isWeaponStarting ? STARTING_WEAPON_META.name + ' (Starting)' : 'Empty')} — Tap to change`;
         btn.innerHTML = `
+          ${topTagHtml}
           ${availDot}
-          <span class="gear-slot-part">${slot.label}</span>
-          <span class="gear-slot-icon">${icon}</span>
-          <span class="gear-slot-name">${escapeHtml(nameText)}</span>
-          ${statBadge}
+          ${hasVisualItem ? `<span class="wiz-gslot-icon">${icon}</span>` : `<span class="wiz-gslot-lbl">${escapeHtml(slot.label)}</span>`}
+          ${calloutHtml}
         `;
         btn.addEventListener('click', () => openSlotEquipModal(slot.key));
         grid.appendChild(btn);
@@ -5135,8 +6603,94 @@
 
       heroPageState.localBpAt = Date.now();
       if (action.healBp || action.fullHeal || action.fullMp) heroPageState.pendingDamageUids.add(uid);
+      appendHeroLog(`${escapeHtml(heroPageState.charName || HERO_CONFIG.name)} uses <strong>${escapeHtml(item.name)}</strong>`);
       sendPotionActionToDM(action);
       renderHeroSheet();
+    }
+
+    // =========================================================================
+    // HERO LOG PARCHMENT FEED & BOTTOM DICE TRAY SYNC
+    // =========================================================================
+    function formatLogTimestamp(d = new Date()) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function loadHeroLog() {
+      try {
+        const raw = sessionStorage.getItem('nightshadow_hero_log_' + HERO_CONFIG.id);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            heroPageState.heroLog = parsed.slice(-30);
+            renderHeroLog();
+            return;
+          }
+        }
+      } catch (e) {}
+      const heroName = heroPageState.charName || HERO_CONFIG.name;
+      heroPageState.heroLog = [
+        { time: formatLogTimestamp(), html: `${escapeHtml(heroName)} prepares the <strong>Spellbook</strong> and steps into the dungeon.` }
+      ];
+      renderHeroLog();
+    }
+
+    function appendHeroLog(htmlMsg) {
+      const entry = { time: formatLogTimestamp(), html: htmlMsg };
+      heroPageState.heroLog.push(entry);
+      if (heroPageState.heroLog.length > 35) heroPageState.heroLog = heroPageState.heroLog.slice(-35);
+      try {
+        sessionStorage.setItem('nightshadow_hero_log_' + HERO_CONFIG.id, JSON.stringify(heroPageState.heroLog));
+      } catch (e) {}
+      renderHeroLog();
+    }
+
+    function renderHeroLog() {
+      const list = document.getElementById('hero-log-list');
+      const scroller = document.getElementById('hero-log-scroll');
+      if (!list) return;
+      list.innerHTML = '';
+      heroPageState.heroLog.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'wiz-log-item';
+        li.innerHTML = `<span class="wiz-log-time">[${escapeHtml(item.time)}]</span><span>${item.html}</span>`;
+        list.appendChild(li);
+      });
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    }
+
+    function setActiveDockRollMode(mode) {
+      const a = document.getElementById('btn-dock-roll-attack');
+      const d = document.getElementById('btn-dock-roll-defend');
+      const m = document.getElementById('btn-dock-roll-move');
+      if (a) a.classList.toggle('is-active', mode === 'attack');
+      if (d) d.classList.toggle('is-active', mode === 'defend');
+      if (m) m.classList.toggle('is-active', mode === 'move');
+    }
+
+    function renderDockDicePreview() {
+      const wrap = document.getElementById('dock-dice-preview');
+      if (!wrap) return;
+      const st = heroPageState.lastDockDice || { mode: 'defend', faces: ['white', 'white', 'skull'] };
+      const faces = Array.isArray(st.faces) && st.faces.length ? st.faces.slice(0, 3) : ['white', 'white', 'skull'];
+      wrap.innerHTML = '';
+      faces.forEach(f => {
+        const die = document.createElement('div');
+        const isMove = st.mode === 'move' && typeof f === 'number';
+        die.className = 'wiz-mini-die' + (isMove ? ' is-red' : '');
+        die.innerHTML = isMove ? getRedDiePipsHtml(f) : getCombatDieSvg(f);
+        wrap.appendChild(die);
+      });
+    }
+
+    function openPackModal() {
+      const el = document.getElementById('pack-drawer-modal');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closePackModal() {
+      const el = document.getElementById('pack-drawer-modal');
+      if (el) el.classList.add('hidden');
     }
 
     function takeHeroDamage(amount = 1) {
@@ -5165,12 +6719,17 @@
         ts: Date.now()
       });
 
+      const hName = escapeHtml(heroPageState.charName || HERO_CONFIG.name);
+      appendHeroLog(nextBp <= 0
+        ? `${hName} suffers ${amount} damage and has <strong>FALLEN (0/${eff.maxBp} BP)</strong>!`
+        : `${hName} takes <strong>${amount} damage</strong> (${nextBp}/${eff.maxBp} BP)`);
+
       renderHeroSheet();
       if (nextBp <= 0) {
         showHeroFallenCinematic({
           id: 'local-fallen-' + HERO_CONFIG.id + '-' + Date.now(),
           heroId: HERO_CONFIG.id,
-          heroName: heroPageState.customCharName || HERO_FALLEN_PROFILES[HERO_CONFIG.id]?.defaultName || HERO_CONFIG.name,
+          heroName: heroPageState.charName || HERO_FALLEN_PROFILES[HERO_CONFIG.id]?.defaultName || HERO_CONFIG.name,
           ts: Date.now()
         }, true);
       }
@@ -5179,8 +6738,62 @@
         : `🩸 Took ${amount} damage (${nextBp} / ${eff.maxBp} BP)`);
     }
 
+    function healHeroBp(amount = 1) {
+      const eff = computeMyEffectiveStats();
+      const remoteBp = (heroPageState.liveState && heroPageState.liveState.heroBp && typeof heroPageState.liveState.heroBp[HERO_CONFIG.id] === 'number')
+        ? heroPageState.liveState.heroBp[HERO_CONFIG.id]
+        : eff.maxBp;
+      const currentBp = (heroPageState.localBpOverride !== null) ? heroPageState.localBpOverride : remoteBp;
+      if (currentBp >= eff.maxBp) return;
+
+      PlayerAudio.unlock();
+      PlayerAudio.playPotionChime();
+
+      const nextBp = Math.min(eff.maxBp, currentBp + amount);
+      const uid = 'h' + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+      heroPageState.localBpOverride = nextBp;
+      heroPageState.localBpAt = Date.now();
+      heroPageState.pendingDamageUids.add(uid);
+
+      sendPotionActionToDM({
+        type: 'HERO_TAKE_DAMAGE',
+        heroId: HERO_CONFIG.id,
+        uid,
+        delta: amount,
+        newBp: nextBp,
+        ts: Date.now()
+      });
+
+      appendHeroLog(`${escapeHtml(heroPageState.charName || HERO_CONFIG.name)} restores <strong>+${amount} Body Point</strong> (${nextBp}/${eff.maxBp} BP)`);
+      renderHeroSheet();
+      showHeroToast(`❤️ Restored to ${nextBp} / ${eff.maxBp} BP`);
+    }
+
+    function adjustHeroMp(delta) {
+      const eff = computeMyEffectiveStats();
+      const remoteMp = (heroPageState.liveState && heroPageState.liveState.heroMp && typeof heroPageState.liveState.heroMp[HERO_CONFIG.id] === 'number')
+        ? heroPageState.liveState.heroMp[HERO_CONFIG.id]
+        : eff.mp;
+      const currentMp = (heroPageState.localMpOverride !== null) ? heroPageState.localMpOverride : remoteMp;
+      const nextMp = Math.max(0, Math.min(eff.mp, currentMp + delta));
+      if (nextMp === currentMp) return;
+
+      PlayerAudio.unlock();
+      if (delta > 0) PlayerAudio.playPotionChime();
+      else PlayerAudio.playEquipClick();
+
+      heroPageState.localMpOverride = nextMp;
+      heroPageState.localBpAt = Date.now();
+      const hName = escapeHtml(heroPageState.charName || HERO_CONFIG.name);
+      appendHeroLog(nextMp <= 0
+        ? `${hName} drops to <strong>0/${eff.mp} Mind Points (IN SHOCK!)</strong>`
+        : `${hName} ${delta > 0 ? 'restores' : 'loses'} <strong>${Math.abs(delta)} Mind Point</strong> (${nextMp}/${eff.mp} MP)`);
+      renderHeroSheet();
+      showHeroToast(nextMp <= 0 ? `⚡ IN SHOCK (0 / ${eff.mp} MP)!` : `🧠 Mind Points: ${nextMp} / ${eff.mp}`);
+    }
+
     const diceState = {
-      mode: 'attack', // 'attack' | 'defend' | 'move'
+      mode: 'defend', // 'attack' | 'defend' | 'move'
       manualDelta: { attack: 0, defend: 0, move: 0 },
       lastPotionNote: '',
       rollingTimer: null,
@@ -5226,9 +6839,20 @@
       const bpTile = document.getElementById('tile-bp-max');
       const mpTile = document.getElementById('tile-mp');
 
-      document.getElementById('stat-atk-val').textContent = String(atkVal);
-      document.getElementById('stat-def-val').textContent = String(defVal);
-      document.getElementById('stat-move-val').textContent = `${mvVal} Red ${mvVal === 1 ? 'Die' : 'Dice'}`;
+      const atkBonus = atkVal - HERO_CONFIG.atk;
+      const defBonus = defVal - HERO_CONFIG.def;
+      const atkText = atkBonus > 0
+        ? `${HERO_CONFIG.atk} (+${atkBonus}) DICE`
+        : `${atkVal} ${atkVal === 1 ? 'DIE' : 'DICE'}`;
+      const defText = defBonus > 0
+        ? `${HERO_CONFIG.def} (+${defBonus}) DICE`
+        : `${defVal} ${defVal === 1 ? 'DIE' : 'DICE'}`;
+
+      document.getElementById('stat-atk-val').textContent = atkText;
+      document.getElementById('stat-def-val').textContent = defText;
+      if (document.getElementById('stat-move-val')) {
+        document.getElementById('stat-move-val').textContent = `${mvVal} Red ${mvVal === 1 ? 'Die' : 'Dice'}`;
+      }
       const liveDataForMp = heroPageState.demoActive ? DEMO_STATE : heroPageState.liveState;
       const remoteMp = (liveDataForMp && liveDataForMp.heroMp && typeof liveDataForMp.heroMp[HERO_CONFIG.id] === 'number')
         ? liveDataForMp.heroMp[HERO_CONFIG.id]
@@ -5237,42 +6861,67 @@
       const inShock = curMp <= 0;
       if (document.getElementById('stat-bp-max-val')) document.getElementById('stat-bp-max-val').textContent = String(eff.maxBp);
       if (document.getElementById('stat-mp-val')) {
-        document.getElementById('stat-mp-val').textContent = curMp < eff.mp ? `${curMp}/${eff.mp}` : String(eff.mp);
+        document.getElementById('stat-mp-val').textContent = `${curMp} / ${eff.mp}`;
       }
+
+      // Render Mind Points Sapphire Crystal Orbs (8 sockets matching mockup)
+      const mpPipsEl = document.getElementById('hero-mp-pips');
+      if (mpPipsEl) {
+        mpPipsEl.innerHTML = '';
+        const mpSlots = Math.max(8, eff.mp, curMp);
+        for (let i = 0; i < mpSlots; i++) {
+          const orb = document.createElement('span');
+          const filled = i < curMp;
+          const beyond = i >= eff.mp;
+          orb.className = 'wiz-orb' + (filled ? ' is-mp-filled' : (beyond ? ' is-beyond-max' : ''));
+          mpPipsEl.appendChild(orb);
+        }
+      }
+      const mpMinusBtn = document.getElementById('btn-hero-mp-minus');
+      const mpPlusBtn = document.getElementById('btn-hero-mp-plus');
+      if (mpMinusBtn) mpMinusBtn.disabled = curMp <= 0;
+      if (mpPlusBtn) mpPlusBtn.disabled = curMp >= eff.mp;
 
       const atkParts = [];
       if (eff.activeWeaponEntry) atkParts.push(eff.activeWeaponEntry.item.name);
       if (heroPageState.activeBuffs.atkBonus > 0) atkParts.push(`+${heroPageState.activeBuffs.atkBonus} Potion`);
       if (diceState.manualDelta.attack) atkParts.push(`${diceState.manualDelta.attack > 0 ? '+' : ''}${diceState.manualDelta.attack} Temp`);
-      document.getElementById('stat-atk-sub').textContent = atkParts.join(' • ');
-      atkBtn.classList.toggle('is-boosted', atkVal > HERO_CONFIG.atk);
-      atkBtn.classList.toggle('is-penalized', atkVal < HERO_CONFIG.atk);
+      if (document.getElementById('stat-atk-sub')) document.getElementById('stat-atk-sub').textContent = atkParts.join(' • ');
+      if (atkBtn) {
+        atkBtn.classList.toggle('is-boosted', atkVal > HERO_CONFIG.atk);
+        atkBtn.classList.toggle('is-penalized', atkVal < HERO_CONFIG.atk);
+      }
 
       const defParts = [];
       if (eff.gearDef > HERO_CONFIG.def) defParts.push(`+${eff.gearDef - HERO_CONFIG.def} Gear`);
       if (heroPageState.activeBuffs.defBonus > 0) defParts.push(`+${heroPageState.activeBuffs.defBonus} Potion`);
       if (diceState.manualDelta.defend) defParts.push(`${diceState.manualDelta.defend > 0 ? '+' : ''}${diceState.manualDelta.defend} Temp`);
-      document.getElementById('stat-def-sub').textContent = defParts.join(' • ');
-      defBtn.classList.toggle('is-boosted', defVal > HERO_CONFIG.def);
+      if (document.getElementById('stat-def-sub')) document.getElementById('stat-def-sub').textContent = defParts.join(' • ');
+      if (defBtn) defBtn.classList.toggle('is-boosted', defVal > HERO_CONFIG.def);
 
       const mvParts = [];
       if (eff.gearMove < 2) mvParts.push('Plate Mail');
       if (heroPageState.activeBuffs.moveBonus > 0) mvParts.push(`+${heroPageState.activeBuffs.moveBonus} Speed Potion`);
       if (diceState.manualDelta.move) mvParts.push(`${diceState.manualDelta.move > 0 ? '+' : ''}${diceState.manualDelta.move} Temp`);
-      document.getElementById('stat-move-sub').textContent = mvParts.join(' • ');
-      mvBtn.classList.toggle('is-boosted', mvVal > 2);
-      mvBtn.classList.toggle('is-penalized', mvVal < 2);
+      if (document.getElementById('stat-move-sub')) document.getElementById('stat-move-sub').textContent = mvParts.join(' • ');
+      if (mvBtn) {
+        mvBtn.classList.toggle('is-boosted', mvVal > 2);
+        mvBtn.classList.toggle('is-penalized', mvVal < 2);
+      }
 
       if (bpTile) {
         bpTile.classList.toggle('is-boosted', eff.bpBonus > 0);
-        document.getElementById('stat-bp-sub').textContent = eff.bpBonus > 0 ? `+${eff.bpBonus} Gear` : '';
+        if (document.getElementById('stat-bp-sub')) document.getElementById('stat-bp-sub').textContent = eff.bpBonus > 0 ? `+${eff.bpBonus} Gear` : '';
       }
       if (mpTile) {
+        mpTile.classList.toggle('is-shock', inShock);
         mpTile.classList.toggle('is-boosted', eff.mpBonus > 0 && !inShock);
         mpTile.classList.toggle('is-penalized', inShock);
-        document.getElementById('stat-mp-sub').textContent = inShock
-          ? '⚡ IN SHOCK'
-          : (eff.mpBonus > 0 ? `+${eff.mpBonus} Gear` : (curMp < eff.mp ? 'Drained' : ''));
+        if (document.getElementById('stat-mp-sub')) {
+          document.getElementById('stat-mp-sub').textContent = inShock
+            ? '⚡ IN SHOCK'
+            : (eff.mpBonus > 0 ? `+${eff.mpBonus} Gear` : (curMp < eff.mp ? 'Drained' : ''));
+        }
       }
     }
 
@@ -5287,7 +6936,6 @@
       const m = diceState.mode;
       const cnt = overrideCount !== null ? overrideCount : getEffectiveRollCount(m);
       const eff = computeMyEffectiveStats();
-      const gearBase = m === 'attack' ? eff.gearAtk : (m === 'defend' ? eff.gearDef : eff.gearMove);
 
       hdr.className = 'dice-tray-header ' + (m === 'attack' ? 'mode-atk' : (m === 'defend' ? 'mode-def' : 'mode-move'));
       arena.className = 'dice-velvet-arena ' + (m === 'attack' ? 'mode-atk' : (m === 'defend' ? 'mode-def' : 'mode-move'));
@@ -5317,6 +6965,7 @@
       clearTimeout(diceState.finishTimer);
 
       const m = diceState.mode;
+      setActiveDockRollMode(m);
       const count = getEffectiveRollCount(m);
       PlayerAudio.playDiceClatter(count);
       let consumedPotionNote = '';
@@ -5368,6 +7017,7 @@
       diceState.finishTimer = setTimeout(() => {
         clearInterval(diceState.rollingTimer);
         const results = [];
+        const hName = escapeHtml(heroPageState.charName || HERO_CONFIG.name);
 
         if (m === 'move') {
           let total = 0;
@@ -5382,6 +7032,9 @@
           headline.className = 'dice-result-headline';
           headline.textContent = `🥾 Move ${total} Squares`;
           detail.textContent = results.length > 1 ? `Rolled ${results.join(' + ')}` : `Rolled ${total}`;
+          heroPageState.lastDockDice = { mode: 'move', faces: results.slice(0, 3) };
+          renderDockDicePreview();
+          appendHeroLog(`${hName} rolls Movement: <strong>${total} Squares</strong> (${results.join(' + ')})`);
         } else {
           let skulls = 0, whites = 0, blacks = 0;
           dieEls.forEach((el, idx) => {
@@ -5402,17 +7055,21 @@
           if (whites) parts.push(`${whites} White Shield${whites !== 1 ? 's' : ''}`);
           if (blacks) parts.push(`${blacks} Black Shield${blacks !== 1 ? 's' : ''}`);
           detail.textContent = parts.join(' • ');
+          heroPageState.lastDockDice = { mode: m, faces: results.slice(0, 3) };
+          renderDockDicePreview();
 
           if (m === 'attack') {
             headline.className = 'dice-result-headline' + (skulls === 0 ? ' is-miss' : '');
             headline.textContent = skulls > 0
               ? `⚔️ ${skulls} Skull${skulls !== 1 ? 's' : ''} Hit!`
               : '💨 Missed — 0 Skulls';
+            appendHeroLog(`${hName} rolls Attack: <strong>${count} ${count === 1 ? 'Die' : 'Dice'} (${skulls} ${skulls === 1 ? 'Skull' : 'Skulls'})</strong>`);
           } else {
             headline.className = 'dice-result-headline' + (whites === 0 ? ' is-miss' : '');
             headline.textContent = whites > 0
               ? `🛡️ ${whites} Hit${whites !== 1 ? 's' : ''} Blocked!`
               : '💥 No Blocks — 0 White Shields';
+            appendHeroLog(`${hName} rolls Defend: <strong>${count} ${count === 1 ? 'Die' : 'Dice'} (${whites} ${whites === 1 ? 'Shield' : 'Shields'})</strong>`);
           }
         }
       }, 520);
@@ -5420,6 +7077,7 @@
 
     function openDiceTray(mode) {
       diceState.mode = mode;
+      setActiveDockRollMode(mode);
       document.getElementById('dice-tray-modal').classList.remove('hidden');
       executeDiceRoll();
     }
@@ -5510,15 +7168,18 @@
     function renderHeroSheet() {
       const portraitEl = document.getElementById('hero-portrait-img');
       const g = heroPageState.portraitGender === 'F' ? 'F' : 'M';
-      const genderPortrait = EMBEDDED_HERO_PORTRAITS[g] || EMBEDDED_HERO_PORTRAIT;
+      const fallbackPortrait = EMBEDDED_HERO_PORTRAITS[g] || EMBEDDED_HERO_PORTRAIT;
+      const genderPortrait = g === 'M' ? 'assets/wizard/wizard-portrait-m.webp' : fallbackPortrait;
       const remoteHeroes = (heroPageState.liveState && heroPageState.liveState.customHeroUrls) || {};
       const dmOverride = remoteHeroes[HERO_CONFIG.id] || heroPageState.customHeroPortrait;
       const desiredPortrait = heroPageState.preferGenderPortrait ? genderPortrait : (dmOverride || genderPortrait);
       portraitEl.onerror = () => {
         portraitEl.onerror = null;
-        portraitEl.src = genderPortrait;
+        portraitEl.src = fallbackPortrait;
       };
-      portraitEl.src = desiredPortrait;
+      if (portraitEl.getAttribute('src') !== desiredPortrait) {
+        portraitEl.src = desiredPortrait;
+      }
 
       const btnM = document.getElementById('btn-gender-m');
       const btnF = document.getElementById('btn-gender-f');
@@ -5540,26 +7201,45 @@
 
       const bpValEl = document.getElementById('hero-bp-value');
       bpValEl.textContent = fallen ? `FALLEN · 0 / ${maxBp}` : `${syncedBp} / ${maxBp}`;
-      bpValEl.className = 'hero-bp-value' + (fallen ? ' is-fallen' : (isLow ? ' is-low' : ''));
+      bpValEl.className = 'wiz-vital-val' + (fallen ? ' is-fallen' : (isLow ? ' is-low' : ''));
 
       document.getElementById('hero-fallen-stamp').classList.toggle('hidden', !fallen);
       const dmgBtn = document.getElementById('btn-hero-take-dmg');
       if (dmgBtn) dmgBtn.disabled = fallen;
+      const healBtn = document.getElementById('btn-hero-heal-bp');
+      if (healBtn) healBtn.disabled = syncedBp >= maxBp;
+
       const goldVal = (data && data.heroGold && typeof data.heroGold[HERO_CONFIG.id] === 'number')
         ? Math.max(0, Math.round(data.heroGold[HERO_CONFIG.id]))
         : 0;
+      const goldFormatted = `${goldVal.toLocaleString()} GP`;
       const coinEl = document.getElementById('hero-coin-amount');
-      if (coinEl) coinEl.textContent = `${goldVal.toLocaleString()}g`;
+      if (coinEl) coinEl.textContent = goldFormatted;
+      const packGoldEl = document.getElementById('pack-modal-gold');
+      if (packGoldEl) packGoldEl.textContent = goldFormatted;
 
+      if (data && data.heroGold && typeof data.heroGold[HERO_CONFIG.id] === 'number') {
+        if (heroPageState.lastLoggedGold !== null && goldVal !== heroPageState.lastLoggedGold) {
+          const diff = goldVal - heroPageState.lastLoggedGold;
+          const hName = escapeHtml(heroPageState.charName || HERO_CONFIG.name);
+          appendHeroLog(diff > 0
+            ? `${hName} receives <strong>+${diff.toLocaleString()} Gold</strong> (Total: ${goldVal.toLocaleString()} GP)`
+            : `${hName} spends <strong>${Math.abs(diff).toLocaleString()} Gold</strong> (Remaining: ${goldVal.toLocaleString()} GP)`);
+        }
+        heroPageState.lastLoggedGold = goldVal;
+      }
+
+      // Render Body Points Ruby Crystal Orbs (8 sockets matching mockup)
       const pipsEl = document.getElementById('hero-bp-pips');
       pipsEl.innerHTML = '';
-      const total = Math.max(maxBp, syncedBp);
-      for (let i = 0; i < total; i++) {
-        const pip = document.createElement('span');
-        const isBonus = i >= maxBp;
-        const isLost = i >= syncedBp;
-        pip.className = 'hero-bp-pip' + (isLost ? ' is-lost' : (isBonus ? ' is-bonus' : ''));
-        pipsEl.appendChild(pip);
+      const totalSlots = Math.max(8, maxBp, syncedBp);
+      for (let i = 0; i < totalSlots; i++) {
+        const orb = document.createElement('span');
+        const filled = i < syncedBp;
+        const isBonus = filled && i >= maxBp;
+        const beyond = i >= maxBp;
+        orb.className = 'wiz-orb' + (isBonus ? ' is-bp-bonus' : (filled ? ' is-bp-filled' : (beyond ? ' is-beyond-max' : '')));
+        pipsEl.appendChild(orb);
       }
 
       // Sync all 5 stat tiles with live gear & potion modifiers
@@ -5601,21 +7281,23 @@
         buffsEl.appendChild(chip);
       });
 
-      // Render Diablo-Style Equipped Gear Paper Doll FIRST
+      // Render Equipped Gear Paper Doll
       renderDiabloGearPanel(eff);
 
-      // Render Hero Inventory (Backpack: Potions, Utility Items & Unequipped Spare Gear) BELOW
+      // Render Hero Inventory (Backpack: Potions, Scrolls & Unequipped Spare Gear) inside Pack Modal
       const invBadge = document.getElementById('hero-inv-badge');
       const invBody = document.getElementById('hero-inv-body');
+      const packCountPill = document.getElementById('pack-count-pill');
       const packEntries = eff.entries.filter(e => !eff.equippedUidSet.has(e.uid));
       const eqCount = eff.equippedUidSet.size;
+      if (packCountPill) packCountPill.textContent = String(packEntries.length);
       invBadge.textContent = packEntries.length === 0
         ? (eqCount > 0 ? `${eqCount} Equipped` : 'Empty Pack')
         : `${packEntries.length} in Pack`;
 
       if (packEntries.length === 0) {
         invBody.innerHTML = eqCount > 0
-          ? `<div class="hero-inv-empty">All gear is currently equipped above.<br/>Potions, scrolls, and spare loot appear here.</div>`
+          ? `<div class="hero-inv-empty">All gear is currently equipped on your Hero Sheet.<br/>Potions, scrolls, and spare loot appear here.</div>`
           : `<div class="hero-inv-empty">Your backpack is empty.<br/>Potions &amp; items given by your Dungeon Master appear here automatically.</div>`;
         return;
       }
@@ -5671,9 +7353,7 @@
         } else if (eqGroup && usable) {
           row.querySelector('.hero-equip-mini-btn').addEventListener('click', (ev) => {
             ev.stopPropagation();
-            const targetSlot = (eqGroup === 'ring')
-              ? (!heroPageState.equippedSlots.ring1 || heroPageState.equippedSlots.ring1 === '__none__' ? 'ring1' : 'ring2')
-              : eqGroup;
+            const targetSlot = (eqGroup === 'ring') ? 'ring1' : eqGroup;
             equipSlotChoice(targetSlot, entry.uid);
             showHeroToast(`Equipped ${it.icon} ${it.name}!`);
           });
@@ -5686,6 +7366,7 @@
     }
 
     function updateLogoImage() {
+      const bookBtn = document.getElementById('wiz-spellbook-btn');
       const frame = document.getElementById('emblem-frame');
       const img = document.getElementById('emblem-img');
       const vig = document.getElementById('emblem-vignette');
@@ -5695,27 +7376,28 @@
         ? null
         : ((live && live.customLogoUrl) || heroPageState.customLogo || null);
       if (effectiveLogo) {
+        if (bookBtn) bookBtn.classList.add('hidden');
+        if (frame) frame.classList.remove('hidden');
         img.onerror = () => {
           img.onerror = null;
           if (heroPageState.customLogo && img.src !== heroPageState.customLogo) {
             img.src = heroPageState.customLogo;
             return;
           }
-          img.src = EMBEDDED_EMBLEM_URL;
-          frame.classList.remove('custom-logo');
-          vig.classList.add('hidden');
-          titleBlock.classList.add('custom-below');
+          if (frame) frame.classList.add('hidden');
+          if (bookBtn) bookBtn.classList.remove('hidden');
         };
         img.src = effectiveLogo;
-        frame.classList.add('custom-logo');
-        vig.classList.add('hidden');
-        titleBlock.classList.add('custom-below');
+        if (frame) frame.classList.add('custom-logo');
+        if (vig) vig.classList.add('hidden');
+        if (titleBlock) titleBlock.classList.add('custom-below');
       } else {
-        img.onerror = null;
-        img.src = EMBEDDED_EMBLEM_URL;
-        frame.classList.remove('custom-logo');
-        vig.classList.add('hidden');
-        titleBlock.classList.add('custom-below');
+        if (img) img.onerror = null;
+        if (frame) {
+          frame.classList.add('hidden');
+          frame.classList.remove('custom-logo');
+        }
+        if (bookBtn) bookBtn.classList.remove('hidden');
       }
     }
 
@@ -5758,6 +7440,60 @@
       heroPageState.hasInitializedMonsters = true;
     }
 
+    function updateSpellbookCover(data) {
+      const expEl = document.getElementById('book-expansion-name');
+      const qNumEl = document.getElementById('book-quest-num');
+      const qTitleEl = document.getElementById('logo-quest-name');
+
+      const rawQuest = (data && data.questName) ? String(data.questName).trim() : '';
+      const gameSet = (data && data.gameSet) ? String(data.gameSet).trim() : '';
+
+      // Resolve Expansion Name cleanly (e.g. KELLAR'S KEEP / BASE GAME / THE FROZEN HORROR)
+      let expName = 'Base Game';
+      if (gameSet && gameSet !== 'base_game') {
+        if (window.HQ_EXPANSIONS && typeof window.HQ_EXPANSIONS.get === 'function') {
+          const found = window.HQ_EXPANSIONS.get(gameSet);
+          if (found && found.name) expName = found.name;
+          else if (typeof window.HQ_EXPANSIONS.getSetLabel === 'function') {
+            expName = window.HQ_EXPANSIONS.getSetLabel(gameSet).replace(/^[^\w]+/, '').trim() || gameSet;
+          }
+        } else {
+          expName = gameSet.replace(/_/g, ' ');
+        }
+      } else if (/^KK\b/i.test(rawQuest)) expName = "Kellar's Keep";
+      else if (/^FH\b/i.test(rawQuest)) expName = 'The Frozen Horror';
+      else if (/^ROTDM\b/i.test(rawQuest)) expName = 'Rise of the Dread Moon';
+      else if (/^ROTWL\b/i.test(rawQuest)) expName = 'Return of the Witch Lord';
+      else if (/^ATOH\b/i.test(rawQuest)) expName = 'Against the Ogre Horde';
+      else if (/^MOTM\b/i.test(rawQuest)) expName = 'Mage of the Mirror';
+
+      // Parse Quest Number + Title cleanly (handles "KK Quest 1: The Great Gate", "Quest 1: The Trial", etc.)
+      let qNum = 'QUEST 1';
+      let qTitle = 'THE TRIAL';
+      if (rawQuest) {
+        const cleaned = rawQuest.replace(/^(?:KK|FH|ROTDM|ROTWL|ATOH|MOTM)\s*[-–:]?\s*/i, '').trim();
+        const m = cleaned.match(/^(Quest\s+\d+|Prologue|Epilogue)\s*[:\-–]\s*(.+)$/i);
+        if (m) {
+          qNum = m[1].toUpperCase();
+          qTitle = m[2].trim().toUpperCase();
+        } else {
+          qNum = 'CURRENT QUEST';
+          qTitle = cleaned.toUpperCase();
+        }
+      }
+
+      if (expEl) expEl.textContent = expName.toUpperCase();
+      if (qNumEl) qNumEl.textContent = qNum;
+      if (qTitleEl) qTitleEl.textContent = qTitle;
+
+      const fullLabel = rawQuest || `${expName} — ${qNum}: ${qTitle}`;
+      if (rawQuest && heroPageState.lastLoggedQuest !== rawQuest) {
+        heroPageState.lastLoggedQuest = rawQuest;
+        appendHeroLog(`Quest active: <strong>${escapeHtml(expName)} — ${escapeHtml(qNum)}: ${escapeHtml(qTitle)}</strong>`);
+      }
+      return fullLabel;
+    }
+
     function renderDisplay() {
       renderHeroSheet();
 
@@ -5767,11 +7503,14 @@
       const demoBtn = document.getElementById('btn-demo-toggle');
       if (demoBtn) demoBtn.textContent = heroPageState.demoActive ? '🛡️ Show Logo' : '👁 Preview Cards';
 
-      const questName = (data && data.questName) ? data.questName : "NightShadow's Dungeon";
-      document.getElementById('logo-quest-name').textContent = questName;
-      document.getElementById('logo-tagline').textContent = (data && data.questName)
-        ? 'The Dungeon Awaits…'
-        : 'Awaiting what lurks beyond the next door…';
+      const questName = (data && data.questName) ? data.questName : 'Quest 1: The Trial';
+      updateSpellbookCover(data);
+      const taglineEl = document.getElementById('logo-tagline');
+      if (taglineEl) {
+        taglineEl.textContent = (data && data.questName)
+          ? 'The Dungeon Awaits…'
+          : 'Awaiting what lurks beyond the next door…';
+      }
 
       const rawMonsters = (data && !data.forceLogo && Array.isArray(data.monsters)) ? data.monsters : [];
       const pendingSight = (!heroPageState.demoActive && heroPageState.pendingSightingIds && heroPageState.pendingSightingIds.size > 0)
@@ -5780,6 +7519,13 @@
         ? rawMonsters.filter((mon, idx) => !pendingSight.has(getMonsterCardKey(mon, idx)))
         : rawMonsters;
       if (monsters.length === 0) {
+        heroPageState.peekSpellbook = false;
+        logoView.classList.remove('hidden');
+        monstersView.classList.add('hidden');
+        return;
+      }
+
+      if (heroPageState.peekSpellbook) {
         logoView.classList.remove('hidden');
         monstersView.classList.add('hidden');
         return;
@@ -5933,6 +7679,9 @@
       const incomingTs = Number(payload.ts || 0);
       if (incomingTs && heroPageState.lastAppliedTs && incomingTs < heroPageState.lastAppliedTs) return;
       if (incomingTs) heroPageState.lastAppliedTs = incomingTs;
+      const prevMonsterCount = (heroPageState.liveState && Array.isArray(heroPageState.liveState.monsters))
+        ? heroPageState.liveState.monsters.length
+        : 0;
       heroPageState.liveState = payload;
       if (Array.isArray(payload.ackUids)) {
         payload.ackUids.forEach(u => heroPageState.pendingDamageUids.delete(u));
@@ -5946,12 +7695,24 @@
       setConnectionStatus(true, sourceLabel);
       updateLogoImage();
       const visibleMonsters = (!payload.forceLogo && Array.isArray(payload.monsters)) ? payload.monsters : [];
+      if (visibleMonsters.length > prevMonsterCount) {
+        heroPageState.peekSpellbook = false;
+        const foeNames = [...new Set(visibleMonsters.map(m => m.label || m.type).filter(Boolean))].slice(0, 3);
+        if (foeNames.length) {
+          appendHeroLog(`Enemies sighted: <strong>${escapeHtml(foeNames.join(', '))}</strong>`);
+        }
+      }
       const alarmFired = payload.alarmEvent ? showAlarmAnimation(payload.alarmEvent, allowSound) : false;
       const ambushFired = payload.ambushEvent ? showAmbushAnimation(payload.ambushEvent, allowSound) : false;
       const sightedFired = detectAndAnimateEnemySighting(visibleMonsters, allowSound, ambushFired || alarmFired, payload.ts);
       triggerRevealedMonsterSounds(visibleMonsters, allowSound && !alarmFired && !ambushFired && !sightedFired);
       renderDisplay();
-      if (payload.treasureEvent) showTreasureRevealAnimation(payload.treasureEvent, allowSound);
+      if (payload.treasureEvent) {
+        if (payload.treasureEvent.id && heroPageState.lastTreasureId !== payload.treasureEvent.id && payload.treasureEvent.title) {
+          appendHeroLog(`Treasure discovered: <strong>${escapeHtml(payload.treasureEvent.title)}</strong>`);
+        }
+        showTreasureRevealAnimation(payload.treasureEvent, allowSound);
+      }
       checkHeroFallenTransitions(payload, allowSound);
     }
 
@@ -6177,7 +7938,10 @@
       renderHeroSheet();
     }
 
+    let _heroNameBlurTimer = null;
+
     function openHeroNameEditor() {
+      if (_heroNameBlurTimer) { clearTimeout(_heroNameBlurTimer); _heroNameBlurTimer = null; }
       const row = document.getElementById('hero-name-row');
       const wrap = document.getElementById('hero-name-input-wrap');
       const inp = document.getElementById('hero-name-input');
@@ -6190,6 +7954,7 @@
     }
 
     function commitHeroNameEdit(cancel = false) {
+      if (_heroNameBlurTimer) { clearTimeout(_heroNameBlurTimer); _heroNameBlurTimer = null; }
       const row = document.getElementById('hero-name-row');
       const wrap = document.getElementById('hero-name-input-wrap');
       const inp = document.getElementById('hero-name-input');
@@ -6220,7 +7985,9 @@
       else if (e.key === 'Escape') { e.preventDefault(); commitHeroNameEdit(true); }
     });
     document.getElementById('hero-name-input').addEventListener('blur', () => {
-      setTimeout(() => {
+      if (_heroNameBlurTimer) clearTimeout(_heroNameBlurTimer);
+      _heroNameBlurTimer = setTimeout(() => {
+        _heroNameBlurTimer = null;
         if (!document.getElementById('hero-name-input-wrap').classList.contains('hidden')) {
           commitHeroNameEdit(false);
         }
@@ -6228,9 +7995,58 @@
     });
 
     document.getElementById('btn-hero-take-dmg').addEventListener('click', () => takeHeroDamage(1));
+    const _healBpBtn = document.getElementById('btn-hero-heal-bp');
+    if (_healBpBtn) _healBpBtn.addEventListener('click', () => healHeroBp(1));
+    const _mpMinusBtn = document.getElementById('btn-hero-mp-minus');
+    if (_mpMinusBtn) _mpMinusBtn.addEventListener('click', () => adjustHeroMp(-1));
+    const _mpPlusBtn = document.getElementById('btn-hero-mp-plus');
+    if (_mpPlusBtn) _mpPlusBtn.addEventListener('click', () => adjustHeroMp(1));
+
     document.getElementById('btn-roll-attack').addEventListener('click', () => openDiceTray('attack'));
     document.getElementById('btn-roll-defend').addEventListener('click', () => openDiceTray('defend'));
     document.getElementById('btn-roll-move').addEventListener('click', () => openDiceTray('move'));
+
+    const _dockAtk = document.getElementById('btn-dock-roll-attack');
+    const _dockDef = document.getElementById('btn-dock-roll-defend');
+    const _dockMove = document.getElementById('btn-dock-roll-move');
+    const _dockPrev = document.getElementById('dock-dice-preview');
+    if (_dockAtk) _dockAtk.addEventListener('click', () => openDiceTray('attack'));
+    if (_dockDef) _dockDef.addEventListener('click', () => openDiceTray('defend'));
+    if (_dockMove) _dockMove.addEventListener('click', () => openDiceTray('move'));
+    if (_dockPrev) {
+      _dockPrev.addEventListener('click', () => openDiceTray(diceState.mode || 'defend'));
+      _dockPrev.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDiceTray(diceState.mode || 'defend'); }
+      });
+    }
+
+    const _coinBagBtn = document.getElementById('hero-coin-bag');
+    const _openPackBtn = document.getElementById('btn-open-pack');
+    const _closePackBtn = document.getElementById('btn-close-pack-modal');
+    const _packModal = document.getElementById('pack-drawer-modal');
+    if (_coinBagBtn) _coinBagBtn.addEventListener('click', openPackModal);
+    if (_openPackBtn) _openPackBtn.addEventListener('click', openPackModal);
+    if (_closePackBtn) _closePackBtn.addEventListener('click', closePackModal);
+    if (_packModal) _packModal.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closePackModal();
+    });
+
+    const _spellbookBtn = document.getElementById('wiz-spellbook-btn');
+    if (_spellbookBtn) _spellbookBtn.addEventListener('click', () => {
+      if (heroPageState.peekSpellbook) {
+        heroPageState.peekSpellbook = false;
+        renderDisplay();
+        return;
+      }
+      openPackModal();
+    });
+    const _peekBookBtn = document.getElementById('btn-peek-spellbook');
+    if (_peekBookBtn) _peekBookBtn.addEventListener('click', () => {
+      heroPageState.peekSpellbook = true;
+      renderDisplay();
+      showHeroToast('📖 Peeking at Spellbook — tap the Tome to return to Combat!');
+    });
+
     document.getElementById('btn-close-slot-modal').addEventListener('click', closeSlotEquipModal);
     document.getElementById('slot-equip-modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeSlotEquipModal();
@@ -6267,6 +8083,7 @@
       if (e.key === 'Escape') {
         if (!document.getElementById('slot-equip-modal').classList.contains('hidden')) closeSlotEquipModal();
         else if (!document.getElementById('dice-tray-modal').classList.contains('hidden')) closeDiceTray();
+        else if (_packModal && !_packModal.classList.contains('hidden')) closePackModal();
       }
     });
 
@@ -6369,6 +8186,9 @@
       loadHeroProfilePrefs();
       loadEquippedSlotPrefs();
       loadSavedDiceCounts();
+      loadHeroLog();
+      renderDockDicePreview();
+      setActiveDockRollMode('defend');
       spawnEmbers();
       updateLogoImage();
       renderDisplay();
