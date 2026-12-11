@@ -4549,7 +4549,7 @@
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      will-change: clip-path;
+      will-change: clip-path, opacity;
     }
 
     /* 6 Faithful 4K HD Leather Bookmark Tabs tucked behind the top book cover */
@@ -5119,6 +5119,774 @@
       color: #241509;
     }
     .wiz-ob-mini-row strong { font-weight: 800; color: #1b0f05; }
+
+    /* =========================================================================
+       OPEN BOOK TABS: MAP, MONSTERS, PARTY & INVENTORY (4K HD FAITHFUL LAYOUTS)
+       ========================================================================= */
+
+    /* Shared Ornate Ink Scrollwork Header (Image or Dynamic Text + Flanking Scrolls) */
+    .wiz-ob-hdr-banner {
+      flex: 0 0 9.6%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.7%;
+      pointer-events: none;
+    }
+    .wiz-ob-hdr-banner img {
+      max-width: 96%;
+      max-height: 100%;
+      width: auto;
+      height: 82%;
+      object-fit: contain;
+      user-select: none;
+    }
+    .wiz-ob-dyn-hdr {
+      flex: 0 0 9.6%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9cqw;
+      margin-bottom: 0.4%;
+      padding: 0 1%;
+      pointer-events: none;
+    }
+    .wiz-ob-dyn-hdr img.wiz-ob-scroll-orn {
+      height: 46%;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .wiz-ob-dyn-hdr-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 2.38cqw;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #211206;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant: small-caps;
+    }
+
+    /* ---------------- TAB 1: DUNGEON MAP & VISIBLE MONSTERS ---------------- */
+    .wiz-map-frame-outer {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0.4% 1.2% 1.2%;
+      padding: 1.4% 2.0% 1.8%;
+      border: 1.5px solid #4d371e;
+      box-shadow: inset 0 0 0 2.5px rgba(235, 220, 190, 0.85), inset 0 0 0 3.6px rgba(92, 68, 38, 0.72);
+      background: rgba(236, 223, 196, 0.28);
+    }
+    .wiz-map-corner {
+      position: absolute;
+      width: 2.6cqw;
+      height: 2.6cqw;
+      pointer-events: none;
+      opacity: 0.86;
+      z-index: 4;
+    }
+    .wiz-map-corner.tl { top: 0.45cqw; left: 0.45cqw; }
+    .wiz-map-corner.tr { top: 0.45cqw; right: 0.45cqw; transform: scaleX(-1); }
+    .wiz-map-corner.bl { bottom: 0.45cqw; left: 0.45cqw; transform: scaleY(-1); }
+    .wiz-map-corner.br { bottom: 0.45cqw; right: 0.45cqw; transform: scale(-1); }
+
+    .wiz-map-subtitle {
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.26cqw;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #231407;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0.4cqw 2.4cqw 0.55cqw;
+      border-bottom: 1px solid rgba(92, 68, 38, 0.55);
+      margin-bottom: 0.55cqw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+    .wiz-map-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 0.25cqw;
+      cursor: grab;
+      user-select: none;
+    }
+    .wiz-map-viewport.is-dragging { cursor: grabbing; }
+    .wiz-map-canvas {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wiz-map-viewport.is-dragging .wiz-map-canvas { transition: none; }
+    .wiz-map-canvas img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      filter: contrast(1.03);
+    }
+    .wiz-map-zoom-badge {
+      position: absolute;
+      left: 0.65cqw;
+      bottom: 0.55cqw;
+      padding: 0.16cqw 0.5cqw;
+      border-radius: 0.25cqw;
+      background: rgba(34, 21, 10, 0.78);
+      border: 1px solid rgba(206, 172, 108, 0.6);
+      color: #f4e2bc;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88cqw;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 4;
+    }
+    .wiz-map-zoom-badge.is-shown { opacity: 1; }
+    .wiz-map-compass {
+      position: absolute;
+      right: -2.2%;
+      bottom: -5.4%;
+      width: 18.5%;
+      height: auto;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(45, 28, 12, 0.32));
+    }
+    .wiz-map-controls {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4cqw;
+      padding: 0.45cqw 0 0.25cqw;
+    }
+    .wiz-map-zoom-btn {
+      min-width: 24.5%;
+      padding: 0.52cqw 1.15cqw;
+      border: 1.5px solid #2b1a0c;
+      border-radius: 0.42cqw;
+      outline: 1px solid rgba(212, 182, 122, 0.7);
+      outline-offset: -3px;
+      background: linear-gradient(180deg, #68492e 0%, #442b18 52%, #2c1a0e 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 228, 178, 0.32), 0 2px 5px rgba(30, 16, 6, 0.48);
+      color: #f4e6ca;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.08cqw;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease, outline-color 0.15s ease;
+    }
+    .wiz-map-zoom-btn:hover:not(:disabled) {
+      filter: brightness(1.18);
+      outline-color: #f4d892;
+    }
+    .wiz-map-zoom-btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+    .wiz-map-zoom-btn:disabled {
+      opacity: 0.74;
+      cursor: not-allowed;
+    }
+
+    /* Map Right Page: Visible Monsters Ribbon + 3x2 Stat Cards + POI + Objective */
+    .wiz-map-ribbon {
+      flex: 0 0 7.6%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.1%;
+      pointer-events: none;
+    }
+    .wiz-map-ribbon img {
+      height: 100%;
+      width: auto;
+      max-width: 78%;
+      object-fit: contain;
+      user-select: none;
+    }
+    .wiz-vmon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.35cqw 1.15cqw;
+      padding: 0 1.2%;
+      margin-bottom: 2.2%;
+    }
+    .wiz-vmon-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #9a7c45 0%, #5c431f 100%);
+      border: 1.5px solid #3c2911;
+      border-radius: 0.25cqw;
+      padding: 0.24cqw;
+      box-shadow: 0 2px 6px rgba(42, 24, 8, 0.36), inset 0 0 0 1px rgba(242, 212, 138, 0.65);
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      text-align: center;
+    }
+    .wiz-vmon-card:hover {
+      transform: translateY(-1px) scale(1.025);
+      filter: brightness(1.07);
+    }
+    .wiz-vmon-art {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 120 / 60;
+      overflow: hidden;
+      background: #1a120a;
+      border: 1px solid #2b1d0c;
+    }
+    .wiz-vmon-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+    .wiz-vmon-qty {
+      position: absolute;
+      top: 0.18cqw;
+      right: 0.22cqw;
+      padding: 0.06cqw 0.32cqw;
+      border-radius: 0.2cqw;
+      background: rgba(24, 12, 6, 0.86);
+      border: 1px solid #e6bf68;
+      color: #fff2cc;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78cqw;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .wiz-vmon-name {
+      background: linear-gradient(180deg, #ebd9b4 0%, #d5be8f 100%);
+      color: #1f1206;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 0.92cqw;
+      font-weight: 850;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 0.22cqw 0.2cqw;
+      border-top: 1px solid #593f1c;
+      border-bottom: 1px solid #3c2911;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.05;
+    }
+    .wiz-vmon-stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: #23160a;
+    }
+    .wiz-vmon-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.14cqw 0;
+      background: linear-gradient(180deg, #4b3927 0%, #2d2015 100%);
+      color: #f6ead2;
+      line-height: 1.02;
+    }
+    .wiz-vmon-stat.is-bp {
+      background: linear-gradient(180deg, #9c2b24 0%, #681713 100%);
+    }
+    .wiz-vmon-stat.is-mp {
+      background: linear-gradient(180deg, #275896 0%, #173763 100%);
+    }
+    .wiz-vmon-stat-k {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62cqw;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      opacity: 0.88;
+    }
+    .wiz-vmon-stat-v {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.96cqw;
+      font-weight: 850;
+    }
+
+    .wiz-map-notes {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 0.2% 1.8% 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5cqw;
+      color: #211307;
+      text-align: left;
+    }
+    .wiz-map-sec-title {
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.34cqw;
+      font-weight: 850;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #1c1005;
+      margin: 0 0 0.42cqw;
+    }
+    .wiz-map-poi-list {
+      margin: 0;
+      padding-left: 1.65cqw;
+      list-style: disc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.26cqw;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 1.18cqw;
+      font-weight: 500;
+      line-height: 1.24;
+      color: #24160a;
+    }
+    .wiz-map-obj-text {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 1.16cqw;
+      line-height: 1.32;
+      color: #24160a;
+    }
+    .wiz-map-obj-text strong { font-weight: 850; color: #1a0e04; }
+
+    /* ---------------- TAB 2: ACTIVE MONSTERS & BESTIARY ---------------- */
+    .wiz-mon-col {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2.0%;
+      padding: 0.2% 0.6% 0.8%;
+    }
+    .wiz-mon-card {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 32.2%;
+      display: grid;
+      grid-template-columns: 36.5% 1fr;
+      gap: 3.0%;
+      align-items: center;
+      padding: 2.3% 3.6% 2.8% 2.8%;
+      background: url('assets/wizard/spells/spell-card-bg.webp') center / 100% 100% no-repeat;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.18s ease;
+    }
+    .wiz-mon-card:hover {
+      filter: brightness(1.03) drop-shadow(0 3px 6px rgba(68, 42, 14, 0.24));
+    }
+    .wiz-mon-portrait {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .wiz-mon-portrait img.is-preframed {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+    }
+    .wiz-mon-portrait-fallback {
+      width: 100%;
+      aspect-ratio: 182 / 151;
+      max-height: 100%;
+      padding: 0.34cqw;
+      background: linear-gradient(150deg, #8b6a38 0%, #3d2810 48%, #735428 100%);
+      border: 1.5px solid #2b1a09;
+      box-shadow: inset 0 0 0 1px rgba(242, 214, 144, 0.6), 0 2px 5px rgba(24, 12, 4, 0.45);
+      overflow: hidden;
+    }
+    .wiz-mon-portrait-fallback img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .wiz-mon-card.is-bestiary .wiz-mon-portrait-fallback img {
+      filter: sepia(0.88) saturate(0.68) contrast(1.02) brightness(0.95);
+    }
+    .wiz-mon-body {
+      height: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.34cqw;
+      text-align: left;
+      color: #211206;
+    }
+    .wiz-mon-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4cqw;
+      min-width: 0;
+    }
+    .wiz-mon-name {
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.52cqw;
+      font-weight: 850;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      color: #1c1005;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-mon-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.96cqw;
+      font-weight: 800;
+      color: #7c3515;
+      flex-shrink: 0;
+    }
+    .wiz-mon-pips-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45cqw;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.06cqw;
+      font-weight: 800;
+      color: #241509;
+      line-height: 1;
+      padding: 0.14cqw 0;
+      border-bottom: 1px solid rgba(112, 82, 46, 0.22);
+    }
+    .wiz-mon-pip-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.16cqw;
+    }
+    .wiz-mon-pip {
+      width: 0.95cqw;
+      height: 0.95cqw;
+      border-radius: 50%;
+      border: 1px solid rgba(86, 62, 36, 0.65);
+      background: rgba(246, 238, 222, 0.55);
+      display: inline-block;
+      box-sizing: border-box;
+    }
+    .wiz-mon-pip.is-bp {
+      border-color: #6b1510;
+      background: radial-gradient(circle at 32% 30%, #ff7a6e 0%, #c4231c 65%, #730d0a 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 220, 210, 0.5);
+    }
+    .wiz-mon-pip.is-mp {
+      border-color: #14366b;
+      background: radial-gradient(circle at 32% 30%, #7dbbff 0%, #2463b8 65%, #103269 100%);
+      box-shadow: inset 0 1px 1px rgba(215, 236, 255, 0.5);
+    }
+    .wiz-mon-stats-line {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.05cqw;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #211307;
+    }
+    .wiz-mon-desc {
+      margin: 0.1cqw 0 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.98cqw;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #2c1e10;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .wiz-ob-page-indicator {
+      position: absolute;
+      bottom: 1.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.92cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(74, 48, 22, 0.72);
+      pointer-events: none;
+    }
+
+    /* ---------------- TAB 3: PARTY COMPANIONS ---------------- */
+    .wiz-party-col {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2.6%;
+      padding: 0.4% 0.6% 0.6%;
+    }
+    .wiz-party-col.is-right-col {
+      padding-top: 10.6%;
+    }
+    .wiz-party-card {
+      flex: 0 0 46.8%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 37.5% 1fr;
+      gap: 3.4%;
+      align-items: stretch;
+      padding: 2.6% 3.8% 3.2% 2.8%;
+      background: url('assets/wizard/spells/spell-card-bg.webp') center / 100% 100% no-repeat;
+    }
+    .wiz-party-card.is-fallen {
+      filter: saturate(0.45) brightness(0.9);
+    }
+    .wiz-party-portrait {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .wiz-party-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+    }
+    .wiz-party-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: #211206;
+      padding: 0.35cqw 0 0.25cqw;
+    }
+    .wiz-party-name {
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.48cqw;
+      font-weight: 850;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      color: #1b0f05;
+      line-height: 1.08;
+      padding-bottom: 0.38cqw;
+      border-bottom: 1px solid rgba(112, 82, 46, 0.35);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-party-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22cqw;
+    }
+    .wiz-party-meter-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.12cqw;
+      font-weight: 800;
+      color: #1f1106;
+    }
+    .wiz-party-orbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.16cqw;
+    }
+    .wiz-party-orb {
+      width: 1.56cqw;
+      height: 1.56cqw;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      filter: drop-shadow(0 1px 1px rgba(24, 12, 4, 0.4));
+    }
+    .wiz-party-orb.is-empty {
+      opacity: 0.52;
+      filter: grayscale(0.4);
+    }
+    .wiz-party-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22cqw;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.02cqw;
+      line-height: 1.24;
+      color: #241509;
+    }
+    .wiz-party-meta strong { font-weight: 800; color: #190d04; }
+    .wiz-party-gold {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.12cqw;
+      font-weight: 800;
+      color: #1b0f05;
+      padding-top: 0.3cqw;
+      border-top: 1px solid rgba(112, 82, 46, 0.26);
+    }
+
+    /* ---------------- TAB 4: INVENTORY (EQUIPMENT & POTIONS) ---------------- */
+    .wiz-inv-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.35% 1.8%;
+      padding: 0.2% 0.6% 0.6%;
+      align-content: start;
+    }
+    .wiz-inv-grid.is-equip {
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+    .wiz-inv-grid.is-potions {
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 1.8% 1.8%;
+    }
+    .wiz-inv-card {
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 34.5% 1fr;
+      gap: 3.8%;
+      align-items: start;
+      padding: 3.4% 4.2% 3.6% 3.6%;
+      background: url('assets/wizard/spells/spell-card-bg.webp') center / 100% 100% no-repeat;
+      transition: filter 0.16s ease, transform 0.14s ease;
+    }
+    .wiz-inv-card:hover:not(.is-locked):not(.is-depleted) {
+      filter: brightness(1.03) drop-shadow(0 2px 5px rgba(68, 42, 14, 0.22));
+    }
+    .wiz-inv-card.is-equipped {
+      filter: drop-shadow(0 0 4px rgba(196, 146, 46, 0.42));
+    }
+    .wiz-inv-card.is-locked {
+      filter: saturate(0.75) brightness(0.96);
+    }
+    .wiz-inv-card.is-depleted {
+      filter: grayscale(0.75) opacity(0.68);
+    }
+    .wiz-inv-icon-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 0.28cqw;
+    }
+    .wiz-inv-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+    .wiz-inv-icon-emoji {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, #4b3822 0%, #1d1208 55%, #3a2a16 100%);
+      border: 1.5px solid #2b1a09;
+      box-shadow: inset 0 0 0 1px rgba(212, 178, 114, 0.48);
+      font-size: 2.35cqw;
+    }
+    .wiz-inv-body {
+      height: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      gap: 0.18cqw;
+    }
+    .wiz-inv-title {
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 0.90cqw;
+      font-weight: 850;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #1b0f05;
+      line-height: 1.08;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .wiz-inv-desc {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.72cqw;
+      font-weight: 500;
+      line-height: 1.15;
+      color: #2b1d0f;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .wiz-inv-grid.is-potions .wiz-inv-title { font-size: 0.96cqw; }
+    .wiz-inv-grid.is-potions .wiz-inv-desc  { font-size: 0.78cqw; -webkit-line-clamp: 4; }
+    .wiz-inv-btn {
+      width: 100%;
+      margin-top: auto;
+      padding: 0.32cqw 0.45cqw;
+      border: 1.2px solid #3c2e19;
+      border-radius: 0.30cqw;
+      outline: 1px solid rgba(196, 168, 112, 0.68);
+      outline-offset: -2.2px;
+      background: linear-gradient(180deg, #4b8251 0%, #2a5b32 48%, #1d4323 100%);
+      box-shadow: inset 0 1px 0 rgba(198, 240, 200, 0.32), 0 1px 3px rgba(34, 18, 6, 0.42);
+      color: #f6eedc;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 0.88cqw;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+    .wiz-inv-btn:hover:not(:disabled) {
+      filter: brightness(1.16);
+      outline-color: #f4d68c;
+    }
+    .wiz-inv-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .wiz-inv-btn.is-equipped {
+      background: linear-gradient(180deg, #a6782a 0%, #734e15 52%, #52340b 100%);
+      outline-color: #f4d68c;
+      color: #fff6dc;
+    }
+    .wiz-inv-btn:disabled {
+      background: linear-gradient(180deg, #7e6d55 0%, #5c4e3b 52%, #473b2c 100%);
+      outline-color: rgba(176, 152, 112, 0.38);
+      color: #ded0b4;
+      cursor: not-allowed;
+    }
 
     /* Active Monster Encounter View on Tabletop */
     .wiz-stage #monsters-view {
@@ -6595,6 +7363,9 @@
         }
       }
       renderHeroSheet();
+      if (window.wizardSpellbookState && window.wizardSpellbookState.isOpen && typeof renderOpenBookContent === 'function') {
+        renderOpenBookContent();
+      }
     }
 
     function closeSlotEquipModal() {
@@ -6970,6 +7741,9 @@
       appendHeroLog(`${escapeHtml(heroPageState.charName || HERO_CONFIG.name)} uses <strong>${escapeHtml(item.name)}</strong>`);
       sendPotionActionToDM(action);
       renderHeroSheet();
+      if (window.wizardSpellbookState && window.wizardSpellbookState.isOpen && typeof renderOpenBookContent === 'function') {
+        renderOpenBookContent();
+      }
     }
 
     // =========================================================================
@@ -8634,6 +9408,21 @@
       isAnimating: false,
       activeTab: 'spellbook',
       spreadIdx: 0,
+      monsterPageIdx: 0,
+      inventoryPageIdx: 0,
+      mapZoom: 1,
+      mapPanX: 0,
+      mapPanY: 0,
+      localEquippedId: 'staff',
+      localConsumableQtys: {
+        potion_healing: 1,
+        potion_speed: 1,
+        holy_water: 1,
+        venom_antidote: 1,
+        potion_restoration: 1,
+        potion_battle: 1,
+        scroll_fire_of_wrath: 1
+      },
       charges: {}
     };
     window.wizardSpellbookState = wizardSpellbookState;
@@ -8799,84 +9588,962 @@
         <div class="wiz-ob-cards-col">${cardsHtml}</div>`;
     }
 
-    function renderAuxTabPages(tabKey) {
-      const heroName = escapeHtml(getActiveHeroDisplayName());
-      const live = heroPageState.liveState || {};
-      const questLabel = escapeHtml(live.questName || 'Quest 1: The Trial');
+    // =========================================================================
+    // 4K HD ASSET MAPS & INTERACTIVE RENDERERS FOR MAP, MONSTERS, PARTY, INVENTORY
+    // =========================================================================
+    const BOOK_MAP_CORNER_SVG = `<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 34V6C2 3.8 3.8 2 6 2H34" stroke="#5c4223" stroke-width="1.6"/><path d="M6 26C6 14 14 6 26 6M6 16C9 16 11 14 11 11C11 8.8 9.2 7 7 7M16 6C16 9 14 11 11 11" stroke="#5c4223" stroke-width="1.25" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="1.6" fill="#5c4223"/></svg>`;
 
-      if (tabKey === 'monsters') {
-        const activeMonsters = Array.isArray(live.monsters) ? live.monsters.filter((m) => (m.count || 0) > 0) : [];
-        const rows = activeMonsters.length
-          ? activeMonsters.map((m) => `<div class="wiz-ob-mini-row"><strong>${escapeHtml(m.name || m.type || 'Monster')}</strong><span>×${m.count || 1}</span></div>`).join('')
-          : `<p class="wiz-ob-tab-copy" style="margin-top:8%;">No undefeated monsters are currently sighted in the dungeon.</p>`;
+    const BOOK_MONSTER_PREFRAMED_COLOR = {
+      'goblin': 'assets/wizard/monsters/goblin.webp',
+      'orc': 'assets/wizard/monsters/orc.webp',
+      'abomination': 'assets/wizard/monsters/abomination.webp',
+      'fimir': 'assets/wizard/monsters/abomination.webp'
+    };
+    const BOOK_MONSTER_PREFRAMED_SEPIA = {
+      'skeleton': 'assets/wizard/monsters/bestiary-skeleton.webp',
+      'zombie': 'assets/wizard/monsters/bestiary-zombie.webp',
+      'dread warrior': 'assets/wizard/monsters/bestiary-dread-warrior.webp',
+      'chaos warrior': 'assets/wizard/monsters/bestiary-dread-warrior.webp'
+    };
+    const BOOK_MONSTER_WIDE_COLOR = {
+      'goblin': 'assets/wizard/monsters/goblin.webp',
+      'orc': 'assets/wizard/monsters/orc.webp',
+      'skeleton': 'assets/wizard/monsters/skeleton.webp',
+      'zombie': 'assets/wizard/monsters/zombie.webp',
+      'fimir': 'assets/wizard/monsters/fimir.webp',
+      'abomination': 'assets/wizard/monsters/fimir.webp',
+      'chaos warrior': 'assets/wizard/monsters/chaos-warrior.webp',
+      'dread warrior': 'assets/wizard/monsters/chaos-warrior.webp'
+    };
+
+    const BOOK_ITEM_ART_MAP = {
+      tool_kit: 'assets/wizard/items/tool_kit.webp',
+      broadsword: 'assets/wizard/items/broadsword.webp',
+      longsword: 'assets/wizard/items/broadsword.webp',
+      spirit_blade: 'assets/wizard/items/broadsword.webp',
+      fortunes_longsword: 'assets/wizard/items/broadsword.webp',
+      dagger: 'assets/wizard/items/dagger.webp',
+      phantom_blade: 'assets/wizard/items/dagger.webp',
+      shortsword: 'assets/wizard/items/shortsword.webp',
+      orcs_bane: 'assets/wizard/items/shortsword.webp',
+      battle_axe: 'assets/wizard/items/battle_axe.webp',
+      hand_axe: 'assets/wizard/items/battle_axe.webp',
+      helmet: 'assets/wizard/items/helmet.webp',
+      crossbow: 'assets/wizard/items/crossbow.webp',
+      shield: 'assets/wizard/items/shield.webp',
+      staff: 'assets/wizard/items/staff.webp',
+      wizards_staff: 'assets/wizard/items/staff.webp',
+      chain_mail: 'assets/wizard/items/chain_mail.webp',
+      plate_mail: 'assets/wizard/items/chain_mail.webp',
+      borins_armor: 'assets/wizard/items/chain_mail.webp',
+      bracers: 'assets/wizard/icon-bracers.webp',
+      wand_of_magic: 'assets/wizard/icon-wand.webp',
+      wand_of_recall: 'assets/wizard/icon-wand.webp',
+      potion_healing: 'assets/wizard/items/potion_healing.webp',
+      elixir_of_life: 'assets/wizard/items/potion_healing.webp',
+      potion_speed: 'assets/wizard/items/potion_speed.webp',
+      holy_water: 'assets/wizard/items/holy_water.webp',
+      antidote: 'assets/wizard/items/antidote.webp',
+      venom_antidote: 'assets/wizard/items/antidote.webp',
+      potion_restoration: 'assets/wizard/items/potion_restoration.webp',
+      potion_restoration_wl: 'assets/wizard/items/potion_restoration.webp',
+      potion_battle: 'assets/wizard/items/potion_battle.webp',
+      potion_battle_rage: 'assets/wizard/items/potion_battle.webp',
+      potion_strength: 'assets/wizard/items/potion_battle.webp',
+      potion_defense: 'assets/wizard/items/potion_speed.webp',
+      heroic_brew: 'assets/wizard/items/potion_battle.webp',
+      fire_scroll: 'assets/wizard/items/fire_scroll.webp',
+      scroll_fire_of_wrath: 'assets/wizard/items/fire_scroll.webp'
+    };
+
+    const DEFAULT_STANDALONE_EQUIP_ITEMS = [
+      { id: 'tool_kit', name: 'Tool Kit', qty: 1, action: 'use', desc: 'Used to disarm a discovered trap. Roll 1 combat die; on a shield the trap is disarmed; on a skull, the trap springs.' },
+      { id: 'broadsword', name: 'Broadsword', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you the attack strength of 3 combat dice. May not be used by the Wizard.' },
+      { id: 'dagger', name: 'Dagger', qty: 1, action: 'equip', desc: 'Can be thrown at any monster in your line of sight. Attacks with 1 combat die. Discarded after throwing.' },
+      { id: 'shortsword', name: 'Short Sword', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you the attack strength of 2 combat dice. May not be used by the Wizard.' },
+      { id: 'battle_axe', name: 'Battle Axe', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you the attack strength of 4 combat dice. Two-handed weapon. May not be used by the Wizard.' },
+      { id: 'helmet', name: 'Helmet', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you 1 extra combat die in defense. May not be worn by the Wizard.' },
+      { id: 'crossbow', name: 'Crossbow', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you 3 combat dice for ranged attacks at any visible monster. Cannot fire adjacent.' },
+      { id: 'shield', name: 'Shield', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you 1 extra combat die in defense. Cannot be used with two-handed weapons.' },
+      { id: 'staff', name: 'Staff', qty: 1, action: 'equip', desc: 'Gives you the attack strength of 1 combat die. Enables diagonal attacks.' },
+      { id: 'chain_mail', name: 'Chain Mail', qty: 1, action: 'equip', noWizard: true, desc: 'Gives you 2 extra combat dice in defense. May not be worn by the Wizard.' }
+    ];
+
+    const DEFAULT_STANDALONE_POTION_ITEMS = [
+      { id: 'potion_healing', name: 'Potion of Healing', effect: 'heal', healBp: 4, desc: 'May be consumed at any time, even not on your turn. Restores up to 4 lost Body Points (cannot exceed starting maximum).' },
+      { id: 'potion_speed', name: 'Potion of Speed', effect: 'buff_move', buffAmt: 2, desc: 'Drink before moving. Enables you to roll two extra dice for movement on your next turn.' },
+      { id: 'holy_water', name: 'Holy Water', effect: 'holy_water', desc: 'May be thrown at an Undead monster in line of sight. Deals 2 points of Body damage immediately.' },
+      { id: 'venom_antidote', name: 'Antidote', effect: 'antidote', healBp: 2, desc: 'Drink to cure poison. Heals up to 2 Body Points of damage caused by poison.' },
+      { id: 'potion_restoration', name: 'Potion of Restoration', effect: 'heal_bp_mp', healBp: 1, healMp: 1, desc: 'Drink to restore 1 lost Body Point and 1 lost Mind Point. Ineffective after battle.' },
+      { id: 'potion_battle', name: 'Potion of Battle', effect: 'buff_atk', buffAmt: 1, desc: 'Drink to roll 1 extra combat die on your next attack or defense.' },
+      { id: 'scroll_fire_of_wrath', name: 'Fire Scroll', effect: 'fire_scroll', desc: 'Cast on any visible monster, enveloping it in fire. Deals 2 Body Points of damage.' }
+    ];
+
+    const COMPANION_PROFILES = [
+      {
+        id: 'barbarian',
+        role: 'Barbarian',
+        defaultName: 'Caramon',
+        portrait: 'assets/wizard/party/barbarian.webp',
+        baseBp: 8,
+        baseMp: 2,
+        baseAtk: 3,
+        baseDef: 2,
+        defaultEquipped: 'Broadsword, Leather Armor',
+        defaultGold: 350
+      },
+      {
+        id: 'dwarf',
+        role: 'Dwarf',
+        defaultName: 'Flint',
+        portrait: 'assets/wizard/party/dwarf.webp',
+        baseBp: 7,
+        baseMp: 3,
+        baseAtk: 2,
+        baseDef: 2,
+        defaultEquipped: 'Short Sword, Tool Kit, Shield',
+        defaultGold: 180
+      },
+      {
+        id: 'elf',
+        role: 'Elf',
+        defaultName: 'Tanis',
+        portrait: 'assets/wizard/party/elf.webp',
+        baseBp: 6,
+        baseMp: 4,
+        baseAtk: 2,
+        baseDef: 2,
+        defaultEquipped: 'Short Sword, Elven Cloak',
+        defaultGold: 220
+      }
+    ];
+
+    function getActiveBookDataSource() {
+      return heroPageState.demoActive ? DEMO_STATE : (heroPageState.liveState || {});
+    }
+
+    function getMonsterArtUrl(type, mode = 'color') {
+      const k = String(type || '').trim().toLowerCase();
+      if (mode === 'sepia' && BOOK_MONSTER_PREFRAMED_SEPIA[k]) {
+        return { url: BOOK_MONSTER_PREFRAMED_SEPIA[k], preframed: true };
+      }
+      if (mode === 'color' && BOOK_MONSTER_PREFRAMED_COLOR[k]) {
+        return { url: BOOK_MONSTER_PREFRAMED_COLOR[k], preframed: true };
+      }
+      if (mode === 'wide' && BOOK_MONSTER_WIDE_COLOR[k]) {
+        return { url: BOOK_MONSTER_WIDE_COLOR[k], preframed: false };
+      }
+      if (typeof EMBEDDED_MONSTER_ART !== 'undefined') {
+        const direct = EMBEDDED_MONSTER_ART[type] || EMBEDDED_MONSTER_ART[Object.keys(EMBEDDED_MONSTER_ART).find((ek) => ek.toLowerCase() === k)];
+        if (direct) return { url: direct, preframed: false };
+      }
+      if (BOOK_MONSTER_WIDE_COLOR[k]) return { url: BOOK_MONSTER_WIDE_COLOR[k], preframed: false };
+      return { url: 'assets/wizard/monsters/goblin.webp', preframed: mode !== 'wide' };
+    }
+
+    function getBookBestiaryList() {
+      const preferredOrder = ['Skeleton', 'Zombie', 'Dread Warrior', 'Mummy', 'Gargoyle', 'Goblin', 'Orc', 'Abomination', 'Dread Boss'];
+      const keys = Object.keys(MONSTER_STATS || {});
+      const ordered = [];
+      preferredOrder.forEach((name) => {
+        if (MONSTER_STATS[name]) ordered.push(name);
+      });
+      keys.forEach((name) => {
+        if (!ordered.includes(name)) ordered.push(name);
+      });
+      return ordered.map((type) => ({ type, stats: MONSTER_STATS[type] }));
+    }
+
+    function getBookActiveMonstersList() {
+      const data = getActiveBookDataSource();
+      const raw = Array.isArray(data.monsters) ? data.monsters.filter((m) => (m.count || 0) > 0 && (typeof m.bp !== 'number' || m.bp > 0)) : [];
+      if (raw.length > 0) {
         return {
-          left: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Monsters in Sight</div>
-            <div class="wiz-ob-mini-list">${rows}</div>
-          </div>`,
-          right: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Bestiary Notes</div>
-            <p class="wiz-ob-tab-copy" style="margin-top:6%;">Active dungeon encounters sync directly from the Dungeon Master.</p>
-            ${activeMonsters.length ? `<div class="wiz-ob-blank-footer"><button type="button" class="wiz-ob-restore-btn" id="btn-ob-jump-combat">⚔ Open Combat Cards</button></div>` : ''}
-          </div>`
+          isLive: true,
+          list: raw.map((m) => {
+            const st = MONSTER_STATS[m.type] || { bp: 1, atk: 2, def: 2, move: 6, mp: 1, sfx: 'sfx_orc', desc: 'Lurking dungeon foe.' };
+            const maxBp = typeof m.maxBp === 'number' ? m.maxBp : (st.bp || 1);
+            const curBp = typeof m.bp === 'number' ? m.bp : maxBp;
+            return {
+              type: m.type || m.name || 'Monster',
+              displayName: (m.label || m.name || m.type || 'Monster').toUpperCase(),
+              count: m.count || 1,
+              bp: curBp,
+              maxBp,
+              mp: typeof m.mp === 'number' ? m.mp : (st.mp ?? 0),
+              move: st.move ?? 6,
+              atk: st.atk ?? 2,
+              def: st.def ?? 2,
+              sfx: st.sfx || 'sfx_orc',
+              desc: st.desc || 'Dungeon monster in line of sight.'
+            };
+          })
         };
       }
-      if (tabKey === 'inventory') {
-        const inv = Array.isArray(heroPageState.inventory) ? heroPageState.inventory : [];
-        const rows = inv.length
-          ? inv.slice(0, 8).map((entry) => {
-              const it = (typeof findHeroItemDef === 'function') ? findHeroItemDef(entry.id) : null;
-              const nm = it ? `${it.icon || '🎒'} ${it.name}` : entry.id;
-              return `<div class="wiz-ob-mini-row"><strong>${escapeHtml(nm)}</strong><span>${entry.qty > 1 ? '×' + entry.qty : 'Ready'}</span></div>`;
-            }).join('')
-          : `<p class="wiz-ob-tab-copy" style="margin-top:8%;">Your pack is currently empty. Visit the Armory or search rooms for treasure.</p>`;
-        return {
-          left: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Wizard's Pack</div>
-            <div class="wiz-ob-mini-list">${rows}</div>
-            <div class="wiz-ob-blank-footer">
-              <button type="button" class="wiz-ob-restore-btn" id="btn-ob-open-pack">🎒 Open Full Pack &amp; Coin Bag</button>
+      if (heroPageState.hasInitializedMonsters && heroPageState.liveState && Array.isArray(heroPageState.liveState.monsters)) {
+        return { isLive: true, list: [] };
+      }
+      // Clean standalone exploration preview matching DH_Wizard_Monsters_1.webp
+      const defaults = [
+        { type: 'Goblin', desc: 'The weakest of Zargon\'s horde, but sneaky and dangerous in numbers.' },
+        { type: 'Orc', desc: 'A vicious, aggressive raider wielding a heavy blade.' },
+        { type: 'Abomination', desc: 'Grotesque aquatic reptilian monster from the dark swamp.' }
+      ];
+      return {
+        isLive: false,
+        list: defaults.map((d) => {
+          const st = MONSTER_STATS[d.type] || { bp: 1, atk: 2, def: 1, move: 6, mp: 1, sfx: 'sfx_orc' };
+          return {
+            type: d.type,
+            displayName: d.type.toUpperCase(),
+            count: 1,
+            bp: st.bp,
+            maxBp: st.bp,
+            mp: st.mp,
+            move: st.move,
+            atk: st.atk,
+            def: st.def,
+            sfx: st.sfx || 'sfx_orc',
+            desc: d.desc
+          };
+        })
+      };
+    }
+
+    function getQuestObjectiveSummary(questName) {
+      const q = String(questName || 'Quest 1: The Trial').trim();
+      const shortTitle = q.replace(/^(?:quest\s*\d+\s*[:\-–]\s*|[A-Z]{2,5}\s*\d+\s*[:\-–]\s*)/i, '').replace(/\s*\(Preview\)\s*/i, '').trim() || 'The Trial';
+      const gameSet = getActiveGameSetKey();
+      if (/trial/i.test(q)) {
+        return { title: shortTitle, body: 'Locate the exit and defeat Verag\'s forces. Explore cautiously.' };
+      }
+      if (gameSet === 'frozen_horror') {
+        return { title: shortTitle, body: 'Brave the glacial caverns of Ice Mountain, endure the bitter cold, and vanquish the Frozen Horror\'s minions.' };
+      }
+      if (gameSet === 'dread_moon') {
+        return { title: shortTitle, body: 'Uncover Zargon\'s cult beneath Elethorn, gather reagents, and shatter the Rise of the Dread Moon.' };
+      }
+      if (gameSet === 'witch_lord') {
+        return { title: shortTitle, body: 'Navigate the cursed halls of Barak Tor and destroy the undead legions of the Witch Lord.' };
+      }
+      if (gameSet === 'ogre_horde') {
+        return { title: shortTitle, body: 'Break the siege of the Ogre fortress and defeat the mighty champions of the Ogre Horde.' };
+      }
+      if (gameSet === 'mage_mirror') {
+        return { title: shortTitle, body: 'Traverse the mirrored halls of the Elven Kingdom and rescue Princess Millandriell from Archmage Sinestra.' };
+      }
+      if (gameSet === 'kellars_keep') {
+        return { title: shortTitle, body: 'Escort the Emperor\'s forces through the ancient dwarven corridors of Kellar\'s Keep to safety.' };
+      }
+      return { title: shortTitle, body: 'Explore the dungeon chambers, defeat Zargon\'s forces, recover hidden treasure, and return safely to the stairway.' };
+    }
+
+    function renderMapTabPages() {
+      const data = getActiveBookDataSource();
+      const rawQuest = (data && data.questName ? String(data.questName) : 'Quest 1: The Trial').replace(/\s*\(Preview\)\s*/i, '').trim();
+      const mapSubtitle = `${rawQuest.toUpperCase()} — EXPLORED AREA`;
+      const chamberTitle = (data && data.currentRoom) ? String(data.currentRoom) : 'Central Chamber';
+
+      // Build visible monsters grid (up to 6 cards)
+      const activeInfo = getBookActiveMonstersList();
+      let visibleCards = [];
+      if (activeInfo.isLive && activeInfo.list.length > 0) {
+        const grouped = new Map();
+        activeInfo.list.forEach((m) => {
+          const key = m.type;
+          if (!grouped.has(key)) {
+            grouped.set(key, { ...m, count: m.count || 1 });
+          } else {
+            grouped.get(key).count += (m.count || 1);
+          }
+        });
+        visibleCards = [...grouped.values()].slice(0, 6);
+      } else {
+        visibleCards = [
+          { type: 'Goblin', displayName: 'GOBLIN', atk: 2, def: 1, bp: 1, mp: 1, move: 10, sfx: 'sfx_goblin', count: 1 },
+          { type: 'Orc', displayName: 'ORC', atk: 3, def: 2, bp: 1, mp: 2, move: 8, sfx: 'sfx_orc', count: 1 },
+          { type: 'Skeleton', displayName: 'SKELETON', atk: 2, def: 2, bp: 1, mp: 0, move: 6, sfx: 'sfx_skeleton', count: 1 },
+          { type: 'Zombie', displayName: 'ZOMBIE', atk: 2, def: 3, bp: 1, mp: 0, move: 5, sfx: 'sfx_zombie', count: 1 },
+          { type: 'Fimir', displayName: 'FIMIR', atk: 3, def: 3, bp: 2, mp: 2, move: 6, sfx: 'sfx_abomination', count: 1 },
+          { type: 'Chaos Warrior', displayName: 'CHAOS WARRIOR', atk: 4, def: 4, bp: 3, mp: 0, move: 7, sfx: 'sfx_dread_warrior', count: 1 }
+        ];
+      }
+
+      const vmonHtml = visibleCards.map((m) => {
+        const art = getMonsterArtUrl(m.type, 'wide');
+        const qtyBadge = m.count > 1 ? `<span class="wiz-vmon-qty">×${m.count}</span>` : '';
+        return `
+          <div class="wiz-vmon-card" data-play-monster-sfx="${escapeHtml(m.sfx || 'sfx_orc')}" data-monster-label="${escapeHtml(m.displayName)}" title="Click to hear ${escapeHtml(m.displayName)}">
+            <div class="wiz-vmon-art">
+              <img src="${art.url}" alt="${escapeHtml(m.displayName)}" />
+              ${qtyBadge}
             </div>
-          </div>`,
-          right: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Purse &amp; Relics</div>
-            <p class="wiz-ob-tab-copy" style="margin-top:8%;"><strong>${heroPageState.gold || 0} Gold Coins</strong> carried by ${heroName}.</p>
-            <p class="wiz-ob-tab-copy" style="margin-top:4%; opacity:0.78;">Equipped items are shown live on the Hero Panel to the left.</p>
-          </div>`
-        };
-      }
-      if (tabKey === 'map') {
-        return {
-          left: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Dungeon Map</div>
-            <p class="wiz-ob-tab-copy" style="margin-top:8%;"><strong>${questLabel}</strong></p>
-            <p class="wiz-ob-tab-copy" style="margin-top:4%; opacity:0.78;">Explored rooms, secret doors, and corridors will appear here as the party charts the dungeon.</p>
-          </div>`,
-          right: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Quest Chronicle</div>
-            <p class="wiz-ob-tab-copy" style="margin-top:8%;">Follow the Dungeon Master's room reveals to uncover traps, treasure, and hidden stairways.</p>
-          </div>`
-        };
-      }
-      if (tabKey === 'party') {
-        const roomLabel = escapeHtml(heroPageState.roomCode || 'Auto Sync');
-        const eff = (typeof computeMyEffectiveStats === 'function') ? computeMyEffectiveStats() : { maxBp: 4, maxMp: 6 };
-        const liveBp = (heroPageState.localBpOverride !== null) ? heroPageState.localBpOverride : eff.maxBp;
-        const liveMp = (heroPageState.localMpOverride !== null) ? heroPageState.localMpOverride : eff.maxMp;
-        return {
-          left: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Fellowship</div>
-            <div class="wiz-ob-mini-list">
-              <div class="wiz-ob-mini-row"><strong>${heroName} (Wizard)</strong><span>${liveBp}/${eff.maxBp} BP · ${liveMp}/${eff.maxMp} MP</span></div>
+            <div class="wiz-vmon-name">${escapeHtml(m.displayName)}</div>
+            <div class="wiz-vmon-stats">
+              <div class="wiz-vmon-stat"><span class="wiz-vmon-stat-k">ATK</span><span class="wiz-vmon-stat-v">${m.atk}</span></div>
+              <div class="wiz-vmon-stat"><span class="wiz-vmon-stat-k">DEF</span><span class="wiz-vmon-stat-v">${m.def}</span></div>
+              <div class="wiz-vmon-stat is-bp"><span class="wiz-vmon-stat-k">BP</span><span class="wiz-vmon-stat-v">${m.bp}</span></div>
+              <div class="wiz-vmon-stat is-mp"><span class="wiz-vmon-stat-k">MP</span><span class="wiz-vmon-stat-v">${m.mp}</span></div>
+              <div class="wiz-vmon-stat"><span class="wiz-vmon-stat-k">MV</span><span class="wiz-vmon-stat-v">${m.move}</span></div>
             </div>
+          </div>`;
+      }).join('');
+
+      const poiItems = (data && Array.isArray(data.pointsOfInterest) && data.pointsOfInterest.length)
+        ? data.pointsOfInterest
+        : [
+            'Open Door (North)',
+            'Closed Door (West)',
+            'Treasure Chest (Unopened)',
+            'Stone Table'
+          ];
+      const obj = getQuestObjectiveSummary(rawQuest);
+      const z = wizardSpellbookState.mapZoom || 1;
+      const px = wizardSpellbookState.mapPanX || 0;
+      const py = wizardSpellbookState.mapPanY || 0;
+
+      return {
+        left: `
+          <div class="wiz-ob-hdr-banner">
+            <img src="assets/wizard/headers/header-dungeon-map.webp" alt="Dungeon Map" />
+          </div>
+          <div class="wiz-map-frame-outer">
+            <span class="wiz-map-corner tl">${BOOK_MAP_CORNER_SVG}</span>
+            <span class="wiz-map-corner tr">${BOOK_MAP_CORNER_SVG}</span>
+            <span class="wiz-map-corner bl">${BOOK_MAP_CORNER_SVG}</span>
+            <span class="wiz-map-corner br">${BOOK_MAP_CORNER_SVG}</span>
+            <div class="wiz-map-subtitle">${escapeHtml(mapSubtitle)}</div>
+            <div class="wiz-map-viewport" id="wiz-map-viewport" title="${z > 1 ? 'Drag to pan · Double-click to reset zoom' : 'Use + Zoom In to inspect dungeon rooms'}">
+              <div class="wiz-map-canvas" id="wiz-map-canvas" style="transform: translate(${px}px, ${py}px) scale(${z});">
+                <img src="assets/wizard/map/explored-dungeon.webp" alt="Explored Dungeon Map" draggable="false" />
+              </div>
+              <span class="wiz-map-zoom-badge ${z > 1.01 ? 'is-shown' : ''}" id="wiz-map-zoom-badge">${Math.round(z * 100)}%</span>
+            </div>
+            <img src="assets/wizard/map/compass-rose.webp" alt="North Compass" class="wiz-map-compass" />
+          </div>
+          <div class="wiz-map-controls">
+            <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-in" ${z >= 2.2 ? 'disabled' : ''}>+ ZOOM IN</button>
+            <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-out" ${z <= 1.0 ? 'disabled' : ''}>− ZOOM OUT</button>
           </div>`,
-          right: `<div class="wiz-ob-page-framed">
-            <div class="wiz-ob-tab-heading">Party Sync</div>
-            <p class="wiz-ob-tab-copy" style="margin-top:8%;">Connected Room: <strong>${roomLabel}</strong></p>
-            <p class="wiz-ob-tab-copy" style="margin-top:4%; opacity:0.78;">Party member roster and live status cards will expand here.</p>
+        right: `
+          <div class="wiz-ob-dyn-hdr">
+            <img src="assets/wizard/headers/scrollwork-left.webp" alt="" class="wiz-ob-scroll-orn" />
+            <span class="wiz-ob-dyn-hdr-title">${escapeHtml(chamberTitle)}</span>
+            <img src="assets/wizard/headers/scrollwork-right.webp" alt="" class="wiz-ob-scroll-orn" />
+          </div>
+          <div class="wiz-map-ribbon">
+            <img src="assets/wizard/headers/ribbon-visible-monsters.webp" alt="Visible Monsters" />
+          </div>
+          <div class="wiz-vmon-grid">${vmonHtml}</div>
+          <div class="wiz-map-notes">
+            <div>
+              <h4 class="wiz-map-sec-title">Points of Interest</h4>
+              <ul class="wiz-map-poi-list">
+                ${poiItems.map((it) => `<li>${escapeHtml(it)}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4 class="wiz-map-sec-title">Quest Objective</h4>
+              <p class="wiz-map-obj-text"><strong>${escapeHtml(obj.title)}:</strong> ${escapeHtml(obj.body)}</p>
+            </div>
           </div>`
+      };
+    }
+
+    function renderGemPips(filled, totalSlots, cls) {
+      const slots = Math.max(totalSlots, filled, 6);
+      const capped = Math.min(slots, 6);
+      let html = '<span class="wiz-mon-pip-group">';
+      for (let i = 0; i < capped; i++) {
+        html += `<span class="wiz-mon-pip ${i < filled ? cls : ''}"></span>`;
+      }
+      html += '</span>';
+      return html;
+    }
+
+    function getMonstersTabPageCount() {
+      const active = getBookActiveMonstersList().list;
+      const bestiary = getBookBestiaryList();
+      return Math.max(1, Math.ceil(active.length / 3), Math.ceil(bestiary.length / 3));
+    }
+
+    function renderMonstersTabPages() {
+      const activeInfo = getBookActiveMonstersList();
+      const bestiaryAll = getBookBestiaryList();
+      const maxPages = getMonstersTabPageCount();
+      const pageIdx = Math.max(0, Math.min(maxPages - 1, wizardSpellbookState.monsterPageIdx || 0));
+      wizardSpellbookState.monsterPageIdx = pageIdx;
+
+      const activeSlice = activeInfo.list.length <= 3
+        ? activeInfo.list.slice(0, 3)
+        : activeInfo.list.slice(pageIdx * 3, pageIdx * 3 + 3);
+      const bestiarySlice = bestiaryAll.slice(pageIdx * 3, pageIdx * 3 + 3);
+
+      let leftCardsHtml = '';
+      if (activeSlice.length > 0) {
+        leftCardsHtml = activeSlice.map((m) => {
+          const art = getMonsterArtUrl(m.type, 'color');
+          const portraitHtml = art.preframed
+            ? `<img src="${art.url}" alt="${escapeHtml(m.displayName)}" class="is-preframed" />`
+            : `<div class="wiz-mon-portrait-fallback"><img src="${art.url}" alt="${escapeHtml(m.displayName)}" /></div>`;
+          const qtyTag = m.count > 1 ? `<span class="wiz-mon-badge">×${m.count}</span>` : '';
+          return `
+            <article class="wiz-mon-card" data-play-monster-sfx="${escapeHtml(m.sfx)}" data-monster-label="${escapeHtml(m.displayName)}" title="Click to hear ${escapeHtml(m.displayName)}">
+              <div class="wiz-mon-portrait">${portraitHtml}</div>
+              <div class="wiz-mon-body">
+                <div class="wiz-mon-title-row">
+                  <span class="wiz-mon-name">${escapeHtml(m.displayName)}</span>
+                  ${qtyTag}
+                </div>
+                <div class="wiz-mon-pips-row">
+                  <span>BP:</span>${renderGemPips(m.bp, 6, 'is-bp')}
+                  <span style="opacity:0.55;">|</span>
+                  <span>MP:</span>${renderGemPips(m.mp, 6, 'is-mp')}
+                </div>
+                <div class="wiz-mon-stats-line">
+                  <div>Move: ${m.move}</div>
+                  <div>Attack: ${m.atk} ${m.atk === 1 ? 'Die' : 'Dice'} &nbsp;|&nbsp; Defend: ${m.def} ${m.def === 1 ? 'Die' : 'Dice'}</div>
+                </div>
+                <p class="wiz-mon-desc">${escapeHtml(m.desc)}</p>
+              </div>
+            </article>`;
+        }).join('');
+      } else if (pageIdx === 0) {
+        leftCardsHtml = `
+          <div class="wiz-ob-page-framed" style="justify-content:center;">
+            <div class="wiz-ob-tab-heading">Chamber Clear</div>
+            <p class="wiz-ob-tab-copy">All sighted monsters in this chamber have been defeated. Consult the Bestiary to the right as you advance.</p>
+          </div>`;
+      } else {
+        leftCardsHtml = `
+          <div class="wiz-ob-page-framed" style="justify-content:center;">
+            <p class="wiz-ob-tab-copy" style="opacity:0.78;">No additional active monsters on page ${pageIdx + 1}.<br/>Use the corner brass arrows to return to Page 1.</p>
+          </div>`;
+      }
+
+      const rightCardsHtml = bestiarySlice.map((entry) => {
+        const st = entry.stats || {};
+        const art = getMonsterArtUrl(entry.type, 'sepia');
+        const portraitHtml = art.preframed
+          ? `<img src="${art.url}" alt="${escapeHtml(entry.type)}" class="is-preframed" />`
+          : `<div class="wiz-mon-portrait-fallback"><img src="${art.url}" alt="${escapeHtml(entry.type)}" /></div>`;
+        return `
+          <article class="wiz-mon-card is-bestiary" data-play-monster-sfx="${escapeHtml(st.sfx || 'sfx_orc')}" data-monster-label="${escapeHtml(entry.type)}" title="Click to hear ${escapeHtml(entry.type)}">
+            <div class="wiz-mon-portrait">${portraitHtml}</div>
+            <div class="wiz-mon-body">
+              <div class="wiz-mon-title-row">
+                <span class="wiz-mon-name">${escapeHtml(entry.type.toUpperCase())}</span>
+              </div>
+              <div class="wiz-mon-stats-line">
+                <div>Move: ${st.move ?? 6}</div>
+                <div>Attack: ${st.atk ?? 2} ${st.atk === 1 ? 'Die' : 'Dice'} &nbsp;|&nbsp; Defend: ${st.def ?? 2} ${st.def === 1 ? 'Die' : 'Dice'}</div>
+                <div>Body Points: ${st.bp ?? 1} &nbsp;|&nbsp; Mind Points: ${st.mp ?? 0}</div>
+              </div>
+              <p class="wiz-mon-desc">${escapeHtml(st.desc || 'Recorded creature of Zargon\'s dungeons.')}</p>
+            </div>
+          </article>`;
+      }).join('');
+
+      return {
+        left: `
+          <div class="wiz-ob-hdr-banner">
+            <img src="assets/wizard/headers/header-active-monsters.webp" alt="Active Monsters" />
+          </div>
+          <div class="wiz-mon-col">${leftCardsHtml}</div>`,
+        right: `
+          <div class="wiz-ob-hdr-banner">
+            <img src="assets/wizard/headers/header-bestiary.webp" alt="Bestiary" />
+          </div>
+          <div class="wiz-mon-col">${rightCardsHtml}</div>
+          ${maxPages > 1 ? `<div class="wiz-ob-page-indicator">${pageIdx + 1} / ${maxPages}</div>` : ''}`
+      };
+    }
+
+    function renderPartyOrbs(cur, max, orbImg) {
+      let html = '';
+      const count = Math.max(max, cur, 1);
+      for (let i = 0; i < count; i++) {
+        const filled = i < cur;
+        html += `<img src="${filled ? orbImg : 'assets/wizard/orb-empty.webp'}" alt="" class="wiz-party-orb ${filled ? '' : 'is-empty'}" />`;
+      }
+      return html;
+    }
+
+    function computeCompanionLiveData(profile) {
+      const data = getActiveBookDataSource();
+      const customName = data && data.heroNames && data.heroNames[profile.id];
+      const displayName = `${profile.role.toUpperCase()} - ${String(customName || profile.defaultName).toUpperCase()}`;
+
+      // Parse live inventory for this companion if synced from DM
+      const rawInv = (data && data.heroInventory && Array.isArray(data.heroInventory[profile.id])) ? data.heroInventory[profile.id] : null;
+      let atk = profile.baseAtk;
+      let def = profile.baseDef;
+      let maxBp = profile.baseBp;
+      let maxMp = profile.baseMp;
+      let equippedLabel = profile.defaultEquipped;
+
+      if (rawInv && rawInv.length > 0) {
+        const items = rawInv.map((x) => HQ_ITEM_MAP[x.id || x.itemId]).filter(Boolean);
+        const gearItems = items.filter((it) => !it.consumable);
+        if (gearItems.length > 0) {
+          equippedLabel = gearItems.slice(0, 4).map((it) => it.name).join(', ');
+          const bestWep = gearItems.filter((it) => it.category === 'weapon' || it.isWeapon).sort((a, b) => (b.atk || 0) - (a.atk || 0))[0];
+          if (bestWep && bestWep.atk) atk = Math.max(atk, bestWep.atk);
+          gearItems.forEach((it) => {
+            if (it.defBonus) def += it.defBonus;
+            if (it.bpBonus) maxBp += it.bpBonus;
+            if (it.mpBonus) maxMp += it.mpBonus;
+          });
+        }
+      }
+
+      const curBp = (data && data.heroBp && typeof data.heroBp[profile.id] === 'number')
+        ? Math.max(0, Math.min(maxBp, data.heroBp[profile.id]))
+        : maxBp;
+      const curMp = (data && data.heroMp && typeof data.heroMp[profile.id] === 'number')
+        ? Math.max(0, Math.min(maxMp, data.heroMp[profile.id]))
+        : maxMp;
+      const gold = (data && data.heroGold && typeof data.heroGold[profile.id] === 'number')
+        ? data.heroGold[profile.id]
+        : profile.defaultGold;
+
+      return { ...profile, displayName, curBp, maxBp, curMp, maxMp, atk, def, equippedLabel, gold };
+    }
+
+    function renderCompanionCardHtml(c) {
+      return `
+        <article class="wiz-party-card ${c.curBp <= 0 ? 'is-fallen' : ''}">
+          <div class="wiz-party-portrait">
+            <img src="${c.portrait}" alt="${escapeHtml(c.displayName)}" />
+          </div>
+          <div class="wiz-party-body">
+            <div class="wiz-party-name">${escapeHtml(c.displayName)}</div>
+            <div class="wiz-party-meter">
+              <div class="wiz-party-meter-head">
+                <span>Body Points:</span>
+                <span>${c.curBp} / ${c.maxBp}</span>
+              </div>
+              <div class="wiz-party-orbs">${renderPartyOrbs(c.curBp, c.maxBp, 'assets/wizard/orb-ruby.webp')}</div>
+            </div>
+            <div class="wiz-party-meter">
+              <div class="wiz-party-meter-head">
+                <span>Mind Points:</span>
+                <span>${c.curMp} / ${c.maxMp}</span>
+              </div>
+              <div class="wiz-party-orbs">${renderPartyOrbs(c.curMp, c.maxMp, 'assets/wizard/orb-sapphire.webp')}</div>
+            </div>
+            <div class="wiz-party-meta">
+              <div><strong>Attack:</strong> ${c.atk} Dice &nbsp;|&nbsp; <strong>Defend:</strong> ${c.def} Dice</div>
+              <div><strong>Equipped:</strong> ${escapeHtml(c.equippedLabel)}</div>
+            </div>
+            <div class="wiz-party-gold">Gold: ${c.gold} GP</div>
+          </div>
+        </article>`;
+    }
+
+    function renderPartyTabPages() {
+      const companions = COMPANION_PROFILES.map(computeCompanionLiveData);
+      const leftCards = companions.slice(0, 2).map(renderCompanionCardHtml).join('');
+      const rightCards = companions.slice(2).map(renderCompanionCardHtml).join('');
+
+      return {
+        left: `
+          <div class="wiz-ob-hdr-banner">
+            <img src="assets/wizard/headers/header-companions.webp" alt="Companions" />
+          </div>
+          <div class="wiz-party-col">${leftCards}</div>`,
+        right: `
+          <div class="wiz-party-col is-right-col">${rightCards}</div>`
+      };
+    }
+
+    function getBookInventoryData() {
+      const hasLiveInv = Boolean(heroPageState.liveState && heroPageState.liveState.heroInventory && Array.isArray(heroPageState.liveState.heroInventory[HERO_CONFIG.id]));
+      if (hasLiveInv) {
+        const eff = computeMyEffectiveStats();
+        const entries = eff.entries || [];
+        const equipGroups = new Map();
+        const potionGroups = new Map();
+
+        entries.forEach((ent) => {
+          const it = ent.item;
+          if (!it) return;
+          const map = it.consumable ? potionGroups : equipGroups;
+          if (!map.has(it.id)) {
+            map.set(it.id, {
+              id: it.id,
+              name: it.name,
+              icon: it.icon || '🎒',
+              desc: it.desc || it.modSummary || '',
+              qty: 1,
+              uids: [ent.uid],
+              item: it,
+              equipped: eff.equippedUidSet.has(ent.uid),
+              usable: isItemUsableByMe(it),
+              isLive: true
+            });
+          } else {
+            const g = map.get(it.id);
+            g.qty += 1;
+            g.uids.push(ent.uid);
+            if (eff.equippedUidSet.has(ent.uid)) g.equipped = true;
+          }
+        });
+
+        // Always keep starting Dagger visible in live pack if no weapon owned
+        if (!equipGroups.has('dagger') && !equipGroups.has('staff') && !equipGroups.has('wizards_staff')) {
+          const dag = HQ_ITEM_MAP.dagger;
+          if (dag) {
+            equipGroups.set('dagger', {
+              id: 'dagger',
+              name: dag.name,
+              icon: dag.icon,
+              desc: dag.desc,
+              qty: 1,
+              uids: ['__starting_dagger__'],
+              item: dag,
+              equipped: !eff.activeWeaponEntry,
+              usable: true,
+              isLive: true
+            });
+          }
+        }
+
+        return {
+          isLive: true,
+          equipment: [...equipGroups.values()],
+          potions: [...potionGroups.values()]
         };
       }
+
+      // Faithful standalone inventory matching DH_Wizard_Inventory_1.webp
+      const equipment = DEFAULT_STANDALONE_EQUIP_ITEMS.map((d) => {
+        const cat = HQ_ITEM_MAP[d.id] || {};
+        return {
+          id: d.id,
+          name: d.name,
+          icon: cat.icon || '⚔️',
+          desc: d.desc,
+          qty: d.qty,
+          uids: ['local-' + d.id],
+          item: { ...cat, id: d.id, name: d.name, noWizard: Boolean(d.noWizard) },
+          action: d.action,
+          equipped: wizardSpellbookState.localEquippedId === d.id,
+          usable: !d.noWizard,
+          isLive: false
+        };
+      });
+
+      const potions = DEFAULT_STANDALONE_POTION_ITEMS.map((d) => {
+        const cat = HQ_ITEM_MAP[d.id] || {};
+        const qty = wizardSpellbookState.localConsumableQtys[d.id] ?? 1;
+        return {
+          id: d.id,
+          name: d.name,
+          icon: cat.icon || '🧪',
+          desc: d.desc,
+          qty,
+          uids: ['local-' + d.id],
+          item: { ...cat, ...d, consumable: true },
+          usable: qty > 0,
+          isLive: false
+        };
+      });
+
+      return { isLive: false, equipment, potions };
+    }
+
+    function getInventoryTabPageCount() {
+      const inv = getBookInventoryData();
+      return Math.max(1, Math.ceil(inv.equipment.length / 10), Math.ceil(inv.potions.length / 8));
+    }
+
+    function renderInventoryCardHtml(entry, isPotionCol) {
+      const artUrl = BOOK_ITEM_ART_MAP[entry.id] || '';
+      const iconHtml = artUrl
+        ? `<img src="${artUrl}" alt="${escapeHtml(entry.name)}" />`
+        : `<span class="wiz-inv-icon-emoji">${entry.icon || (isPotionCol ? '🧪' : '⚔️')}</span>`;
+
+      let btnLabel = 'USE ITEM';
+      let btnCls = '';
+      let disabled = false;
+      let actionType = isPotionCol ? 'potion' : 'equip';
+
+      if (isPotionCol) {
+        btnLabel = entry.qty > 0 ? 'USE ITEM' : 'USED';
+        disabled = entry.qty <= 0;
+      } else if (entry.id === 'tool_kit' || entry.action === 'use') {
+        btnLabel = 'USE ITEM';
+        actionType = 'utility';
+        disabled = entry.qty <= 0;
+      } else if (!entry.usable) {
+        btnLabel = 'EQUIP';
+        disabled = true;
+      } else if (entry.equipped) {
+        btnLabel = 'EQUIPPED';
+        btnCls = 'is-equipped';
+      } else {
+        btnLabel = 'EQUIP';
+      }
+
+      const cardCls = [
+        entry.equipped ? 'is-equipped' : '',
+        !entry.usable && !isPotionCol ? 'is-locked' : '',
+        entry.qty <= 0 ? 'is-depleted' : ''
+      ].filter(Boolean).join(' ');
+
+      const btnTitle = !entry.usable && !isPotionCol
+        ? `${entry.name} cannot be equipped by the Wizard`
+        : (entry.equipped ? `Unequip ${entry.name}` : `${btnLabel}: ${entry.name}`);
+
+      return `
+        <article class="wiz-inv-card ${cardCls}">
+          <div class="wiz-inv-icon-box">${iconHtml}</div>
+          <div class="wiz-inv-body">
+            <div class="wiz-inv-title">${escapeHtml(entry.name)} (x${entry.qty})</div>
+            <p class="wiz-inv-desc">${escapeHtml(entry.desc)}</p>
+            <button type="button" class="wiz-inv-btn ${btnCls}"
+              data-inv-action="${actionType}"
+              data-inv-id="${escapeHtml(entry.id)}"
+              data-inv-uid="${escapeHtml(entry.uids[0] || '')}"
+              data-inv-live="${entry.isLive ? '1' : '0'}"
+              ${disabled ? 'disabled' : ''}
+              title="${escapeHtml(btnTitle)}">${btnLabel}</button>
+          </div>
+        </article>`;
+    }
+
+    function renderInventoryTabPages() {
+      const inv = getBookInventoryData();
+      const maxPages = getInventoryTabPageCount();
+      const pageIdx = Math.max(0, Math.min(maxPages - 1, wizardSpellbookState.inventoryPageIdx || 0));
+      wizardSpellbookState.inventoryPageIdx = pageIdx;
+
+      const eqSlice = inv.equipment.slice(pageIdx * 10, pageIdx * 10 + 10);
+      const potSlice = inv.potions.slice(pageIdx * 8, pageIdx * 8 + 8);
+
+      const leftBody = eqSlice.length > 0
+        ? `<div class="wiz-inv-grid is-equip">${eqSlice.map((e) => renderInventoryCardHtml(e, false)).join('')}</div>`
+        : `<div class="wiz-ob-page-framed" style="justify-content:center;"><p class="wiz-ob-tab-copy">No equipment carried yet. Items granted by the Dungeon Master will appear here.</p></div>`;
+
+      const rightBody = potSlice.length > 0
+        ? `<div class="wiz-inv-grid is-potions">${potSlice.map((e) => renderInventoryCardHtml(e, true)).join('')}</div>`
+        : `<div class="wiz-ob-page-framed" style="justify-content:center;"><p class="wiz-ob-tab-copy">No potions or spell scrolls currently carried in your pack.</p></div>`;
+
+      return {
+        left: `
+          <div class="wiz-ob-hdr-banner">
+            <img src="assets/wizard/headers/header-equipment.webp" alt="Equipment & Items" />
+          </div>
+          ${leftBody}`,
+        right: `
+          <div class="wiz-ob-hdr-banner">
+            <img src="assets/wizard/headers/header-potions.webp" alt="Potions & Scrolls" />
+          </div>
+          ${rightBody}
+          ${maxPages > 1 ? `<div class="wiz-ob-page-indicator">${pageIdx + 1} / ${maxPages}</div>` : ''}`
+      };
+    }
+
+    function handleBookInventoryAction(actionType, itemId, uid, isLive) {
+      const heroName = getActiveHeroDisplayName();
+      PlayerAudio.unlock();
+
+      if (actionType === 'utility' && itemId === 'tool_kit') {
+        // Disarm trap roll: 1 Combat Die (Shield = disarmed, Skull = trap springs!)
+        PlayerAudio.playDiceClatter(1);
+        const face = COMBAT_FACES[Math.floor(Math.random() * COMBAT_FACES.length)];
+        const disarmed = face !== 'skull';
+        heroPageState.lastDockDice = { mode: 'defend', faces: [face] };
+        if (typeof renderBottomDiceDock === 'function') renderBottomDiceDock();
+        const outcome = disarmed ? 'Trap Disarmed!' : 'Skull rolled — the trap springs!';
+        appendHeroLog(`${escapeHtml(heroName)} uses <strong>Tool Kit</strong> — ${escapeHtml(outcome)}`);
+        showHeroToast(disarmed ? '🧰 Tool Kit: Shield! Trap safely disarmed!' : '💥 Tool Kit: Skull! The trap springs!');
+        return;
+      }
+
+      if (actionType === 'equip') {
+        if (isLive) {
+          if (uid === '__starting_dagger__') {
+            equipSlotChoice('weapon', '__none__');
+            showHeroToast('🗡️ Readied starting Dagger!');
+            return;
+          }
+          const itemDef = HQ_ITEM_MAP[itemId];
+          if (!itemDef || !isItemUsableByMe(itemDef)) return;
+          const group = getItemEquipGroup(itemDef);
+          const slotObj = DIABLO_SLOTS.find((s) => s.accept === group);
+          if (!slotObj) return;
+          const curUid = heroPageState.equippedSlots[slotObj.key];
+          if (curUid === uid) {
+            equipSlotChoice(slotObj.key, '__none__');
+            showHeroToast(`Stowed ${itemDef.name} into pack.`);
+          } else {
+            equipSlotChoice(slotObj.key, uid);
+            showHeroToast(`Equipped ${itemDef.icon || ''} ${itemDef.name}!`);
+          }
+          return;
+        }
+        // Standalone mode equip toggle
+        const itemMeta = DEFAULT_STANDALONE_EQUIP_ITEMS.find((d) => d.id === itemId);
+        if (!itemMeta || itemMeta.noWizard) return;
+        PlayerAudio.playEquipClick();
+        if (wizardSpellbookState.localEquippedId === itemId) {
+          wizardSpellbookState.localEquippedId = null;
+          appendHeroLog(`${escapeHtml(heroName)} stows <strong>${escapeHtml(itemMeta.name)}</strong> into the pack.`);
+          showHeroToast(`Stowed ${itemMeta.name}.`);
+        } else {
+          wizardSpellbookState.localEquippedId = itemId;
+          appendHeroLog(`${escapeHtml(heroName)} equips <strong>${escapeHtml(itemMeta.name)}</strong>.`);
+          showHeroToast(`Equipped ${itemMeta.name}!`);
+        }
+        renderOpenBookContent();
+        return;
+      }
+
+      if (actionType === 'potion') {
+        if (isLive && HQ_ITEM_MAP[itemId]) {
+          useHeroPotion(uid, itemId);
+          return;
+        }
+        const curQty = wizardSpellbookState.localConsumableQtys[itemId] ?? 0;
+        if (curQty <= 0) return;
+        const meta = DEFAULT_STANDALONE_POTION_ITEMS.find((d) => d.id === itemId);
+        if (!meta) return;
+
+        wizardSpellbookState.localConsumableQtys[itemId] = curQty - 1;
+        const eff = computeMyEffectiveStats();
+        let note = '';
+
+        if (meta.effect === 'heal' || meta.effect === 'antidote') {
+          PlayerAudio.playPotionChime();
+          const curBp = (heroPageState.localBpOverride !== null) ? heroPageState.localBpOverride : eff.maxBp;
+          const nextBp = Math.min(eff.maxBp, curBp + (meta.healBp || 4));
+          heroPageState.localBpOverride = nextBp;
+          note = meta.effect === 'antidote'
+            ? ` (Poison cured · ${nextBp}/${eff.maxBp} BP)`
+            : ` (Restored to ${nextBp}/${eff.maxBp} BP)`;
+        } else if (meta.effect === 'heal_bp_mp') {
+          PlayerAudio.playPotionChime();
+          const curBp = (heroPageState.localBpOverride !== null) ? heroPageState.localBpOverride : eff.maxBp;
+          const curMp = (heroPageState.localMpOverride !== null) ? heroPageState.localMpOverride : eff.mp;
+          const nextBp = Math.min(eff.maxBp, curBp + 1);
+          const nextMp = Math.min(eff.mp, curMp + 1);
+          heroPageState.localBpOverride = nextBp;
+          heroPageState.localMpOverride = nextMp;
+          note = ` (${nextBp}/${eff.maxBp} BP · ${nextMp}/${eff.mp} MP)`;
+        } else if (meta.effect === 'buff_move') {
+          PlayerAudio.playPotionChime();
+          heroPageState.activeBuffs.moveBonus = (heroPageState.activeBuffs.moveBonus || 0) + (meta.buffAmt || 2);
+          note = ' (+2 Movement Dice next turn)';
+        } else if (meta.effect === 'buff_atk') {
+          PlayerAudio.playPotionChime();
+          heroPageState.activeBuffs.atkBonus = (heroPageState.activeBuffs.atkBonus || 0) + (meta.buffAmt || 1);
+          note = ' (+1 Combat Die on next roll)';
+        } else if (meta.effect === 'holy_water') {
+          PlayerAudio.playPotionChime();
+          note = ' (2 BP damage to target Undead)';
+        } else if (meta.effect === 'fire_scroll') {
+          try { if (typeof playTreasureOverlaySfx === 'function') playTreasureOverlaySfx('magic_spell', 0.85); } catch (_) {}
+          note = ' (2 BP fire damage to target monster)';
+        }
+
+        renderHeroSheet();
+        renderOpenBookContent();
+        appendHeroLog(`${escapeHtml(heroName)} uses <strong>${escapeHtml(meta.name)}</strong>${escapeHtml(note)}.`);
+        showHeroToast(`✨ Used ${meta.name}${note}`);
+      }
+    }
+
+    function applyBookMapTransform() {
+      const canvas = document.getElementById('wiz-map-canvas');
+      const badge = document.getElementById('wiz-map-zoom-badge');
+      const zIn = document.getElementById('btn-ob-map-zoom-in');
+      const zOut = document.getElementById('btn-ob-map-zoom-out');
+      const z = wizardSpellbookState.mapZoom || 1;
+      if (z <= 1.01) {
+        wizardSpellbookState.mapPanX = 0;
+        wizardSpellbookState.mapPanY = 0;
+      }
+      if (canvas) {
+        canvas.style.transform = `translate(${wizardSpellbookState.mapPanX.toFixed(1)}px, ${wizardSpellbookState.mapPanY.toFixed(1)}px) scale(${z.toFixed(2)})`;
+      }
+      if (badge) {
+        badge.textContent = `${Math.round(z * 100)}%`;
+        badge.classList.toggle('is-shown', z > 1.01);
+      }
+      if (zIn) zIn.disabled = z >= 2.2;
+      if (zOut) zOut.disabled = z <= 1.0;
+    }
+
+    function wireMapInteractions(leftEl) {
+      const zIn = leftEl.querySelector('#btn-ob-map-zoom-in');
+      const zOut = leftEl.querySelector('#btn-ob-map-zoom-out');
+      const viewport = leftEl.querySelector('#wiz-map-viewport');
+      const steps = [1.0, 1.25, 1.5, 1.85, 2.2];
+
+      if (zIn) {
+        zIn.addEventListener('click', () => {
+          const cur = wizardSpellbookState.mapZoom || 1.0;
+          const next = steps.find((s) => s > cur + 0.01) || steps[steps.length - 1];
+          wizardSpellbookState.mapZoom = next;
+          applyBookMapTransform();
+        });
+      }
+      if (zOut) {
+        zOut.addEventListener('click', () => {
+          const cur = wizardSpellbookState.mapZoom || 1.0;
+          const prev = [...steps].reverse().find((s) => s < cur - 0.01) || steps[0];
+          wizardSpellbookState.mapZoom = prev;
+          const maxShift = Math.max(0, (prev - 1) * 110);
+          wizardSpellbookState.mapPanX = Math.max(-maxShift, Math.min(maxShift, wizardSpellbookState.mapPanX));
+          wizardSpellbookState.mapPanY = Math.max(-maxShift, Math.min(maxShift, wizardSpellbookState.mapPanY));
+          applyBookMapTransform();
+        });
+      }
+      if (viewport) {
+        let dragging = false;
+        let sx = 0, sy = 0, ox = 0, oy = 0;
+        viewport.addEventListener('pointerdown', (e) => {
+          if ((wizardSpellbookState.mapZoom || 1) <= 1.01) return;
+          dragging = true;
+          sx = e.clientX;
+          sy = e.clientY;
+          ox = wizardSpellbookState.mapPanX || 0;
+          oy = wizardSpellbookState.mapPanY || 0;
+          viewport.classList.add('is-dragging');
+          if (viewport.setPointerCapture) viewport.setPointerCapture(e.pointerId);
+        });
+        viewport.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const z = wizardSpellbookState.mapZoom || 1;
+          const limit = (z - 1) * Math.min(viewport.clientWidth, viewport.clientHeight) * 0.45;
+          wizardSpellbookState.mapPanX = Math.max(-limit, Math.min(limit, ox + (e.clientX - sx)));
+          wizardSpellbookState.mapPanY = Math.max(-limit, Math.min(limit, oy + (e.clientY - sy)));
+          applyBookMapTransform();
+        });
+        const stopDrag = () => {
+          dragging = false;
+          viewport.classList.remove('is-dragging');
+        };
+        viewport.addEventListener('pointerup', stopDrag);
+        viewport.addEventListener('pointercancel', stopDrag);
+        viewport.addEventListener('dblclick', () => {
+          wizardSpellbookState.mapZoom = 1.0;
+          wizardSpellbookState.mapPanX = 0;
+          wizardSpellbookState.mapPanY = 0;
+          applyBookMapTransform();
+        });
+      }
+    }
+
+    function renderAuxTabPages(tabKey) {
+      if (tabKey === 'map') return renderMapTabPages();
+      if (tabKey === 'monsters') return renderMonstersTabPages();
+      if (tabKey === 'party') return renderPartyTabPages();
+      if (tabKey === 'inventory') return renderInventoryTabPages();
+
+      const heroName = escapeHtml(getActiveHeroDisplayName());
       return {
         left: `<div class="wiz-ob-page-framed">
           <div class="wiz-ob-tab-heading">Arcane Skills</div>
@@ -8893,6 +10560,20 @@
       };
     }
 
+    function getActiveTabPagination() {
+      const tab = wizardSpellbookState.activeTab;
+      if (tab === 'spellbook') {
+        return { idx: wizardSpellbookState.spreadIdx, count: WIZARD_SPELL_SPREADS.length };
+      }
+      if (tab === 'monsters') {
+        return { idx: wizardSpellbookState.monsterPageIdx || 0, count: getMonstersTabPageCount() };
+      }
+      if (tab === 'inventory') {
+        return { idx: wizardSpellbookState.inventoryPageIdx || 0, count: getInventoryTabPageCount() };
+      }
+      return { idx: 0, count: 1 };
+    }
+
     function renderOpenBookContent() {
       const leftEl = document.getElementById('wiz-ob-page-left');
       const rightEl = document.getElementById('wiz-ob-page-right');
@@ -8907,8 +10588,8 @@
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
 
-      const isSpells = wizardSpellbookState.activeTab === 'spellbook';
-      if (isSpells) {
+      const tab = wizardSpellbookState.activeTab;
+      if (tab === 'spellbook') {
         const spread = WIZARD_SPELL_SPREADS[wizardSpellbookState.spreadIdx] || WIZARD_SPELL_SPREADS[0];
         leftEl.classList.toggle('is-school-unavailable', !!(spread.left && !isSpellSchoolAvailable(spread.left.school)));
         rightEl.classList.toggle('is-school-unavailable', !!(spread.right && !isSpellSchoolAvailable(spread.right.school)));
@@ -8917,36 +10598,62 @@
       } else {
         leftEl.classList.remove('is-school-unavailable');
         rightEl.classList.remove('is-school-unavailable');
-        const aux = renderAuxTabPages(wizardSpellbookState.activeTab);
+        const aux = renderAuxTabPages(tab);
         leftEl.innerHTML = aux.left;
         rightEl.innerHTML = aux.right;
       }
 
-      // Update ornate bottom-corner arrow states
+      // Update ornate bottom-corner brass arrows across ALL multi-page tabs (Spellbook, Monsters, Inventory)
+      const paging = getActiveTabPagination();
+      const showArrows = paging.count > 1;
       if (prevBtn) {
-        prevBtn.classList.toggle('hidden', !isSpells);
-        prevBtn.disabled = wizardSpellbookState.spreadIdx <= 0;
+        prevBtn.classList.toggle('hidden', !showArrows);
+        prevBtn.disabled = !showArrows || paging.idx <= 0;
       }
       if (nextBtn) {
-        nextBtn.classList.toggle('hidden', !isSpells);
-        nextBtn.disabled = wizardSpellbookState.spreadIdx >= WIZARD_SPELL_SPREADS.length - 1;
+        nextBtn.classList.toggle('hidden', !showArrows);
+        nextBtn.disabled = !showArrows || paging.idx >= paging.count - 1;
       }
 
-      // Wire dynamic page action buttons (only enabled spells are castable!)
+      // Wire Spellbook cast buttons
       leftEl.querySelectorAll('[data-cast-spell]:not(:disabled)').forEach((btn) => {
         btn.addEventListener('click', () => castWizardSpell(btn.dataset.castSpell));
       });
       rightEl.querySelectorAll('[data-cast-spell]:not(:disabled)').forEach((btn) => {
         btn.addEventListener('click', () => castWizardSpell(btn.dataset.castSpell));
       });
-      const jumpCombatBtn = rightEl.querySelector('#btn-ob-jump-combat');
-      if (jumpCombatBtn) jumpCombatBtn.addEventListener('click', () => {
-        heroPageState.peekSpellbook = false;
-        closeSpellbook(true);
-        renderDisplay();
+
+      // Wire Map Zoom & Pan interactions
+      if (tab === 'map') {
+        wireMapInteractions(leftEl);
+      }
+
+      // Wire Monster cry SFX on both Map Visible Monsters & Monsters/Bestiary cards
+      [leftEl, rightEl].forEach((pageEl) => {
+        pageEl.querySelectorAll('[data-play-monster-sfx]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const sfx = card.dataset.playMonsterSfx || 'sfx_orc';
+            const lbl = card.dataset.monsterLabel || 'Monster';
+            try {
+              PlayerAudio.unlock();
+              PlayerAudio.playMonsterSfx(sfx, true);
+            } catch (_) {}
+            showHeroToast(`⚔ ${lbl}`);
+          });
+        });
+
+        // Wire Inventory Equipment & Potions/Scrolls interactive buttons
+        pageEl.querySelectorAll('[data-inv-action]:not(:disabled)').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            handleBookInventoryAction(
+              btn.dataset.invAction,
+              btn.dataset.invId,
+              btn.dataset.invUid,
+              btn.dataset.invLive === '1'
+            );
+          });
+        });
       });
-      const openPackAuxBtn = leftEl.querySelector('#btn-ob-open-pack');
-      if (openPackAuxBtn) openPackAuxBtn.addEventListener('click', openPackModal);
     }
 
     function castWizardSpell(spellId) {
@@ -9087,8 +10794,11 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Strictly clip bodyLayer to the RIGHT half for the entire swing; the swinging cover's back face IS the live Left Page!
-      if (bodyLayer) bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.8%)';
+      // Strictly clip bodyLayer to the RIGHT half and fade it in cleanly after cover lifts so zero vertical lines peek out!
+      if (bodyLayer) {
+        bodyLayer.style.clipPath = 'inset(5% 6% 5% 54%)';
+        bodyLayer.style.opacity = '0';
+      }
 
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
       const startTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
@@ -9101,6 +10811,15 @@
           { transform: startTransform },
           { transform: 'translate(0px, 0px) scale(1, 1)' }
         ], { duration: dur, easing: ease, fill: 'both' }));
+      }
+
+      if (bodyLayer && typeof bodyLayer.animate === 'function') {
+        anims.push(bodyLayer.animate([
+          { opacity: 0, clipPath: 'inset(5% 6% 5% 54%)', offset: 0 },
+          { opacity: 0, clipPath: 'inset(5% 6% 5% 54%)', offset: 0.08 },
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 0.28 },
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 1 }
+        ], { duration: dur, easing: 'linear', fill: 'both' }));
       }
 
       if (coverLeaf && typeof coverLeaf.animate === 'function') {
@@ -9118,7 +10837,10 @@
       }, Math.round(dur * 0.68));
 
       setTimeout(() => {
-        if (bodyLayer) bodyLayer.style.clipPath = '';
+        if (bodyLayer) {
+          bodyLayer.style.clipPath = '';
+          bodyLayer.style.opacity = '';
+        }
         anims.forEach((a) => { try { a.cancel(); } catch (_) {} });
         openWrap.style.transform = '';
         openWrap.classList.remove('is-animating');
@@ -9144,7 +10866,10 @@
         wizardSpellbookState.isOpen = false;
         openWrap.classList.add('hidden');
         openWrap.classList.remove('is-animating');
-        if (bodyLayer) bodyLayer.style.clipPath = '';
+        if (bodyLayer) {
+          bodyLayer.style.clipPath = '';
+          bodyLayer.style.opacity = '';
+        }
         if (coverLeaf) coverLeaf.style.display = 'none';
         if (tabsEl) tabsEl.classList.remove('is-tucked');
         if (closeXEl) closeXEl.classList.remove('is-tucked');
@@ -9177,8 +10902,11 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Immediately clip bodyLayer strictly to the RIGHT half so the REAL left page lifts & closes inside coverLeaf!
-      if (bodyLayer) bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.8%)';
+      // Clip bodyLayer to the RIGHT half and smoothly tuck & fade it before cover lands at 0deg so ZERO vertical lines ever peek out!
+      if (bodyLayer) {
+        bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.8%)';
+        bodyLayer.style.opacity = '1';
+      }
 
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
       const endTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
@@ -9191,6 +10919,16 @@
           { transform: 'translate(0px, 0px) scale(1, 1)' },
           { transform: endTransform }
         ], { duration: dur, easing: ease, fill: 'both' }));
+      }
+
+      if (bodyLayer && typeof bodyLayer.animate === 'function') {
+        anims.push(bodyLayer.animate([
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 0 },
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 0.34 },
+          { opacity: 0.22, clipPath: 'inset(3% 4% 3% 52.5%)', offset: 0.46 },
+          { opacity: 0, clipPath: 'inset(6% 7% 6% 55%)', offset: 0.54 },
+          { opacity: 0, clipPath: 'inset(6% 7% 6% 55%)', offset: 1 }
+        ], { duration: dur, easing: 'linear', fill: 'both' }));
       }
 
       if (coverLeaf && typeof coverLeaf.animate === 'function') {
@@ -9208,7 +10946,10 @@
         openWrap.style.transform = '';
         openWrap.classList.add('hidden');
         openWrap.classList.remove('is-animating');
-        if (bodyLayer) bodyLayer.style.clipPath = '';
+        if (bodyLayer) {
+          bodyLayer.style.clipPath = '';
+          bodyLayer.style.opacity = '';
+        }
         if (coverLeaf) {
           coverLeaf.style.display = 'none';
           coverLeaf.style.transform = '';
@@ -9226,11 +10967,13 @@
 
     function turnSpellbookPage(targetIdx) {
       if (!wizardSpellbookState.isOpen || wizardSpellbookState.isAnimating) return;
-      if (wizardSpellbookState.activeTab !== 'spellbook') return;
-      const clamped = Math.max(0, Math.min(WIZARD_SPELL_SPREADS.length - 1, targetIdx));
-      if (clamped === wizardSpellbookState.spreadIdx) return;
+      const tab = wizardSpellbookState.activeTab;
+      const paging = getActiveTabPagination();
+      if (paging.count <= 1) return;
+      const clamped = Math.max(0, Math.min(paging.count - 1, targetIdx));
+      if (clamped === paging.idx) return;
 
-      const dir = clamped > wizardSpellbookState.spreadIdx ? 'next' : 'prev';
+      const dir = clamped > paging.idx ? 'next' : 'prev';
       const leaf = document.getElementById('wiz-3d-page-leaf');
       wizardSpellbookState.isAnimating = true;
       playBookParchmentSfx(false);
@@ -9242,7 +10985,9 @@
       }
 
       setTimeout(() => {
-        wizardSpellbookState.spreadIdx = clamped;
+        if (tab === 'spellbook') wizardSpellbookState.spreadIdx = clamped;
+        else if (tab === 'monsters') wizardSpellbookState.monsterPageIdx = clamped;
+        else if (tab === 'inventory') wizardSpellbookState.inventoryPageIdx = clamped;
         renderOpenBookContent();
       }, 220);
 
@@ -9289,8 +11034,8 @@
 
     const _obPrevBtn = document.getElementById('btn-ob-prev');
     const _obNextBtn = document.getElementById('btn-ob-next');
-    if (_obPrevBtn) _obPrevBtn.addEventListener('click', () => turnSpellbookPage(wizardSpellbookState.spreadIdx - 1));
-    if (_obNextBtn) _obNextBtn.addEventListener('click', () => turnSpellbookPage(wizardSpellbookState.spreadIdx + 1));
+    if (_obPrevBtn) _obPrevBtn.addEventListener('click', () => turnSpellbookPage(getActiveTabPagination().idx - 1));
+    if (_obNextBtn) _obNextBtn.addEventListener('click', () => turnSpellbookPage(getActiveTabPagination().idx + 1));
 
     document.querySelectorAll('#wiz-ob-dots .wiz-ob-dot').forEach((dot) => {
       dot.addEventListener('click', () => turnSpellbookPage(Number(dot.dataset.spread)));
@@ -9304,10 +11049,12 @@
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'Escape') {
         closeSpellbook(false);
-      } else if (e.key === 'ArrowRight' && wizardSpellbookState.activeTab === 'spellbook') {
-        turnSpellbookPage(wizardSpellbookState.spreadIdx + 1);
-      } else if (e.key === 'ArrowLeft' && wizardSpellbookState.activeTab === 'spellbook') {
-        turnSpellbookPage(wizardSpellbookState.spreadIdx - 1);
+      } else if (e.key === 'ArrowRight') {
+        const p = getActiveTabPagination();
+        if (p.count > 1) turnSpellbookPage(p.idx + 1);
+      } else if (e.key === 'ArrowLeft') {
+        const p = getActiveTabPagination();
+        if (p.count > 1) turnSpellbookPage(p.idx - 1);
       }
     });
 
