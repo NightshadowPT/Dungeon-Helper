@@ -3881,13 +3881,13 @@
       z-index: 3;
     }
 
-    /* 1. Riveted Top Nameplate (inner wood between brass rivets: x=23.1%..75.1%, y=2.0%..6.8%) */
+    /* 1. Riveted Top Nameplate (inner wood recess: x=23.1%..75.1%, y=2.55%..7.10%) */
     .wiz-ov-nameplate {
       position: absolute;
       left: 23.1%;
-      top: 2.0%;
+      top: 2.55%;
       width: 52.0%;
-      height: 4.8%;
+      height: 4.55%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3902,7 +3902,7 @@
     }
     .wiz-exact-panel .hero-name {
       font-family: 'Cinzel', Georgia, serif !important;
-      font-size: 4.5cqw !important;
+      font-size: 4.4cqw !important;
       font-weight: 800 !important;
       letter-spacing: 0.08em !important;
       text-transform: uppercase;
@@ -3911,7 +3911,7 @@
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
       line-height: 1 !important;
       margin: 0 !important;
-      padding: 0 4%;
+      padding: 0.35cqw 4% 0;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
@@ -4733,14 +4733,31 @@
       box-shadow: none;
       transition: transform 0.16s ease, filter 0.2s ease;
     }
-    .wiz-spell-card:hover {
+    .wiz-spell-card:hover:not(.is-unavailable) {
       filter: brightness(1.03) drop-shadow(0 3px 6px rgba(68, 42, 14, 0.22));
     }
     .wiz-spell-card.is-spent {
-      filter: saturate(0.75) brightness(0.93);
+      filter: saturate(0.68) brightness(0.92);
     }
     .wiz-spell-card.is-spent .wiz-spell-thumb img {
-      filter: grayscale(0.78) brightness(0.75);
+      filter: grayscale(0.82) brightness(0.74);
+    }
+    /* Expansion-Locked Spells: Aged Sepia & Non-Selectable */
+    .wiz-ob-page.is-school-unavailable .wiz-ob-school-hdr {
+      filter: sepia(0.92) saturate(0.62) contrast(0.9) brightness(0.92);
+      opacity: 0.72;
+    }
+    .wiz-spell-card.is-unavailable {
+      filter: sepia(0.94) saturate(0.58) contrast(0.92) brightness(0.93);
+      opacity: 0.78;
+      cursor: not-allowed;
+      user-select: none;
+    }
+    .wiz-spell-card.is-unavailable .wiz-spell-thumb img {
+      filter: sepia(1) saturate(0.65) contrast(0.92) brightness(0.86);
+    }
+    .wiz-spell-card.is-unavailable:hover .wiz-spell-thumb img {
+      transform: none;
     }
     .wiz-spell-card.is-casting {
       animation: wizSpellCastFlash 0.65s ease;
@@ -4779,7 +4796,7 @@
       );
       transition: transform 0.25s ease, filter 0.22s ease;
     }
-    .wiz-spell-card:hover .wiz-spell-thumb img { transform: scale(1.04); }
+    .wiz-spell-card:hover:not(.is-unavailable) .wiz-spell-thumb img { transform: scale(1.04); }
 
     .wiz-spell-body {
       height: 100%;
@@ -4856,7 +4873,7 @@
       cursor: pointer;
       transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
-    .wiz-cast-btn:hover {
+    .wiz-cast-btn:hover:not(:disabled) {
       filter: brightness(1.15);
       outline-color: #f4d68c;
       box-shadow:
@@ -4864,19 +4881,18 @@
         inset 0 2px 0 rgba(220, 255, 224, 0.5),
         0 2px 6px rgba(24, 12, 4, 0.5);
     }
-    .wiz-cast-btn:active { transform: translateY(1px) scale(0.985); }
-    .wiz-cast-btn.is-spent {
-      background: linear-gradient(180deg, #746652 0%, #524637 52%, #3e3529 100%);
-      outline-color: rgba(182, 158, 116, 0.55);
-      color: #e5d8bd;
-    }
-    .wiz-cast-btn.is-spent:hover {
-      background: linear-gradient(180deg, #8b6a38 0%, #5e441e 100%);
-      outline-color: #f0d084;
-      box-shadow: 0 0 10px rgba(235, 188, 92, 0.42);
+    .wiz-cast-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .wiz-cast-btn.is-spent,
+    .wiz-cast-btn.is-unavailable,
+    .wiz-cast-btn:disabled {
+      background: linear-gradient(180deg, #7e6d55 0%, #5c4e3b 52%, #473b2c 100%);
+      outline-color: rgba(176, 152, 112, 0.42);
+      color: #ded0b4;
+      cursor: not-allowed;
+      box-shadow: inset 0 1px 0 rgba(220, 204, 175, 0.18), 0 1px 3px rgba(34, 18, 6, 0.32);
     }
 
-    /* Interactive Ornate Bottom-Corner Brass Page-Turn Arrows (replaces side arrows & footer bar!) */
+    /* Interactive Ornate Bottom-Corner Pure Brass Page-Turn Arrows (ONLY arrow highlights!) */
     .wiz-ob-corner-arrow {
       position: absolute;
       top: 83.2%;
@@ -4888,7 +4904,8 @@
       padding: 0;
       cursor: pointer;
       pointer-events: auto;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, opacity 0.2s ease;
+      opacity: 0.92;
+      transition: filter 0.18s ease, opacity 0.2s ease, transform 0.16s ease;
     }
     .wiz-ob-corner-arrow img {
       display: block;
@@ -4901,39 +4918,36 @@
     .wiz-ob-corner-prev { left: 0.0%; }
     .wiz-ob-corner-next { right: 0.0%; }
     .wiz-ob-corner-arrow:not(:disabled) {
-      filter: drop-shadow(0 0 5px rgba(238, 190, 86, 0.42));
+      filter: drop-shadow(0 0 2px rgba(245, 200, 88, 0.32));
     }
-    .wiz-ob-corner-prev:hover:not(:disabled) {
-      transform: translateX(-4%) scale(1.09);
-      filter: brightness(1.32) drop-shadow(0 0 12px rgba(250, 214, 112, 0.92));
-    }
-    .wiz-ob-corner-next:hover:not(:disabled) {
-      transform: translateX(4%) scale(1.09);
-      filter: brightness(1.32) drop-shadow(0 0 12px rgba(250, 214, 112, 0.92));
+    .wiz-ob-corner-arrow:hover:not(:disabled) {
+      opacity: 1;
+      filter: brightness(1.38) contrast(1.08) drop-shadow(0 0 8px rgba(255, 214, 96, 0.96)) drop-shadow(0 0 3px rgba(255, 240, 180, 0.85));
     }
     .wiz-ob-corner-arrow:active:not(:disabled) {
-      transform: scale(0.97);
+      filter: brightness(1.2) drop-shadow(0 0 6px rgba(255, 214, 96, 0.8));
     }
     .wiz-ob-corner-arrow:disabled {
-      opacity: 0.18;
-      filter: saturate(0.3) brightness(0.65);
+      opacity: 0;
       cursor: default;
       pointer-events: none;
     }
 
-    /* 3D Front Cover Swing Leaf (pixel-matched via WAAPI to closed book!) */
+    /* Physically Accurate 3D Front Cover Swing Leaf
+       - Front face (0..-90deg): Closed leather cover + live quest inscription
+       - Back face (-90..-180deg): Actual live Left Page + Left half of openbook-base.webp! */
     .wiz-3d-cover-leaf {
       position: absolute;
       left: 49.8%;
-      top: 1.0%;
-      width: 48.0%;
-      height: 98.0%;
+      top: 0%;
+      width: 49.8%;
+      height: 100%;
       z-index: 18;
       transform-origin: left center;
       transform-style: preserve-3d;
       pointer-events: none;
       display: none;
-      will-change: transform, opacity;
+      will-change: transform;
     }
     .wiz-3d-cover-face {
       position: absolute;
@@ -4955,10 +4969,25 @@
     }
     .wiz-3d-cover-back {
       transform: rotateY(180deg);
-      border-radius: 1.0cqw 0 0 1.0cqw;
-      background: linear-gradient(90deg, #b89564 0%, #e4d4b6 14%, #eadac0 82%, #c9a673 100%);
-      border: 0.55cqw solid #2e180c;
-      box-shadow: inset -18px 0 28px rgba(48, 28, 10, 0.42), 0 12px 26px rgba(0, 0, 0, 0.55);
+      background: transparent;
+      overflow: hidden;
+    }
+    .wiz-3d-back-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 200.803%;
+      height: 100%;
+      container-type: inline-size;
+    }
+    .wiz-3d-back-stage .wiz-ob-shell {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+    .wiz-3d-back-stage .wiz-ob-page-left {
+      z-index: 5;
+      pointer-events: none;
     }
 
     /* 3D Page-Turn Leaf (Spread 1 <-> 2 <-> 3 <-> 4) */
@@ -5582,13 +5611,18 @@
                 <div class="wiz-3d-page-face wiz-3d-page-back"></div>
               </div>
 
-              <!-- 3D Swinging Leather Front Cover Leaf (pixel-matched to closed Tome!) -->
+              <!-- 3D Swinging Leather Front Cover Leaf (Front=Closed Tome, Back=Live Left Open Page!) -->
               <div class="wiz-3d-cover-leaf" id="wiz-3d-cover-leaf" aria-hidden="true">
                 <div class="wiz-3d-cover-face wiz-3d-cover-front">
                   <img src="assets/wizard/spellbook-tome.webp" alt="" />
                   <div class="wiz-book-inscription" id="wiz-3d-cover-inscription"></div>
                 </div>
-                <div class="wiz-3d-cover-face wiz-3d-cover-back"></div>
+                <div class="wiz-3d-cover-face wiz-3d-cover-back">
+                  <div class="wiz-3d-back-stage">
+                    <img src="assets/wizard/openbook-base.webp" alt="" class="wiz-ob-shell" />
+                    <div class="wiz-ob-page wiz-ob-page-left" id="wiz-3d-left-page-clone"></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -7852,6 +7886,13 @@
 
       const questName = (data && data.questName) ? data.questName : 'Quest 1: The Trial';
       updateSpellbookCover(data);
+      if (data && data.spellResetTs && window.wizardSpellbookState && data.spellResetTs !== window.wizardSpellbookState.lastResetTs) {
+        window.wizardSpellbookState.lastResetTs = data.spellResetTs;
+        if (typeof resetAllSpellCharges === 'function') resetAllSpellCharges();
+      }
+      if (window.wizardSpellbookState && window.wizardSpellbookState.isOpen && typeof renderOpenBookContent === 'function') {
+        renderOpenBookContent();
+      }
       const taglineEl = document.getElementById('logo-tagline');
       if (taglineEl) {
         taglineEl.textContent = (data && data.questName)
@@ -8667,23 +8708,72 @@
       return getAllWizardSpells().find((s) => s.id === id) || null;
     }
 
+    function getSpellSchoolKey(schoolName) {
+      return String(schoolName || '').toLowerCase().replace(/\s*spells?\s*$/i, '').trim();
+    }
+
+    function getActiveGameSetKey() {
+      const data = heroPageState.demoActive ? DEMO_STATE : heroPageState.liveState;
+      const rawSet = (data && data.gameSet) ? String(data.gameSet).trim().toLowerCase() : '';
+      if (rawSet) return rawSet;
+      const rawQuest = (data && data.questName) ? String(data.questName).trim() : '';
+      if (/^(?:wom|woz|morcar)\b/i.test(rawQuest)) return 'wizards_of_morcar';
+      if (/^kk\b/i.test(rawQuest)) return 'kellars_keep';
+      if (/^fh\b/i.test(rawQuest)) return 'frozen_horror';
+      if (/^rotdm\b/i.test(rawQuest)) return 'dread_moon';
+      if (/^rotwl\b/i.test(rawQuest)) return 'witch_lord';
+      if (/^atoh\b/i.test(rawQuest)) return 'ogre_horde';
+      if (/^motm\b/i.test(rawQuest)) return 'mage_mirror';
+      return 'base_game';
+    }
+
+    function isSpellSchoolAvailable(schoolName) {
+      const key = getSpellSchoolKey(schoolName);
+      // Base 4 Elemental Schools (Air, Earth, Fire, Water) are available in Base Game and all HeroQuest expansions
+      if (['air', 'earth', 'fire', 'water'].includes(key)) return true;
+
+      // High Magic Schools (Darkness, Detection, Protection) require Wizards of Morcar (or DM unlock)
+      const data = heroPageState.demoActive ? DEMO_STATE : heroPageState.liveState;
+      if (data && Array.isArray(data.unlockedSpellSchools)) {
+        if (data.unlockedSpellSchools.map((s) => String(s).toLowerCase()).includes(key)) return true;
+      }
+      const gameSet = getActiveGameSetKey();
+      if (['wizards_of_morcar', 'wizards_of_zargon', 'morcar', 'wom', 'woz'].includes(gameSet)) return true;
+      if (window.HQ_EXPANSIONS && typeof window.HQ_EXPANSIONS.get === 'function') {
+        const expDef = window.HQ_EXPANSIONS.get(gameSet);
+        if (expDef && Array.isArray(expDef.wizardSpellSchools)) {
+          return expDef.wizardSpellSchools.map((s) => String(s).toLowerCase()).includes(key);
+        }
+      }
+      return false;
+    }
+
+    function findSpellPageById(spellId) {
+      for (const sp of WIZARD_SPELL_SPREADS) {
+        if (sp.left && sp.left.spells.some((s) => s.id === spellId)) return sp.left;
+        if (sp.right && sp.right.spells.some((s) => s.id === spellId)) return sp.right;
+      }
+      return null;
+    }
+
     function renderSpellPageHtml(pageData) {
       if (!pageData) {
-        const all = getAllWizardSpells();
-        const ready = all.reduce((sum, s) => sum + ((wizardSpellbookState.charges[s.id] || 0) > 0 ? 1 : 0), 0);
-        return `
-          <div class="wiz-ob-page-framed">
-            <div class="wiz-ob-blank-footer">
-              <div class="wiz-ob-blank-status">${ready} / ${all.length} Spells Ready</div>
-              <button type="button" class="wiz-ob-restore-btn" id="btn-restore-all-spells" title="Restore all 21 spells to full charges">↺ Restore All Spells</button>
-            </div>
-          </div>`;
+        return `<div class="wiz-ob-page-framed"></div>`;
       }
+      const available = isSpellSchoolAvailable(pageData.school);
       const cardsHtml = pageData.spells.map((sp) => {
         const qty = wizardSpellbookState.charges[sp.id] ?? sp.defaultQty;
         const spent = qty <= 0;
+        const locked = !available;
+        const disabled = locked || spent;
+        const cardCls = locked ? 'is-unavailable' : (spent ? 'is-spent' : '');
+        const btnCls = locked ? 'is-unavailable' : (spent ? 'is-spent' : '');
+        const btnLabel = locked ? 'UNAVAILABLE' : (spent ? 'SPENT' : 'CAST SPELL');
+        const btnTitle = locked
+          ? `${sp.name} is not available in the current campaign (requires Wizards of Morcar)`
+          : (spent ? `${sp.name} has been cast (DM controls spell restoration)` : `Cast ${sp.name}`);
         return `
-          <article class="wiz-spell-card ${spent ? 'is-spent' : ''}" data-spell-card="${sp.id}">
+          <article class="wiz-spell-card ${cardCls}" data-spell-card="${sp.id}" ${locked ? 'aria-disabled="true"' : ''}>
             <div class="wiz-spell-thumb">
               <img src="${sp.img}" alt="${escapeHtml(sp.name)}" loading="eager" />
             </div>
@@ -8691,12 +8781,12 @@
               <div>
                 <div class="wiz-spell-head">
                   <span class="wiz-spell-name">${escapeHtml(sp.name)}</span>
-                  <span class="wiz-spell-qty ${spent ? 'is-zero' : ''}">(x${qty})</span>
+                  <span class="wiz-spell-qty ${(!locked && spent) ? 'is-zero' : ''}">(x${qty})</span>
                 </div>
                 <p class="wiz-spell-desc">${escapeHtml(sp.desc)}</p>
               </div>
-              <button type="button" class="wiz-cast-btn ${spent ? 'is-spent' : ''}" data-cast-spell="${sp.id}" title="${spent ? 'Click to recall 1 charge (Spell Ring / Wand of Recall)' : 'Cast ' + escapeHtml(sp.name)}">
-                ${spent ? 'SPENT · ↺ RECALL' : 'CAST SPELL'}
+              <button type="button" class="wiz-cast-btn ${btnCls}" data-cast-spell="${sp.id}" ${disabled ? 'disabled' : ''} title="${escapeHtml(btnTitle)}">
+                ${btnLabel}
               </button>
             </div>
           </article>`;
@@ -8808,8 +8898,6 @@
       const rightEl = document.getElementById('wiz-ob-page-right');
       const prevBtn = document.getElementById('btn-ob-prev');
       const nextBtn = document.getElementById('btn-ob-next');
-      const dotsWrap = document.getElementById('wiz-ob-dots');
-      const labelEl = document.getElementById('wiz-ob-page-label');
       if (!leftEl || !rightEl) return;
 
       // Sync active bookmark tab highlight
@@ -8822,15 +8910,19 @@
       const isSpells = wizardSpellbookState.activeTab === 'spellbook';
       if (isSpells) {
         const spread = WIZARD_SPELL_SPREADS[wizardSpellbookState.spreadIdx] || WIZARD_SPELL_SPREADS[0];
+        leftEl.classList.toggle('is-school-unavailable', !!(spread.left && !isSpellSchoolAvailable(spread.left.school)));
+        rightEl.classList.toggle('is-school-unavailable', !!(spread.right && !isSpellSchoolAvailable(spread.right.school)));
         leftEl.innerHTML = renderSpellPageHtml(spread.left);
         rightEl.innerHTML = renderSpellPageHtml(spread.right);
       } else {
+        leftEl.classList.remove('is-school-unavailable');
+        rightEl.classList.remove('is-school-unavailable');
         const aux = renderAuxTabPages(wizardSpellbookState.activeTab);
         leftEl.innerHTML = aux.left;
         rightEl.innerHTML = aux.right;
       }
 
-      // Update spread navigation visibility & active dots
+      // Update ornate bottom-corner arrow states
       if (prevBtn) {
         prevBtn.classList.toggle('hidden', !isSpells);
         prevBtn.disabled = wizardSpellbookState.spreadIdx <= 0;
@@ -8839,25 +8931,14 @@
         nextBtn.classList.toggle('hidden', !isSpells);
         nextBtn.disabled = wizardSpellbookState.spreadIdx >= WIZARD_SPELL_SPREADS.length - 1;
       }
-      if (dotsWrap) {
-        dotsWrap.classList.toggle('hidden', !isSpells);
-        dotsWrap.querySelectorAll('.wiz-ob-dot').forEach((dot) => {
-          dot.classList.toggle('is-active', Number(dot.dataset.spread) === wizardSpellbookState.spreadIdx);
-        });
-      }
-      if (labelEl) {
-        labelEl.textContent = `${wizardSpellbookState.spreadIdx + 1} / ${WIZARD_SPELL_SPREADS.length}`;
-      }
 
-      // Wire dynamic page action buttons
-      leftEl.querySelectorAll('[data-cast-spell]').forEach((btn) => {
+      // Wire dynamic page action buttons (only enabled spells are castable!)
+      leftEl.querySelectorAll('[data-cast-spell]:not(:disabled)').forEach((btn) => {
         btn.addEventListener('click', () => castWizardSpell(btn.dataset.castSpell));
       });
-      rightEl.querySelectorAll('[data-cast-spell]').forEach((btn) => {
+      rightEl.querySelectorAll('[data-cast-spell]:not(:disabled)').forEach((btn) => {
         btn.addEventListener('click', () => castWizardSpell(btn.dataset.castSpell));
       });
-      const restoreBtn = rightEl.querySelector('#btn-restore-all-spells');
-      if (restoreBtn) restoreBtn.addEventListener('click', resetAllSpellCharges);
       const jumpCombatBtn = rightEl.querySelector('#btn-ob-jump-combat');
       if (jumpCombatBtn) jumpCombatBtn.addEventListener('click', () => {
         heroPageState.peekSpellbook = false;
@@ -8871,20 +8952,14 @@
     function castWizardSpell(spellId) {
       const sp = findSpellById(spellId);
       if (!sp) return;
+      const pageData = findSpellPageById(spellId);
+      if (pageData && !isSpellSchoolAvailable(pageData.school)) return;
+
       const cur = wizardSpellbookState.charges[spellId] ?? sp.defaultQty;
+      if (cur <= 0) return;
+
       const heroName = getActiveHeroDisplayName();
-
-      if (cur <= 0) {
-        // Recall 1 charge (e.g., Wand of Recall / Spell Ring / undo)
-        wizardSpellbookState.charges[spellId] = 1;
-        saveSpellCharges();
-        renderOpenBookContent();
-        appendHeroLog(`${escapeHtml(heroName)} recalls <strong>${escapeHtml(sp.name)}</strong> (x1).`);
-        showHeroToast(`↺ ${sp.name} recalled (x1)`);
-        return;
-      }
-
-      // Spend 1 charge
+      // Spend 1 charge (restoration is controlled by the DM)
       wizardSpellbookState.charges[spellId] = cur - 1;
       saveSpellCharges();
 
@@ -8937,10 +9012,17 @@
       showHeroToast(`✨ Cast ${sp.name}${extraNote}`);
     }
 
-    function syncCoverLeafInscription() {
-      const src = document.querySelector('#wiz-spellbook-btn .wiz-book-inscription');
-      const dst = document.getElementById('wiz-3d-cover-inscription');
-      if (src && dst) dst.innerHTML = src.innerHTML;
+    function syncCoverLeafFaces() {
+      const srcInsc = document.querySelector('#wiz-spellbook-btn .wiz-book-inscription');
+      const dstInsc = document.getElementById('wiz-3d-cover-inscription');
+      if (srcInsc && dstInsc) dstInsc.innerHTML = srcInsc.innerHTML;
+
+      const srcLeft = document.getElementById('wiz-ob-page-left');
+      const dstLeft = document.getElementById('wiz-3d-left-page-clone');
+      if (srcLeft && dstLeft) {
+        dstLeft.className = srcLeft.className;
+        dstLeft.innerHTML = srcLeft.innerHTML;
+      }
     }
 
     function computeClosedBookTransform(closedRect, openWrap, coverLeaf) {
@@ -8987,7 +9069,6 @@
 
       // Capture exact live screen bounds of the closed book BEFORE swapping!
       const closedRect = bookBtn ? bookBtn.getBoundingClientRect() : null;
-      syncCoverLeafInscription();
 
       wizardSpellbookState.isAnimating = true;
       wizardSpellbookState.isOpen = true;
@@ -8995,6 +9076,7 @@
       wizardSpellbookState.spreadIdx = 0;
 
       renderOpenBookContent();
+      syncCoverLeafFaces();
       playBookParchmentSfx(true);
 
       if (tabsEl) tabsEl.classList.add('is-tucked');
@@ -9005,9 +9087,12 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
+      // Strictly clip bodyLayer to the RIGHT half for the entire swing; the swinging cover's back face IS the live Left Page!
+      if (bodyLayer) bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.8%)';
+
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
       const startTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
-      const dur = 820;
+      const dur = 780;
       const ease = 'cubic-bezier(0.24, 0.84, 0.28, 1)';
 
       const anims = [];
@@ -9018,24 +9103,11 @@
         ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
-      if (bodyLayer && typeof bodyLayer.animate === 'function') {
-        // Keep left half and outer brass clasps clipped under the closed cover at t=0, revealing smoothly as the cover swings open!
-        anims.push(bodyLayer.animate([
-          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 0 },
-          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 0.12 },
-          { clipPath: 'inset(-2% -2% -2% 24%)', offset: 0.44 },
-          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 0.72 },
-          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 1 }
-        ], { duration: dur, easing: 'ease-out', fill: 'both' }));
-      }
-
       if (coverLeaf && typeof coverLeaf.animate === 'function') {
         coverLeaf.style.display = 'block';
         anims.push(coverLeaf.animate([
-          { transform: 'perspective(2200px) rotateY(0deg)', opacity: 1, offset: 0 },
-          { transform: 'perspective(2200px) rotateY(-92deg)', opacity: 1, offset: 0.46 },
-          { transform: 'perspective(2200px) rotateY(-174deg)', opacity: 1, offset: 0.84 },
-          { transform: 'perspective(2200px) rotateY(-180deg)', opacity: 0, offset: 1 }
+          { transform: 'perspective(2200px) rotateY(0deg)' },
+          { transform: 'perspective(2200px) rotateY(-180deg)' }
         ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
@@ -9043,19 +9115,19 @@
       setTimeout(() => {
         if (tabsEl) tabsEl.classList.remove('is-tucked');
         if (closeXEl) closeXEl.classList.remove('is-tucked');
-      }, Math.round(dur * 0.56));
+      }, Math.round(dur * 0.68));
 
       setTimeout(() => {
+        if (bodyLayer) bodyLayer.style.clipPath = '';
         anims.forEach((a) => { try { a.cancel(); } catch (_) {} });
         openWrap.style.transform = '';
         openWrap.classList.remove('is-animating');
-        if (bodyLayer) bodyLayer.style.clipPath = '';
         if (coverLeaf) {
           coverLeaf.style.display = 'none';
           coverLeaf.style.transform = '';
         }
         wizardSpellbookState.isAnimating = false;
-      }, dur + 30);
+      }, dur + 20);
     }
 
     function closeSpellbook(instant = false) {
@@ -9072,6 +9144,7 @@
         wizardSpellbookState.isOpen = false;
         openWrap.classList.add('hidden');
         openWrap.classList.remove('is-animating');
+        if (bodyLayer) bodyLayer.style.clipPath = '';
         if (coverLeaf) coverLeaf.style.display = 'none';
         if (tabsEl) tabsEl.classList.remove('is-tucked');
         if (closeXEl) closeXEl.classList.remove('is-tucked');
@@ -9080,7 +9153,7 @@
       }
 
       wizardSpellbookState.isAnimating = true;
-      syncCoverLeafInscription();
+      syncCoverLeafFaces();
       playBookParchmentSfx(true);
 
       // Measure exact resting screen bounds of the closed book without visual flicker!
@@ -9104,10 +9177,13 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
+      // Immediately clip bodyLayer strictly to the RIGHT half so the REAL left page lifts & closes inside coverLeaf!
+      if (bodyLayer) bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.8%)';
+
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
       const endTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
       const dur = 680;
-      const ease = 'cubic-bezier(0.36, 0.08, 0.26, 1)';
+      const ease = 'cubic-bezier(0.34, 0.08, 0.24, 1)';
 
       const anims = [];
       if (typeof openWrap.animate === 'function') {
@@ -9117,23 +9193,11 @@
         ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
-      if (bodyLayer && typeof bodyLayer.animate === 'function') {
-        anims.push(bodyLayer.animate([
-          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 0 },
-          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 0.25 },
-          { clipPath: 'inset(0% 0% 0% 24%)', offset: 0.56 },
-          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 0.86 },
-          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 1 }
-        ], { duration: dur, easing: 'ease-in', fill: 'both' }));
-      }
-
       if (coverLeaf && typeof coverLeaf.animate === 'function') {
         coverLeaf.style.display = 'block';
         anims.push(coverLeaf.animate([
-          { transform: 'perspective(2200px) rotateY(-180deg)', opacity: 0.2, offset: 0 },
-          { transform: 'perspective(2200px) rotateY(-162deg)', opacity: 1, offset: 0.16 },
-          { transform: 'perspective(2200px) rotateY(-86deg)', opacity: 1, offset: 0.52 },
-          { transform: 'perspective(2200px) rotateY(0deg)', opacity: 1, offset: 1 }
+          { transform: 'perspective(2200px) rotateY(-180deg)' },
+          { transform: 'perspective(2200px) rotateY(0deg)' }
         ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
