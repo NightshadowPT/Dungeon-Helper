@@ -3881,22 +3881,22 @@
       z-index: 3;
     }
 
-    /* 1. Riveted Top Nameplate (x=22%..76%, y=1.9%..6.9%) */
+    /* 1. Riveted Top Nameplate (inner wood between brass rivets: x=23.1%..75.1%, y=2.0%..6.8%) */
     .wiz-ov-nameplate {
       position: absolute;
-      left: 22%;
-      top: 1.9%;
-      width: 54%;
-      height: 5.0%;
+      left: 23.1%;
+      top: 2.0%;
+      width: 52.0%;
+      height: 4.8%;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .wiz-exact-panel .hero-name-row {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
       width: 100%;
       height: 100%;
     }
@@ -3906,19 +3906,26 @@
       font-weight: 800 !important;
       letter-spacing: 0.08em !important;
       text-transform: uppercase;
+      text-align: center;
       color: #f8ecd4 !important;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
       line-height: 1 !important;
+      margin: 0 !important;
+      padding: 0 4%;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .wiz-exact-panel .hero-name-edit-btn {
+      position: absolute;
+      right: 1.5%;
+      top: 50%;
+      transform: translateY(-50%);
       background: transparent;
       border: none;
       color: rgba(240, 210, 148, 0.0);
-      font-size: 2.8cqw;
+      font-size: 2.6cqw;
       padding: 0 2px;
       cursor: pointer;
       transition: color 0.15s;
@@ -4503,7 +4510,7 @@
     }
 
     /* =====================================================================
-       EXACT 4K OPEN SPELLBOOK TOME + 3D OPEN/CLOSE & PAGE-TURN ANIMATIONS
+       EXACT 4K OPEN SPELLBOOK TOME + SEAMLESS 3D OPEN/CLOSE & PAGE-TURN
        ===================================================================== */
     .wiz-book-scene {
       width: 100%;
@@ -4511,55 +4518,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      perspective: 2100px;
-      perspective-origin: 50% 46%;
       position: relative;
     }
 
     .wiz-openbook-wrap {
       position: relative;
-      width: min(98.5%, calc(66.5vh * 1191 / 702));
+      width: min(98.5%, calc(68.0vh * 1191 / 702));
       display: flex;
       flex-direction: column;
       align-items: center;
-      transform-style: preserve-3d;
+      transform-origin: center center;
       margin-top: 2.2vh;
       filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.86)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.68));
+      will-change: transform;
     }
-    .wiz-openbook-wrap.is-opening {
-      animation: wizBookReveal 0.82s cubic-bezier(0.22, 0.86, 0.28, 1) forwards;
-    }
-    .wiz-openbook-wrap.is-closing {
-      animation: wizBookClose 0.64s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    .wiz-openbook-wrap.is-animating {
       pointer-events: none;
-    }
-    @keyframes wizBookReveal {
-      0% {
-        transform: translateX(13%) scale(0.86) rotateX(9deg) rotateY(-8deg);
-        opacity: 0.72;
-      }
-      45% {
-        transform: translateX(4%) scale(0.96) rotateX(3deg) rotateY(-2deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateX(0) scale(1) rotateX(0deg) rotateY(0deg);
-        opacity: 1;
-      }
-    }
-    @keyframes wizBookClose {
-      0% {
-        transform: translateX(0) scale(1) rotateX(0deg) rotateY(0deg);
-        opacity: 1;
-      }
-      75% {
-        transform: translateX(11%) scale(0.88) rotateX(7deg) rotateY(-6deg);
-        opacity: 0.92;
-      }
-      100% {
-        transform: translateX(14%) scale(0.84) rotateX(9deg) rotateY(-8deg);
-        opacity: 0;
-      }
     }
 
     .wiz-openbook-frame {
@@ -4567,85 +4541,117 @@
       width: 100%;
       aspect-ratio: 1191 / 702;
       container-type: inline-size;
-      transform-style: preserve-3d;
     }
 
-    /* 6 Interactive Colored Ribbon Bookmark Tabs tucked behind the top book cover */
+    /* Clip wrapper for the open pages + shell so left half stays hidden behind the closed book at t=0 */
+    .wiz-ob-body-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      will-change: clip-path;
+    }
+
+    /* 6 Faithful 4K HD Leather Bookmark Tabs tucked behind the top book cover */
     .wiz-ob-tabs {
       position: absolute;
-      top: -4.2%;
-      left: 10.2%;
-      right: 10.2%;
-      height: 7.4%;
-      display: grid;
-      grid-template-columns: 1fr 1.18fr 0.94fr 0.42fr 0.96fr 1.24fr 1.14fr;
-      align-items: end;
-      gap: 0.55%;
-      z-index: 1;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+      top: -5.8%;
+      left: 0;
+      right: 0;
+      height: 7.6%;
+      z-index: 2;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
-    .wiz-openbook-wrap.is-opening .wiz-ob-tabs {
-      animation: wizTabsRise 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .wiz-openbook-wrap.is-closing .wiz-ob-tabs {
-      transform: translateY(38%);
+    .wiz-ob-tabs.is-tucked {
+      transform: translateY(58%);
       opacity: 0;
     }
-    @keyframes wizTabsRise {
-      0%, 52% { transform: translateY(45%); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
-    .wiz-ob-tab-gap { pointer-events: none; }
     .wiz-ob-tab {
-      position: relative;
-      height: 82%;
-      border-radius: 0.45cqw 0.45cqw 0 0;
-      border: 1.5px solid rgba(214, 178, 108, 0.55);
-      border-bottom: none;
-      color: #f3e4c2;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.32cqw;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      position: absolute;
+      bottom: 14%;
+      padding: 0;
+      border: none;
+      background: transparent;
       cursor: pointer;
+      pointer-events: auto;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 0 4% 8%;
-      white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.28), inset 0 0 0 2px rgba(0, 0, 0, 0.24), 0 -2px 8px rgba(0, 0, 0, 0.52);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, height 0.18s ease;
+      filter: brightness(0.95) drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.55));
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
+    .wiz-ob-tab img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      pointer-events: none;
+    }
+    .wiz-ob-tab[data-tab="map"]       { left: 11.6%; width: 13.4%; }
+    .wiz-ob-tab[data-tab="monsters"]  { left: 24.9%; width: 13.6%; }
+    .wiz-ob-tab[data-tab="party"]     { left: 38.4%; width: 10.7%; }
+    .wiz-ob-tab[data-tab="skills"]    { left: 51.4%; width: 10.7%; }
+    .wiz-ob-tab[data-tab="spellbook"] { left: 61.6%; width: 13.8%; transform: translateY(16%); }
+    .wiz-ob-tab[data-tab="inventory"] { left: 75.7%; width: 12.9%; }
+
     .wiz-ob-tab:hover:not(.is-active) {
       transform: translateY(-10%);
-      filter: brightness(1.16);
-      color: #fff6dc;
+      filter: brightness(1.12) drop-shadow(0 -3px 8px rgba(240, 194, 96, 0.38));
+    }
+    .wiz-ob-tab[data-tab="spellbook"]:hover:not(.is-active) {
+      transform: translateY(4%);
     }
     .wiz-ob-tab.is-active {
-      height: 104%;
       z-index: 6;
-      transform: translateY(-6%);
-      border-color: #f8d886;
-      color: #fff8e2;
-      box-shadow:
-        0 0 14px rgba(246, 202, 102, 0.56),
-        0 -4px 12px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 248, 220, 0.55),
-        inset 0 0 0 2px rgba(244, 198, 92, 0.45);
+      transform: translateY(-14%);
+      filter: brightness(1.08) drop-shadow(0 0 9px rgba(246, 204, 102, 0.72)) drop-shadow(0 -3px 8px rgba(0, 0, 0, 0.65));
     }
-    .wiz-ob-tab[data-tab="map"]       { background: linear-gradient(180deg, #527038 0%, #31471f 100%); }
-    .wiz-ob-tab[data-tab="monsters"]  { background: linear-gradient(180deg, #9c2727 0%, #5c1313 100%); }
-    .wiz-ob-tab[data-tab="party"]     { background: linear-gradient(180deg, #c76b22 0%, #7d3c0d 100%); }
-    .wiz-ob-tab[data-tab="skills"]    { background: linear-gradient(180deg, #2b6b78 0%, #163e47 100%); }
-    .wiz-ob-tab[data-tab="spellbook"] { background: linear-gradient(180deg, #2b549e 0%, #163063 100%); }
-    .wiz-ob-tab[data-tab="inventory"] { background: linear-gradient(180deg, #683282 0%, #3d184f 100%); }
+    .wiz-ob-tab[data-tab="spellbook"].is-active {
+      transform: translateY(-2%);
+      filter: brightness(1.04) drop-shadow(0 0 10px rgba(246, 204, 102, 0.76)) drop-shadow(0 -3px 8px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Antique Crimson & Bronze Close Cross Medallion (Top-Right of Book) */
+    .wiz-ob-close-x {
+      position: absolute;
+      top: -1.5%;
+      right: -0.5%;
+      width: 4.55%;
+      aspect-ratio: 1 / 1;
+      z-index: 22;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.82));
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, opacity 0.24s ease;
+    }
+    .wiz-ob-close-x.is-tucked {
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+    .wiz-ob-close-x img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      pointer-events: none;
+    }
+    .wiz-ob-close-x:hover {
+      transform: scale(1.1);
+      filter: brightness(1.16) drop-shadow(0 0 12px rgba(235, 76, 62, 0.72)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+    }
+    .wiz-ob-close-x:active {
+      transform: scale(0.96);
+    }
 
     /* Open Book HD Shell Image (transparent exterior sits natively on wooden table) */
     .wiz-ob-shell {
       position: relative;
-      z-index: 3;
+      z-index: 1;
       display: block;
       width: 100%;
       height: 100%;
@@ -4658,13 +4664,13 @@
     .wiz-ob-spread {
       position: absolute;
       inset: 0;
-      z-index: 4;
+      z-index: 2;
       pointer-events: none;
     }
     .wiz-ob-page {
       position: absolute;
       top: 6.2%;
-      bottom: 6.0%;
+      bottom: 5.8%;
       width: 41.8%;
       display: flex;
       flex-direction: column;
@@ -4674,13 +4680,6 @@
     }
     .wiz-ob-page-left  { left: 6.1%; }
     .wiz-ob-page-right { left: 51.7%; }
-    .wiz-openbook-wrap.is-opening .wiz-ob-page-left {
-      animation: wizLeftPageReveal 0.82s ease forwards;
-    }
-    @keyframes wizLeftPageReveal {
-      0%, 40% { opacity: 0; }
-      74%, 100% { opacity: 1; }
-    }
 
     /* Framed Antique Double-Line Border for Blank / Non-Spellbook Pages (matches Book 4 right page!) */
     .wiz-ob-page-framed {
@@ -4702,7 +4701,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 1.2%;
+      margin-bottom: 1.0%;
       pointer-events: none;
     }
     .wiz-ob-school-hdr img {
@@ -4712,62 +4711,59 @@
       user-select: none;
     }
 
-    /* 3 Equal-Height Dynamic Spell Cards per Page */
+    /* 3 Equal-Height Dynamic Spell Cards using exact 4K HD Weathered Parchment Plaque */
     .wiz-ob-cards-col {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 2.4%;
-      padding: 0 1.4% 0.6%;
+      gap: 1.8%;
+      padding: 0 0.6% 0.4%;
     }
     .wiz-spell-card {
       flex: 1 1 0;
       min-height: 0;
       display: grid;
-      grid-template-columns: 31.5% 1fr;
-      gap: 3.4%;
+      grid-template-columns: 30.8% 1fr;
+      gap: 3.2%;
       align-items: center;
-      padding: 2.3% 3.0%;
-      border-radius: 0.72cqw;
-      background: linear-gradient(175deg, rgba(249, 241, 224, 0.94) 0%, rgba(235, 221, 193, 0.91) 100%);
-      border: 1px solid rgba(156, 127, 84, 0.46);
-      box-shadow:
-        0 3px 9px rgba(56, 36, 14, 0.24),
-        inset 0 1px 0 rgba(255, 253, 245, 0.88),
-        inset 0 -1px 3px rgba(138, 108, 66, 0.16);
-      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.22s ease, filter 0.22s ease;
+      padding: 2.8% 4.0% 3.6% 3.4%;
+      background: url('assets/wizard/spells/spell-card-bg.webp') center / 100% 100% no-repeat;
+      border: none;
+      box-shadow: none;
+      transition: transform 0.16s ease, filter 0.2s ease;
     }
     .wiz-spell-card:hover {
-      box-shadow:
-        0 5px 14px rgba(56, 36, 14, 0.34),
-        0 0 0 1px rgba(188, 146, 74, 0.48),
-        inset 0 1px 0 rgba(255, 253, 245, 0.92);
+      filter: brightness(1.03) drop-shadow(0 3px 6px rgba(68, 42, 14, 0.22));
     }
     .wiz-spell-card.is-spent {
-      background: linear-gradient(175deg, rgba(230, 220, 200, 0.76) 0%, rgba(214, 200, 174, 0.72) 100%);
-      border-color: rgba(132, 110, 80, 0.36);
+      filter: saturate(0.75) brightness(0.93);
     }
     .wiz-spell-card.is-spent .wiz-spell-thumb img {
-      filter: grayscale(0.72) brightness(0.76);
+      filter: grayscale(0.78) brightness(0.75);
     }
     .wiz-spell-card.is-casting {
       animation: wizSpellCastFlash 0.65s ease;
     }
     @keyframes wizSpellCastFlash {
-      0% { box-shadow: 0 0 0 0 rgba(245, 204, 102, 0.85), inset 0 0 22px rgba(255, 228, 138, 0.82); transform: scale(1.015); }
-      100% { box-shadow: 0 3px 9px rgba(56, 36, 14, 0.24), inset 0 1px 0 rgba(255, 253, 245, 0.88); transform: scale(1); }
+      0% { filter: brightness(1.16) drop-shadow(0 0 14px rgba(246, 202, 92, 0.85)); transform: scale(1.015); }
+      100% { filter: brightness(1); transform: scale(1); }
     }
 
+    /* Exact 45-deg Chamfered Dark Bronze Artwork Frame matching DH_Wizard_Spellbook_1..4 */
     .wiz-spell-thumb {
       width: 100%;
       aspect-ratio: 1 / 1;
       max-height: 100%;
-      border-radius: 0.56cqw;
-      overflow: hidden;
-      border: 1.5px solid #2b1d11;
-      box-shadow: 0 2px 6px rgba(28, 16, 6, 0.5), inset 0 0 0 1px rgba(242, 210, 146, 0.25);
-      background: #160e08;
+      padding: 0.24cqw;
+      background: linear-gradient(155deg, #4b3822 0%, #1d1208 55%, #3a2a16 100%);
+      clip-path: polygon(
+        0.55cqw 0, calc(100% - 0.55cqw) 0,
+        100% 0.55cqw, 100% calc(100% - 0.55cqw),
+        calc(100% - 0.55cqw) 100%, 0.55cqw 100%,
+        0 calc(100% - 0.55cqw), 0 0.55cqw
+      );
+      filter: drop-shadow(0 2px 4px rgba(26, 14, 4, 0.52));
     }
     .wiz-spell-thumb img {
       display: block;
@@ -4775,6 +4771,12 @@
       height: 100%;
       object-fit: cover;
       user-select: none;
+      clip-path: polygon(
+        0.42cqw 0, calc(100% - 0.42cqw) 0,
+        100% 0.42cqw, 100% calc(100% - 0.42cqw),
+        calc(100% - 0.42cqw) 100%, 0.42cqw 100%,
+        0 calc(100% - 0.42cqw), 0 0.42cqw
+      );
       transition: transform 0.25s ease, filter 0.22s ease;
     }
     .wiz-spell-card:hover .wiz-spell-thumb img { transform: scale(1.04); }
@@ -4786,18 +4788,18 @@
       flex-direction: column;
       justify-content: space-between;
       text-align: left;
-      gap: 0.32cqw;
+      gap: 0.28cqw;
     }
     .wiz-spell-head {
       display: flex;
       align-items: baseline;
-      gap: 0.45cqw;
+      gap: 0.42cqw;
       flex-wrap: nowrap;
       min-width: 0;
     }
     .wiz-spell-name {
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 1.42cqw;
+      font-size: 1.40cqw;
       font-weight: 850;
       letter-spacing: 0.01em;
       color: #1c1106;
@@ -4809,7 +4811,7 @@
     }
     .wiz-spell-qty {
       font-family: 'Inter', sans-serif;
-      font-size: 1.32cqw;
+      font-size: 1.30cqw;
       font-weight: 800;
       color: #6b3c17;
       flex-shrink: 0;
@@ -4817,11 +4819,11 @@
     .wiz-spell-qty.is-zero { color: #9c2b23; }
     .wiz-spell-desc {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 1.01cqw;
+      font-size: 1.00cqw;
       font-weight: 500;
       line-height: 1.19;
       color: #2b1d0f;
-      margin: 0.22cqw 0 0;
+      margin: 0.20cqw 0 0;
       text-align: left;
       display: -webkit-box;
       -webkit-line-clamp: 5;
@@ -4829,21 +4831,24 @@
       overflow: hidden;
     }
 
-    /* Exact Emerald-Green Brass-Beveled CAST SPELL Button */
+    /* Exact Chamfered Emerald-Green Double-Bronze CAST SPELL Button */
     .wiz-cast-btn {
+      position: relative;
       align-self: flex-start;
-      min-width: 66%;
-      padding: 0.62cqw 1.45cqw;
-      border-radius: 0.46cqw;
-      border: 1.5px solid #a68e5d;
+      min-width: 65%;
+      padding: 0.56cqw 1.4cqw;
+      border: 1.5px solid #3c2e19;
+      border-radius: 0.38cqw;
+      outline: 1px solid rgba(196, 168, 112, 0.72);
+      outline-offset: -3px;
       background: linear-gradient(180deg, #4b8251 0%, #2a5b32 48%, #1d4323 100%);
       box-shadow:
-        inset 0 1px 0 rgba(198, 240, 200, 0.42),
-        inset 0 -1px 2px rgba(8, 24, 10, 0.7),
-        0 2px 5px rgba(34, 18, 6, 0.42);
+        inset 0 2px 0 rgba(198, 240, 200, 0.34),
+        inset 0 -2px 3px rgba(8, 24, 10, 0.68),
+        0 2px 5px rgba(34, 18, 6, 0.45);
       color: #f6eedc;
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 1.22cqw;
+      font-size: 1.20cqw;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -4852,79 +4857,106 @@
       transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
     .wiz-cast-btn:hover {
-      filter: brightness(1.14);
-      border-color: #e6c67c;
+      filter: brightness(1.15);
+      outline-color: #f4d68c;
       box-shadow:
         0 0 10px rgba(74, 184, 92, 0.45),
-        inset 0 1px 0 rgba(220, 255, 224, 0.55),
-        0 2px 6px rgba(24, 12, 4, 0.48);
+        inset 0 2px 0 rgba(220, 255, 224, 0.5),
+        0 2px 6px rgba(24, 12, 4, 0.5);
     }
     .wiz-cast-btn:active { transform: translateY(1px) scale(0.985); }
     .wiz-cast-btn.is-spent {
       background: linear-gradient(180deg, #746652 0%, #524637 52%, #3e3529 100%);
-      border-color: #8f7b58;
+      outline-color: rgba(182, 158, 116, 0.55);
       color: #e5d8bd;
     }
     .wiz-cast-btn.is-spent:hover {
       background: linear-gradient(180deg, #8b6a38 0%, #5e441e 100%);
-      border-color: #e8c678;
-      box-shadow: 0 0 10px rgba(235, 188, 92, 0.4);
+      outline-color: #f0d084;
+      box-shadow: 0 0 10px rgba(235, 188, 92, 0.42);
     }
 
-    /* 3D Front Cover Swing Leaf (Closed -> Open / Open -> Closed) */
+    /* Interactive Ornate Bottom-Corner Brass Page-Turn Arrows (replaces side arrows & footer bar!) */
+    .wiz-ob-corner-arrow {
+      position: absolute;
+      top: 83.2%;
+      width: 7.4%;
+      height: 12.2%;
+      z-index: 10;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, opacity 0.2s ease;
+    }
+    .wiz-ob-corner-arrow img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      pointer-events: none;
+    }
+    .wiz-ob-corner-prev { left: 0.0%; }
+    .wiz-ob-corner-next { right: 0.0%; }
+    .wiz-ob-corner-arrow:not(:disabled) {
+      filter: drop-shadow(0 0 5px rgba(238, 190, 86, 0.42));
+    }
+    .wiz-ob-corner-prev:hover:not(:disabled) {
+      transform: translateX(-4%) scale(1.09);
+      filter: brightness(1.32) drop-shadow(0 0 12px rgba(250, 214, 112, 0.92));
+    }
+    .wiz-ob-corner-next:hover:not(:disabled) {
+      transform: translateX(4%) scale(1.09);
+      filter: brightness(1.32) drop-shadow(0 0 12px rgba(250, 214, 112, 0.92));
+    }
+    .wiz-ob-corner-arrow:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .wiz-ob-corner-arrow:disabled {
+      opacity: 0.18;
+      filter: saturate(0.3) brightness(0.65);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* 3D Front Cover Swing Leaf (pixel-matched via WAAPI to closed book!) */
     .wiz-3d-cover-leaf {
       position: absolute;
-      left: 50%;
-      top: 1.2%;
-      width: 47.4%;
-      height: 97.6%;
-      z-index: 16;
+      left: 49.8%;
+      top: 1.0%;
+      width: 48.0%;
+      height: 98.0%;
+      z-index: 18;
       transform-origin: left center;
       transform-style: preserve-3d;
       pointer-events: none;
       display: none;
-    }
-    .wiz-3d-cover-leaf.is-anim-open {
-      display: block;
-      animation: wizCoverSwingOpen 0.85s cubic-bezier(0.24, 0.84, 0.28, 1) forwards;
-    }
-    .wiz-3d-cover-leaf.is-anim-close {
-      display: block;
-      animation: wizCoverSwingClose 0.65s cubic-bezier(0.42, 0.06, 0.54, 0.96) forwards;
-    }
-    @keyframes wizCoverSwingOpen {
-      0%   { transform: perspective(1900px) rotateY(0deg); opacity: 1; }
-      48%  { transform: perspective(1900px) rotateY(-92deg); opacity: 1; }
-      84%  { transform: perspective(1900px) rotateY(-174deg); opacity: 1; }
-      100% { transform: perspective(1900px) rotateY(-180deg); opacity: 0; }
-    }
-    @keyframes wizCoverSwingClose {
-      0%   { transform: perspective(1900px) rotateY(-180deg); opacity: 0.3; }
-      18%  { transform: perspective(1900px) rotateY(-158deg); opacity: 1; }
-      54%  { transform: perspective(1900px) rotateY(-88deg); opacity: 1; }
-      100% { transform: perspective(1900px) rotateY(0deg); opacity: 1; }
+      will-change: transform, opacity;
     }
     .wiz-3d-cover-face {
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 0 1.2cqw 1.2cqw 0;
       overflow: hidden;
     }
     .wiz-3d-cover-front {
-      background: #1a0f08;
-      box-shadow: 12px 18px 34px rgba(0, 0, 0, 0.78);
+      container-type: inline-size;
+      background: transparent;
+      filter: drop-shadow(8px 14px 24px rgba(0, 0, 0, 0.72));
     }
     .wiz-3d-cover-front img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center;
+      object-fit: fill;
+      display: block;
     }
     .wiz-3d-cover-back {
       transform: rotateY(180deg);
-      background: linear-gradient(90deg, #cfa976 0%, #eadac0 18%, #e4d4b6 84%, #b59260 100%);
+      border-radius: 1.0cqw 0 0 1.0cqw;
+      background: linear-gradient(90deg, #b89564 0%, #e4d4b6 14%, #eadac0 82%, #c9a673 100%);
       border: 0.55cqw solid #2e180c;
       box-shadow: inset -18px 0 28px rgba(48, 28, 10, 0.42), 0 12px 26px rgba(0, 0, 0, 0.55);
     }
@@ -4975,109 +5007,6 @@
     .wiz-3d-page-back {
       transform: rotateY(180deg);
       background-image: url('assets/wizard/openbook-page-left.webp');
-    }
-
-    /* Discreet Outer-Margin Page Turn Arrows (Left & Right Book Edges) */
-    .wiz-ob-edge-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 8;
-      width: 3.8cqw;
-      height: 8.6cqw;
-      border-radius: 0.55cqw;
-      border: 1px solid rgba(196, 154, 86, 0.55);
-      background: linear-gradient(180deg, rgba(44, 25, 13, 0.82) 0%, rgba(22, 12, 6, 0.88) 100%);
-      color: #f3d48c;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 2.3cqw;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
-      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.18s ease;
-    }
-    .wiz-ob-edge-nav:hover:not(:disabled) {
-      transform: translateY(-50%) scale(1.08);
-      border-color: #f8da8c;
-      color: #fff5d4;
-      box-shadow: 0 0 14px rgba(245, 200, 96, 0.45), 0 4px 14px rgba(0, 0, 0, 0.72);
-    }
-    .wiz-ob-edge-nav:disabled {
-      opacity: 0.22;
-      cursor: default;
-      pointer-events: none;
-    }
-    .wiz-ob-edge-prev { left: 1.0%; }
-    .wiz-ob-edge-next { right: 1.0%; }
-
-    /* Compact Antique Bottom Control Strip below Open Book */
-    .wiz-ob-footer-bar {
-      margin-top: 0.7vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      z-index: 8;
-    }
-    .wiz-ob-foot-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 4px 11px;
-      border-radius: 5px;
-      border: 1px solid rgba(182, 144, 82, 0.58);
-      background: linear-gradient(180deg, rgba(42, 24, 14, 0.9) 0%, rgba(20, 11, 6, 0.94) 100%);
-      color: #ebd5ab;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.62rem, 0.74vw, 0.78rem);
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-      transition: border-color 0.15s, color 0.15s, transform 0.12s;
-    }
-    .wiz-ob-foot-pill:hover {
-      border-color: #f5d482;
-      color: #fff4d4;
-      transform: translateY(-1px);
-    }
-    .wiz-ob-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(176, 138, 78, 0.48);
-      background: rgba(24, 14, 8, 0.84);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.58);
-    }
-    .wiz-ob-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      border: 1px solid rgba(226, 188, 114, 0.65);
-      background: rgba(120, 88, 44, 0.35);
-      padding: 0;
-      cursor: pointer;
-      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
-    }
-    .wiz-ob-dot.is-active {
-      background: #f5d07a;
-      border-color: #fff1c2;
-      transform: scale(1.22);
-      box-shadow: 0 0 8px rgba(245, 208, 122, 0.75);
-    }
-    .wiz-ob-page-label {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.62rem, 0.72vw, 0.76rem);
-      font-weight: 700;
-      color: #dfcaa0;
-      letter-spacing: 0.06em;
-      margin-left: 4px;
     }
 
     /* Right-page clean antique notes / future-tab framed parchment helpers */
@@ -5609,28 +5538,43 @@
             </div>
           </button>
 
-          <!-- 4K OPEN SPELLBOOK TOME (revealed via 3D cover-swing transition) -->
+          <!-- 4K OPEN SPELLBOOK TOME (revealed via seamless 1-motion 3D cover-swing transition) -->
           <div id="wiz-openbook-wrap" class="wiz-openbook-wrap hidden" role="region" aria-label="Open Wizard Spellbook">
             <div class="wiz-openbook-frame" id="wiz-openbook-frame">
-              <!-- 6 Colored Bookmark Tabs along the top of the Open Book -->
+              <!-- 6 Faithful 4K HD Leather Bookmark Tabs along the top of the Open Book -->
               <nav class="wiz-ob-tabs" id="wiz-ob-tabs" role="tablist" aria-label="Wizard Tome Sections">
-                <button type="button" class="wiz-ob-tab" data-tab="map" role="tab" aria-selected="false">MAP</button>
-                <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false">MONSTERS</button>
-                <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false">PARTY</button>
-                <span class="wiz-ob-tab-gap" aria-hidden="true"></span>
-                <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false">SKILLS</button>
-                <button type="button" class="wiz-ob-tab is-active" data-tab="spellbook" role="tab" aria-selected="true">SPELLBOOK</button>
-                <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false">INVENTORY</button>
+                <button type="button" class="wiz-ob-tab" data-tab="map" role="tab" aria-selected="false" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false" aria-label="Monsters" title="Monsters"><img src="assets/wizard/tabs/tab-monsters.webp" alt="MONSTERS" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false" aria-label="Party" title="Party"><img src="assets/wizard/tabs/tab-party.webp" alt="PARTY" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false" aria-label="Skills" title="Skills"><img src="assets/wizard/tabs/tab-skills.webp" alt="SKILLS" /></button>
+                <button type="button" class="wiz-ob-tab is-active" data-tab="spellbook" role="tab" aria-selected="true" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp" alt="SPELLBOOK" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false" aria-label="Inventory" title="Inventory"><img src="assets/wizard/tabs/tab-inventory.webp" alt="INVENTORY" /></button>
               </nav>
 
-              <!-- High-Resolution Transparent Open Book Shell -->
-              <img src="assets/wizard/openbook-base.webp" alt="" class="wiz-ob-shell" aria-hidden="true" />
+              <!-- Clippable Open Book Body (shell + pages + bottom corner arrows) -->
+              <div class="wiz-ob-body-layer" id="wiz-ob-body-layer">
+                <!-- High-Resolution Transparent Open Book Shell -->
+                <img src="assets/wizard/openbook-base.webp" alt="" class="wiz-ob-shell" aria-hidden="true" />
 
-              <!-- Dynamic Two-Page Spread Content -->
-              <div class="wiz-ob-spread" id="wiz-ob-spread">
-                <div class="wiz-ob-page wiz-ob-page-left" id="wiz-ob-page-left"></div>
-                <div class="wiz-ob-page wiz-ob-page-right" id="wiz-ob-page-right"></div>
+                <!-- Dynamic Two-Page Spread Content -->
+                <div class="wiz-ob-spread" id="wiz-ob-spread">
+                  <div class="wiz-ob-page wiz-ob-page-left" id="wiz-ob-page-left"></div>
+                  <div class="wiz-ob-page wiz-ob-page-right" id="wiz-ob-page-right"></div>
+                </div>
+
+                <!-- Interactive Ornate Bottom-Corner Brass Page-Turn Arrows -->
+                <button type="button" id="btn-ob-prev" class="wiz-ob-corner-arrow wiz-ob-corner-prev" title="Previous Page (Left Arrow)" aria-label="Previous Page">
+                  <img src="assets/wizard/openbook-arrow-left.webp" alt="" aria-hidden="true" />
+                </button>
+                <button type="button" id="btn-ob-next" class="wiz-ob-corner-arrow wiz-ob-corner-next" title="Next Page (Right Arrow)" aria-label="Next Page">
+                  <img src="assets/wizard/openbook-arrow-right.webp" alt="" aria-hidden="true" />
+                </button>
               </div>
+
+              <!-- Antique Crimson & Bronze Close Cross Button (Top-Right of Book) -->
+              <button type="button" id="btn-close-spellbook" class="wiz-ob-close-x" title="Close Spellbook (Esc)" aria-label="Close Spellbook">
+                <img src="assets/wizard/openbook-close-x.webp" alt="Close" />
+              </button>
 
               <!-- 3D Turning Parchment Page Leaf (Spread 1 <-> 2 <-> 3 <-> 4) -->
               <div class="wiz-3d-page-leaf" id="wiz-3d-page-leaf" aria-hidden="true">
@@ -5638,29 +5582,14 @@
                 <div class="wiz-3d-page-face wiz-3d-page-back"></div>
               </div>
 
-              <!-- 3D Swinging Leather Front Cover Leaf (Closed <-> Open) -->
+              <!-- 3D Swinging Leather Front Cover Leaf (pixel-matched to closed Tome!) -->
               <div class="wiz-3d-cover-leaf" id="wiz-3d-cover-leaf" aria-hidden="true">
                 <div class="wiz-3d-cover-face wiz-3d-cover-front">
                   <img src="assets/wizard/spellbook-tome.webp" alt="" />
+                  <div class="wiz-book-inscription" id="wiz-3d-cover-inscription"></div>
                 </div>
                 <div class="wiz-3d-cover-face wiz-3d-cover-back"></div>
               </div>
-
-              <!-- Discreet Left / Right Page-Turn Edge Buttons -->
-              <button type="button" id="btn-ob-prev" class="wiz-ob-edge-nav wiz-ob-edge-prev" title="Previous Spellbook Spread (Left Arrow)" aria-label="Previous Spread">‹</button>
-              <button type="button" id="btn-ob-next" class="wiz-ob-edge-nav wiz-ob-edge-next" title="Next Spellbook Spread (Right Arrow)" aria-label="Next Spread">›</button>
-            </div>
-
-            <!-- Compact Bottom Navigation & Close Tome Strip -->
-            <div class="wiz-ob-footer-bar">
-              <div class="wiz-ob-dots" id="wiz-ob-dots" aria-label="Spellbook Spreads">
-                <button type="button" class="wiz-ob-dot is-active" data-spread="0" title="Air & Earth Spells" aria-label="Spread 1: Air & Earth"></button>
-                <button type="button" class="wiz-ob-dot" data-spread="1" title="Fire & Water Spells" aria-label="Spread 2: Fire & Water"></button>
-                <button type="button" class="wiz-ob-dot" data-spread="2" title="Darkness & Detection Spells" aria-label="Spread 3: Darkness & Detection"></button>
-                <button type="button" class="wiz-ob-dot" data-spread="3" title="Protection Spells" aria-label="Spread 4: Protection"></button>
-                <span class="wiz-ob-page-label" id="wiz-ob-page-label">1 / 4</span>
-              </div>
-              <button type="button" id="btn-close-spellbook" class="wiz-ob-foot-pill" title="Close the Spellbook (Esc)">📖 Close Tome</button>
             </div>
           </div>
         </div>
@@ -9008,12 +8937,57 @@
       showHeroToast(`✨ Cast ${sp.name}${extraNote}`);
     }
 
+    function syncCoverLeafInscription() {
+      const src = document.querySelector('#wiz-spellbook-btn .wiz-book-inscription');
+      const dst = document.getElementById('wiz-3d-cover-inscription');
+      if (src && dst) dst.innerHTML = src.innerHTML;
+    }
+
+    function computeClosedBookTransform(closedRect, openWrap, coverLeaf) {
+      const wrapRect = openWrap.getBoundingClientRect();
+      const prevDisp = coverLeaf.style.display;
+      const prevTrans = coverLeaf.style.transform;
+      coverLeaf.style.display = 'block';
+      coverLeaf.style.transform = 'none';
+      const coverRect = coverLeaf.getBoundingClientRect();
+      coverLeaf.style.display = prevDisp;
+      coverLeaf.style.transform = prevTrans;
+
+      if (!closedRect || !closedRect.width || !coverRect.width || !wrapRect.width) {
+        return { dx: 0, dy: 0, sx: 0.9, sy: 0.9 };
+      }
+      const sx = closedRect.width / coverRect.width;
+      const sy = closedRect.height / coverRect.height;
+      const wrapCx = wrapRect.left + wrapRect.width / 2;
+      const wrapCy = wrapRect.top + wrapRect.height / 2;
+      const coverCx = coverRect.left + coverRect.width / 2;
+      const coverCy = coverRect.top + coverRect.height / 2;
+      const closedCx = closedRect.left + closedRect.width / 2;
+      const closedCy = closedRect.top + closedRect.height / 2;
+
+      const scaledCoverCx = wrapCx + (coverCx - wrapCx) * sx;
+      const scaledCoverCy = wrapCy + (coverCy - wrapCy) * sy;
+      return {
+        dx: closedCx - scaledCoverCx,
+        dy: closedCy - scaledCoverCy,
+        sx,
+        sy
+      };
+    }
+
     function openSpellbook(initialTab = 'spellbook') {
       if (wizardSpellbookState.isOpen || wizardSpellbookState.isAnimating) return;
       const bookBtn = document.getElementById('wiz-spellbook-btn');
       const openWrap = document.getElementById('wiz-openbook-wrap');
+      const bodyLayer = document.getElementById('wiz-ob-body-layer');
+      const tabsEl = document.getElementById('wiz-ob-tabs');
+      const closeXEl = document.getElementById('btn-close-spellbook');
       const coverLeaf = document.getElementById('wiz-3d-cover-leaf');
       if (!openWrap) return;
+
+      // Capture exact live screen bounds of the closed book BEFORE swapping!
+      const closedRect = bookBtn ? bookBtn.getBoundingClientRect() : null;
+      syncCoverLeafInscription();
 
       wizardSpellbookState.isAnimating = true;
       wizardSpellbookState.isOpen = true;
@@ -9023,65 +8997,167 @@
       renderOpenBookContent();
       playBookParchmentSfx(true);
 
+      if (tabsEl) tabsEl.classList.add('is-tucked');
+      if (closeXEl) closeXEl.classList.add('is-tucked');
       if (bookBtn) bookBtn.classList.add('hidden');
-      openWrap.classList.remove('hidden', 'is-closing');
-      void openWrap.offsetWidth;
-      openWrap.classList.add('is-opening');
 
-      if (coverLeaf) {
-        coverLeaf.classList.remove('is-anim-open', 'is-anim-close');
-        void coverLeaf.offsetWidth;
-        coverLeaf.classList.add('is-anim-open');
+      openWrap.classList.remove('hidden');
+      openWrap.classList.add('is-animating');
+      openWrap.style.transform = 'none';
+
+      const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
+      const startTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
+      const dur = 820;
+      const ease = 'cubic-bezier(0.24, 0.84, 0.28, 1)';
+
+      const anims = [];
+      if (typeof openWrap.animate === 'function') {
+        anims.push(openWrap.animate([
+          { transform: startTransform },
+          { transform: 'translate(0px, 0px) scale(1, 1)' }
+        ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
+      if (bodyLayer && typeof bodyLayer.animate === 'function') {
+        // Keep left half and outer brass clasps clipped under the closed cover at t=0, revealing smoothly as the cover swings open!
+        anims.push(bodyLayer.animate([
+          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 0 },
+          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 0.12 },
+          { clipPath: 'inset(-2% -2% -2% 24%)', offset: 0.44 },
+          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 0.72 },
+          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 1 }
+        ], { duration: dur, easing: 'ease-out', fill: 'both' }));
+      }
+
+      if (coverLeaf && typeof coverLeaf.animate === 'function') {
+        coverLeaf.style.display = 'block';
+        anims.push(coverLeaf.animate([
+          { transform: 'perspective(2200px) rotateY(0deg)', opacity: 1, offset: 0 },
+          { transform: 'perspective(2200px) rotateY(-92deg)', opacity: 1, offset: 0.46 },
+          { transform: 'perspective(2200px) rotateY(-174deg)', opacity: 1, offset: 0.84 },
+          { transform: 'perspective(2200px) rotateY(-180deg)', opacity: 0, offset: 1 }
+        ], { duration: dur, easing: ease, fill: 'both' }));
+      }
+
+      // Smoothly raise the 6 top bookmark tabs & crimson Close X as the book finishes settling open
       setTimeout(() => {
-        openWrap.classList.remove('is-opening');
-        if (coverLeaf) coverLeaf.classList.remove('is-anim-open');
+        if (tabsEl) tabsEl.classList.remove('is-tucked');
+        if (closeXEl) closeXEl.classList.remove('is-tucked');
+      }, Math.round(dur * 0.56));
+
+      setTimeout(() => {
+        anims.forEach((a) => { try { a.cancel(); } catch (_) {} });
+        openWrap.style.transform = '';
+        openWrap.classList.remove('is-animating');
+        if (bodyLayer) bodyLayer.style.clipPath = '';
+        if (coverLeaf) {
+          coverLeaf.style.display = 'none';
+          coverLeaf.style.transform = '';
+        }
         wizardSpellbookState.isAnimating = false;
-      }, 840);
+      }, dur + 30);
     }
 
     function closeSpellbook(instant = false) {
       if (!wizardSpellbookState.isOpen || wizardSpellbookState.isAnimating) return;
       const bookBtn = document.getElementById('wiz-spellbook-btn');
       const openWrap = document.getElementById('wiz-openbook-wrap');
+      const bodyLayer = document.getElementById('wiz-ob-body-layer');
+      const tabsEl = document.getElementById('wiz-ob-tabs');
+      const closeXEl = document.getElementById('btn-close-spellbook');
       const coverLeaf = document.getElementById('wiz-3d-cover-leaf');
       if (!openWrap) return;
 
       if (instant) {
         wizardSpellbookState.isOpen = false;
         openWrap.classList.add('hidden');
-        openWrap.classList.remove('is-opening', 'is-closing');
-        if (coverLeaf) coverLeaf.classList.remove('is-anim-open', 'is-anim-close');
+        openWrap.classList.remove('is-animating');
+        if (coverLeaf) coverLeaf.style.display = 'none';
+        if (tabsEl) tabsEl.classList.remove('is-tucked');
+        if (closeXEl) closeXEl.classList.remove('is-tucked');
         if (bookBtn) bookBtn.classList.remove('hidden');
         return;
       }
 
       wizardSpellbookState.isAnimating = true;
+      syncCoverLeafInscription();
       playBookParchmentSfx(true);
-      openWrap.classList.remove('is-opening');
-      void openWrap.offsetWidth;
-      openWrap.classList.add('is-closing');
 
-      if (coverLeaf) {
-        coverLeaf.classList.remove('is-anim-open', 'is-anim-close');
-        void coverLeaf.offsetWidth;
-        coverLeaf.classList.add('is-anim-close');
+      // Measure exact resting screen bounds of the closed book without visual flicker!
+      let closedRect = null;
+      if (bookBtn) {
+        bookBtn.style.position = 'absolute';
+        bookBtn.style.visibility = 'hidden';
+        bookBtn.style.pointerEvents = 'none';
+        bookBtn.style.transform = 'none';
+        bookBtn.classList.remove('hidden');
+        closedRect = bookBtn.getBoundingClientRect();
+        bookBtn.classList.add('hidden');
+        bookBtn.style.position = '';
+        bookBtn.style.visibility = '';
+        bookBtn.style.pointerEvents = '';
+        bookBtn.style.transform = '';
+      }
+
+      if (tabsEl) tabsEl.classList.add('is-tucked');
+      if (closeXEl) closeXEl.classList.add('is-tucked');
+      openWrap.classList.add('is-animating');
+      openWrap.style.transform = 'none';
+
+      const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
+      const endTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
+      const dur = 680;
+      const ease = 'cubic-bezier(0.36, 0.08, 0.26, 1)';
+
+      const anims = [];
+      if (typeof openWrap.animate === 'function') {
+        anims.push(openWrap.animate([
+          { transform: 'translate(0px, 0px) scale(1, 1)' },
+          { transform: endTransform }
+        ], { duration: dur, easing: ease, fill: 'both' }));
+      }
+
+      if (bodyLayer && typeof bodyLayer.animate === 'function') {
+        anims.push(bodyLayer.animate([
+          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 0 },
+          { clipPath: 'inset(-2% -2% -2% -2%)', offset: 0.25 },
+          { clipPath: 'inset(0% 0% 0% 24%)', offset: 0.56 },
+          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 0.86 },
+          { clipPath: 'inset(1.5% 2.2% 1.5% 50.2%)', offset: 1 }
+        ], { duration: dur, easing: 'ease-in', fill: 'both' }));
+      }
+
+      if (coverLeaf && typeof coverLeaf.animate === 'function') {
+        coverLeaf.style.display = 'block';
+        anims.push(coverLeaf.animate([
+          { transform: 'perspective(2200px) rotateY(-180deg)', opacity: 0.2, offset: 0 },
+          { transform: 'perspective(2200px) rotateY(-162deg)', opacity: 1, offset: 0.16 },
+          { transform: 'perspective(2200px) rotateY(-86deg)', opacity: 1, offset: 0.52 },
+          { transform: 'perspective(2200px) rotateY(0deg)', opacity: 1, offset: 1 }
+        ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
       setTimeout(() => {
+        anims.forEach((a) => { try { a.cancel(); } catch (_) {} });
         wizardSpellbookState.isOpen = false;
         wizardSpellbookState.isAnimating = false;
+        openWrap.style.transform = '';
         openWrap.classList.add('hidden');
-        openWrap.classList.remove('is-closing');
-        if (coverLeaf) coverLeaf.classList.remove('is-anim-close');
+        openWrap.classList.remove('is-animating');
+        if (bodyLayer) bodyLayer.style.clipPath = '';
+        if (coverLeaf) {
+          coverLeaf.style.display = 'none';
+          coverLeaf.style.transform = '';
+        }
+        if (tabsEl) tabsEl.classList.remove('is-tucked');
+        if (closeXEl) closeXEl.classList.remove('is-tucked');
         if (heroPageState.peekSpellbook) {
           heroPageState.peekSpellbook = false;
           renderDisplay();
         } else {
           updateLogoImage();
         }
-      }, 650);
+      }, dur + 20);
     }
 
     function turnSpellbookPage(targetIdx) {
