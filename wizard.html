@@ -4401,62 +4401,89 @@
       user-select: none;
       pointer-events: none;
     }
-    /* Dynamic Live Quest Inscription scaled proportionally to the Book via cqw! */
+    /* Dynamic Live Quest Inscription fitted strictly inside the clean dark leather band (y=77.4%..85.4%) */
     .wiz-book-inscription {
       position: absolute;
-      left: 19%;
-      right: 15%;
-      bottom: 9.4%;
-      height: 15.8%;
+      left: 19.5%;
+      right: 15.5%;
+      bottom: 14.6%;
+      height: 8.0%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       pointer-events: none;
-      padding: 0 3%;
+      padding: 0 2.5%;
+      overflow: hidden;
+    }
+    .wiz-book-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4cqw;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
     }
     .wiz-book-expansion {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 4.0cqw;
+      font-size: 2.35cqw;
       font-weight: 700;
-      letter-spacing: 0.13em;
-      color: #dfc38d;
+      letter-spacing: 0.11em;
+      color: #dfc088;
       text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96);
-      line-height: 1.15;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96);
+      line-height: 1.05;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .wiz-book-rule {
-      width: 74%;
-      height: 1px;
-      margin: 1.6cqw auto 1.6cqw;
-      background: linear-gradient(90deg, transparent, rgba(220, 180, 104, 0.82), transparent);
+    .wiz-book-sep {
+      font-size: 1.55cqw;
+      color: rgba(224, 184, 108, 0.85);
+      line-height: 1;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
     }
     .wiz-book-qnum {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 3.6cqw;
+      font-size: 2.25cqw;
       font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #d6c3a1;
+      letter-spacing: 0.12em;
+      color: #ead3a6;
       text-transform: uppercase;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96);
-      line-height: 1.15;
+      line-height: 1.05;
+      flex-shrink: 0;
+    }
+    .wiz-book-rule {
+      width: 58%;
+      height: 1px;
+      margin: 0.85cqw auto 0.8cqw;
+      background: linear-gradient(90deg, transparent, rgba(226, 186, 110, 0.78), transparent);
+      flex-shrink: 0;
     }
     .wiz-book-qtitle {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 5.5cqw;
-      font-weight: 900;
-      letter-spacing: 0.07em;
-      color: #fbf0d9;
+      font-size: 3.85cqw;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f9ebd0;
       text-transform: uppercase;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
-      line-height: 1.12;
-      margin-top: 0.8cqw;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.98), 0 0 10px rgba(212, 168, 88, 0.18);
+      line-height: 1.05;
       max-width: 100%;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-book-qtitle.is-long-title {
+      font-size: 3.15cqw;
+      letter-spacing: 0.06em;
+    }
+    .wiz-book-qtitle.is-very-long-title {
+      font-size: 2.65cqw;
+      letter-spacing: 0.04em;
     }
 
     /* Optional Custom DM Logo Override */
@@ -4906,9 +4933,12 @@
         <button type="button" id="wiz-spellbook-btn" class="wiz-spellbook-btn" title="Tap to inspect Quest Details & Wizard Pack">
           <img src="assets/wizard/spellbook-tome.webp" alt="Dungeon Helper Wizard Spellbook" class="wiz-spellbook-img" />
           <div class="wiz-book-inscription">
-            <div id="book-expansion-name" class="wiz-book-expansion">BASE GAME</div>
+            <div class="wiz-book-meta">
+              <span id="book-expansion-name" class="wiz-book-expansion">BASE GAME</span>
+              <span class="wiz-book-sep" aria-hidden="true">◆</span>
+              <span id="book-quest-num" class="wiz-book-qnum">QUEST 1</span>
+            </div>
             <div class="wiz-book-rule"></div>
-            <div id="book-quest-num" class="wiz-book-qnum">QUEST 1</div>
             <div id="logo-quest-name" class="wiz-book-qtitle">THE TRIAL</div>
           </div>
         </button>
@@ -5768,7 +5798,7 @@
       { key: 'offhand', label: 'Off Hand',  emptyIcon: '✨', accept: 'offhand', title: 'Wand, Rod & Off-Hand', topTag: 'Off Hand', calloutSide: 'right' },
       { key: 'ring1',   label: 'Finger',    emptyIcon: '💍', accept: 'ring',    title: 'Arcane Ring' },
       { key: 'belt',    label: 'Belt',      emptyIcon: '🧰', accept: 'belt',    title: 'Belt & Utility Gear' },
-      { key: 'wrist',   label: 'Bracers',   emptyIcon: '🦾', accept: 'wrist',   title: 'Wrist Bracers', calloutSide: 'right' },
+      { key: 'wrist',   label: 'Wrist',     emptyIcon: '🦾', accept: 'wrist',   title: 'Wrist / Bracers', calloutSide: 'right' },
       { key: 'feet',    label: 'Feet',      emptyIcon: '🥾', accept: 'feet',    title: 'Boots & Footwear' }
     ];
 
@@ -7142,7 +7172,11 @@
 
       if (expEl) expEl.textContent = expName.toUpperCase();
       if (qNumEl) qNumEl.textContent = qNum;
-      if (qTitleEl) qTitleEl.textContent = qTitle;
+      if (qTitleEl) {
+        qTitleEl.textContent = qTitle;
+        qTitleEl.classList.toggle('is-long-title', qTitle.length > 20 && qTitle.length <= 28);
+        qTitleEl.classList.toggle('is-very-long-title', qTitle.length > 28);
+      }
 
       const fullLabel = rawQuest || `${expName} — ${qNum}: ${qTitle}`;
       if (rawQuest && heroPageState.lastLoggedQuest !== rawQuest) {
