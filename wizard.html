@@ -3692,7 +3692,7 @@
     }
 
     /* =========================================================================
-       WIZARD SPELLBOOK EXACT-GRAPHIC DASHBOARD THEME (DH_Wizard_Spellbook_0)
+       WIZARD SPELLBOOK EXACT-GRAPHIC 4K HD DASHBOARD THEME (DH_Wizard_Spellbook_0)
        ========================================================================= */
     :root {
       --wiz-ink: #1e1309;
@@ -3714,19 +3714,17 @@
     }
     body.wiz-refreshed .dungeon-bg {
       background:
-        radial-gradient(ellipse 68% 58% at 62% 48%, rgba(185, 118, 46, 0.12), transparent 68%),
-        radial-gradient(ellipse 96% 96% at 50% 50%, transparent 50%, rgba(5, 3, 2, 0.56) 100%);
+        radial-gradient(ellipse 68% 58% at 62% 48%, rgba(185, 118, 46, 0.08), transparent 68%),
+        radial-gradient(ellipse 96% 96% at 50% 50%, transparent 55%, rgba(5, 3, 2, 0.45) 100%);
     }
-    body.wiz-refreshed .embers-layer { opacity: 0.35; }
+    body.wiz-refreshed .embers-layer { opacity: 0.30; }
 
-    /* ----- EXACT TOP HEADER BAR (topbar-full.webp: 1024x84, bar height = 64px) ----- */
+    /* ----- EXACT 4K TOP HEADER BAR (topbar-full.webp: 1344x110, bar = 75.5% height) ----- */
     .wiz-topbar {
       position: relative;
       z-index: 25;
       width: 100%;
-      aspect-ratio: 1024 / 63;
-      max-height: 82px;
-      min-height: 52px;
+      height: clamp(56px, min(10.8vh, 6.4vw), 148px);
       flex-shrink: 0;
       overflow: visible;
     }
@@ -3735,7 +3733,7 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 133.333%;
+      height: 132.5%;
       object-fit: fill;
       display: block;
       pointer-events: none;
@@ -3755,21 +3753,21 @@
     .wiz-topbar-side {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       pointer-events: auto;
       min-width: 0;
     }
     .wiz-top-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
+      gap: 6px;
+      padding: 5px 10px;
       border-radius: 4px;
-      border: 1px solid rgba(184, 146, 84, 0.38);
-      background: linear-gradient(180deg, rgba(40, 22, 12, 0.78) 0%, rgba(20, 10, 5, 0.88) 100%);
+      border: 1px solid rgba(184, 146, 84, 0.42);
+      background: linear-gradient(180deg, rgba(40, 22, 12, 0.80) 0%, rgba(20, 10, 5, 0.90) 100%);
       color: #e6d1a8;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.66rem;
+      font-size: clamp(0.64rem, 0.72vw, 0.84rem);
       font-weight: 700;
       letter-spacing: 0.05em;
       cursor: pointer;
@@ -3780,7 +3778,7 @@
     .wiz-top-pill:hover {
       border-color: #e8c370;
       color: #fff5d6;
-      background: linear-gradient(180deg, rgba(64, 38, 20, 0.92) 0%, rgba(30, 16, 8, 0.95) 100%);
+      background: linear-gradient(180deg, rgba(64, 38, 20, 0.94) 0%, rgba(30, 16, 8, 0.96) 100%);
     }
     .wiz-top-pill:active { transform: scale(0.97); }
     .wiz-top-pill .status-dot {
@@ -3797,9 +3795,9 @@
     .wiz-top-pill .status-txt {
       font-family: 'Inter', system-ui, sans-serif;
       font-weight: 600;
-      font-size: 0.66rem;
+      font-size: clamp(0.64rem, 0.70vw, 0.82rem);
       letter-spacing: 0.01em;
-      max-width: 140px;
+      max-width: 150px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -3807,15 +3805,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
       border-radius: 999px;
       background: rgba(217, 169, 78, 0.25);
       border: 1px solid rgba(232, 195, 112, 0.55);
       color: #ffe7a8;
       font-family: 'Inter', sans-serif;
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: 800;
     }
     .wiz-top-pill.sound-needs-tap {
@@ -3824,7 +3822,7 @@
       box-shadow: 0 0 10px rgba(245, 185, 81, 0.35);
     }
 
-    /* ----- MAIN TABLETOP WORKSPACE ----- */
+    /* ----- MAIN TABLETOP WORKSPACE (TRUE 16:9 BASELINE PROPORTIONS) ----- */
     html body.wiz-refreshed .hero-shell.wiz-tabletop {
       position: relative;
       z-index: 5;
@@ -3832,23 +3830,23 @@
       min-height: 0 !important;
       display: grid !important;
       grid-template-columns: auto 1fr !important;
-      gap: 2.2vw !important;
-      padding: 1.5vh 2.2vw 0.8vh 1.8vw !important;
+      gap: 2.0vw !important;
+      padding: 1.6vh 2.2vw 0.8vh 1.8vw !important;
       align-items: center !important;
       width: 100% !important;
-      max-width: 1920px !important;
+      max-width: none !important;
       margin: 0 auto !important;
     }
 
-    /* ----- EXACT LEFT HERO PANEL (hero-panel-base.webp: 332x422) ----- */
+    /* ----- EXACT 4K LEFT HERO PANEL (hero-panel-base.webp: 864x1152 = 3:4) ----- */
     html body.wiz-refreshed .hero-panel.wiz-exact-panel {
       position: relative !important;
       top: auto !important;
-      width: min(33.2vw, calc((100vh - 148px) * 332 / 422), 510px) !important;
-      min-width: 315px !important;
-      max-width: 510px !important;
-      aspect-ratio: 332 / 422 !important;
-      height: auto !important;
+      height: min(73.8vh, calc(33.2vw * 1152 / 864)) !important;
+      width: auto !important;
+      aspect-ratio: 864 / 1152 !important;
+      min-width: 0 !important;
+      max-width: none !important;
       min-height: 0 !important;
       max-height: none !important;
       overflow: visible !important;
@@ -3859,7 +3857,7 @@
       box-shadow: none !important;
       display: block !important;
       container-type: inline-size;
-      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.82));
+      filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.84));
     }
     html body.wiz-refreshed .hero-panel.wiz-exact-panel::before,
     html body.wiz-refreshed .hero-panel.wiz-exact-panel::after { content: none !important; }
@@ -3876,20 +3874,20 @@
       z-index: 1;
     }
 
-    /* Pixel-locked Interactive Overlay Layer inside hero-panel-base.webp (332x422) */
+    /* Pixel-locked Interactive Overlay Layer inside HD hero-panel-base.webp (864x1152) */
     .wiz-panel-overlay {
       position: absolute;
       inset: 0;
       z-index: 3;
     }
 
-    /* 1. Riveted Top Nameplate (x=72..260, y=5..25 of 332x422) */
+    /* 1. Riveted Top Nameplate (x=22%..76%, y=1.9%..6.9%) */
     .wiz-ov-nameplate {
       position: absolute;
       left: 22%;
-      top: 1.2%;
-      width: 56%;
-      height: 4.9%;
+      top: 1.9%;
+      width: 54%;
+      height: 5.0%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3920,13 +3918,13 @@
       background: transparent;
       border: none;
       color: rgba(240, 210, 148, 0.0);
-      font-size: 2.9cqw;
+      font-size: 2.8cqw;
       padding: 0 2px;
       cursor: pointer;
       transition: color 0.15s;
     }
     .wiz-ov-nameplate:hover .hero-name-edit-btn,
-    .wiz-exact-panel .hero-name-edit-btn:focus-visible { color: rgba(248, 224, 168, 0.85); }
+    .wiz-exact-panel .hero-name-edit-btn:focus-visible { color: rgba(248, 224, 168, 0.88); }
     .wiz-exact-panel .hero-name-input-wrap {
       display: flex;
       align-items: center;
@@ -3938,7 +3936,7 @@
       flex: 1;
       min-width: 0;
       height: 100%;
-      background: rgba(18, 10, 6, 0.92);
+      background: rgba(18, 10, 6, 0.94);
       border: 1px solid #d4a752;
       border-radius: 3px;
       color: #fff4d6;
@@ -3961,13 +3959,13 @@
       cursor: pointer;
     }
 
-    /* 2. M / F Gender Toggle Hitboxes right over the painted M | F bezels (x=55..100, y=38..54) */
+    /* 2. M / F Gender Toggle Hitboxes aligned to exact painted M | F bezels (x=17.3%..29.2%, y=10.0%..13.4%) */
     .wiz-exact-panel .gender-toggle {
       position: absolute !important;
-      left: 16.4% !important;
-      top: 8.9% !important;
-      width: 13.7% !important;
-      height: 3.9% !important;
+      left: 17.3% !important;
+      top: 10.0% !important;
+      width: 11.9% !important;
+      height: 3.4% !important;
       transform: none !important;
       display: grid !important;
       grid-template-columns: 1fr 1fr !important;
@@ -3985,10 +3983,10 @@
       padding: 0;
       border: 1px solid transparent;
       border-radius: 2px;
-      background: rgba(16, 10, 6, 0.65);
+      background: rgba(16, 10, 6, 0.68);
       color: #b7a180;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 2.9cqw;
+      font-size: 2.8cqw;
       font-weight: 800;
       line-height: 1;
       cursor: pointer;
@@ -3998,19 +3996,19 @@
       transition: background 0.14s, color 0.14s, box-shadow 0.14s;
     }
     .wiz-exact-panel .gender-btn.is-active {
-      background: linear-gradient(180deg, rgba(226, 179, 92, 0.92) 0%, rgba(168, 114, 42, 0.92) 100%);
-      border-color: rgba(255, 236, 178, 0.85);
+      background: linear-gradient(180deg, rgba(226, 179, 92, 0.94) 0%, rgba(168, 114, 42, 0.94) 100%);
+      border-color: rgba(255, 236, 178, 0.88);
       color: #211204;
       box-shadow: 0 0 8px rgba(242, 192, 92, 0.55);
     }
 
-    /* 3. Dynamic Portrait Window inside the exact gilded frame (x=28..122, y=54..144) */
+    /* 3. Dynamic Portrait Window inside the exact gilded frame (x=8.4%..37.6%, y=13.7%..34.8%) */
     .wiz-ov-portrait {
       position: absolute;
       left: 8.4%;
-      top: 12.8%;
-      width: 28.4%;
-      height: 21.4%;
+      top: 13.7%;
+      width: 29.2%;
+      height: 21.1%;
       overflow: hidden;
       border-radius: 2px;
       z-index: 2;
@@ -4027,49 +4025,49 @@
       opacity: 0;
     }
 
-    /* 4. Body Points & Mind Points Readouts, Exact Painted Orbs & -/+ Hitboxes */
+    /* 4. Body Points & Mind Points Readouts (STRICTLY INSIDE x=75.5%..91.2% right inner box wall!) */
     .wiz-ov-bp-val {
       position: absolute;
-      left: 78%;
-      top: 11.7%;
-      width: 16.5%;
-      height: 4.8%;
+      left: 74.5%;
+      top: 13.0%;
+      width: 17.0%;
+      height: 4.4%;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 3.9cqw;
+      font-size: 3.7cqw;
       font-weight: 800;
       color: #f7eedc;
       letter-spacing: 0.02em;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
       white-space: nowrap;
     }
-    .wiz-ov-bp-val.is-fallen { color: #ff7c7c; font-size: 3.0cqw; }
+    .wiz-ov-bp-val.is-fallen { color: #ff7c7c; font-size: 2.75cqw; }
     .wiz-ov-bp-val.is-low { color: #ffb968; }
 
     .wiz-ov-bp-orbs {
       position: absolute;
-      left: 44.5%;
-      top: 17.8%;
-      width: 34.8%;
-      height: 4.1%;
+      left: 44.3%;
+      top: 18.7%;
+      width: 35.1%;
+      height: 3.9%;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       align-items: center;
-      gap: 1.5%;
+      gap: 1.2%;
     }
     .wiz-ov-mp-val {
       position: absolute;
-      left: 78%;
-      top: 26.5%;
-      width: 16.5%;
-      height: 4.8%;
+      left: 74.5%;
+      top: 27.8%;
+      width: 17.0%;
+      height: 4.4%;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 3.9cqw;
+      font-size: 3.7cqw;
       font-weight: 800;
       color: #f7eedc;
       letter-spacing: 0.02em;
@@ -4078,14 +4076,14 @@
     }
     .wiz-ov-mp-orbs {
       position: absolute;
-      left: 44.5%;
-      top: 32.8%;
-      width: 34.8%;
-      height: 4.1%;
+      left: 44.3%;
+      top: 33.5%;
+      width: 35.1%;
+      height: 3.9%;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       align-items: center;
-      gap: 1.5%;
+      gap: 1.2%;
     }
     .wiz-orb {
       width: 100%;
@@ -4109,10 +4107,10 @@
       filter: drop-shadow(0 0 3px rgba(64, 148, 255, 0.55));
     }
     .wiz-orb.is-beyond-max {
-      opacity: 0.52;
+      opacity: 0.58;
     }
 
-    /* Transparent interactive hitboxes aligned directly over the painted - and + buttons */
+    /* Transparent interactive hitboxes dead-center over the painted - and + buttons */
     .wiz-hit-btn {
       position: absolute;
       border: 1px solid transparent;
@@ -4125,7 +4123,7 @@
     }
     .wiz-hit-btn:hover:not(:disabled) {
       background: rgba(245, 208, 118, 0.18);
-      border-color: rgba(245, 212, 130, 0.72);
+      border-color: rgba(245, 212, 130, 0.78);
       box-shadow: 0 0 8px rgba(245, 208, 118, 0.42);
     }
     .wiz-hit-btn:active:not(:disabled) {
@@ -4135,34 +4133,34 @@
       cursor: not-allowed;
       background: rgba(12, 6, 4, 0.42);
     }
-    #btn-hero-take-dmg  { left: 80.2%; top: 17.6%; width: 5.7%; height: 4.5%; }
-    #btn-hero-heal-bp   { left: 86.7%; top: 17.6%; width: 5.7%; height: 4.5%; }
-    #btn-hero-mp-minus  { left: 80.2%; top: 32.5%; width: 5.7%; height: 4.5%; }
-    #btn-hero-mp-plus   { left: 86.7%; top: 32.5%; width: 5.7%; height: 4.5%; }
+    #btn-hero-take-dmg  { left: 80.5%; top: 18.8%; width: 5.2%; height: 4.0%; }
+    #btn-hero-heal-bp   { left: 86.7%; top: 18.8%; width: 5.2%; height: 4.0%; }
+    #btn-hero-mp-minus  { left: 80.5%; top: 33.6%; width: 5.2%; height: 4.0%; }
+    #btn-hero-mp-plus   { left: 86.7%; top: 33.6%; width: 5.2%; height: 4.0%; }
 
     /* Shock highlight border over Mind Points recessed box */
     #tile-mp {
       position: absolute;
-      left: 42.6%;
-      top: 24.4%;
-      width: 51.8%;
-      height: 14.5%;
-      border-radius: 5px;
+      left: 42.8%;
+      top: 26.2%;
+      width: 51.0%;
+      height: 13.2%;
+      border-radius: 6px;
       pointer-events: none;
       border: 1.5px solid transparent;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     #tile-mp.is-shock {
-      border-color: rgba(244, 63, 94, 0.9);
+      border-color: rgba(244, 63, 94, 0.92);
       box-shadow: inset 0 0 14px rgba(225, 29, 72, 0.48);
     }
 
-    /* 5. ATTACK / DEFEND / GOLD COINS Plaques (clickable exact hitboxes + live values) */
+    /* 5. ATTACK / DEFEND / GOLD COINS Plaques (exact pixel alignment over HD plaques!) */
     .wiz-ov-plaque {
       position: absolute;
-      top: 44.6%;
-      height: 9.6%;
-      border-radius: 4px;
+      top: 45.4%;
+      height: 9.0%;
+      border-radius: 5px;
       border: 1.5px solid transparent;
       background: transparent;
       cursor: pointer;
@@ -4174,16 +4172,16 @@
       border-color: rgba(245, 212, 130, 0.78);
       box-shadow: 0 0 12px rgba(240, 192, 92, 0.35), inset 0 0 10px rgba(255, 224, 148, 0.12);
     }
-    #btn-roll-attack { left: 5.7%;  width: 26.2%; }
-    #btn-roll-defend { left: 33.7%; width: 26.2%; }
-    #hero-coin-bag   { left: 61.9%; width: 32.0%; }
+    #btn-roll-attack { left: 6.2%;  width: 26.0%; }
+    #btn-roll-defend { left: 34.2%; width: 25.8%; }
+    #hero-coin-bag   { left: 62.2%; width: 31.4%; }
 
     .wiz-plaque-val-ov {
       position: absolute;
-      left: 33%;
-      right: 4%;
-      top: 49%;
-      bottom: 8%;
+      left: 34%;
+      right: 6%;
+      top: 52%;
+      bottom: 10%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -4197,10 +4195,10 @@
       pointer-events: none;
     }
     #hero-coin-bag .wiz-plaque-val-ov {
-      left: 35%;
-      right: 5%;
-      top: 44%;
-      bottom: 8%;
+      left: 37%;
+      right: 6%;
+      top: 45%;
+      bottom: 10%;
       justify-content: flex-start;
       font-family: 'Inter', 'Cinzel', sans-serif;
       font-size: 4.1cqw;
@@ -4209,12 +4207,12 @@
       text-shadow: 0 1px 0 rgba(255, 240, 195, 0.55);
     }
 
-    /* Active Buffs Floating Strip (only visible when Shock / Disguise / Potion Buff active) */
+    /* Active Buffs Floating Strip */
     .wiz-exact-panel .hero-buffs-bar {
       position: absolute;
-      left: 5.5%;
-      right: 5.5%;
-      top: 54.4%;
+      left: 6%;
+      right: 6%;
+      top: 55.0%;
       z-index: 12;
       margin: 0 !important;
       padding: 0 !important;
@@ -4236,7 +4234,7 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* 6. EQUIPPED GEAR 10 Exact Paper-Doll Slots over hero-panel-base.webp */
+    /* 6. EQUIPPED GEAR 10 Exact Paper-Doll Slots over HD hero-panel-base.webp (864x1152) */
     .wiz-doll-slots {
       position: absolute;
       inset: 0;
@@ -4244,9 +4242,9 @@
     }
     .wiz-gslot {
       position: absolute;
-      width: 8.4%;
-      height: 6.6%;
-      border-radius: 3px;
+      width: 8.6%;
+      height: 6.4%;
+      border-radius: 4px;
       border: 1.5px solid transparent;
       background: transparent;
       display: flex;
@@ -4260,12 +4258,12 @@
     }
     .wiz-gslot:hover {
       border-color: #f5d482;
-      box-shadow: 0 0 12px rgba(240, 196, 98, 0.65);
+      box-shadow: 0 0 12px rgba(240, 196, 98, 0.68);
       transform: scale(1.07);
       z-index: 10;
     }
     .wiz-gslot.is-filled {
-      border-color: rgba(235, 194, 112, 0.82);
+      border-color: rgba(235, 194, 112, 0.84);
       box-shadow: inset 0 0 8px rgba(235, 194, 112, 0.22);
     }
     .wiz-gslot.is-locked {
@@ -4281,17 +4279,17 @@
       pointer-events: none;
     }
     .wiz-gslot-icon {
-      font-size: 4.5cqw;
+      font-size: 4.4cqw;
       line-height: 1;
       filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92));
       pointer-events: none;
     }
     .wiz-gslot-lbl {
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 1.82cqw;
+      font-size: 1.85cqw;
       font-weight: 700;
       letter-spacing: 0.02em;
-      color: #a8987c;
+      color: #b4a386;
       text-transform: uppercase;
       line-height: 1.05;
       text-align: center;
@@ -4301,14 +4299,14 @@
       position: absolute;
       top: 1px;
       right: 1px;
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #4ade80;
       box-shadow: 0 0 5px #4ade80;
     }
 
-    /* Side Callouts (WIZARD'S STAFF / WAND / BRACERS) matching exact mockup placement */
+    /* Side Callouts (WIZARD'S STAFF / WAND / BRACERS) */
     .wiz-gslot-callout {
       position: absolute;
       top: 50%;
@@ -4342,19 +4340,19 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
     }
 
-    /* Exact pixel-mapped percentages for all 10 original slot frames in hero-panel-base.webp (332x422) */
-    .wiz-gslot[data-gear-slot="cloak"]   { left: 17.5%; top: 61.5%; }
-    .wiz-gslot[data-gear-slot="head"]    { left: 45.8%; top: 62.1%; }
-    .wiz-gslot[data-gear-slot="amulet"]  { left: 73.8%; top: 61.5%; }
-    .wiz-gslot[data-gear-slot="weapon"]  { left: 29.8%; top: 70.3%; }
-    .wiz-gslot[data-gear-slot="body"]    { left: 45.8%; top: 70.6%; }
-    .wiz-gslot[data-gear-slot="offhand"] { left: 60.8%; top: 70.1%; }
-    .wiz-gslot[data-gear-slot="ring1"]   { left: 19.0%; top: 80.1%; }
-    .wiz-gslot[data-gear-slot="belt"]    { left: 45.8%; top: 79.6%; }
-    .wiz-gslot[data-gear-slot="wrist"]   { left: 60.8%; top: 79.4%; }
+    /* Exact pixel-mapped percentages read directly off HD panel_hd_pct_grid.png (864x1152) */
+    .wiz-gslot[data-gear-slot="cloak"]   { left: 17.2%; top: 63.0%; }
+    .wiz-gslot[data-gear-slot="head"]    { left: 45.6%; top: 63.7%; }
+    .wiz-gslot[data-gear-slot="amulet"]  { left: 74.0%; top: 63.0%; }
+    .wiz-gslot[data-gear-slot="weapon"]  { left: 29.8%; top: 71.5%; }
+    .wiz-gslot[data-gear-slot="body"]    { left: 45.6%; top: 71.7%; }
+    .wiz-gslot[data-gear-slot="offhand"] { left: 60.8%; top: 71.1%; }
+    .wiz-gslot[data-gear-slot="ring1"]   { left: 19.0%; top: 80.5%; }
+    .wiz-gslot[data-gear-slot="belt"]    { left: 45.6%; top: 80.2%; }
+    .wiz-gslot[data-gear-slot="wrist"]   { left: 60.8%; top: 79.8%; }
     .wiz-gslot[data-gear-slot="feet"]    { left: 60.8%; top: 88.6%; }
 
-    /* ----- RIGHT STAGE: EXACT LEATHER SPELLBOOK TOME & ACTIVE MONSTERS ----- */
+    /* ----- RIGHT STAGE: EXACT 4K SPELLBOOK TOME (844x1144, ZERO WOOD ON HOVER!) ----- */
     .wiz-stage {
       width: 100% !important;
       height: 100% !important;
@@ -4378,81 +4376,82 @@
 
     .wiz-spellbook-btn {
       position: relative;
+      height: min(67.5vh, calc(30.5vw * 1144 / 844));
+      aspect-ratio: 844 / 1144;
+      width: auto;
       border: none;
       background: transparent;
       padding: 0;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.86)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
+      display: inline-block;
+      container-type: inline-size;
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
     }
     .wiz-spellbook-btn:hover {
-      transform: translateY(-3px) scale(1.012);
-      filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 20px rgba(226, 178, 86, 0.26));
+      transform: translateY(-4px) scale(1.015);
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(235, 186, 86, 0.42));
     }
     .wiz-spellbook-btn:active { transform: translateY(-1px) scale(0.995); }
     .wiz-spellbook-img {
       display: block;
-      height: min(68vh, calc(100vh - 170px), 520px);
-      width: auto;
-      max-width: 100%;
-      border-radius: 6px;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
       user-select: none;
       pointer-events: none;
     }
-    /* Dynamic Live Quest Inscription positioned inside the lower leather cover recess */
+    /* Dynamic Live Quest Inscription scaled proportionally to the Book via cqw! */
     .wiz-book-inscription {
       position: absolute;
       left: 19%;
-      right: 16%;
-      bottom: 11.4%;
-      height: 16.5%;
+      right: 15%;
+      bottom: 9.4%;
+      height: 15.8%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       pointer-events: none;
-      padding: 0 6px;
+      padding: 0 3%;
     }
     .wiz-book-expansion {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.56rem, 0.92vw, 0.78rem);
+      font-size: 4.0cqw;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       color: #dfc38d;
       text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96);
       line-height: 1.15;
     }
     .wiz-book-rule {
-      width: 72%;
+      width: 74%;
       height: 1px;
-      margin: 4px auto 4px;
-      background: linear-gradient(90deg, transparent, rgba(220, 180, 104, 0.78), transparent);
+      margin: 1.6cqw auto 1.6cqw;
+      background: linear-gradient(90deg, transparent, rgba(220, 180, 104, 0.82), transparent);
     }
     .wiz-book-qnum {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.54rem, 0.85vw, 0.72rem);
+      font-size: 3.6cqw;
       font-weight: 700;
       letter-spacing: 0.14em;
       color: #d6c3a1;
       text-transform: uppercase;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96);
       line-height: 1.15;
     }
     .wiz-book-qtitle {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.76rem, 1.32vw, 1.08rem);
+      font-size: 5.5cqw;
       font-weight: 900;
       letter-spacing: 0.07em;
       color: #fbf0d9;
       text-transform: uppercase;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
       line-height: 1.12;
-      margin-top: 2px;
+      margin-top: 0.8cqw;
       max-width: 100%;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -4468,7 +4467,7 @@
       gap: 10px;
     }
     .wiz-custom-logo-wrap img {
-      max-height: min(56vh, 410px);
+      max-height: min(58vh, 460px);
       max-width: 90%;
       border-radius: 10px;
       border: 2px solid #9c7641;
@@ -4478,7 +4477,7 @@
     /* Active Monster Encounter View on Tabletop */
     .wiz-stage #monsters-view {
       width: 100%;
-      max-height: calc(100vh - 168px);
+      max-height: calc(100vh - 22vh);
       overflow-y: auto;
       padding: 6px 4px;
       scrollbar-width: thin;
@@ -4493,7 +4492,7 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
     }
 
-    /* ----- EXACT BOTTOM CONSOLE DOCK (dice-tray-base.webp + hero-log-base.webp) ----- */
+    /* ----- EXACT 4K BOTTOM CONSOLE DOCK (dice-tray-base + hero-log-base) ----- */
     .wiz-bottom-dock {
       position: relative;
       z-index: 15;
@@ -4506,11 +4505,11 @@
       margin-top: auto;
     }
 
-    /* Bottom-Left Exact Dice Tray Canvas (508 x 70) */
+    /* Bottom-Left Exact 4K Dice Tray Canvas (1342 x 165) */
     .wiz-dice-canvas {
       position: relative;
       width: 100%;
-      aspect-ratio: 508 / 70;
+      aspect-ratio: 1342 / 165;
       container-type: inline-size;
       z-index: 2;
       margin-right: -1.6%;
@@ -4526,13 +4525,13 @@
       user-select: none;
     }
 
-    /* Live 3D Painted Dice Preview inside Dice Tray felt (x=18..134, y=24..68 of 508x70) */
+    /* Live 4K 3D Painted Dice Preview inside Dice Tray felt */
     .wiz-dock-dice-preview {
       position: absolute;
-      left: 3.6%;
-      top: 33%;
-      width: 23.2%;
-      height: 58%;
+      left: 4.0%;
+      top: 36%;
+      width: 24.5%;
+      height: 55%;
       display: flex;
       align-items: center;
       justify-content: flex-start;
@@ -4548,9 +4547,9 @@
       aspect-ratio: 1 / 1;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.82));
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
     }
-    .wiz-tray-die-img:nth-child(2) { transform: translateY(8%) rotate(12deg); }
+    .wiz-tray-die-img:nth-child(2) { transform: translateY(7%) rotate(11deg); }
     .wiz-mini-die {
       height: 86%;
       aspect-ratio: 1 / 1;
@@ -4586,18 +4585,18 @@
       background: #fff7e6;
     }
 
-    /* 3 Exact Roll Button Overlays aligned over dice-tray-base.webp's 3 bronze buttons */
+    /* 3 Exact Roll Button Overlays read directly off dice_tray_hd_grid.png */
     .wiz-roll-btn {
       position: absolute;
-      top: 39.5%;
-      height: 50.5%;
+      top: 41.0%;
+      height: 45.0%;
       border: none;
       background: transparent;
-      color: #f4e6ca;
+      color: #f6e8cc;
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 1.48cqw;
+      font-size: 1.46cqw;
       font-weight: 800;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.015em;
       text-transform: uppercase;
       cursor: pointer;
       display: flex;
@@ -4615,30 +4614,37 @@
     }
     .wiz-roll-btn:active { transform: translateY(0); }
     .wiz-roll-btn.is-active {
+      color: #fffaf0;
+      text-shadow: 0 1px 3px rgba(60, 28, 4, 0.95);
+    }
+    .wiz-roll-btn.is-active::before {
+      content: '';
+      position: absolute;
+      inset: -14% -8%;
       background-image: url('assets/wizard/btn-roll-active.webp');
       background-size: 100% 100%;
       background-repeat: no-repeat;
-      color: #fffaf0;
-      text-shadow: 0 1px 3px rgba(60, 28, 4, 0.95);
-      filter: drop-shadow(0 0 8px rgba(245, 192, 82, 0.48));
+      z-index: -1;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(245, 192, 82, 0.55));
     }
-    #btn-dock-roll-attack { left: 48.2%; width: 15.1%; }
-    #btn-dock-roll-defend { left: 63.5%; width: 15.3%; }
-    #btn-dock-roll-move   { left: 79.0%; width: 16.0%; }
+    #btn-dock-roll-attack { left: 49.0%; width: 13.9%; }
+    #btn-dock-roll-defend { left: 64.2%; width: 13.9%; }
+    #btn-dock-roll-move   { left: 79.4%; width: 15.3%; }
 
-    /* Bottom-Right Exact Hero Log Canvas (528 x 70) */
+    /* Bottom-Right Exact 4K Hero Log Canvas (1340 x 161) */
     .wiz-log-canvas {
       position: relative;
       width: 100%;
-      aspect-ratio: 528 / 70;
+      aspect-ratio: 1340 / 161;
       container-type: inline-size;
       z-index: 1;
     }
     .wiz-parchment-scroll {
       position: absolute;
       left: 4.4%;
-      top: 39%;
-      right: 4.4%;
+      top: 36%;
+      right: 4.8%;
       bottom: 8.5%;
       overflow-y: auto;
       padding: 0 1%;
@@ -4656,7 +4662,7 @@
     }
     .wiz-log-item {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: clamp(0.62rem, 1.95cqw, 0.84rem);
+      font-size: clamp(0.62rem, 1.92cqw, 0.88rem);
       line-height: 1.24;
       color: var(--wiz-ink);
       display: flex;
@@ -4743,12 +4749,12 @@
     html body.wiz-refreshed .floating-bar,
     html body.wiz-refreshed .phone-stage-divider,
     html body.wiz-refreshed #device-mode-chip { display: none !important; }
-    html body.wiz-refreshed .hero-toast { top: 74px !important; }
+    html body.wiz-refreshed .hero-toast { top: max(76px, 12.5vh) !important; }
 
     /* ----- RESPONSIVE BREAKPOINTS (TABLET & PHONE) ----- */
     @media (max-width: 960px) {
-      .wiz-topbar { aspect-ratio: auto; height: 52px; max-height: 52px; }
-      .wiz-topbar-art { object-fit: cover; object-position: center top; height: 68px; }
+      .wiz-topbar { height: 54px; }
+      .wiz-topbar-art { object-fit: cover; object-position: center top; height: 70px; }
       .wiz-topbar-controls { padding: 0 10px; }
       .wiz-top-pill .status-txt { max-width: 78px; }
       html body.wiz-refreshed .hero-shell.wiz-tabletop {
@@ -4758,26 +4764,28 @@
         gap: 18px !important;
       }
       html body.wiz-refreshed .hero-panel.wiz-exact-panel {
-        width: min(94vw, 440px) !important;
-        min-width: 0 !important;
+        width: min(94vw, 450px) !important;
+        height: auto !important;
       }
-      .wiz-spellbook-img { height: min(54vh, 380px); }
+      .wiz-spellbook-btn {
+        height: min(56vh, 420px);
+      }
       .wiz-bottom-dock {
         grid-template-columns: 1fr;
         gap: 6px;
       }
       .wiz-dice-canvas { margin-right: 0; }
-      .wiz-log-canvas { aspect-ratio: 528 / 92; }
+      .wiz-log-canvas { aspect-ratio: 1340 / 225; }
     }
     @media (max-width: 520px) {
-      .wiz-topbar { height: 46px; max-height: 46px; }
-      .wiz-topbar-art { height: 60px; }
+      .wiz-topbar { height: 48px; }
+      .wiz-topbar-art { height: 62px; }
       .wiz-top-pill { padding: 4px 7px; gap: 4px; }
       .wiz-top-pill .hide-sm,
       .wiz-top-pill .status-txt,
       .wiz-top-pill .hide-xs,
       .wiz-top-pill.sound-needs-tap span { display: none; }
-      .wiz-roll-btn { font-size: 1.44cqw; }
+      .wiz-roll-btn { font-size: 1.42cqw; }
     }
 
   </style>
