@@ -3692,19 +3692,11 @@
     }
 
     /* =========================================================================
-       WIZARD SPELLBOOK REFRESHED DASHBOARD THEME (DH_Wizard_Spellbook_0)
+       WIZARD SPELLBOOK EXACT-GRAPHIC DASHBOARD THEME (DH_Wizard_Spellbook_0)
        ========================================================================= */
     :root {
-      --wiz-wood-dark: #1d120b;
-      --wiz-wood-mid: #2f1d13;
-      --wiz-wood-panel: #2b1910;
-      --wiz-bronze: #a98349;
-      --wiz-bronze-light: #e2be78;
-      --wiz-bronze-dark: #583f22;
+      --wiz-ink: #1e1309;
       --wiz-gold-bright: #f5d482;
-      --wiz-parchment: #e7d1a7;
-      --wiz-parchment-deep: #cfb17b;
-      --wiz-ink: #24170c;
     }
 
     body.wiz-refreshed {
@@ -3722,91 +3714,73 @@
     }
     body.wiz-refreshed .dungeon-bg {
       background:
-        radial-gradient(ellipse 68% 58% at 62% 48%, rgba(185, 118, 46, 0.14), transparent 68%),
-        radial-gradient(ellipse 95% 95% at 50% 50%, transparent 48%, rgba(6, 3, 2, 0.62) 100%);
+        radial-gradient(ellipse 68% 58% at 62% 48%, rgba(185, 118, 46, 0.12), transparent 68%),
+        radial-gradient(ellipse 96% 96% at 50% 50%, transparent 50%, rgba(5, 3, 2, 0.56) 100%);
     }
-    body.wiz-refreshed .embers-layer { opacity: 0.42; }
+    body.wiz-refreshed .embers-layer { opacity: 0.35; }
 
-    /* ----- TOP ORNAMENTAL WOOD & BRONZE HEADER BAR ----- */
+    /* ----- EXACT TOP HEADER BAR (topbar-full.webp: 1024x84, bar height = 64px) ----- */
     .wiz-topbar {
       position: relative;
-      z-index: 20;
-      height: 54px;
+      z-index: 25;
+      width: 100%;
+      aspect-ratio: 1024 / 63;
+      max-height: 82px;
+      min-height: 52px;
       flex-shrink: 0;
-      background:
-        linear-gradient(180deg, #321d13 0%, #26150d 55%, #1a0e08 100%);
-      border-bottom: 2px solid #8c6a3b;
-      box-shadow:
-        inset 0 1px 0 rgba(236, 198, 126, 0.28),
-        inset 0 -2px 0 rgba(16, 9, 5, 0.9),
-        0 6px 22px rgba(0, 0, 0, 0.78);
+      overflow: visible;
+    }
+    .wiz-topbar-art {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 133.333%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+    .wiz-topbar-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 38px;
-    }
-    .wiz-topbar-corner {
-      position: absolute;
-      top: 0;
-      width: 44px;
-      height: 54px;
+      padding: 0 3.6%;
       pointer-events: none;
-      z-index: 2;
     }
-    .wiz-topbar-corner.is-left { left: 0; }
-    .wiz-topbar-corner.is-right { right: 0; transform: scaleX(-1); }
-
-    .wiz-header-crest-wrap {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      transform: translateX(-50%);
-      height: 78px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 5;
-    }
-    .wiz-header-crest {
-      height: 76px;
-      width: auto;
-      display: block;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85));
-      user-select: none;
-    }
-
     .wiz-topbar-side {
       display: flex;
       align-items: center;
-      gap: 8px;
-      z-index: 6;
+      gap: 7px;
+      pointer-events: auto;
       min-width: 0;
     }
     .wiz-top-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(176, 138, 78, 0.42);
-      background: linear-gradient(180deg, rgba(46, 29, 18, 0.88) 0%, rgba(24, 15, 9, 0.94) 100%);
-      color: #e4cfa6;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid rgba(184, 146, 84, 0.38);
+      background: linear-gradient(180deg, rgba(40, 22, 12, 0.78) 0%, rgba(20, 10, 5, 0.88) 100%);
+      color: #e6d1a8;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 156, 0.14), 0 2px 6px rgba(0, 0, 0, 0.55);
       transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.12s;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 156, 0.16), 0 2px 6px rgba(0, 0, 0, 0.5);
       white-space: nowrap;
     }
     .wiz-top-pill:hover {
-      border-color: #e2be78;
-      color: #fff2cf;
-      background: linear-gradient(180deg, rgba(66, 42, 24, 0.94) 0%, rgba(34, 21, 13, 0.96) 100%);
+      border-color: #e8c370;
+      color: #fff5d6;
+      background: linear-gradient(180deg, rgba(64, 38, 20, 0.92) 0%, rgba(30, 16, 8, 0.95) 100%);
     }
     .wiz-top-pill:active { transform: scale(0.97); }
     .wiz-top-pill .status-dot {
@@ -3823,9 +3797,9 @@
     .wiz-top-pill .status-txt {
       font-family: 'Inter', system-ui, sans-serif;
       font-weight: 600;
-      font-size: 0.67rem;
+      font-size: 0.66rem;
       letter-spacing: 0.01em;
-      max-width: 150px;
+      max-width: 140px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -3833,21 +3807,21 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
       border-radius: 999px;
       background: rgba(217, 169, 78, 0.25);
       border: 1px solid rgba(232, 195, 112, 0.55);
       color: #ffe7a8;
       font-family: 'Inter', sans-serif;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 800;
     }
     .wiz-top-pill.sound-needs-tap {
       border-color: #f5b951;
       color: #ffe8a3;
-      box-shadow: 0 0 12px rgba(245, 185, 81, 0.4);
+      box-shadow: 0 0 10px rgba(245, 185, 81, 0.35);
     }
 
     /* ----- MAIN TABLETOP WORKSPACE ----- */
@@ -3857,649 +3831,530 @@
       flex: 1 1 auto;
       min-height: 0 !important;
       display: grid !important;
-      grid-template-columns: clamp(396px, 33.5vw, 452px) 1fr !important;
-      gap: 20px !important;
-      padding: 16px 24px 10px !important;
+      grid-template-columns: auto 1fr !important;
+      gap: 2.2vw !important;
+      padding: 1.5vh 2.2vw 0.8vh 1.8vw !important;
       align-items: center !important;
       width: 100% !important;
-      max-width: 1680px !important;
+      max-width: 1920px !important;
       margin: 0 auto !important;
     }
 
-    /* ----- LEFT MAHOGANY & BRASS HERO PANEL ----- */
-    html body.wiz-refreshed .hero-panel.wiz-wood-panel {
+    /* ----- EXACT LEFT HERO PANEL (hero-panel-base.webp: 332x422) ----- */
+    html body.wiz-refreshed .hero-panel.wiz-exact-panel {
       position: relative !important;
       top: auto !important;
-      width: 100% !important;
-      max-width: none !important;
+      width: min(33.2vw, calc((100vh - 148px) * 332 / 422), 510px) !important;
+      min-width: 315px !important;
+      max-width: 510px !important;
+      aspect-ratio: 332 / 422 !important;
       height: auto !important;
       min-height: 0 !important;
-      max-height: calc(100vh - 152px) !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      background:
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0px, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 18px),
-        linear-gradient(180deg, #3b2316 0%, #2a180f 48%, #21120b 100%) !important;
-      border: 2px solid #8a673a !important;
-      border-radius: 6px !important;
-      padding: 16px 14px 11px !important;
-      box-shadow:
-        inset 0 0 0 2px #1a0f09,
-        inset 0 0 28px rgba(0, 0, 0, 0.68),
-        0 18px 40px rgba(0, 0, 0, 0.82) !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 9px !important;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(186, 146, 82, 0.45) transparent;
+      max-height: none !important;
+      overflow: visible !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      display: block !important;
+      container-type: inline-size;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.82));
     }
-    html body.wiz-refreshed .hero-panel.wiz-wood-panel::before,
-    html body.wiz-refreshed .hero-panel.wiz-wood-panel::after { content: none !important; }
+    html body.wiz-refreshed .hero-panel.wiz-exact-panel::before,
+    html body.wiz-refreshed .hero-panel.wiz-exact-panel::after { content: none !important; }
 
-    /* 4 Riveted Brass Corner Plates */
-    .wiz-corner-plate {
+    .wiz-panel-art {
       position: absolute;
-      width: 24px;
-      height: 24px;
-      pointer-events: none;
-      z-index: 4;
-    }
-    .wiz-corner-plate.tl { top: 2px; left: 2px; }
-    .wiz-corner-plate.tr { top: 2px; right: 2px; transform: scaleX(-1); }
-    .wiz-corner-plate.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
-    .wiz-corner-plate.br { bottom: 2px; right: 2px; transform: scale(-1); }
-
-    /* Top Nameplate Ribbon (RAISTLIN) */
-    .wiz-nameplate {
-      position: relative;
-      margin: -10px auto 2px;
-      min-width: 64%;
-      max-width: 84%;
-      padding: 5px 22px;
-      background: linear-gradient(180deg, #3a2317 0%, #24140d 55%, #190d08 100%);
-      border: 1.5px solid #9f7a46;
-      border-radius: 3px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 224, 158, 0.28),
-        0 4px 12px rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .wiz-nameplate::before,
-    .wiz-nameplate::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #f5d68a 0%, #8b6532 75%, #3d2810 100%);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-    }
-    .wiz-nameplate::before { left: 8px; }
-    .wiz-nameplate::after { right: 8px; }
-
-    .wiz-wood-panel .hero-name-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      inset: 0;
       width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: fill;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
     }
-    .wiz-wood-panel .hero-name {
+
+    /* Pixel-locked Interactive Overlay Layer inside hero-panel-base.webp (332x422) */
+    .wiz-panel-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+    }
+
+    /* 1. Riveted Top Nameplate (x=72..260, y=5..25 of 332x422) */
+    .wiz-ov-nameplate {
+      position: absolute;
+      left: 22%;
+      top: 1.2%;
+      width: 56%;
+      height: 4.9%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wiz-exact-panel .hero-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      height: 100%;
+    }
+    .wiz-exact-panel .hero-name {
       font-family: 'Cinzel', Georgia, serif !important;
-      font-size: 1.05rem !important;
+      font-size: 4.5cqw !important;
       font-weight: 800 !important;
-      letter-spacing: 0.14em !important;
+      letter-spacing: 0.08em !important;
       text-transform: uppercase;
-      color: #f7e7c4 !important;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
-      line-height: 1.1;
+      color: #f8ecd4 !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+      line-height: 1 !important;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .wiz-wood-panel .hero-name-edit-btn {
+    .wiz-exact-panel .hero-name-edit-btn {
       background: transparent;
       border: none;
-      color: rgba(226, 190, 120, 0.6);
-      font-size: 0.72rem;
-      padding: 1px 3px;
+      color: rgba(240, 210, 148, 0.0);
+      font-size: 2.9cqw;
+      padding: 0 2px;
       cursor: pointer;
       transition: color 0.15s;
     }
-    .wiz-wood-panel .hero-name-edit-btn:hover { color: #ffe8a8; }
-    .wiz-wood-panel .hero-name-input-wrap {
+    .wiz-ov-nameplate:hover .hero-name-edit-btn,
+    .wiz-exact-panel .hero-name-edit-btn:focus-visible { color: rgba(248, 224, 168, 0.85); }
+    .wiz-exact-panel .hero-name-input-wrap {
       display: flex;
       align-items: center;
-      gap: 5px;
-      width: 100%;
+      gap: 4px;
+      width: 92%;
+      height: 92%;
     }
-    .wiz-wood-panel .hero-name-input {
+    .wiz-exact-panel .hero-name-input {
       flex: 1;
       min-width: 0;
-      background: #140c08;
-      border: 1px solid #c99b42;
+      height: 100%;
+      background: rgba(18, 10, 6, 0.92);
+      border: 1px solid #d4a752;
       border-radius: 3px;
-      color: #fff2cf;
+      color: #fff4d6;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.88rem;
+      font-size: 3.6cqw;
       font-weight: 700;
       text-align: center;
       text-transform: uppercase;
-      padding: 2px 6px;
+      padding: 0 4px;
       outline: none;
     }
-    .wiz-wood-panel .hero-name-save-btn {
-      background: #7c5826;
-      border: 1px solid #e2be78;
+    .wiz-exact-panel .hero-name-save-btn {
+      background: #876026;
+      border: 1px solid #f0cc78;
       color: #fff;
       border-radius: 3px;
-      padding: 2px 7px;
-      font-size: 0.75rem;
+      padding: 0 6px;
+      height: 100%;
+      font-size: 3cqw;
       cursor: pointer;
     }
 
-    /* Upper Row: Portrait Frame + Body/Mind Point Crystal Orbs */
-    .wiz-top-identity {
-      display: grid;
-      grid-template-columns: 118px 1fr;
-      gap: 10px;
-      align-items: stretch;
+    /* 2. M / F Gender Toggle Hitboxes right over the painted M | F bezels (x=55..100, y=38..54) */
+    .wiz-exact-panel .gender-toggle {
+      position: absolute !important;
+      left: 16.4% !important;
+      top: 8.9% !important;
+      width: 13.7% !important;
+      height: 3.9% !important;
+      transform: none !important;
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 2% !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      z-index: 8;
+    }
+    .wiz-exact-panel .gender-btn {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: rgba(16, 10, 6, 0.65);
+      color: #b7a180;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 2.9cqw;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s, color 0.14s, box-shadow 0.14s;
+    }
+    .wiz-exact-panel .gender-btn.is-active {
+      background: linear-gradient(180deg, rgba(226, 179, 92, 0.92) 0%, rgba(168, 114, 42, 0.92) 100%);
+      border-color: rgba(255, 236, 178, 0.85);
+      color: #211204;
+      box-shadow: 0 0 8px rgba(242, 192, 92, 0.55);
     }
 
-    .wiz-portrait-frame {
-      position: relative;
-      border: 2px solid #9d7844;
-      border-radius: 4px;
-      background: #140c08;
-      box-shadow:
-        inset 0 0 0 2px #26160d,
-        0 6px 16px rgba(0, 0, 0, 0.75);
-      display: flex;
-      flex-direction: column;
-      overflow: visible;
-    }
-    .wiz-portrait-inner {
-      position: relative;
-      flex: 1;
-      min-height: 108px;
+    /* 3. Dynamic Portrait Window inside the exact gilded frame (x=28..122, y=54..144) */
+    .wiz-ov-portrait {
+      position: absolute;
+      left: 8.4%;
+      top: 12.8%;
+      width: 28.4%;
+      height: 21.4%;
       overflow: hidden;
       border-radius: 2px;
-      background: #121822;
+      z-index: 2;
+      pointer-events: none;
     }
-    .wiz-portrait-inner img {
+    .wiz-ov-portrait img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center top;
       display: block;
     }
-    .wiz-wood-panel .gender-toggle {
-      position: absolute !important;
-      top: -10px !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      z-index: 6;
-      display: inline-flex;
-      background: #1d120b;
-      border: 1.5px solid #b48c4f;
-      border-radius: 3px;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-      padding: 0 !important;
-      gap: 0 !important;
-    }
-    .wiz-wood-panel .gender-btn {
-      min-width: 22px;
-      height: 18px;
-      padding: 0 5px;
-      border: none;
-      background: transparent;
-      color: #a89474;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.64rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.14s, color 0.14s;
-    }
-    .wiz-wood-panel .gender-btn.is-active {
-      background: linear-gradient(180deg, #b88435 0%, #7d5318 100%);
-      color: #fff6dc;
-      box-shadow: inset 0 1px 0 rgba(255, 232, 168, 0.5);
-    }
-    .wiz-class-ribbon {
-      position: relative;
-      margin: -11px -4px -2px;
-      z-index: 5;
-      text-align: center;
-      padding: 3px 6px;
-      background: linear-gradient(180deg, #432a1a 0%, #26160d 60%, #1a0f08 100%);
-      border: 1.5px solid #b18b50;
-      border-radius: 3px;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: #f6e4bc;
-      text-transform: uppercase;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+    .wiz-ov-portrait img.is-baked-male {
+      opacity: 0;
     }
 
-    /* Body Points & Mind Points Recessed Orb Trackers */
-    .wiz-vitals-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      justify-content: space-between;
-    }
-    .wiz-vital-box {
-      background: linear-gradient(180deg, rgba(20, 11, 7, 0.92) 0%, rgba(30, 18, 11, 0.88) 100%);
-      border: 1.5px solid #755630;
-      border-radius: 4px;
-      padding: 6px 8px 7px;
-      box-shadow:
-        inset 0 2px 8px rgba(0, 0, 0, 0.72),
-        0 1px 0 rgba(232, 194, 120, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .wiz-vital-box.is-shock {
-      border-color: #d9466a;
-      box-shadow: inset 0 0 12px rgba(190, 24, 93, 0.45);
-    }
-    .wiz-vital-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .wiz-vital-label {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #ead7b3;
-      text-transform: uppercase;
-    }
-    .wiz-vital-val {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: #fff3d4;
-      letter-spacing: 0.03em;
-    }
-    .wiz-vital-val.is-fallen { color: #ff7c7c; }
-    .wiz-vital-val.is-low { color: #ffb968; }
-    .wiz-vital-row {
+    /* 4. Body Points & Mind Points Readouts, Exact Painted Orbs & -/+ Hitboxes */
+    .wiz-ov-bp-val {
+      position: absolute;
+      left: 78%;
+      top: 11.7%;
+      width: 16.5%;
+      height: 4.8%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: flex-end;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 3.9cqw;
+      font-weight: 800;
+      color: #f7eedc;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      white-space: nowrap;
     }
-    .wiz-orb-strip {
+    .wiz-ov-bp-val.is-fallen { color: #ff7c7c; font-size: 3.0cqw; }
+    .wiz-ov-bp-val.is-low { color: #ffb968; }
+
+    .wiz-ov-bp-orbs {
+      position: absolute;
+      left: 44.5%;
+      top: 17.8%;
+      width: 34.8%;
+      height: 4.1%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      gap: 1.5%;
+    }
+    .wiz-ov-mp-val {
+      position: absolute;
+      left: 78%;
+      top: 26.5%;
+      width: 16.5%;
+      height: 4.8%;
       display: flex;
       align-items: center;
-      gap: 3.5px;
-      flex-wrap: nowrap;
-      overflow: hidden;
+      justify-content: flex-end;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 3.9cqw;
+      font-weight: 800;
+      color: #f7eedc;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      white-space: nowrap;
+    }
+    .wiz-ov-mp-orbs {
+      position: absolute;
+      left: 44.5%;
+      top: 32.8%;
+      width: 34.8%;
+      height: 4.1%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      gap: 1.5%;
     }
     .wiz-orb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 1px solid #6b5234;
-      background: radial-gradient(circle at 38% 35%, #2b211a 0%, #120c08 70%, #090604 100%);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
-      transition: transform 0.16s, box-shadow 0.2s, background 0.2s;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+      background-image: url('assets/wizard/orb-empty.webp');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      transition: transform 0.14s ease, filter 0.18s ease;
     }
     .wiz-orb.is-bp-filled {
-      border-color: #ff9c8a;
-      background: radial-gradient(circle at 32% 30%, #ff9988 0%, #d42626 42%, #7d0c0c 82%, #3a0404 100%);
-      box-shadow: 0 0 6px rgba(235, 52, 52, 0.72), inset 0 -1px 2px rgba(40, 0, 0, 0.8);
+      background-image: url('assets/wizard/orb-ruby.webp');
+      filter: drop-shadow(0 0 3px rgba(235, 52, 52, 0.55));
     }
     .wiz-orb.is-bp-bonus {
-      border-color: #ffe394;
-      background: radial-gradient(circle at 32% 30%, #fff2b2 0%, #e67e22 45%, #8f1d1d 85%);
-      box-shadow: 0 0 7px rgba(245, 184, 72, 0.8);
+      background-image: url('assets/wizard/orb-ruby.webp');
+      filter: hue-rotate(30deg) brightness(1.3) drop-shadow(0 0 4px rgba(255, 200, 80, 0.8));
     }
     .wiz-orb.is-mp-filled {
-      border-color: #9ed4ff;
-      background: radial-gradient(circle at 32% 30%, #bce6ff 0%, #2f7ae5 42%, #143782 82%, #071538 100%);
-      box-shadow: 0 0 6px rgba(59, 130, 246, 0.75), inset 0 -1px 2px rgba(5, 16, 48, 0.8);
+      background-image: url('assets/wizard/orb-sapphire.webp');
+      filter: drop-shadow(0 0 3px rgba(64, 148, 255, 0.55));
     }
     .wiz-orb.is-beyond-max {
-      opacity: 0.42;
-      border-color: #463522;
+      opacity: 0.52;
     }
-    .wiz-step-btns {
-      display: inline-flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .wiz-step-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 3px;
-      border: 1.5px solid #967241;
-      background: linear-gradient(180deg, #4b3120 0%, #2b1a10 100%);
-      color: #f3dfb8;
-      font-size: 0.9rem;
-      font-weight: 800;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 158, 0.25), 0 2px 4px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.14s, background 0.14s, transform 0.1s;
-    }
-    .wiz-step-btn:hover:not(:disabled) {
-      border-color: #f0cc78;
-      background: linear-gradient(180deg, #644129 0%, #3a2315 100%);
-      color: #fff;
-    }
-    .wiz-step-btn:active:not(:disabled) { transform: scale(0.92); }
-    .wiz-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    /* Middle Row: ATTACK / DEFEND / GOLD COINS Plaques */
-    .wiz-stat-plaques {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.15fr;
-      gap: 7px;
-    }
-    .wiz-plaque {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 8px;
-      border-radius: 4px;
-      border: 1.5px solid #967342;
-      background: linear-gradient(180deg, #3c2518 0%, #25150d 62%, #1b0f09 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 226, 162, 0.24),
-        inset 0 -2px 6px rgba(0, 0, 0, 0.55),
-        0 3px 8px rgba(0, 0, 0, 0.65);
+    /* Transparent interactive hitboxes aligned directly over the painted - and + buttons */
+    .wiz-hit-btn {
+      position: absolute;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: transparent;
+      color: transparent;
       cursor: pointer;
+      padding: 0;
+      transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+    .wiz-hit-btn:hover:not(:disabled) {
+      background: rgba(245, 208, 118, 0.18);
+      border-color: rgba(245, 212, 130, 0.72);
+      box-shadow: 0 0 8px rgba(245, 208, 118, 0.42);
+    }
+    .wiz-hit-btn:active:not(:disabled) {
+      background: rgba(245, 208, 118, 0.34);
+    }
+    .wiz-hit-btn:disabled {
+      cursor: not-allowed;
+      background: rgba(12, 6, 4, 0.42);
+    }
+    #btn-hero-take-dmg  { left: 80.2%; top: 17.6%; width: 5.7%; height: 4.5%; }
+    #btn-hero-heal-bp   { left: 86.7%; top: 17.6%; width: 5.7%; height: 4.5%; }
+    #btn-hero-mp-minus  { left: 80.2%; top: 32.5%; width: 5.7%; height: 4.5%; }
+    #btn-hero-mp-plus   { left: 86.7%; top: 32.5%; width: 5.7%; height: 4.5%; }
+
+    /* Shock highlight border over Mind Points recessed box */
+    #tile-mp {
+      position: absolute;
+      left: 42.6%;
+      top: 24.4%;
+      width: 51.8%;
+      height: 14.5%;
+      border-radius: 5px;
+      pointer-events: none;
+      border: 1.5px solid transparent;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #tile-mp.is-shock {
+      border-color: rgba(244, 63, 94, 0.9);
+      box-shadow: inset 0 0 14px rgba(225, 29, 72, 0.48);
+    }
+
+    /* 5. ATTACK / DEFEND / GOLD COINS Plaques (clickable exact hitboxes + live values) */
+    .wiz-ov-plaque {
+      position: absolute;
+      top: 44.6%;
+      height: 9.6%;
+      border-radius: 4px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
       text-align: left;
-      transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
-      min-width: 0;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
-    .wiz-plaque:hover {
-      border-color: #f0c975;
-      transform: translateY(-1px);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 232, 175, 0.38),
-        0 4px 12px rgba(201, 155, 66, 0.28);
+    .wiz-ov-plaque:hover {
+      border-color: rgba(245, 212, 130, 0.78);
+      box-shadow: 0 0 12px rgba(240, 192, 92, 0.35), inset 0 0 10px rgba(255, 224, 148, 0.12);
     }
-    .wiz-plaque:active { transform: translateY(0); }
-    .wiz-plaque.is-boosted { border-color: #e8c370; }
-    .wiz-plaque.is-gold {
-      background: linear-gradient(180deg, #d7b269 0%, #b5893e 52%, #8e6526 100%);
-      border-color: #f5da92;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 248, 214, 0.65),
-        inset 0 -2px 6px rgba(68, 42, 10, 0.55),
-        0 3px 10px rgba(0, 0, 0, 0.68);
-    }
-    .wiz-plaque.is-gold:hover {
-      border-color: #fff1bf;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 250, 224, 0.8),
-        0 4px 14px rgba(232, 195, 112, 0.42);
-    }
-    .wiz-plaque-icon {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
+    #btn-roll-attack { left: 5.7%;  width: 26.2%; }
+    #btn-roll-defend { left: 33.7%; width: 26.2%; }
+    #hero-coin-bag   { left: 61.9%; width: 32.0%; }
+
+    .wiz-plaque-val-ov {
+      position: absolute;
+      left: 33%;
+      right: 4%;
+      top: 49%;
+      bottom: 8%;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    .wiz-plaque-icon svg { width: 100%; height: 100%; display: block; }
-    .wiz-plaque-copy { min-width: 0; flex: 1; }
-    .wiz-plaque-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.66rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #f3e0bc;
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-    .wiz-plaque-val {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.69rem;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 2.75cqw;
       font-weight: 700;
-      color: #d6be92;
-      margin-top: 2px;
+      color: #d9c5a2;
+      letter-spacing: 0.01em;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
     }
-    .wiz-plaque.is-gold .wiz-plaque-title {
-      color: #2c1a08;
-      text-shadow: 0 1px 0 rgba(255, 240, 195, 0.45);
-    }
-    .wiz-plaque.is-gold .wiz-plaque-val {
-      font-size: 0.92rem;
+    #hero-coin-bag .wiz-plaque-val-ov {
+      left: 35%;
+      right: 5%;
+      top: 44%;
+      bottom: 8%;
+      justify-content: flex-start;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 4.1cqw;
       font-weight: 900;
       color: #211204;
       text-shadow: 0 1px 0 rgba(255, 240, 195, 0.55);
-      margin-top: 1px;
     }
 
-    /* Active Buffs Strip inside Wood Panel */
-    .wiz-wood-panel .hero-buffs-bar {
+    /* Active Buffs Floating Strip (only visible when Shock / Disguise / Potion Buff active) */
+    .wiz-exact-panel .hero-buffs-bar {
+      position: absolute;
+      left: 5.5%;
+      right: 5.5%;
+      top: 54.4%;
+      z-index: 12;
       margin: 0 !important;
       padding: 0 !important;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
-    .wiz-wood-panel .hero-buff-chip {
-      font-size: 0.68rem;
-      padding: 4px 8px;
+    .wiz-exact-panel .hero-buff-chip {
+      font-size: 2.4cqw;
+      padding: 3px 6px;
       border-radius: 4px;
-      background: rgba(20, 12, 8, 0.85);
-      border: 1px solid rgba(226, 190, 120, 0.55);
+      background: rgba(18, 10, 6, 0.94);
+      border: 1px solid rgba(232, 195, 112, 0.72);
       color: #ffe8b0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* ----- EQUIPPED GEAR PAPER-DOLL SECTION (MATCHES MOCKUP!) ----- */
-    .wiz-gear-section {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-top: 2px;
-    }
-    .wiz-section-rule {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .wiz-section-rule::before,
-    .wiz-section-rule::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(186, 146, 82, 0.65), transparent);
-    }
-    .wiz-section-rule-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: #ecdab5;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .wiz-doll-stage {
-      position: relative;
-      width: 100%;
-      height: 224px;
-      background: radial-gradient(ellipse 68% 72% at 50% 52%, rgba(92, 56, 30, 0.24) 0%, rgba(16, 9, 5, 0.36) 100%);
-      border: 1px solid rgba(138, 103, 58, 0.34);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .wiz-doll-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+    /* 6. EQUIPPED GEAR 10 Exact Paper-Doll Slots over hero-panel-base.webp */
     .wiz-doll-slots {
       position: absolute;
       inset: 0;
+      pointer-events: none;
     }
-
-    /* Individual Paper-Doll Gear Slot Box (Positioned to match DH_Wizard_Spellbook_0) */
     .wiz-gslot {
       position: absolute;
-      width: 44px;
-      height: 44px;
-      border-radius: 4px;
-      border: 1.5px solid #7f633e;
-      background: linear-gradient(180deg, rgba(22, 16, 13, 0.90) 0%, rgba(12, 9, 8, 0.95) 100%);
-      box-shadow:
-        inset 0 1px 4px rgba(0, 0, 0, 0.85),
-        0 2px 8px rgba(0, 0, 0, 0.72);
+      width: 8.4%;
+      height: 6.6%;
+      border-radius: 3px;
+      border: 1.5px solid transparent;
+      background: transparent;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 2px;
-      transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
-      z-index: 3;
+      pointer-events: auto;
+      z-index: 5;
+      transition: border-color 0.14s, box-shadow 0.14s, transform 0.12s;
     }
     .wiz-gslot:hover {
-      border-color: #f3cf7c;
-      transform: scale(1.06);
-      z-index: 8;
-      box-shadow: 0 0 14px rgba(232, 195, 112, 0.45);
+      border-color: #f5d482;
+      box-shadow: 0 0 12px rgba(240, 196, 98, 0.65);
+      transform: scale(1.07);
+      z-index: 10;
     }
     .wiz-gslot.is-filled {
-      border-color: #d6a954;
-      background: linear-gradient(180deg, rgba(48, 30, 17, 0.94) 0%, rgba(22, 13, 8, 0.96) 100%);
-      box-shadow:
-        inset 0 0 10px rgba(226, 180, 92, 0.24),
-        0 2px 10px rgba(0, 0, 0, 0.8);
-    }
-    .wiz-gslot.is-starting {
-      border-color: #a98349;
-      background: linear-gradient(180deg, rgba(38, 25, 16, 0.92) 0%, rgba(20, 13, 9, 0.95) 100%);
+      border-color: rgba(235, 194, 112, 0.82);
+      box-shadow: inset 0 0 8px rgba(235, 194, 112, 0.22);
     }
     .wiz-gslot.is-locked {
-      border-color: #6b3b2e;
-      opacity: 0.72;
+      border-color: rgba(190, 72, 54, 0.75);
+      opacity: 0.75;
     }
-    .wiz-gslot-lbl {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.48rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #c2ae89;
-      text-transform: uppercase;
-      line-height: 1;
-      text-align: center;
+    .wiz-gslot-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+      pointer-events: none;
     }
     .wiz-gslot-icon {
-      font-size: 1.15rem;
+      font-size: 4.5cqw;
       line-height: 1;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92));
+      pointer-events: none;
     }
-    .wiz-gslot.is-empty .wiz-gslot-icon {
-      display: none;
-    }
-    .wiz-gslot.is-empty .wiz-gslot-lbl {
-      font-size: 0.56rem;
-      color: #b49f7b;
+    .wiz-gslot-lbl {
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.82cqw;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #a8987c;
+      text-transform: uppercase;
+      line-height: 1.05;
+      text-align: center;
+      pointer-events: none;
     }
     .wiz-gslot-dot {
       position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 6px;
-      height: 6px;
+      top: 1px;
+      right: 1px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #4ade80;
-      box-shadow: 0 0 6px #4ade80;
-    }
-    .wiz-gslot-toptag {
-      position: absolute;
-      top: -13px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.5rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #b8a381;
-      white-space: nowrap;
-      pointer-events: none;
-      text-transform: uppercase;
+      box-shadow: 0 0 5px #4ade80;
     }
 
-    /* Side Callouts (WIZARD'S STAFF / WAND / BRACERS) matching mockup */
+    /* Side Callouts (WIZARD'S STAFF / WAND / BRACERS) matching exact mockup placement */
     .wiz-gslot-callout {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 102px;
+      width: 24.5cqw;
       pointer-events: none;
-      line-height: 1.15;
+      line-height: 1.16;
     }
     .wiz-gslot-callout.is-left {
-      right: calc(100% + 7px);
+      right: calc(100% + 1.8cqw);
       text-align: right;
     }
     .wiz-gslot-callout.is-right {
-      left: calc(100% + 7px);
+      left: calc(100% + 1.8cqw);
       text-align: left;
     }
     .wiz-gslot-callout-name {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.56rem;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 2.15cqw;
       font-weight: 800;
-      color: #f6e4bc;
+      color: #f4e6ca;
       text-transform: uppercase;
-      letter-spacing: 0.025em;
+      letter-spacing: 0.015em;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
     .wiz-gslot-callout-mod {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 0.54rem;
+      font-size: 1.95cqw;
       font-weight: 500;
-      color: #cbb894;
+      color: #d6c5a7;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
     }
 
-    /* Exact Coordinates for All 10 Mockup Slots */
-    .wiz-gslot[data-gear-slot="cloak"]   { left: 17%; top: 9px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="head"]    { left: 50%; top: 11px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="amulet"]  { left: 83%; top: 9px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="weapon"]  { left: 32%; top: 65px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="body"]    { left: 50%; top: 65px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="offhand"] { left: 68%; top: 65px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="ring1"]   { left: 18%; top: 121px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="belt"]    { left: 50%; top: 119px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="wrist"]   { left: 68%; top: 119px; transform: translateX(-50%); }
-    .wiz-gslot[data-gear-slot="feet"]    { left: 68%; top: 168px; transform: translateX(-50%); }
+    /* Exact pixel-mapped percentages for all 10 original slot frames in hero-panel-base.webp (332x422) */
+    .wiz-gslot[data-gear-slot="cloak"]   { left: 17.5%; top: 61.5%; }
+    .wiz-gslot[data-gear-slot="head"]    { left: 45.8%; top: 62.1%; }
+    .wiz-gslot[data-gear-slot="amulet"]  { left: 73.8%; top: 61.5%; }
+    .wiz-gslot[data-gear-slot="weapon"]  { left: 29.8%; top: 70.3%; }
+    .wiz-gslot[data-gear-slot="body"]    { left: 45.8%; top: 70.6%; }
+    .wiz-gslot[data-gear-slot="offhand"] { left: 60.8%; top: 70.1%; }
+    .wiz-gslot[data-gear-slot="ring1"]   { left: 19.0%; top: 80.1%; }
+    .wiz-gslot[data-gear-slot="belt"]    { left: 45.8%; top: 79.6%; }
+    .wiz-gslot[data-gear-slot="wrist"]   { left: 60.8%; top: 79.4%; }
+    .wiz-gslot[data-gear-slot="feet"]    { left: 60.8%; top: 88.6%; }
 
-    .wiz-gslot[data-gear-slot]:hover { transform: translateX(-50%) scale(1.07); }
-
-    /* ----- RIGHT STAGE: LEATHER-BOUND SPELLBOOK TOME & ACTIVE MONSTERS ----- */
+    /* ----- RIGHT STAGE: EXACT LEATHER SPELLBOOK TOME & ACTIVE MONSTERS ----- */
     .wiz-stage {
       width: 100% !important;
       height: 100% !important;
@@ -4511,7 +4366,6 @@
       justify-content: center;
       position: relative;
     }
-
     .wiz-stage #logo-view {
       width: 100%;
       display: flex;
@@ -4531,26 +4385,24 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.86)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
     }
     .wiz-spellbook-btn:hover {
-      transform: translateY(-4px) scale(1.015);
-      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(226, 178, 86, 0.28));
+      transform: translateY(-3px) scale(1.012);
+      filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 20px rgba(226, 178, 86, 0.26));
     }
-    .wiz-spellbook-btn:active {
-      transform: translateY(-1px) scale(0.995);
-    }
+    .wiz-spellbook-btn:active { transform: translateY(-1px) scale(0.995); }
     .wiz-spellbook-img {
       display: block;
-      height: min(68vh, 510px);
+      height: min(68vh, calc(100vh - 170px), 520px);
       width: auto;
       max-width: 100%;
       border-radius: 6px;
       user-select: none;
       pointer-events: none;
     }
-    /* Dynamic Live Quest Inscription positioned inside the lower leather cover panel */
+    /* Dynamic Live Quest Inscription positioned inside the lower leather cover recess */
     .wiz-book-inscription {
       position: absolute;
       left: 19%;
@@ -4567,7 +4419,7 @@
     }
     .wiz-book-expansion {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.58rem, 0.95vw, 0.78rem);
+      font-size: clamp(0.56rem, 0.92vw, 0.78rem);
       font-weight: 700;
       letter-spacing: 0.14em;
       color: #dfc38d;
@@ -4583,7 +4435,7 @@
     }
     .wiz-book-qnum {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.55rem, 0.88vw, 0.72rem);
+      font-size: clamp(0.54rem, 0.85vw, 0.72rem);
       font-weight: 700;
       letter-spacing: 0.14em;
       color: #d6c3a1;
@@ -4593,9 +4445,9 @@
     }
     .wiz-book-qtitle {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.78rem, 1.38vw, 1.08rem);
+      font-size: clamp(0.76rem, 1.32vw, 1.08rem);
       font-weight: 900;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: #fbf0d9;
       text-transform: uppercase;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
@@ -4641,92 +4493,78 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
     }
 
-    /* ----- BOTTOM CONSOLE DOCK (DICE TRAY + HERO LOG PARCHMENT) ----- */
+    /* ----- EXACT BOTTOM CONSOLE DOCK (dice-tray-base.webp + hero-log-base.webp) ----- */
     .wiz-bottom-dock {
       position: relative;
       z-index: 15;
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: 1fr 1.05fr;
+      grid-template-columns: 508fr 528fr;
       gap: 0;
       align-items: end;
-      padding: 0;
       width: 100%;
+      margin-top: auto;
     }
 
-    /* Shared Angled Bronze Tab Label */
-    .wiz-dock-panel {
+    /* Bottom-Left Exact Dice Tray Canvas (508 x 70) */
+    .wiz-dice-canvas {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
+      width: 100%;
+      aspect-ratio: 508 / 70;
+      container-type: inline-size;
+      z-index: 2;
+      margin-right: -1.6%;
     }
-    .wiz-dock-tab {
-      position: relative;
-      align-self: flex-start;
-      margin-left: 22px;
-      margin-bottom: -2px;
-      z-index: 3;
-      padding: 4px 20px 3px;
-      background: linear-gradient(180deg, #4b301f 0%, #2c1a10 100%);
-      border: 1.5px solid #a07c47;
-      border-bottom: none;
-      border-radius: 5px 5px 0 0;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: #f3dfb8;
-      text-transform: uppercase;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 158, 0.28), 0 -2px 8px rgba(0, 0, 0, 0.55);
+    .wiz-dock-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+      user-select: none;
     }
 
-    /* Bottom-Left: DICE TRAY */
-    .wiz-dice-bar {
-      position: relative;
-      min-height: 62px;
-      padding: 8px 22px 9px 20px;
-      background: linear-gradient(180deg, #2d1b11 0%, #190e08 65%, #110905 100%);
-      border-top: 2px solid #967241;
-      border-right: 2px solid #967241;
-      border-top-right-radius: 10px;
-      box-shadow:
-        inset 0 2px 10px rgba(0, 0, 0, 0.78),
-        0 -6px 24px rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
+    /* Live 3D Painted Dice Preview inside Dice Tray felt (x=18..134, y=24..68 of 508x70) */
     .wiz-dock-dice-preview {
+      position: absolute;
+      left: 3.6%;
+      top: 33%;
+      width: 23.2%;
+      height: 58%;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: flex-start;
+      gap: 3%;
       cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 6px;
-      transition: transform 0.15s;
-      flex-shrink: 0;
+      z-index: 4;
+      transition: transform 0.14s ease;
     }
     .wiz-dock-dice-preview:hover { transform: scale(1.04); }
+    .wiz-tray-die-img {
+      height: 100%;
+      width: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.82));
+    }
+    .wiz-tray-die-img:nth-child(2) { transform: translateY(8%) rotate(12deg); }
     .wiz-mini-die {
-      width: 36px;
-      height: 36px;
-      border-radius: 7px;
+      height: 86%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18%;
       background: linear-gradient(145deg, #faf1dd 0%, #e4d1ad 58%, #bfa57a 100%);
-      border: 1.5px solid #6b5231;
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.8),
-        inset 0 -3px 4px rgba(72, 48, 22, 0.45),
-        0 4px 10px rgba(0, 0, 0, 0.85);
+      border: 1.5px solid #5a4224;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.78), 0 3px 8px rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
-      transition: transform 0.2s ease;
+      padding: 10%;
     }
     .wiz-mini-die:nth-child(1) { transform: rotate(-9deg); }
-    .wiz-mini-die:nth-child(2) { transform: rotate(7deg) translateY(2px); }
+    .wiz-mini-die:nth-child(2) { transform: rotate(7deg) translateY(6%); }
     .wiz-mini-die:nth-child(3) { transform: rotate(-6deg); }
     .wiz-mini-die.is-red {
       background: linear-gradient(145deg, #dc3830 0%, #9f1b16 62%, #680d0a 100%);
@@ -4740,136 +4578,107 @@
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       gap: 2px;
-      padding: 2px;
     }
     .wiz-mini-die .die-pip-dot {
       width: 100%;
       height: 100%;
       border-radius: 50%;
       background: #fff7e6;
-      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
     }
 
-    .wiz-dock-roll-btns {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      justify-content: flex-end;
-      flex-wrap: nowrap;
-    }
+    /* 3 Exact Roll Button Overlays aligned over dice-tray-base.webp's 3 bronze buttons */
     .wiz-roll-btn {
-      padding: 9px 13px;
-      border-radius: 4px;
-      border: 1.5px solid #a47f49;
-      background: linear-gradient(180deg, #4b311e 0%, #2a190f 58%, #1e1109 100%);
-      color: #f3e0b8;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.71rem;
+      position: absolute;
+      top: 39.5%;
+      height: 50.5%;
+      border: none;
+      background: transparent;
+      color: #f4e6ca;
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 1.48cqw;
       font-weight: 800;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.01em;
       text-transform: uppercase;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
       white-space: nowrap;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 224, 158, 0.30),
-        0 3px 10px rgba(0, 0, 0, 0.72);
-      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s, color 0.15s;
+      text-shadow: 0 1px 2px rgba(24, 12, 4, 0.95);
+      z-index: 5;
+      transition: filter 0.14s, transform 0.1s;
     }
     .wiz-roll-btn:hover {
-      border-color: #f4ce7c;
-      color: #fff8e2;
+      filter: brightness(1.18);
       transform: translateY(-1px);
     }
     .wiz-roll-btn:active { transform: translateY(0); }
     .wiz-roll-btn.is-active {
-      border-color: #ffe399;
-      background: linear-gradient(180deg, #dfab4e 0%, #b57a25 55%, #8a5614 100%);
+      background-image: url('assets/wizard/btn-roll-active.webp');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
       color: #fffaf0;
-      text-shadow: 0 1px 3px rgba(64, 34, 4, 0.85);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 248, 214, 0.75),
-        0 0 16px rgba(240, 180, 68, 0.62),
-        0 3px 10px rgba(0, 0, 0, 0.78);
+      text-shadow: 0 1px 3px rgba(60, 28, 4, 0.95);
+      filter: drop-shadow(0 0 8px rgba(245, 192, 82, 0.48));
     }
+    #btn-dock-roll-attack { left: 48.2%; width: 15.1%; }
+    #btn-dock-roll-defend { left: 63.5%; width: 15.3%; }
+    #btn-dock-roll-move   { left: 79.0%; width: 16.0%; }
 
-    /* Bottom-Right: HERO LOG Rolled Parchment Scroll */
-    .wiz-log-bar {
+    /* Bottom-Right Exact Hero Log Canvas (528 x 70) */
+    .wiz-log-canvas {
       position: relative;
-      min-height: 62px;
-      padding: 5px 14px 5px 12px;
-      background: linear-gradient(180deg, rgba(24, 14, 9, 0.94) 0%, rgba(14, 8, 5, 0.98) 100%);
-      border-top: 2px solid #8c6a3b;
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: stretch;
+      width: 100%;
+      aspect-ratio: 528 / 70;
+      container-type: inline-size;
+      z-index: 1;
     }
     .wiz-parchment-scroll {
-      position: relative;
-      flex: 1;
-      height: 52px;
-      padding: 4px 16px;
-      border-radius: 3px;
-      background:
-        linear-gradient(90deg, rgba(118, 82, 42, 0.42) 0%, transparent 4%, transparent 96%, rgba(118, 82, 42, 0.42) 100%),
-        linear-gradient(180deg, #ebd7b0 0%, #e0c693 52%, #cfa96d 100%);
-      border-top: 1px solid #f7e9c8;
-      border-bottom: 1.5px solid #8b6332;
-      box-shadow:
-        inset 0 2px 6px rgba(96, 62, 24, 0.25),
-        0 3px 10px rgba(0, 0, 0, 0.72);
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(120, 82, 38, 0.55) transparent;
-    }
-    .wiz-parchment-scroll::before,
-    .wiz-parchment-scroll::after {
-      content: '';
       position: absolute;
-      top: -2px;
-      bottom: -2px;
-      width: 9px;
-      background: linear-gradient(90deg, #8c6230 0%, #e6cea0 45%, #a87a40 100%);
-      border-radius: 3px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-      pointer-events: none;
+      left: 4.4%;
+      top: 39%;
+      right: 4.4%;
+      bottom: 8.5%;
+      overflow-y: auto;
+      padding: 0 1%;
+      z-index: 4;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(118, 80, 36, 0.5) transparent;
     }
-    .wiz-parchment-scroll::before { left: 0; }
-    .wiz-parchment-scroll::after { right: 0; }
-
     .wiz-log-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       margin: 0;
-      padding: 0 4px;
+      padding: 0;
     }
     .wiz-log-item {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 0.72rem;
-      line-height: 1.28;
+      font-size: clamp(0.62rem, 1.95cqw, 0.84rem);
+      line-height: 1.24;
       color: var(--wiz-ink);
       display: flex;
       align-items: baseline;
-      gap: 5px;
+      gap: 4px;
     }
     .wiz-log-item::before {
       content: '•';
-      color: #5a3816;
+      color: #36200c;
       font-weight: 900;
       flex-shrink: 0;
     }
     .wiz-log-time {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.67rem;
+      font-size: 0.92em;
       font-weight: 700;
-      color: #5b3b19;
+      color: #3a230e;
       flex-shrink: 0;
     }
-    .wiz-log-item strong { color: #190d04; font-weight: 800; }
+    .wiz-log-item strong { color: #120902; font-weight: 800; }
 
-    /* ----- PACK, COIN BAG & WIZARD LORE MODAL (DARK WOOD & BRONZE) ----- */
+    /* ----- PACK, COIN BAG & WIZARD LORE MODAL ----- */
     .wiz-pack-backdrop {
       position: fixed;
       inset: 0;
@@ -4929,76 +4738,46 @@
       font-weight: 900;
     }
 
-    /* Enforce hidden utility & hide legacy chrome cleanly */
+    /* Enforce hidden utility & clean toast positioning below crest */
     html body.wiz-refreshed .hidden,
     html body.wiz-refreshed .floating-bar,
     html body.wiz-refreshed .phone-stage-divider,
     html body.wiz-refreshed #device-mode-chip { display: none !important; }
-    html body.wiz-refreshed .hero-toast { top: 68px !important; }
-
-    /* Compact Desktop Fit (e.g. 1280x720) — zero vertical scroll inside left panel */
-    @media (max-height: 770px) and (min-width: 1025px) {
-      html body.wiz-refreshed .hero-shell.wiz-tabletop {
-        padding: 10px 22px 6px !important;
-      }
-      html body.wiz-refreshed .hero-panel.wiz-wood-panel {
-        padding: 14px 12px 8px !important;
-        gap: 7px !important;
-        max-height: calc(100vh - 134px) !important;
-      }
-      .wiz-portrait-inner { min-height: 98px; }
-      .wiz-vital-box { padding: 5px 8px 6px; gap: 4px; }
-      .wiz-plaque { padding: 5px 7px; }
-      .wiz-doll-stage { height: 214px; }
-      .wiz-gslot { width: 42px; height: 42px; }
-      .wiz-gslot[data-gear-slot="feet"] { top: 164px; }
-      .wiz-spellbook-img { height: min(67vh, 476px); }
-    }
+    html body.wiz-refreshed .hero-toast { top: 74px !important; }
 
     /* ----- RESPONSIVE BREAKPOINTS (TABLET & PHONE) ----- */
-    @media (max-width: 1024px) {
-      .wiz-topbar { padding: 0 12px; height: 52px; }
-      .wiz-header-crest { height: 64px; }
-      .wiz-topbar-corner { display: none; }
-      .wiz-top-pill .status-txt { max-width: 84px; }
+    @media (max-width: 960px) {
+      .wiz-topbar { aspect-ratio: auto; height: 52px; max-height: 52px; }
+      .wiz-topbar-art { object-fit: cover; object-position: center top; height: 68px; }
+      .wiz-topbar-controls { padding: 0 10px; }
+      .wiz-top-pill .status-txt { max-width: 78px; }
       html body.wiz-refreshed .hero-shell.wiz-tabletop {
         grid-template-columns: 1fr !important;
-        padding: 18px 14px 14px !important;
+        justify-items: center !important;
+        padding: 18px 12px 14px !important;
         gap: 18px !important;
-        align-items: start !important;
       }
-      html body.wiz-refreshed .hero-panel.wiz-wood-panel {
-        max-height: none !important;
-        overflow-y: visible !important;
+      html body.wiz-refreshed .hero-panel.wiz-exact-panel {
+        width: min(94vw, 440px) !important;
+        min-width: 0 !important;
       }
-      .wiz-spellbook-img { height: min(52vh, 380px); }
+      .wiz-spellbook-img { height: min(54vh, 380px); }
       .wiz-bottom-dock {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: 6px;
       }
-      .wiz-dice-bar {
-        border-right: none;
-        border-radius: 0;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      .wiz-dock-roll-btns { justify-content: center; flex-wrap: wrap; }
-      .wiz-parchment-scroll { height: 76px; }
+      .wiz-dice-canvas { margin-right: 0; }
+      .wiz-log-canvas { aspect-ratio: 528 / 92; }
     }
     @media (max-width: 520px) {
-      .wiz-topbar { padding: 0 8px; height: 48px; }
-      .wiz-header-crest-wrap { height: 56px; }
-      .wiz-header-crest { height: 52px; }
+      .wiz-topbar { height: 46px; max-height: 46px; }
+      .wiz-topbar-art { height: 60px; }
       .wiz-top-pill { padding: 4px 7px; gap: 4px; }
       .wiz-top-pill .hide-sm,
       .wiz-top-pill .status-txt,
       .wiz-top-pill .hide-xs,
       .wiz-top-pill.sound-needs-tap span { display: none; }
-      .wiz-top-identity { grid-template-columns: 104px 1fr; }
-      .wiz-stat-plaques { grid-template-columns: 1fr 1fr; }
-      .wiz-plaque.is-gold { grid-column: span 2; justify-content: center; }
-      .wiz-gslot-callout { display: none; }
-      .wiz-roll-btn { padding: 8px 9px; font-size: 0.65rem; }
+      .wiz-roll-btn { font-size: 1.44cqw; }
     }
 
   </style>
@@ -5008,256 +4787,113 @@
   <div class="embers-layer" id="embers-layer"></div>
   <div id="hero-toast" class="hero-toast hidden" role="status"></div>
 
-  <!-- TOP ORNAMENTAL WOOD & BRONZE HEADER BAR -->
-  <header class="wiz-topbar" aria-label="Dungeon Helper Navigation">
-    <!-- Ornate Left & Right Brass Corner Filigree -->
-    <svg class="wiz-topbar-corner is-left" viewBox="0 0 44 58" fill="none" aria-hidden="true">
-      <path d="M0 0 H38 C28 6 20 14 14 26 C8 38 6 48 0 56 Z" fill="#2c1b10"/>
-      <path d="M0 2 H34 C24 8 18 16 12 28 C8 38 6 48 2 56" stroke="#b99052" stroke-width="2"/>
-      <path d="M4 12 C12 12 16 18 12 24 C9 28 4 26 4 22" stroke="#e2be78" stroke-width="1.4" fill="none"/>
-      <circle cx="9" cy="9" r="2.2" fill="#e8c370"/>
-      <circle cx="10" cy="44" r="2" fill="#b99052"/>
-    </svg>
-    <svg class="wiz-topbar-corner is-right" viewBox="0 0 44 58" fill="none" aria-hidden="true">
-      <path d="M0 0 H38 C28 6 20 14 14 26 C8 38 6 48 0 56 Z" fill="#2c1b10"/>
-      <path d="M0 2 H34 C24 8 18 16 12 28 C8 38 6 48 2 56" stroke="#b99052" stroke-width="2"/>
-      <path d="M4 12 C12 12 16 18 12 24 C9 28 4 26 4 22" stroke="#e2be78" stroke-width="1.4" fill="none"/>
-      <circle cx="9" cy="9" r="2.2" fill="#e8c370"/>
-      <circle cx="10" cy="44" r="2" fill="#b99052"/>
-    </svg>
-
-    <div class="wiz-topbar-side">
-      <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
-      <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
-        <span class="status-dot" id="status-dot"></span>
-        <span class="status-txt" id="status-text">Waiting for DM…</span>
-      </button>
-    </div>
-
-    <div class="wiz-header-crest-wrap">
-      <img src="assets/wizard/header-crest.webp" alt="Dungeon Helper" class="wiz-header-crest" />
-    </div>
-
-    <div class="wiz-topbar-side">
-      <button type="button" class="wiz-top-pill" id="btn-open-pack" title="Open Backpack, Potions, Scrolls & Wizard Lore">
-        🎒 <span class="hide-sm">Pack</span>
-        <span class="wiz-pack-badge" id="pack-count-pill">0</span>
-      </button>
-      <button type="button" class="wiz-top-pill" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-sm">Sound</span></button>
-      <button type="button" class="wiz-top-pill" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+  <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
+  <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
+    <img src="assets/wizard/topbar-full.webp" alt="Dungeon Helper" class="wiz-topbar-art" />
+    <div class="wiz-topbar-controls">
+      <div class="wiz-topbar-side">
+        <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
+        <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-txt" id="status-text">Waiting for DM…</span>
+        </button>
+      </div>
+      <div class="wiz-topbar-side">
+        <button type="button" class="wiz-top-pill" id="btn-open-pack" title="Open Backpack, Potions, Scrolls & Wizard Lore">
+          🎒 <span class="hide-sm">Pack</span>
+          <span class="wiz-pack-badge" id="pack-count-pill">0</span>
+        </button>
+        <button type="button" class="wiz-top-pill" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-sm">Sound</span></button>
+        <button type="button" class="wiz-top-pill" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+      </div>
     </div>
   </header>
 
   <!-- MAIN DARK WALNUT TABLETOP WORKSPACE -->
   <div class="hero-shell wiz-tabletop">
-    <!-- LEFT: ORNATE MAHOGANY & BRASS WIZARD SHEET PANEL -->
-    <aside class="hero-panel wiz-wood-panel" aria-label="Wizard Character Sheet">
-      <!-- 4 Riveted Brass Corner Plates -->
-      <svg class="wiz-corner-plate tl" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
-        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
-        <defs><linearGradient id="wizCornerGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e5c177"/><stop offset="55%" stop-color="#9c753d"/><stop offset="100%" stop-color="#5a3f1d"/></linearGradient></defs>
-      </svg>
-      <svg class="wiz-corner-plate tr" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
-        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
-      </svg>
-      <svg class="wiz-corner-plate bl" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
-        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
-      </svg>
-      <svg class="wiz-corner-plate br" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M1 1 H22 L16 7 H7 V16 L1 22 Z" fill="url(#wizCornerGrad)" stroke="#4c3317" stroke-width="1"/>
-        <circle cx="5.5" cy="5.5" r="2" fill="#f5d482" stroke="#4c3317" stroke-width="0.8"/>
-      </svg>
+    <!-- LEFT: EXACT MAHOGANY & BRASS WIZARD HERO PANEL -->
+    <aside class="hero-panel wiz-exact-panel" aria-label="Wizard Character Sheet">
+      <img src="assets/wizard/hero-panel-base.webp" alt="" class="wiz-panel-art" aria-hidden="true" />
 
-      <!-- Riveted Top Nameplate Banner -->
-      <div class="wiz-nameplate">
-        <div id="hero-name-row" class="hero-name-row">
-          <h1 id="hero-char-name" class="hero-name is-editable" title="Tap to edit character name">Raistlin</h1>
-          <button type="button" id="btn-edit-hero-name" class="hero-name-edit-btn" aria-label="Edit Character Name" title="Edit Character Name">✏️</button>
-        </div>
-        <div id="hero-name-input-wrap" class="hero-name-input-wrap hidden">
-          <input id="hero-name-input" class="hero-name-input" type="text" maxlength="28" placeholder="Character name…" aria-label="Character Name" />
-          <button type="button" id="btn-save-hero-name" class="hero-name-save-btn" aria-label="Save Name">✓</button>
-        </div>
-      </div>
-
-      <!-- Portrait Frame (with M/F toggle & WIZARD Ribbon) + BP / MP Crystal Orb Bars -->
-      <div class="wiz-top-identity">
-        <div class="wiz-portrait-frame">
-          <div class="gender-toggle" role="group" aria-label="Switch Male or Female Portrait">
-            <button type="button" id="btn-gender-m" class="gender-btn is-active" data-gender="M" aria-pressed="true" title="Male Wizard Portrait">M</button>
-            <button type="button" id="btn-gender-f" class="gender-btn" data-gender="F" aria-pressed="false" title="Female Wizard Portrait">F</button>
+      <div class="wiz-panel-overlay">
+        <!-- 1. Editable Nameplate -->
+        <div class="wiz-ov-nameplate">
+          <div id="hero-name-row" class="hero-name-row">
+            <h1 id="hero-char-name" class="hero-name is-editable" title="Tap to edit character name">Raistlin</h1>
+            <button type="button" id="btn-edit-hero-name" class="hero-name-edit-btn" aria-label="Edit Character Name" title="Edit Character Name">✏️</button>
           </div>
-          <div class="wiz-portrait-inner">
-            <img id="hero-portrait-img" src="assets/wizard/wizard-portrait-m.webp" alt="Wizard Portrait" />
-            <div class="hero-portrait-vignette"></div>
-            <div id="hero-fallen-stamp" class="hero-fallen-stamp hidden">
-              <span>FALLEN</span>
-            </div>
-          </div>
-          <div class="wiz-class-ribbon">WIZARD</div>
-        </div>
-
-        <div class="wiz-vitals-stack">
-          <!-- BODY POINTS TRACKER -->
-          <div id="tile-bp-max" class="wiz-vital-box">
-            <div class="wiz-vital-head">
-              <span class="wiz-vital-label">Body Points</span>
-              <span id="hero-bp-value" class="wiz-vital-val">4 / 4</span>
-            </div>
-            <div class="wiz-vital-row">
-              <div id="hero-bp-pips" class="wiz-orb-strip" aria-label="Body Point Crystals"></div>
-              <div class="wiz-step-btns">
-                <button type="button" id="btn-hero-take-dmg" class="wiz-step-btn" title="Take 1 Body Point of damage (syncs to DM)" aria-label="Decrease Body Points">−</button>
-                <button type="button" id="btn-hero-heal-bp" class="wiz-step-btn" title="Restore 1 Body Point (syncs to DM)" aria-label="Increase Body Points">+</button>
-              </div>
-            </div>
-            <span id="stat-bp-max-val" class="hidden">4</span>
-            <span id="stat-bp-sub" class="hidden"></span>
-          </div>
-
-          <!-- MIND POINTS TRACKER -->
-          <div id="tile-mp" class="wiz-vital-box">
-            <div class="wiz-vital-head">
-              <span class="wiz-vital-label">Mind Points</span>
-              <span id="stat-mp-val" class="wiz-vital-val">6 / 6</span>
-            </div>
-            <div class="wiz-vital-row">
-              <div id="hero-mp-pips" class="wiz-orb-strip" aria-label="Mind Point Crystals"></div>
-              <div class="wiz-step-btns">
-                <button type="button" id="btn-hero-mp-minus" class="wiz-step-btn" title="Lose 1 Mind Point" aria-label="Decrease Mind Points">−</button>
-                <button type="button" id="btn-hero-mp-plus" class="wiz-step-btn" title="Restore 1 Mind Point" aria-label="Increase Mind Points">+</button>
-              </div>
-            </div>
-            <span id="stat-mp-sub" class="hidden"></span>
+          <div id="hero-name-input-wrap" class="hero-name-input-wrap hidden">
+            <input id="hero-name-input" class="hero-name-input" type="text" maxlength="28" placeholder="Character name…" aria-label="Character Name" />
+            <button type="button" id="btn-save-hero-name" class="hero-name-save-btn" aria-label="Save Name">✓</button>
           </div>
         </div>
-      </div>
 
-      <!-- ATTACK / DEFEND / GOLD COINS PLAQUES -->
-      <div class="wiz-stat-plaques">
-        <button type="button" id="btn-roll-attack" class="wiz-plaque" title="Tap to roll Attack Dice">
-          <span class="wiz-plaque-icon" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none">
-              <path d="M5 23 L17 11" stroke="#c89e56" stroke-width="2.6" stroke-linecap="round"/>
-              <path d="M16 7 C18.5 4.5 22.5 5.5 23 8.5 C23.4 11 20.5 13 18 12.2" stroke="#f3d286" stroke-width="2" stroke-linecap="round" fill="none"/>
-              <circle cx="19.5" cy="8.8" r="2.6" fill="#ffbe55" stroke="#fff2c2" stroke-width="0.8"/>
-              <path d="M13 15 L15.5 12.5" stroke="#f0cc7a" stroke-width="2"/>
-            </svg>
-          </span>
-          <div class="wiz-plaque-copy">
-            <div class="wiz-plaque-title">Attack</div>
-            <div id="stat-atk-val" class="wiz-plaque-val">1 DICE</div>
-            <div id="stat-atk-sub" class="hidden"></div>
+        <!-- 2. M / F Portrait Gender Toggle -->
+        <div class="gender-toggle" role="group" aria-label="Switch Male or Female Portrait">
+          <button type="button" id="btn-gender-m" class="gender-btn is-active" data-gender="M" aria-pressed="true" title="Male Wizard Portrait">M</button>
+          <button type="button" id="btn-gender-f" class="gender-btn" data-gender="F" aria-pressed="false" title="Female Wizard Portrait">F</button>
+        </div>
+
+        <!-- 3. Portrait Window (swaps smoothly for Female / DM custom portrait + Fallen stamp) -->
+        <div class="wiz-ov-portrait">
+          <img id="hero-portrait-img" src="assets/wizard/wizard-portrait-m.webp" alt="Wizard Portrait" class="is-baked-male" />
+          <div id="hero-fallen-stamp" class="hero-fallen-stamp hidden">
+            <span>FALLEN</span>
           </div>
+        </div>
+
+        <!-- 4. Body Points & Mind Points Exact Orbs + -/+ Hitboxes -->
+        <div id="tile-bp-max" class="hidden">
+          <span id="stat-bp-max-val">4</span>
+          <span id="stat-bp-sub"></span>
+        </div>
+        <span id="hero-bp-value" class="wiz-ov-bp-val">4 / 4</span>
+        <div id="hero-bp-pips" class="wiz-ov-bp-orbs" aria-label="Body Point Crystals"></div>
+        <button type="button" id="btn-hero-take-dmg" class="wiz-hit-btn" title="Take 1 Body Point of damage (syncs to DM)" aria-label="Decrease Body Points">−</button>
+        <button type="button" id="btn-hero-heal-bp" class="wiz-hit-btn" title="Restore 1 Body Point (syncs to DM)" aria-label="Increase Body Points">+</button>
+
+        <div id="tile-mp" aria-hidden="true"><span id="stat-mp-sub" class="hidden"></span></div>
+        <span id="stat-mp-val" class="wiz-ov-mp-val">6 / 6</span>
+        <div id="hero-mp-pips" class="wiz-ov-mp-orbs" aria-label="Mind Point Crystals"></div>
+        <button type="button" id="btn-hero-mp-minus" class="wiz-hit-btn" title="Lose 1 Mind Point" aria-label="Decrease Mind Points">−</button>
+        <button type="button" id="btn-hero-mp-plus" class="wiz-hit-btn" title="Restore 1 Mind Point" aria-label="Increase Mind Points">+</button>
+
+        <!-- 5. ATTACK / DEFEND / GOLD COINS Plaques -->
+        <button type="button" id="btn-roll-attack" class="wiz-ov-plaque" title="Tap to roll Attack Dice" aria-label="Roll Attack Dice">
+          <span id="stat-atk-val" class="wiz-plaque-val-ov">1 DIE</span>
+          <span id="stat-atk-sub" class="hidden"></span>
         </button>
 
-        <button type="button" id="btn-roll-defend" class="wiz-plaque" title="Tap to roll Defend Dice">
-          <span class="wiz-plaque-icon" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none">
-              <path d="M14 3 L23 6.5 V13.5 C23 19.2 19 23.2 14 25 C9 23.2 5 19.2 5 13.5 V6.5 L14 3 Z" fill="#463222" stroke="#e4be73" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M14 6.5 L20 9 V13.6 C20 17.6 17.4 20.4 14 21.8 C10.6 20.4 8 17.6 8 13.6 V9 L14 6.5 Z" fill="#8b6b42" fill-opacity="0.45"/>
-              <path d="M14 7.5 V21.5 M9 13 H19" stroke="#f5d88f" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <div class="wiz-plaque-copy">
-            <div class="wiz-plaque-title">Defend</div>
-            <div id="stat-def-val" class="wiz-plaque-val">2 DICE</div>
-            <div id="stat-def-sub" class="hidden"></div>
-          </div>
+        <button type="button" id="btn-roll-defend" class="wiz-ov-plaque" title="Tap to roll Defend Dice" aria-label="Roll Defend Dice">
+          <span id="stat-def-val" class="wiz-plaque-val-ov">2 DICE</span>
+          <span id="stat-def-sub" class="hidden"></span>
         </button>
 
-        <button type="button" id="hero-coin-bag" class="wiz-plaque is-gold" aria-label="Hero Coin Bag and Pack" title="Tap to open Pack, Potions, Scrolls & Coin Bag">
-          <span class="wiz-plaque-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <ellipse cx="13" cy="23" rx="7.5" ry="3.2" fill="#8d5d16" stroke="#3b2205" stroke-width="1.2"/>
-              <ellipse cx="13" cy="20.5" rx="7.5" ry="3.2" fill="#d9a43b" stroke="#3b2205" stroke-width="1.2"/>
-              <ellipse cx="13" cy="18" rx="7.5" ry="3.2" fill="#f6d26e" stroke="#3b2205" stroke-width="1.2"/>
-              <ellipse cx="13" cy="15.5" rx="7.5" ry="3.2" fill="#ffe699" stroke="#5c3809" stroke-width="1.1"/>
-              <circle cx="21.5" cy="21" r="6.2" fill="#f1c154" stroke="#3b2205" stroke-width="1.3"/>
-              <circle cx="21.5" cy="21" r="4.2" fill="none" stroke="#8a5812" stroke-width="1"/>
-              <path d="M21.5 18.5 V23.5" stroke="#6c4209" stroke-width="1.2" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <div class="wiz-plaque-copy">
-            <div class="wiz-plaque-title">Gold Coins</div>
-            <div id="hero-coin-amount" class="wiz-plaque-val">0 GP</div>
-          </div>
+        <button type="button" id="hero-coin-bag" class="wiz-ov-plaque" title="Tap to open Pack, Potions, Scrolls & Coin Bag" aria-label="Hero Coin Bag and Pack">
+          <span id="hero-coin-amount" class="wiz-plaque-val-ov">0 GP</span>
         </button>
-      </div>
 
-      <!-- Hidden movement stat readout mirrors (for legacy JS sync compatibility) -->
-      <button type="button" id="btn-roll-move" class="hidden" aria-hidden="true">
-        <span id="stat-move-val">2 Red Dice</span>
-        <span id="stat-move-sub"></span>
-      </button>
+        <!-- Legacy movement stat readout mirror (hidden) -->
+        <button type="button" id="btn-roll-move" class="hidden" aria-hidden="true">
+          <span id="stat-move-val">2 Red Dice</span>
+          <span id="stat-move-sub"></span>
+        </button>
 
-      <!-- Active Potion / Shock / Disguise Buffs -->
-      <div id="hero-active-buffs" class="hero-buffs-bar hidden"></div>
+        <!-- Active Potion / Shock / Disguise Buffs -->
+        <div id="hero-active-buffs" class="hero-buffs-bar hidden"></div>
 
-      <!-- EQUIPPED GEAR PAPER-DOLL SECTION -->
-      <section id="hero-gear-card" class="wiz-gear-section" aria-label="Equipped Gear">
-        <div class="wiz-section-rule">
-          <span class="wiz-section-rule-title">Equipped Gear</span>
-        </div>
-
-        <div class="wiz-doll-stage">
-          <!-- Hooded Wizard Silhouette + Anatomical Bronze Callout Leader Lines -->
-          <svg class="wiz-doll-svg" viewBox="0 0 360 224" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="wizRobeGrad" x1="180" y1="16" x2="180" y2="216" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#3c322c" stop-opacity="0.92"/>
-                <stop offset="48%" stop-color="#221b18" stop-opacity="0.94"/>
-                <stop offset="100%" stop-color="#130e0c" stop-opacity="0.96"/>
-              </linearGradient>
-              <radialGradient id="wizDollGlow" cx="50%" cy="46%" r="36%">
-                <stop offset="0%" stop-color="#d89b42" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#d89b42" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-
-            <ellipse cx="180" cy="110" rx="108" ry="96" fill="url(#wizDollGlow)"/>
-
-            <!-- Hooded Robed Wizard Figure -->
-            <path d="M180 18 C164 18 156 30 156 46 C156 54 162 60 168 62 L144 74 C132 82 124 102 118 136 L112 150 C110 156 116 161 122 157 L138 138 L146 112 L144 166 L134 212 H166 L174 176 H186 L194 212 H226 L216 166 L214 112 L222 138 L238 157 C244 161 250 156 248 150 L242 136 C236 102 228 82 216 74 L192 62 C198 60 204 54 204 46 C204 30 196 18 180 18 Z"
-                  fill="url(#wizRobeGrad)" stroke="#8d6e46" stroke-opacity="0.58" stroke-width="1.3" stroke-linejoin="round"/>
-            <!-- Flowing Wizard Staff Silhouette Behind Left Arm -->
-            <path d="M132 48 L112 208" stroke="#6f5534" stroke-opacity="0.52" stroke-width="3" stroke-linecap="round"/>
-            <!-- Robe Shoulders, Collar & Belt Trim -->
-            <path d="M150 74 Q180 90 210 74" stroke="#c8a05d" stroke-opacity="0.42" stroke-width="1.2"/>
-            <path d="M146 142 H214 M146 150 H214" stroke="#c8a05d" stroke-opacity="0.45" stroke-width="1.1"/>
-            <path d="M180 86 V142" stroke="#c8a05d" stroke-opacity="0.28" stroke-width="1"/>
-
-            <!-- Crisp Callout Leader Lines matching DH_Wizard_Spellbook_0 -->
-            <!-- Cloak -> Left Shoulder -->
-            <path d="M80 32 H122 L144 74" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
-            <!-- Neck -> Collar -->
-            <path d="M280 32 H234 L196 66" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
-            <!-- Main Hand -> Left Hand -->
-            <path d="M134 90 H148 L138 122" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
-            <!-- Off Hand -> Right Hand -->
-            <path d="M226 90 H212 L222 122" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
-            <!-- Finger -> Left Hand Ring -->
-            <path d="M88 148 H114 L124 140" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
-            <!-- Bracers -> Right Wrist -->
-            <path d="M226 146 H214 L228 138" stroke="#d9c398" stroke-opacity="0.52" stroke-width="1.1"/>
-            <!-- Feet -> Boots -->
-            <path d="M226 196 H208" stroke="#d9c398" stroke-opacity="0.45" stroke-width="1.1"/>
-          </svg>
-
-          <!-- Interactive 10-Slot Paper-Doll Grid -->
+        <!-- 6. Equipped Gear 10 Interactive Paper-Doll Slots -->
+        <section id="hero-gear-card" class="wiz-doll-slots" aria-label="Equipped Gear">
           <div id="diablo-slots-grid" class="wiz-doll-slots"></div>
-        </div>
-      </section>
+        </section>
+      </div>
     </aside>
 
-    <!-- RIGHT: LEATHER-BOUND SPELLBOOK TOME & ACTIVE DUNGEON ENCOUNTER -->
+    <!-- RIGHT: EXACT LEATHER SPELLBOOK TOME & ACTIVE DUNGEON ENCOUNTER -->
     <main class="player-stage wiz-stage" aria-label="Wizard Spellbook and Active Dungeon Encounter">
       <div class="phone-stage-divider"><span>Active Dungeon View</span></div>
 
-      <!-- LANDING / EXPLORING VIEW: CLOSED LEATHER SPELLBOOK TOME -->
+      <!-- LANDING / EXPLORING VIEW: EXACT CLOSED LEATHER SPELLBOOK TOME -->
       <section id="logo-view">
         <button type="button" id="wiz-spellbook-btn" class="wiz-spellbook-btn" title="Tap to inspect Quest Details & Wizard Pack">
           <img src="assets/wizard/spellbook-tome.webp" alt="Dungeon Helper Wizard Spellbook" class="wiz-spellbook-img" />
@@ -5295,28 +4931,20 @@
     </main>
   </div>
 
-  <!-- BOTTOM CONSOLE DOCK: DICE TRAY (LEFT) + HERO LOG PARCHMENT (RIGHT) -->
+  <!-- EXACT BOTTOM CONSOLE DOCK: DICE TRAY (LEFT) + HERO LOG PARCHMENT (RIGHT) -->
   <footer class="wiz-bottom-dock" aria-label="Dice Tray and Hero Log">
-    <!-- DICE TRAY -->
-    <div class="wiz-dock-panel">
-      <div class="wiz-dock-tab">Dice Tray</div>
-      <div class="wiz-dice-bar">
-        <div id="dock-dice-preview" class="wiz-dock-dice-preview" title="Tap dice to roll again" role="button" tabindex="0"></div>
-        <div class="wiz-dock-roll-btns">
-          <button type="button" id="btn-dock-roll-attack" class="wiz-roll-btn">Roll Attack</button>
-          <button type="button" id="btn-dock-roll-defend" class="wiz-roll-btn is-active">Roll Defend</button>
-          <button type="button" id="btn-dock-roll-move" class="wiz-roll-btn">Roll Movement</button>
-        </div>
-      </div>
+    <div class="wiz-dice-canvas">
+      <img src="assets/wizard/dice-tray-base.webp" alt="" class="wiz-dock-art" aria-hidden="true" />
+      <div id="dock-dice-preview" class="wiz-dock-dice-preview" title="Tap dice to roll again" role="button" tabindex="0"></div>
+      <button type="button" id="btn-dock-roll-attack" class="wiz-roll-btn">Roll Attack</button>
+      <button type="button" id="btn-dock-roll-defend" class="wiz-roll-btn is-active">Roll Defend</button>
+      <button type="button" id="btn-dock-roll-move" class="wiz-roll-btn">Roll Movement</button>
     </div>
 
-    <!-- HERO LOG -->
-    <div class="wiz-dock-panel">
-      <div class="wiz-dock-tab">Hero Log</div>
-      <div class="wiz-log-bar">
-        <div class="wiz-parchment-scroll" id="hero-log-scroll">
-          <ul id="hero-log-list" class="wiz-log-list" aria-live="polite"></ul>
-        </div>
+    <div class="wiz-log-canvas">
+      <img src="assets/wizard/hero-log-base.webp" alt="" class="wiz-dock-art" aria-hidden="true" />
+      <div class="wiz-parchment-scroll" id="hero-log-scroll">
+        <ul id="hero-log-list" class="wiz-log-list" aria-live="polite"></ul>
       </div>
     </div>
   </footer>
@@ -6427,6 +6055,14 @@
       };
     }
 
+    const EXACT_GEAR_SPRITES = {
+      staff: 'assets/wizard/icon-staff.webp',
+      wizards_staff: 'assets/wizard/icon-staff.webp',
+      wand_of_magic: 'assets/wizard/icon-wand.webp',
+      wand_of_recall: 'assets/wizard/icon-wand.webp',
+      bracers: 'assets/wizard/icon-bracers.webp'
+    };
+
     function renderDiabloGearPanel(eff) {
       const grid = document.getElementById('diablo-slots-grid');
       if (!grid) return;
@@ -6453,12 +6089,14 @@
         btn.dataset.gearSlot = slot.key;
 
         let icon = slot.emptyIcon;
+        let spriteUrl = '';
         let calloutTitle = '';
         let calloutMod = '';
 
         if (entry) {
           const it = entry.item;
           icon = it.icon || slot.emptyIcon;
+          spriteUrl = EXACT_GEAR_SPRITES[it.id] || '';
           calloutTitle = it.name;
           calloutMod = it.modSummary || '';
         } else if (isWeaponStarting) {
@@ -6470,19 +6108,22 @@
         const availDot = packCandidates.length > 0
           ? `<span class="wiz-gslot-dot" title="${packCandidates.length} item(s) in pack can be equipped here"></span>`
           : '';
-        const topTagHtml = slot.topTag ? `<span class="wiz-gslot-toptag">${escapeHtml(slot.topTag)}</span>` : '';
         const calloutHtml = (slot.calloutSide && hasVisualItem)
           ? `<div class="wiz-gslot-callout is-${slot.calloutSide}">
                <div class="wiz-gslot-callout-name">${escapeHtml(calloutTitle)}:</div>
                <div class="wiz-gslot-callout-mod">${escapeHtml(calloutMod)}</div>
              </div>`
           : '';
+        const visualInner = hasVisualItem
+          ? (spriteUrl
+              ? `<img src="${spriteUrl}" alt="${escapeHtml(calloutTitle)}" class="wiz-gslot-art" />`
+              : `<span class="wiz-gslot-icon">${icon}</span>`)
+          : `<span class="wiz-gslot-lbl">${escapeHtml(slot.label)}</span>`;
 
         btn.title = `${slot.label}: ${entry ? entry.item.name : (isWeaponStarting ? STARTING_WEAPON_META.name + ' (Starting)' : 'Empty')} — Tap to change`;
         btn.innerHTML = `
-          ${topTagHtml}
           ${availDot}
-          ${hasVisualItem ? `<span class="wiz-gslot-icon">${icon}</span>` : `<span class="wiz-gslot-lbl">${escapeHtml(slot.label)}</span>`}
+          ${visualInner}
           ${calloutHtml}
         `;
         btn.addEventListener('click', () => openSlotEquipModal(slot.key));
@@ -6675,8 +6316,16 @@
       const faces = Array.isArray(st.faces) && st.faces.length ? st.faces.slice(0, 3) : ['white', 'white', 'skull'];
       wrap.innerHTML = '';
       faces.forEach(f => {
-        const die = document.createElement('div');
         const isMove = st.mode === 'move' && typeof f === 'number';
+        if (!isMove && (f === 'white' || f === 'skull')) {
+          const img = document.createElement('img');
+          img.className = 'wiz-tray-die-img';
+          img.src = f === 'white' ? 'assets/wizard/die-white-shield.webp' : 'assets/wizard/die-skull.webp';
+          img.alt = f === 'white' ? 'White Shield Die' : 'Skull Die';
+          wrap.appendChild(img);
+          return;
+        }
+        const die = document.createElement('div');
         die.className = 'wiz-mini-die' + (isMove ? ' is-red' : '');
         die.innerHTML = isMove ? getRedDiePipsHtml(f) : getCombatDieSvg(f);
         wrap.appendChild(die);
@@ -7180,6 +6829,7 @@
       if (portraitEl.getAttribute('src') !== desiredPortrait) {
         portraitEl.src = desiredPortrait;
       }
+      portraitEl.classList.toggle('is-baked-male', desiredPortrait === 'assets/wizard/wizard-portrait-m.webp');
 
       const btnM = document.getElementById('btn-gender-m');
       const btnF = document.getElementById('btn-gender-f');
@@ -7201,7 +6851,7 @@
 
       const bpValEl = document.getElementById('hero-bp-value');
       bpValEl.textContent = fallen ? `FALLEN · 0 / ${maxBp}` : `${syncedBp} / ${maxBp}`;
-      bpValEl.className = 'wiz-vital-val' + (fallen ? ' is-fallen' : (isLow ? ' is-low' : ''));
+      bpValEl.className = 'wiz-ov-bp-val' + (fallen ? ' is-fallen' : (isLow ? ' is-low' : ''));
 
       document.getElementById('hero-fallen-stamp').classList.toggle('hidden', !fallen);
       const dmgBtn = document.getElementById('btn-hero-take-dmg');
