@@ -2729,6 +2729,7 @@
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
   <script src="heroes/roster.js?v=5"></script>
+  <script src="assets/hero-npcs.js?v=1"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -14876,6 +14877,7 @@
       armoryUsableOnly: false,
       armoryCustomGoldOpen: false,
       openedDoors: {},
+      revealedSecretDoors: {},
       openedChests: {},
       trapStates: {},
       lastTreasureEvent: null,
@@ -15002,6 +15004,12 @@
         const initOpen = new Set();
         (m.doors || []).forEach((d, i) => { if (d && d.open) initOpen.add(i); });
         state.openedDoors[m.id] = initOpen;
+      }
+      if (!state.revealedSecretDoors) state.revealedSecretDoors = {};
+      if (!state.revealedSecretDoors[m.id]) {
+        const initRevSecret = new Set();
+        (m.doors || []).forEach((d, i) => { if (d && d.secret && d.open) initRevSecret.add(i); });
+        state.revealedSecretDoors[m.id] = initRevSecret;
       }
       if (!state.openedChests[m.id]) state.openedChests[m.id] = new Set();
       if (!state.trapStates[m.id]) state.trapStates[m.id] = {};
@@ -16549,13 +16557,35 @@
               }
             }
           });
+        } else if (tk === 'stranger' || tk === 'prospector_tile' || tk === 'princess_tile' || tk === 'arcane_prison') {
+          const npc = (window.HQ_NPCS && window.HQ_NPCS.resolveNpcForSpecialTile)
+            ? window.HQ_NPCS.resolveNpcForSpecialTile(mission.id, element.tile)
+            : null;
+          if (npc) {
+            iconEl.innerHTML = `<img src="${npc.artUrl}" alt="${npc.name}" style="width:42px;height:42px;object-fit:cover;object-position:center 18%;border-radius:8px;border:2px solid ${npc.ringColor || '#7ce0ff'};" />`;
+            titleEl.textContent = `${npc.name} — ${npc.title}`;
+            badgeEl.textContent = '★ Quest NPC';
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#1d4f73] text-[#e0f5ff]';
+            descEl.textContent = `Move: ${npc.move} • Atk: ${npc.atkLabel || npc.atk} • Def: ${npc.def} • BP: ${npc.bp} • MP: ${npc.mp} — ${npc.tagline} ${npc.body}`;
+          }
         }
       } else if (element.kind === 'prop') {
+        const npcProp = (element.prop.kind === 'Prisoner' && window.HQ_NPCS && window.HQ_NPCS.resolveNpcForProp)
+          ? window.HQ_NPCS.resolveNpcForProp(mission.id, element.prop)
+          : null;
+        if (npcProp) {
+          iconEl.innerHTML = `<img src="${npcProp.artUrl}" alt="${npcProp.name}" style="width:42px;height:42px;object-fit:cover;object-position:center 18%;border-radius:8px;border:2px solid ${npcProp.ringColor || '#7ce0ff'};" />`;
+          titleEl.textContent = `${npcProp.name} — ${npcProp.title}`;
+          badgeEl.textContent = '★ Quest NPC';
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#1d4f73] text-[#e0f5ff]';
+          descEl.textContent = `Move: ${npcProp.move} • Atk: ${npcProp.atkLabel || npcProp.atk} • Def: ${npcProp.def} • BP: ${npcProp.bp} • MP: ${npcProp.mp} — ${npcProp.tagline} ${npcProp.body}`;
+        } else {
         iconEl.textContent = '🧰';
         titleEl.textContent = element.prop.kind;
         badgeEl.textContent = 'Dungeon Feature';
         badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#9e681b] text-[#fff8e7]';
         descEl.textContent = element.prop.note;
+        }
         if (element.prop.kind === 'Chest') {
           const chestKey = `${element.prop.x},${element.prop.y}`;
           const isOpened = state.openedChests[mission.id]?.has(chestKey);
@@ -16704,6 +16734,25 @@
             }
           });
         }
+        const isSecretRevealed = element.door.secret && state.revealedSecretDoors[mission.id]?.has(element.idx);
+        if (element.door.secret && !isOpen) {
+          badgeEl.textContent = isSecretRevealed ? '👁 Revealed to Heroes (Closed)' : '🙈 Hidden from Heroes';
+          badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isSecretRevealed ? 'bg-[#8a5d1c] text-[#fff6d6]' : 'bg-[#4f2626] text-[#ffd6d0]'}`;
+          addBtn(isSecretRevealed ? '🙈 Conceal Secret Door' : '👁 Reveal Secret Door to Heroes', false, () => {
+            if (!state.revealedSecretDoors[mission.id]) state.revealedSecretDoors[mission.id] = new Set();
+            if (state.revealedSecretDoors[mission.id].has(element.idx)) {
+              state.revealedSecretDoors[mission.id].delete(element.idx);
+              showToast('🙈 Secret Door concealed from Hero maps.');
+            } else {
+              state.revealedSecretDoors[mission.id].add(element.idx);
+              audio.playSfx('secret_door');
+              showToast('👁 Secret Door revealed on Hero maps!');
+            }
+            drawDungeonMap();
+            renderRoomInspector();
+            showElementSpotlight(mission, element);
+          });
+        }
         addBtn(isOpen ? (element.door.portcullis ? 'Lower Portcullis' : 'Close Door') : (lockedKeyId && !partyHasKey ? '🔓 Force Open (No Key)' : (element.door.portcullis ? '⛓️ Raise Portcullis & Play SFX' : '🔊 Open Door & Play SFX')), true, () => {
           if (state.openedDoors[mission.id].has(element.idx)) state.openedDoors[mission.id].delete(element.idx);
           else {
@@ -16711,6 +16760,10 @@
               showToast(`🔑 Note: No Hero currently holds the ${keyLabel} in their Armory pack!`);
             }
             state.openedDoors[mission.id].add(element.idx);
+            if (element.door.secret) {
+              if (!state.revealedSecretDoors[mission.id]) state.revealedSecretDoors[mission.id] = new Set();
+              state.revealedSecretDoors[mission.id].add(element.idx);
+            }
             audio.playSfx((element.door.secret || element.door.stoneDoor || element.door.portcullis) ? 'secret_door' : 'door_creak');
             checkQuestAlarmTriggers(mission, { type: 'door', doorIdx: element.idx, door: element.door });
             // If a hero is inside the room adjacent to this newly opened corridor door, select the corridor LOS outside it!
@@ -16795,6 +16848,7 @@
           monsterPositions: JSON.parse(JSON.stringify(state.monsterPositions)),
           spawnedMonsters: JSON.parse(JSON.stringify(state.spawnedMonsters || {})),
           openedDoors: serializeSetMap(state.openedDoors),
+          revealedSecretDoors: serializeSetMap(state.revealedSecretDoors),
           openedChests: serializeSetMap(state.openedChests),
           trapStates: JSON.parse(JSON.stringify(state.trapStates)),
           heroPositions: JSON.parse(JSON.stringify(state.heroPositions)),
@@ -16846,6 +16900,7 @@
         if (Array.isArray(ms.monsters)) ms.monsters = ms.monsters.filter(mon => !mon.spawned);
       });
       state.openedDoors = hydrateSets(p.openedDoors);
+      state.revealedSecretDoors = hydrateSets(p.revealedSecretDoors);
       state.openedChests = hydrateSets(p.openedChests);
       state.trapStates = p.trapStates ? JSON.parse(JSON.stringify(p.trapStates)) : {};
       state.heroPositions = p.heroPositions ? JSON.parse(JSON.stringify(p.heroPositions)) : {};
@@ -17259,7 +17314,15 @@
       const monstersHere = (m.monsters || []).filter(mon => inSelectedScope(mon.x, mon.y));
       const trapsHere = (m.traps || []).filter(tr => inSelectedScope(tr.x, tr.y));
       const propsHere = (m.props || []).filter(p => inSelectedScope(p.x, p.y));
-      const secretDoorsHere = (m.doors || []).filter(d => d.secret && inSelectedScope(d.x, d.y));
+      const secretDoorsHere = (m.doors || []).map((d, idx) => ({ door: d, idx })).filter(({ door: d }) => {
+        if (!d || !d.secret) return false;
+        let nx = d.x, ny = d.y;
+        if (d.side === 'N') ny -= 1;
+        else if (d.side === 'S') ny += 1;
+        else if (d.side === 'W') nx -= 1;
+        else nx += 1;
+        return inSelectedScope(d.x, d.y) || inSelectedScope(nx, ny);
+      });
 
       // Populate dedicated "Monster Sounds in This Room" bar right inside the description pane!
       const soundBar = document.getElementById('room-monster-sounds-bar');
@@ -17385,13 +17448,23 @@
         chipsWrap.appendChild(btn);
       });
 
-      secretDoorsHere.forEach(() => {
+      secretDoorsHere.forEach(({ door, idx }) => {
+        const isRev = Boolean(state.revealedSecretDoors[m.id]?.has(idx) || state.openedDoors[m.id]?.has(idx));
         const btn = document.createElement('button');
-        btn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold bg-[#5a3b22] border border-[#382211] text-[#ffe9be] flex items-center gap-1.5 cursor-pointer min-h-[38px]';
-        btn.innerHTML = `<span>🧱</span><span>Secret Door</span><span class="opacity-85 text-[11px]">🔊 SFX</span>`;
+        btn.className = `rounded-lg px-3 py-1.5 text-xs font-bold border flex items-center gap-1.5 cursor-pointer min-h-[38px] ${isRev ? 'bg-[#7a5219] border-[#e6c16c] text-[#fff8df]' : 'bg-[#5a3b22] border-[#382211] text-[#ffe9be]'}`;
+        btn.innerHTML = `<span>🧱</span><span>Secret Door</span><span class="opacity-90 text-[10px] uppercase">${isRev ? '👁 Revealed' : '🙈 Hidden'}</span>`;
         btn.addEventListener('click', () => {
-          audio.playSfx('secret_door');
-          showToast('Secret Door discovered!');
+          if (!state.revealedSecretDoors[m.id]) state.revealedSecretDoors[m.id] = new Set();
+          if (state.revealedSecretDoors[m.id].has(idx) && !state.openedDoors[m.id]?.has(idx)) {
+            state.revealedSecretDoors[m.id].delete(idx);
+            showToast('🙈 Secret Door concealed from Hero maps.');
+          } else {
+            state.revealedSecretDoors[m.id].add(idx);
+            audio.playSfx('secret_door');
+            showToast('👁 Secret Door revealed on Hero maps!');
+          }
+          drawDungeonMap();
+          renderRoomInspector();
         });
         chipsWrap.appendChild(btn);
       });
@@ -17428,13 +17501,149 @@
       return `${x2},${y2}|${x1},${y1}`;
     }
 
+    const BLOCKING_FURNITURE_KINDS = new Set([
+      'Table', 'Bookcase', 'Cupboard', 'Tomb', 'Rack', 'Alchemist',
+      "Sorcerer's Table", 'Weapons Rack', 'Fireplace', 'Throne', 'Chest'
+    ]);
+
+    function isSquareBlockedByFurniture(mission, col, row) {
+      for (const p of (mission.props || [])) {
+        if (!p || !BLOCKING_FURNITURE_KINDS.has(p.kind)) continue;
+        const pw = p.w || 1, ph = p.h || 1;
+        if (col >= p.x && col < p.x + pw && row >= p.y && row < p.y + ph) return true;
+      }
+      for (const t of (mission.specialTiles || [])) {
+        const k = t && (t.kind || t.type);
+        if (k === 'arcane_prison' || k === 'statue' || k === 'orc_statue' || k === 'coffin' || k === 'bottomless_chasm' || k === 'abyss_chasm') {
+          const tw = t.w || 1, th = t.h || 1;
+          if (col >= t.x && col < t.x + tw && row >= t.y && row < t.y + th) return true;
+        }
+      }
+      return false;
+    }
+
+    function isMoverEthereal(mover) {
+      if (!mover || mover.kind !== 'monster') return false;
+      if (mover.stats && mover.stats.ethereal) return true;
+      if (mover.monster && mover.monster.ethereal) return true;
+      return /\b(specter|magrian|ghost|wraith)\b/i.test(String((mover.monster && mover.monster.type) || ''));
+    }
+
+    // Build HeroQuest movement obstacle grids for the currently dragged Hero or Monster:
+    // - passBlocked: squares the mover CANNOT step through (walls/rock/rubble/furniture + opposing units)
+    // - stopBlocked: squares the mover CANNOT end their movement on (all passBlocked + friendly units/NPCs)
+    function buildMoverBlockers(mission, mover, startCol, startRow) {
+      ensureMissionRuntime(mission);
+      const N = BOARD_ROWS * BOARD_COLS;
+      const passBlocked = new Uint8Array(N);
+      const stopBlocked = new Uint8Array(N);
+      const reasonMap = new Map();
+      const setPass = (c, r, reason) => {
+        if (c < 0 || c >= BOARD_COLS || r < 0 || r >= BOARD_ROWS) return;
+        const idx = r * BOARD_COLS + c;
+        passBlocked[idx] = 1;
+        stopBlocked[idx] = 1;
+        if (!reasonMap.has(idx)) reasonMap.set(idx, reason);
+      };
+      const setStop = (c, r, reason) => {
+        if (c < 0 || c >= BOARD_COLS || r < 0 || r >= BOARD_ROWS) return;
+        const idx = r * BOARD_COLS + c;
+        stopBlocked[idx] = 1;
+        if (!reasonMap.has(idx)) reasonMap.set(idx, reason);
+      };
+
+      const ethereal = isMoverEthereal(mover);
+
+      for (let r = 0; r < BOARD_ROWS; r++) {
+        for (let c = 0; c < BOARD_COLS; c++) {
+          if (isSquareImpassable(mission, c, r)) {
+            setPass(c, r, 'Blocked by Solid Rock / Rubble');
+          } else if (isSquareBlockedByFurniture(mission, c, r)) {
+            if (ethereal) setStop(c, r, 'Blocked by Furniture');
+            else setPass(c, r, 'Blocked by Furniture');
+          }
+        }
+      }
+
+      const defeated = state.defeatedMonsters[mission.id] || new Set();
+      const hPos = state.heroPositions[mission.id] || {};
+      const activeHeroes = getActiveCampaignHeroes();
+      const moverKind = mover && mover.kind;
+
+      // Undefeated Monsters
+      (mission.monsters || []).forEach(mon => {
+        if (!mon || defeated.has(mon.id)) return;
+        if (moverKind === 'monster' && mover.monsterId === mon.id) return;
+        const mw = mon.w || 1, mh = mon.h || 1;
+        for (let dy = 0; dy < mh; dy++) {
+          for (let dx = 0; dx < mw; dx++) {
+            if (moverKind === 'hero') {
+              // Official HeroQuest rule: Heroes CANNOT pass through or land on Monsters!
+              setPass(mon.x + dx, mon.y + dy, `Blocked by ${mon.type}`);
+            } else if (moverKind === 'monster') {
+              // Monsters may pass through fellow Monsters, but CANNOT end movement on an occupied square
+              setStop(mon.x + dx, mon.y + dy, `Occupied by ${mon.type}`);
+            }
+          }
+        }
+      });
+
+      // Active Heroes
+      activeHeroes.forEach(h => {
+        const pos = hPos[h.id];
+        if (!pos) return;
+        if (moverKind === 'hero' && (state.movePartyTogether || mover.heroId === h.id)) return;
+        if (moverKind === 'monster') {
+          // Official HeroQuest rule: Monsters CANNOT pass through or land on Heroes (unless Ethereal passes through)
+          if (ethereal) setStop(pos.x, pos.y, `Occupied by ${h.name}`);
+          else setPass(pos.x, pos.y, `Blocked by ${h.name}`);
+        } else if (moverKind === 'hero') {
+          // Heroes may pass through friendly Heroes, but CANNOT end movement on another Hero's square
+          setStop(pos.x, pos.y, `Occupied by ${h.name}`);
+        }
+      });
+
+      // Board-present NPCs (Sir Ragnar, Gothar, Strangers, Prospector, Princess, etc.)
+      if (window.HQ_NPCS && typeof window.HQ_NPCS.getQuestNpcs === 'function') {
+        window.HQ_NPCS.getQuestNpcs(mission).forEach(npc => {
+          const nw = npc.w || 1, nh = npc.h || 1;
+          for (let dy = 0; dy < nh; dy++) {
+            for (let dx = 0; dx < nw; dx++) {
+              if (moverKind === 'monster' && !ethereal) {
+                setPass(npc.x + dx, npc.y + dy, `Blocked by ${npc.name}`);
+              } else {
+                setStop(npc.x + dx, npc.y + dy, `Occupied by ${npc.name}`);
+              }
+            }
+          }
+        });
+      }
+
+      // Mover can always leave its own starting square
+      if (typeof startCol === 'number' && typeof startRow === 'number') {
+        const sIdx = startRow * BOARD_COLS + startCol;
+        passBlocked[sIdx] = 0;
+        stopBlocked[sIdx] = 0;
+      }
+
+      return {
+        passBlocked,
+        stopBlocked,
+        ethereal,
+        reasonAt(c, r) {
+          return reasonMap.get(r * BOARD_COLS + c) || null;
+        }
+      };
+    }
+
     function buildPassableDoorEdgeSet(mission) {
       ensureMissionRuntime(mission);
       const opened = state.openedDoors[mission.id] || new Set();
       const edges = new Set();
       (mission.doors || []).forEach((door, idx) => {
         if (door.falseDoor) return;
-        if (door.secret && !state.showZargonIcons && !opened.has(idx)) return;
+        // Official HeroQuest rule: ONLY open doors allow passage between rooms/corridors!
+        if (!opened.has(idx)) return;
         let nx = door.x, ny = door.y;
         if (door.side === 'N') ny = door.y - 1;
         else if (door.side === 'S') ny = door.y + 1;
@@ -17447,29 +17656,28 @@
       return edges;
     }
 
-    function findBoardPath(mission, startCol, startRow, endCol, endRow) {
+    function findBoardPath(mission, startCol, startRow, endCol, endRow, mover = null) {
       if (startCol === endCol && startRow === endRow) {
         return [{ x: startCol, y: startRow }];
       }
-      // Cannot walk onto solid rock, blocked squares, or collapsed Falling Block rubble!
-      if (isSquareImpassable(mission, endCol, endRow)) return null;
+      const blockers = buildMoverBlockers(mission, mover, startCol, startRow);
+      const endIdx = endRow * BOARD_COLS + endCol;
+      // Cannot land on rock, rubble, furniture, enemies, or another unit's occupied square!
+      if (blockers.stopBlocked[endIdx]) return null;
 
       const doorEdges = buildPassableDoorEdgeSet(mission);
       const N = BOARD_ROWS * BOARD_COLS;
       const roomGrid = new Array(N);
-      const blockedGrid = new Uint8Array(N);
       const pitGrid = new Uint8Array(N);
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
           const idx = r * BOARD_COLS + c;
           roomGrid[idx] = getRoomIdAt(c, r);
-          if (isSquareImpassable(mission, c, r)) blockedGrid[idx] = 1;
-          else if (isOpenPitSquare(mission, c, r)) pitGrid[idx] = 1;
+          if (!blockers.passBlocked[idx] && isOpenPitSquare(mission, c, r)) pitGrid[idx] = 1;
         }
       }
 
       const startIdx = startRow * BOARD_COLS + startCol;
-      const endIdx = endRow * BOARD_COLS + endCol;
       // Dijkstra on small 494-node grid: normal step = 1, open pit soft-avoidance cost = 4 (jumps pit only if shorter!)
       const dist = new Int32Array(N);
       dist.fill(1e9);
@@ -17500,9 +17708,9 @@
           const ny = cy + dirs[d][1];
           if (nx < 0 || nx >= BOARD_COLS || ny < 0 || ny >= BOARD_ROWS) continue;
           const nIdx = ny * BOARD_COLS + nx;
-          if (settled[nIdx] || blockedGrid[nIdx]) continue;
+          if (settled[nIdx] || blockers.passBlocked[nIdx]) continue;
           const nextRoom = roomGrid[nIdx];
-          if (curRoom !== nextRoom && !doorEdges.has(makeEdgeKey(cx, cy, nx, ny))) continue;
+          if (!blockers.ethereal && curRoom !== nextRoom && !doorEdges.has(makeEdgeKey(cx, cy, nx, ny))) continue;
           const stepCost = pitGrid[nIdx] ? 4 : 1;
           if (dist[cur] + stepCost < dist[nIdx]) {
             dist[nIdx] = dist[cur] + stepCost;
@@ -17522,17 +17730,15 @@
       return path;
     }
 
-    // Unweighted BFS computing all squares reachable within maxSteps (respecting walls, doors & rubble)
-    function computeReachableMap(mission, startCol, startRow, maxSteps) {
+    // Unweighted BFS computing all squares reachable within maxSteps (respecting walls, open doors, furniture, and enemy figures!)
+    function computeReachableMap(mission, startCol, startRow, maxSteps, mover = null) {
+      const blockers = buildMoverBlockers(mission, mover, startCol, startRow);
       const doorEdges = buildPassableDoorEdgeSet(mission);
       const N = BOARD_ROWS * BOARD_COLS;
       const roomGrid = new Array(N);
-      const blockedGrid = new Uint8Array(N);
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
-          const idx = r * BOARD_COLS + c;
-          roomGrid[idx] = getRoomIdAt(c, r);
-          if (isSquareImpassable(mission, c, r)) blockedGrid[idx] = 1;
+          roomGrid[r * BOARD_COLS + c] = getRoomIdAt(c, r);
         }
       }
       const startIdx = startRow * BOARD_COLS + startCol;
@@ -17560,22 +17766,23 @@
           if (nx < 0 || nx >= BOARD_COLS || ny < 0 || ny >= BOARD_ROWS) continue;
           const nIdx = ny * BOARD_COLS + nx;
           if (stepsArr[nIdx] !== -1) continue;
-          if (blockedGrid[nIdx]) continue;
+          if (blockers.passBlocked[nIdx]) continue;
           const nRoom = roomGrid[nIdx];
-          if (curRoom !== nRoom && !doorEdges.has(`${cx},${cy}|${nx},${ny}`)) continue;
+          if (!blockers.ethereal && curRoom !== nRoom && !doorEdges.has(makeEdgeKey(cx, cy, nx, ny))) continue;
           stepsArr[nIdx] = curStep + 1;
           parentArr[nIdx] = cur;
-          reachableSet.add(nIdx);
+          if (!blockers.stopBlocked[nIdx]) reachableSet.add(nIdx);
           queue.push(nIdx);
         }
       }
-      return { stepsArr, parentArr, reachableSet, maxSteps };
+      return { stepsArr, parentArr, reachableSet, maxSteps, blockers };
     }
 
     function reconstructReachablePath(reachMap, endCol, endRow) {
       if (!reachMap) return null;
       const endIdx = endRow * BOARD_COLS + endCol;
       if (reachMap.stepsArr[endIdx] === -1) return null;
+      if (reachMap.blockers && reachMap.blockers.stopBlocked[endIdx]) return null;
       const path = [];
       let cur = endIdx;
       while (cur !== -1) {
@@ -17587,16 +17794,64 @@
     }
 
     function findDragPath(mission, drag, destCol, destRow) {
-      const fullPath = findBoardPath(mission, drag.originCol, drag.originRow, destCol, destRow);
+      const fullPath = findBoardPath(mission, drag.originCol, drag.originRow, destCol, destRow, drag.token);
       if (drag.token && drag.token.kind === 'monster' && drag.maxMove > 0 && drag.reachMap) {
         const endIdx = destRow * BOARD_COLS + destCol;
-        if (drag.reachMap.stepsArr[endIdx] !== -1) {
+        if (drag.reachMap.stepsArr[endIdx] !== -1 && (!drag.reachMap.blockers || !drag.reachMap.blockers.stopBlocked[endIdx])) {
           // If pit-avoiding path still fits within maxMove, prefer it; otherwise use the exact <= maxMove path
           if (Array.isArray(fullPath) && (fullPath.length - 1) <= drag.maxMove) return fullPath;
           return reconstructReachablePath(drag.reachMap, destCol, destRow);
         }
       }
       return fullPath;
+    }
+
+    function getMoveBlockReason(mission, mover, originCol, originRow, destCol, destRow) {
+      const blockers = buildMoverBlockers(mission, mover, originCol, originRow);
+      const direct = blockers.reasonAt(destCol, destRow);
+      if (direct) return direct;
+      return 'Closed Door, Wall, or Enemies block the path';
+    }
+
+    const dmNpcImgCache = new Map();
+    function drawDmNpcPortrait(ctx, npc, cx, cy, rad) {
+      if (!npc || !npc.artUrl) return false;
+      let entry = dmNpcImgCache.get(npc.artUrl);
+      if (!entry) {
+        const img = new Image();
+        entry = { img, ready: false };
+        img.onload = () => {
+          entry.ready = true;
+          drawDungeonMap(true);
+        };
+        img.src = npc.artUrl;
+        dmNpcImgCache.set(npc.artUrl, entry);
+      }
+      if (!entry.ready || !entry.img.naturalWidth) return false;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fillStyle = npc.fillColor || '#1d4f73';
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(2, rad - 1.5), 0, Math.PI * 2);
+      ctx.clip();
+      const side = Math.min(entry.img.naturalWidth, entry.img.naturalHeight);
+      const sx = (entry.img.naturalWidth - side) * 0.5;
+      const sy = Math.max(0, (entry.img.naturalHeight - side) * 0.18);
+      ctx.drawImage(entry.img, sx, sy, side, side, cx - rad, cy - rad, rad * 2, rad * 2);
+      ctx.restore();
+      ctx.strokeStyle = npc.ringColor || '#7ce0ff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return true;
     }
 
     function getHeroRenderedPositions(mission) {
@@ -18149,17 +18404,32 @@
           dCtx.fillText(tdLbl ? `TD-${tdLbl}` : 'TD', tcx, tcy + 0.5);
           dCtx.restore();
           return;
-        } else if (tileKind === 'stranger') {
-          dCtx.fillStyle = 'rgba(34, 114, 128, 0.90)';
-          dCtx.strokeStyle = '#ffe394';
+        } else if (tileKind === 'stranger' || tileKind === 'arcane_prison') {
+          const npc = (window.HQ_NPCS && window.HQ_NPCS.resolveNpcForSpecialTile)
+            ? window.HQ_NPCS.resolveNpcForSpecialTile(m.id, tile)
+            : null;
+          if (tileKind === 'arcane_prison') {
+            dCtx.fillStyle = 'rgba(94, 28, 122, 0.72)';
+            dCtx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+            dCtx.strokeStyle = '#e89eff';
+            dCtx.lineWidth = 2.2;
+            dCtx.strokeRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+          }
+          const rad = Math.min(tw, th) * 0.42;
+          if (npc && drawDmNpcPortrait(dCtx, npc, tcx, tcy, rad)) {
+            dCtx.restore();
+            return;
+          }
+          dCtx.fillStyle = npc ? (npc.fillColor || 'rgba(34, 114, 128, 0.90)') : 'rgba(34, 114, 128, 0.90)';
+          dCtx.strokeStyle = npc ? (npc.ringColor || '#ffe394') : '#ffe394';
           dCtx.lineWidth = 2;
           dCtx.beginPath();
-          dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.40, 0, Math.PI * 2);
+          dCtx.arc(tcx, tcy, rad, 0, Math.PI * 2);
           dCtx.fill(); dCtx.stroke();
           dCtx.fillStyle = '#fff9e6';
           dCtx.font = 'bold 9.5px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText(tile.label || 'NPC', tcx, tcy + 0.5);
+          dCtx.fillText((npc && npc.badge) || tile.label || 'NPC', tcx, tcy + 0.5);
           dCtx.restore();
           return;
         } else if (tileKind === 'statue') {
@@ -18539,11 +18809,19 @@
           return;
         } else if (tileKind === 'prospector_tile' || tileKind === 'princess_tile') {
           const isPrincess = tileKind === 'princess_tile';
+          const npc = (window.HQ_NPCS && window.HQ_NPCS.resolveNpcForSpecialTile)
+            ? window.HQ_NPCS.resolveNpcForSpecialTile(m.id, tile)
+            : null;
+          const rad = Math.min(tw, th) * 0.43;
+          if (npc && drawDmNpcPortrait(dCtx, npc, tcx, tcy, rad)) {
+            dCtx.restore();
+            return;
+          }
           dCtx.fillStyle = isPrincess ? '#8f5e16' : '#226b7a';
           dCtx.strokeStyle = isPrincess ? '#fff0a8' : '#ffe394';
           dCtx.lineWidth = 2.2;
           dCtx.beginPath();
-          dCtx.arc(tcx, tcy, Math.min(tw, th) * 0.41, 0, Math.PI * 2);
+          dCtx.arc(tcx, tcy, rad, 0, Math.PI * 2);
           dCtx.fill(); dCtx.stroke();
           dCtx.fillStyle = '#fffaf0';
           dCtx.font = 'bold 9px sans-serif';
@@ -18828,14 +19106,19 @@
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText(isOpenedChest ? '✓' : (p.noteLetter || 'C'), cx, cy + 0.5);
         } else if (p.kind === 'Prisoner') {
-          dCtx.fillStyle = '#235e82';
-          dCtx.strokeStyle = '#bfe7ff';
-          dCtx.lineWidth = 2;
-          dCtx.beginPath(); dCtx.arc(cx, cy, T * 0.36, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
-          dCtx.fillStyle = '#ffffff';
-          dCtx.font = 'bold 11px sans-serif';
-          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText(p.noteLetter || 'X', cx, cy + 0.5);
+          const npc = (window.HQ_NPCS && window.HQ_NPCS.resolveNpcForProp)
+            ? window.HQ_NPCS.resolveNpcForProp(m.id, p)
+            : null;
+          if (!npc || !drawDmNpcPortrait(dCtx, npc, cx, cy, T * 0.43)) {
+            dCtx.fillStyle = '#235e82';
+            dCtx.strokeStyle = '#bfe7ff';
+            dCtx.lineWidth = 2;
+            dCtx.beginPath(); dCtx.arc(cx, cy, T * 0.36, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
+            dCtx.fillStyle = '#ffffff';
+            dCtx.font = 'bold 11px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText((npc && npc.badge) || p.noteLetter || 'X', cx, cy + 0.5);
+          }
         } else if (p.kind === 'Marker') {
           dCtx.fillStyle = 'rgba(42, 26, 14, 0.86)';
           dCtx.strokeStyle = '#f0c76e';
@@ -19448,7 +19731,7 @@
           const crossesHiddenTrap = isHero && hasPath && evalPath.slice(1).some(sq => Boolean(getHiddenTrapAt(m, sq.x, sq.y)));
           let badgeText;
           if (!hasPath) {
-            badgeText = isSquareImpassable(m, drag.targetCol, drag.targetRow) ? '🪨 Blocked' : '⛔ Blocked';
+            badgeText = `⛔ ${getMoveBlockReason(m, drag.token, drag.originCol, drag.originRow, drag.targetCol, drag.targetRow)}`;
           } else if (isOverMove) {
             badgeText = `⛔ ${steps} / ${maxMove} sq (Max ${maxMove})`;
           } else if (maxMove) {
@@ -19643,7 +19926,7 @@
 
       const maxMove = (token && token.kind === 'monster' && token.stats && token.stats.move > 0)
         ? token.stats.move : 0;
-      const reachMap = (maxMove > 0) ? computeReachableMap(m, oCol, oRow, maxMove) : null;
+      const reachMap = (maxMove > 0) ? computeReachableMap(m, oCol, oRow, maxMove, token) : null;
 
       state.gridDrag = {
         pointerId: evt.pointerId,
@@ -19744,7 +20027,7 @@
         const destCol = drag.targetCol;
         const destRow = drag.targetRow;
         const destZone = getZoneId(destCol, destRow);
-        const path = Array.isArray(drag.path) ? drag.path : findBoardPath(m, drag.originCol, drag.originRow, destCol, destRow);
+        const path = Array.isArray(drag.path) ? drag.path : findBoardPath(m, drag.originCol, drag.originRow, destCol, destRow, drag.token);
         const movedSq = Array.isArray(path) ? Math.max(0, path.length - 1) : null;
         const distNote = (destCol === drag.originCol && destRow === drag.originRow)
           ? ''
@@ -19753,6 +20036,15 @@
             : ' (blocked / no open path)');
 
         if (drag.token.kind === 'hero') {
+          const isSame = (destCol === drag.originCol && destRow === drag.originRow);
+          const bypassLimit = Boolean(evt && evt.shiftKey);
+          if (!isSame && !bypassLimit && !Array.isArray(path)) {
+            const reason = getMoveBlockReason(m, drag.token, drag.originCol, drag.originRow, destCol, destRow);
+            const who = state.movePartyTogether ? 'Party' : drag.token.hero.name;
+            showToast(`⛔ ${who} cannot move there (${reason} — hold Shift to force)`);
+            drawDungeonMap(true);
+            return;
+          }
           const hPos = state.heroPositions[m.id];
           if (state.movePartyTogether) {
             HEROES.forEach(h => { hPos[h.id] = { x: destCol, y: destRow }; });
@@ -19779,7 +20071,8 @@
           const isSame = (destCol === drag.originCol && destRow === drag.originRow);
 
           if (!isSame && !bypassLimit && !Array.isArray(path)) {
-            showToast(`⛔ ${mLabel} cannot move there (blocked by wall or rubble — hold Shift to force)`);
+            const reason = getMoveBlockReason(m, drag.token, drag.originCol, drag.originRow, destCol, destRow);
+            showToast(`⛔ ${mLabel} cannot move there (${reason} — hold Shift to force)`);
             drawDungeonMap(true);
             return;
           }
@@ -19789,11 +20082,16 @@
           let finalNote = distNote;
 
           if (!isSame && !bypassLimit && maxMove > 0 && Array.isArray(path) && movedSq > maxMove) {
-            const clamped = path[maxMove];
+            const blockers = buildMoverBlockers(m, drag.token, drag.originCol, drag.originRow);
+            let clampStep = maxMove;
+            while (clampStep > 0 && blockers.stopBlocked[path[clampStep].y * BOARD_COLS + path[clampStep].x]) {
+              clampStep--;
+            }
+            const clamped = path[clampStep];
             finalCol = clamped.x;
             finalRow = clamped.y;
-            const pitWarn = path.slice(1, maxMove + 1).some(sq => isOpenPitSquare(m, sq.x, sq.y)) ? ' • crossed open pit' : '';
-            finalNote = ` (${maxMove}/${maxMove} sq — max movement reached${pitWarn})`;
+            const pitWarn = path.slice(1, clampStep + 1).some(sq => isOpenPitSquare(m, sq.x, sq.y)) ? ' • crossed open pit' : '';
+            finalNote = ` (${clampStep}/${maxMove} sq — max movement reached${pitWarn})`;
           } else if (!isSame && maxMove > 0 && movedSq !== null) {
             const pitWarn = path.slice(1).some(sq => isOpenPitSquare(m, sq.x, sq.y)) ? ' • crossed open pit' : '';
             finalNote = ` (${movedSq}/${maxMove} sq${pitWarn})`;
@@ -22082,6 +22380,7 @@
         missionId: m.id,
         revealedZones: Array.from(revealed),
         openedDoors: Array.from(state.openedDoors[m.id] || []),
+        revealedSecretDoors: Array.from(state.revealedSecretDoors[m.id] || []),
         openedChests: Array.from(state.openedChests[m.id] || []),
         defeatedMonsters: Array.from(defeated),
         trapStates: state.trapStates[m.id] ? { ...state.trapStates[m.id] } : {},

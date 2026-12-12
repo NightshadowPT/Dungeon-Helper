@@ -630,6 +630,11 @@
       (mission.doors || []).forEach((d, idx) => { if (d && d.open) openedDoors.add(idx); });
     }
 
+    const rawRevealedSecrets = (liveMap && Array.isArray(liveMap.revealedSecretDoors))
+      ? liveMap.revealedSecretDoors
+      : (payload && payload.revealedSecretDoors && payload.revealedSecretDoors[mid]);
+    const revealedSecretDoors = new Set(Array.isArray(rawRevealedSecrets) ? rawRevealedSecrets : []);
+
     const rawOpenedChests = (liveMap && Array.isArray(liveMap.openedChests))
       ? liveMap.openedChests
       : (payload && payload.openedChests && payload.openedChests[mid]);
@@ -711,6 +716,7 @@
         revealedZones,
         defeatedMonsters,
         openedDoors,
+        revealedSecretDoors,
         openedChests,
         trapStates,
         monsterBp,
@@ -792,8 +798,8 @@
   function isDoorVisibleToHero(mission, runtime, door, idx) {
     const isOpen = runtime.openedDoors.has(idx);
     if (door.secret) {
-      // Secret doors are ONLY visible once discovered/opened by the DM!
-      return isOpen;
+      // Secret doors are NEVER shown to Heroes unless explicitly revealed or opened by the DM!
+      return (runtime.revealedSecretDoors && runtime.revealedSecretDoors.has(idx)) || isOpen;
     }
     const nb = getDoorNeighbor(door);
     return isCellRevealed(mission, runtime, door.x, door.y) || isCellRevealed(mission, runtime, nb.x, nb.y);
@@ -838,11 +844,19 @@
         const opened = runtime.openedChests.has(`${p.x},${p.y}`);
         poi.push(`Treasure Chest (${opened ? 'Opened' : 'Unopened'})`);
       } else if (p.kind === 'Prisoner') {
-        poi.push('Captive Prisoner');
+        const npc = (global.HQ_NPCS && global.HQ_NPCS.resolveNpcForProp) ? global.HQ_NPCS.resolveNpcForProp(mission.id, p) : null;
+        poi.push(npc ? `${npc.name} (NPC)` : 'Captive Prisoner');
       } else if (p.kind === 'Marker') {
         if (p.label || p.markerText) poi.push(p.label || p.markerText);
       } else {
         poi.push(p.kind);
+      }
+    });
+
+    (mission.specialTiles || []).forEach(t => {
+      const npc = (global.HQ_NPCS && global.HQ_NPCS.resolveNpcForSpecialTile) ? global.HQ_NPCS.resolveNpcForSpecialTile(mission.id, t) : null;
+      if (npc && getZoneId(t.x, t.y) === zoneId) {
+        poi.push(`${npc.name} (NPC)`);
       }
     });
 
@@ -2034,6 +2048,20 @@
       ctx.strokeStyle = '#e8d4b0';
       ctx.lineWidth = 1.6;
       ctx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
+    } else if (kind === 'arcane_prison') {
+      const g = ctx.createRadialGradient(tcx, tcy, 2, tcx, tcy, Math.max(tw, th) * 0.56);
+      g.addColorStop(0, 'rgba(186, 128, 255, 0.72)');
+      g.addColorStop(0.6, 'rgba(92, 34, 152, 0.76)');
+      g.addColorStop(1, 'rgba(32, 12, 58, 0.85)');
+      ctx.fillStyle = g;
+      ctx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
+      ctx.strokeStyle = '#e5a8ff';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+    } else if ((kind === 'stranger' || kind === 'prospector_tile' || kind === 'princess_tile') && global.HQ_NPCS) {
+      // Rendered as crisp HD circular NPC tokens in Step 8b (only when explored)
+      ctx.restore();
+      return;
     } else if (kind === 'ice_tunnel' || kind === 'trap_door' || kind === 'mirror_gate' || kind === 'trophy_tile' || kind === 'arena_chest' || kind === 'supply_crate' || kind === 'stranger' || kind === 'statue' || kind === 'orc_statue' || kind === 'prospector_tile' || kind === 'princess_tile' || kind === 'rolling_boulder') {
       ctx.fillStyle = kind === 'ice_tunnel' ? 'rgba(38, 126, 178, 0.88)' : (kind === 'mirror_gate' ? 'rgba(92, 48, 156, 0.86)' : 'rgba(116, 76, 36, 0.88)');
       ctx.strokeStyle = '#ffe59c';
@@ -2310,9 +2338,12 @@
       view.hitTargets.push({ kind: 'rect', x: sx, y: sy, w: sw, h: sh, title: 'Spiral Stairway', sub: `Dungeon Entrance · ${sRoom}` });
     }
 
-    // 5. Furniture, Chests, Prisoners & Quest Markers (ONLY in explored cells!)
+    // 5. Furniture, Chests & Quest Markers (ONLY in explored cells! Prisoners rendered as HD NPC tokens in Step 8b)
     (mission.props || []).forEach(p => {
       if (!isRectExplored(mission, runtime, p.x, p.y, p.w || 1, p.h || 1)) return;
+      if (p.kind === 'Prisoner' && global.HQ_NPCS && typeof global.HQ_NPCS.resolveNpcForProp === 'function' && global.HQ_NPCS.resolveNpcForProp(mission.id, p)) {
+        return;
+      }
       const fx = ox + p.x * T;
       const fy = oy + p.y * T;
       const fw = (p.w || 1) * T;
@@ -2400,7 +2431,40 @@
       });
     });
 
-    // 9. Active Monsters in Explored Zones (live DM positions + HD portraits!)
+    // 8b. Board-Present Quest NPCs in Explored Zones (HD hand-painted portrait tokens + clickable NPC Cards!)
+    if (global.HQ_NPCS && typeof global.HQ_NPCS.getQuestNpcs === 'function') {
+      const questNpcs = global.HQ_NPCS.getQuestNpcs(mission);
+      questNpcs.forEach(npc => {
+        if (!isRectExplored(mission, runtime, npc.x, npc.y, npc.w || 1, npc.h || 1)) return;
+        const nw = npc.w || 1, nh = npc.h || 1;
+        const cx = ox + (npc.x + nw / 2) * T;
+        const cy = oy + (npc.y + nh / 2) * T;
+        const rad = (nw > 1 || nh > 1) ? (Math.min(nw, nh) * T * 0.42) : (T * 0.41);
+        drawCircularToken(ctx, cx, cy, rad, {
+          imgUrl: npc.artUrl,
+          fillColor: npc.fillColor || '#1d4f73',
+          ringColor: npc.ringColor || '#7ce0ff',
+          ringWidth: Math.max(2, rad * 0.15),
+          label: npc.badge || 'NPC',
+          subBadge: '★',
+          isCurrentHero: false,
+          pulsePhase: 0,
+          hpRatio: 1
+        });
+        const npcRoom = getZoneName(getZoneId(npc.x, npc.y));
+        view.hitTargets.push({
+          kind: 'circle',
+          cx,
+          cy,
+          r: Math.max(rad + 5, 14),
+          title: `${npc.name} (NPC)`,
+          sub: `${npc.title} · ${npcRoom} · Click for Card`,
+          clickAction: { kind: 'npc', npc: { ...npc, roomName: npcRoom } }
+        });
+      });
+    }
+
+    // 9. Active Monsters in Explored Zones (live DM positions + HD portraits + clickable Monster Cards!)
     const cbs = getActiveCallbacks();
     const monBuckets = {};
     runtime.monsters.forEach(mon => {
@@ -2430,6 +2494,8 @@
         const ord = runtime.monsterOrdinals.get(mon.id);
         const isBoss = Boolean(stats.isBoss || mon.isBoss);
         const shortCode = stats.code || String(mon.type || '?').slice(0, 2).toUpperCase();
+        const monRoom = getZoneName(getZoneId(mon.x, mon.y));
+        const monLabel = mon.name || (ord ? `${mon.type} #${ord}` : mon.type);
 
         drawCircularToken(ctx, cx, cy, rad, {
           imgUrl,
@@ -2445,8 +2511,32 @@
 
         view.hitTargets.push({
           kind: 'circle', cx, cy, r: Math.max(rad + 4, 12),
-          title: ord ? `${mon.type} #${ord}` : mon.type,
-          sub: `${curBp}/${maxBp} BP${isBoss ? ' · Boss' : ''} · ${getZoneName(getZoneId(mon.x, mon.y))}`
+          title: monLabel,
+          sub: `${curBp}/${maxBp} BP${isBoss ? ' · Boss' : ''} · ${monRoom} · Click for Card`,
+          clickAction: {
+            kind: 'monster',
+            monster: {
+              id: mon.id,
+              type: mon.type,
+              displayName: String(monLabel).toUpperCase(),
+              label: monLabel,
+              num: ord || null,
+              bp: curBp,
+              maxBp,
+              mp: typeof mon.mp === 'number' ? mon.mp : (stats.mp ?? 0),
+              move: typeof mon.move === 'number' ? mon.move : (stats.move ?? 6),
+              atk: typeof mon.atk === 'number' ? mon.atk : (stats.atk ?? 2),
+              atkLabel: mon.atkLabel || stats.atkLabel || '',
+              def: typeof mon.def === 'number' ? mon.def : (stats.def ?? 2),
+              defLabel: mon.defLabel || stats.defLabel || '',
+              sfx: stats.sfx || 'sfx_orc',
+              isBoss,
+              desc: mon.desc || stats.desc || '',
+              roomName: monRoom,
+              source: 'active',
+              discovered: true
+            }
+          }
         });
       });
     });
@@ -2677,9 +2767,24 @@
         scheduleRedraw();
       } else {
         const hit = hitTestAt(lx, ly);
+        viewport.style.cursor = (hit && hit.clickAction) ? 'pointer' : '';
         updateTooltip(hit, lx, ly);
       }
     });
+
+    const triggerHitAction = (hit) => {
+      if (!hit || !hit.clickAction) return false;
+      const cbs = getActiveCallbacks();
+      if (hit.clickAction.kind === 'monster' && typeof cbs.onMonsterClick === 'function') {
+        cbs.onMonsterClick(hit.clickAction.monster);
+        return true;
+      }
+      if (hit.clickAction.kind === 'npc' && typeof cbs.onNpcClick === 'function') {
+        cbs.onNpcClick(hit.clickAction.npc);
+        return true;
+      }
+      return false;
+    };
 
     const endMouseDrag = (e) => {
       if (!mouseDragging) return;
@@ -2689,12 +2794,15 @@
         const rect = viewport.getBoundingClientRect();
         const lx = e.clientX - rect.left;
         const ly = e.clientY - rect.top;
-        updateTooltip(hitTestAt(lx, ly), lx, ly);
+        const hit = hitTestAt(lx, ly);
+        updateTooltip(hit, lx, ly);
+        if (e.type === 'pointerup') triggerHitAction(hit);
       }
     };
     addL(viewport, 'pointerup', endMouseDrag);
     addL(viewport, 'pointercancel', endMouseDrag);
     addL(viewport, 'pointerleave', () => {
+      viewport.style.cursor = '';
       if (!mouseDragging) updateTooltip(null);
     });
 
@@ -2799,7 +2907,9 @@
             lastTapMs = 0;
           } else {
             lastTapMs = now;
-            updateTooltip(hitTestAt(lx, ly), lx, ly);
+            const hit = hitTestAt(lx, ly);
+            updateTooltip(hit, lx, ly);
+            triggerHitAction(hit);
           }
         }
         touchMode = null;
@@ -2862,6 +2972,7 @@
       hp: p && p.heroPositions,
       mp: p && p.monsterPositions,
       od: p && p.openedDoors,
+      rsd: p && p.revealedSecretDoors,
       oc: p && p.openedChests,
       dm: p && p.defeatedMonsters,
       ts: p && p.trapStates,

@@ -2074,27 +2074,13 @@
           : 'Awaiting what lurks beyond the next door…';
       }
 
-      const rawMonsters = (data && !data.forceLogo && Array.isArray(data.monsters)) ? data.monsters : [];
-      const pendingSight = (!heroPageState.demoActive && heroPageState.pendingSightingIds && heroPageState.pendingSightingIds.size > 0)
-        ? heroPageState.pendingSightingIds : null;
-      const monsters = pendingSight
-        ? rawMonsters.filter((mon, idx) => !pendingSight.has(getMonsterCardKey(mon, idx)))
-        : rawMonsters;
-      if (monsters.length === 0) {
-        heroPageState.peekSpellbook = false;
-        logoView.classList.remove('hidden');
-        monstersView.classList.add('hidden');
-        return;
-      }
-
-      if (heroPageState.peekSpellbook || (window.wizardSpellbookState && window.wizardSpellbookState.isOpen)) {
-        logoView.classList.remove('hidden');
-        monstersView.classList.add('hidden');
-        return;
-      }
-
-      logoView.classList.add('hidden');
-      monstersView.classList.remove('hidden');
+      // Monsters are now viewed directly on the Dungeon Map and Active Monsters book page
+      // (after the 3-second Enemy Sighted reveal popup auto-dismisses), so keep the regular
+      // hero dashboard clean without stacking monster cards on top of it.
+      heroPageState.peekSpellbook = false;
+      if (logoView) logoView.classList.remove('hidden');
+      if (monstersView) monstersView.classList.add('hidden');
+      return;
 
       document.getElementById('encounter-quest-name').textContent = questName;
       const totalEnemies = monsters.reduce((sum, m) => sum + (m.count || 1), 0);
@@ -3494,6 +3480,60 @@
       modal.classList.remove('hidden');
     }
 
+    function openBookNpcCard(npc) {
+      if (!npc) return;
+      const modal = document.getElementById('wiz-monster-card-modal');
+      const box = document.getElementById('wiz-mcard-content');
+      if (!modal || !box) return;
+
+      const displayName = String(npc.name || 'Quest Ally').trim();
+      const titleCls = displayName.length > 15 ? ' is-long' : (displayName.length > 10 ? ' is-med' : '');
+      const moveVal = String(npc.move ?? '—');
+      const atkNum = String((npc.atkLabel !== undefined && npc.atkLabel !== '') ? npc.atkLabel : (npc.atk ?? 0));
+      const atkSub = (Number(atkNum) === 1) ? 'DIE' : 'DICE';
+      const defNum = String((npc.defLabel !== undefined && npc.defLabel !== '') ? npc.defLabel : (npc.def ?? 2));
+      const defSub = (Number(defNum) === 1) ? 'DIE' : 'DICE';
+      const bpVal = String(npc.bp ?? 2);
+      const mpVal = String(npc.mp ?? 3);
+      const tagline = npc.tagline || npc.title || 'Quest Ally';
+      const body = npc.body || npc.note || 'A key character encountered during this HeroQuest mission.';
+
+      box.innerHTML = `
+        <div class="wiz-tcard is-npc-card" role="region" aria-label="${escapeHtml(displayName)} NPC card">
+          <div class="wiz-tcard-npc-ribbon">★ ALLY · NPC ★</div>
+          <div class="wiz-tcard-art-win">
+            <img src="${escapeHtml(npc.artUrl || '')}" alt="${escapeHtml(displayName)}" />
+          </div>
+          <img class="wiz-tcard-shell" src="assets/wizard/monster-card-shell.webp" alt="" />
+          <div class="wiz-tcard-title${titleCls}">${escapeHtml(displayName)}</div>
+          <div class="wiz-tcard-stats">
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${moveVal.length > 2 ? ' is-compact' : ''}">${escapeHtml(moveVal)}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${atkNum.length > 2 ? ' is-compact' : ''}">${escapeHtml(atkNum)}</span>
+              <span class="wiz-tcard-stat-sub">${atkSub}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${defNum.length > 2 ? ' is-compact' : ''}">${escapeHtml(defNum)}</span>
+              <span class="wiz-tcard-stat-sub">${defSub}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${bpVal.length > 2 ? ' is-compact' : ''}">${escapeHtml(bpVal)}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${mpVal.length > 2 ? ' is-compact' : ''}">${escapeHtml(mpVal)}</span>
+            </div>
+          </div>
+          <div class="wiz-tcard-lore">
+            <p class="wiz-tcard-tagline">${escapeHtml(tagline)}</p>
+            <p class="wiz-tcard-body">${escapeHtml(body)}</p>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
     function closeBookMonsterCard() {
       const modal = document.getElementById('wiz-monster-card-modal');
       if (modal) modal.classList.add('hidden');
@@ -4226,6 +4266,12 @@
         },
         getMonsterArtUrl: (type) => getMonsterArtUrl(type),
         getMonsterStats: (type) => (typeof MONSTER_STATS !== 'undefined' && MONSTER_STATS[type]) || null,
+        onMonsterClick: (monPayload) => {
+          if (monPayload) openBookMonsterCard(monPayload);
+        },
+        onNpcClick: (npcPayload) => {
+          if (npcPayload) openBookNpcCard(npcPayload);
+        },
         onStateRefresh: () => {
           if (!wizardSpellbookState.isOpen) return;
           if (wizardSpellbookState.activeTab === 'map') {
@@ -5973,8 +6019,12 @@
         if (isBoss) hasBoss = true;
         const label = (isBoss && mon.label && mon.label !== mon.type) ? mon.label : mon.type;
         const mapKey = `${label}::${mon.type}`;
+        const roomLoc = (mon.roomName && String(mon.roomName).trim())
+          || (window.HeroDungeonMap && typeof window.HeroDungeonMap.getMonsterLocationName === 'function'
+            ? window.HeroDungeonMap.getMonsterLocationName(mon)
+            : '');
         if (!byType.has(mapKey)) {
-          byType.set(mapKey, { label, type: mon.type, count: 0, isBoss, sfx: st.sfx || 'sfx_orc' });
+          byType.set(mapKey, { label, type: mon.type, count: 0, isBoss, sfx: st.sfx || 'sfx_orc', roomName: roomLoc });
         }
         byType.get(mapKey).count += (mon.count || 1);
       });
@@ -5986,10 +6036,10 @@
       const totalNew = newlyRevealed.reduce((s, x) => s + (x.mon.count || 1), 0);
       if (subEl) {
         subEl.textContent = hasBoss
-          ? 'A formidable champion steps out of the gloom — prepare for battle!'
+          ? 'A formidable champion steps out of the gloom — inspect on your Dungeon Map!'
           : (totalNew === 1
-            ? 'A shadowy silhouette steps into the torchlight…'
-            : `${totalNew} hostile silhouettes step into the torchlight…`);
+            ? 'A hostile foe has been revealed — inspect on your Dungeon Map & Active Monsters!'
+            : `${totalNew} hostile foes have been revealed — inspect on your Dungeon Map & Active Monsters!`);
       }
 
       const remoteCards = (heroPageState.liveState && heroPageState.liveState.customCardUrls) || {};
@@ -6001,6 +6051,7 @@
         const card = document.createElement('div');
         card.className = 'sighted-foe-portrait-card' + (g.isBoss ? ' is-boss' : '');
         card.style.animationDelay = `${110 + idx * 140}ms`;
+        const footSub = g.roomName ? `◈ ${escapeHtml(g.roomName.toUpperCase())}` : (g.isBoss ? '◈ BOSS REVEALED' : '◈ SEE DUNGEON MAP');
         card.innerHTML = `
           <div class="sighted-portrait-frame">
             <img src="${escapeHtml(artUrl)}" alt="${escapeHtml(g.label)}" style="animation-delay:${160 + idx * 140}ms" />
@@ -6010,7 +6061,7 @@
           </div>
           <div class="sighted-portrait-foot">
             <div class="sighted-foe-name">${g.isBoss ? '🔥 ' : ''}${escapeHtml(g.label)}</div>
-            <div class="sighted-foe-mystery">${g.isBoss ? '⚔️ BOSS STATS INCOMING' : '⚔️ STATS INCOMING…'}</div>
+            <div class="sighted-foe-mystery">${footSub}</div>
           </div>
         `;
         foesRow.appendChild(card);
@@ -6048,9 +6099,9 @@
         });
       }
 
-      // +1 second longer on screen (3.65s total before unveiling full stat cards!)
+      // Auto-dismiss Enemy Sighted popup after 3 seconds (monsters stay on Map & Active Monsters page)
       clearTimeout(enemySightedTimer);
-      enemySightedTimer = setTimeout(finishEnemySightedReveal, 4650);
+      enemySightedTimer = setTimeout(finishEnemySightedReveal, 3000);
       return true;
     }
 
