@@ -4739,19 +4739,13 @@
     .wiz-spell-card.is-spent .wiz-spell-thumb img {
       filter: grayscale(0.82) brightness(0.74);
     }
-    /* Expansion-Locked Spells: Aged Sepia & Non-Selectable */
-    .wiz-ob-page.is-school-unavailable .wiz-ob-school-hdr {
-      filter: sepia(0.92) saturate(0.62) contrast(0.9) brightness(0.92);
-      opacity: 0.72;
-    }
+    /* Expansion-Locked Spells: Illustration in Sepia, Card Plaque Identical to Available Spells */
     .wiz-spell-card.is-unavailable {
-      filter: sepia(0.94) saturate(0.58) contrast(0.92) brightness(0.93);
-      opacity: 0.78;
       cursor: not-allowed;
       user-select: none;
     }
     .wiz-spell-card.is-unavailable .wiz-spell-thumb img {
-      filter: sepia(1) saturate(0.65) contrast(0.92) brightness(0.86);
+      filter: sepia(1) saturate(0.76) contrast(0.95) brightness(0.9);
     }
     .wiz-spell-card.is-unavailable:hover .wiz-spell-thumb img {
       transform: none;
@@ -5178,11 +5172,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      margin: 0.4% 1.2% 1.2%;
-      padding: 1.4% 2.0% 1.8%;
-      border: 1.5px solid #4d371e;
-      box-shadow: inset 0 0 0 2.5px rgba(235, 220, 190, 0.85), inset 0 0 0 3.6px rgba(92, 68, 38, 0.72);
-      background: rgba(236, 223, 196, 0.28);
+      margin: 0.2% 0.8% 1.0%;
+      padding: 0.4% 0.8% 0.8%;
     }
     .wiz-map-corner {
       position: absolute;
@@ -6637,7 +6628,7 @@
               <!-- Clippable Open Book Body (shell + pages + bottom corner arrows) -->
               <div class="wiz-ob-body-layer" id="wiz-ob-body-layer">
                 <!-- High-Resolution Transparent Open Book Shell -->
-                <img src="assets/wizard/openbook-base.webp?v=2" alt="" class="wiz-ob-shell" aria-hidden="true" />
+                <img src="assets/wizard/openbook-base.webp?v=3" alt="" class="wiz-ob-shell" aria-hidden="true" />
 
                 <!-- Dynamic Two-Page Spread Content -->
                 <div class="wiz-ob-spread" id="wiz-ob-spread">
@@ -6673,7 +6664,7 @@
                 </div>
                 <div class="wiz-3d-cover-face wiz-3d-cover-back">
                   <div class="wiz-3d-back-stage">
-                    <img src="assets/wizard/openbook-base.webp?v=2" alt="" class="wiz-ob-shell" />
+                    <img src="assets/wizard/openbook-base.webp?v=3" alt="" class="wiz-ob-shell" />
                     <div class="wiz-ob-page wiz-ob-page-left" id="wiz-3d-left-page-clone"></div>
                   </div>
                 </div>
@@ -10336,10 +10327,6 @@
             <img src="assets/wizard/headers/header-dungeon-map.webp" alt="Dungeon Map" />
           </div>
           <div class="wiz-map-frame-outer">
-            <span class="wiz-map-corner tl">${BOOK_MAP_CORNER_SVG}</span>
-            <span class="wiz-map-corner tr">${BOOK_MAP_CORNER_SVG}</span>
-            <span class="wiz-map-corner bl">${BOOK_MAP_CORNER_SVG}</span>
-            <span class="wiz-map-corner br">${BOOK_MAP_CORNER_SVG}</span>
             <div class="wiz-map-subtitle">${escapeHtml(mapSubtitle)}</div>
             <div class="wiz-map-viewport" id="wiz-map-viewport" title="${z > 1 ? 'Drag to pan · Double-click to reset zoom' : 'Use + Zoom In to inspect dungeon rooms'}">
               <div class="wiz-map-canvas" id="wiz-map-canvas" style="transform: translate(${px}px, ${py}px) scale(${z});">
