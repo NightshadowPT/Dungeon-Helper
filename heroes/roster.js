@@ -116,7 +116,7 @@
       startGearText: 'Dagger, 3 Elemental Spell Schools',
       desc: 'Arcane master — 4 BP, 6 MP, 3 Elemental Spell Groups (9 Spells). No heavy gear.',
       lore: 'Master of the high arcane arts, commanding three full schools of elemental magic to incinerate foes, veil allies in rock skin, and bend dungeon stone.',
-      hasProgression: false,
+      hasProgression: true,
       bpThresholds: [4, 3, 2, 1, 0],
       restrictions: { noWizard: true },
       spellSlots: 9,
@@ -439,13 +439,10 @@
     const hero = getHero(heroId);
     const g = String(gender || 'M').toUpperCase() === 'F' ? 'f' : 'm';
     if (!hero.hasProgression) {
-      if (hero.id === 'wizard') {
-        return g === 'm' ? 'assets/wizard/wizard-portrait-m.webp' : 'assets/heroes/wizard/f_0.webp';
-      }
-      return `assets/heroes/${hero.id}/${g}_0.webp?v=3`;
+      return `assets/heroes/${hero.id}/${g}_0.webp?v=5`;
     }
     const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
-    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=3`;
+    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=5`;
   }
 
   const PORTRAIT_BACKDROP = 'assets/heroes/portrait-backdrop.webp?v=4';
