@@ -183,7 +183,9 @@
     'PitTrap':          'assets/wizard/map/props/pit_trap.webp?v=1',
     'DoorClosed':       'assets/wizard/map/props/door_closed.webp?v=1',
     'DoorOpen':         'assets/wizard/map/props/door_open.webp?v=1',
-    'DoorSecret':       'assets/wizard/map/props/door_secret.webp?v=1'
+    'DoorSecret':       'assets/wizard/map/props/door_secret.webp?v=1',
+    'FogBase':          'assets/wizard/map/fog-mist-base.webp?v=1',
+    'FogWisp':          'assets/wizard/map/fog-mist-wisp.webp?v=1'
   };
 
   let propsPreloaded = false;
@@ -545,6 +547,63 @@
     return false;
   }
 
+  // Blocking stones (rockBlocks & blockedCorridors) are shown to Heroes as soon as
+  // an adjacent corridor square (or the containing room, or an open doorway) is explored!
+  function isBlockingStoneVisible(mission, runtime, x, y, w, h) {
+    if (!mission) return false;
+    if (mission.questType === 'tournament') return true;
+    const rw = w || 1, rh = h || 1;
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let dy = 0; dy < rh; dy++) {
+      for (let dx = 0; dx < rw; dx++) {
+        const c = x + dx, r = y + dy;
+        const myRoom = getRoomIdAt(c, r);
+        if (myRoom && runtime.revealedZones.has(myRoom)) return true;
+        for (let d = 0; d < 4; d++) {
+          const nc = c + dirs[d][0], nr = r + dirs[d][1];
+          if (nc < 0 || nc >= BOARD_COLS || nr < 0 || nr >= BOARD_ROWS) continue;
+          if (!isCellRevealed(mission, runtime, nc, nr)) continue;
+          const nbRoom = getRoomIdAt(nc, nr);
+          if (myRoom === nbRoom) return true;
+        }
+      }
+    }
+    // Also check if an open door connects an explored cell directly onto this blocking stone
+    const doors = mission.doors || [];
+    for (let i = 0; i < doors.length; i++) {
+      if (!runtime.openedDoors.has(i)) continue;
+      const d = doors[i];
+      if (!d) continue;
+      let ox = d.x, oy = d.y;
+      if (d.side === 'N') oy -= 1;
+      else if (d.side === 'S') oy += 1;
+      else if (d.side === 'W') ox -= 1;
+      else if (d.side === 'E') ox += 1;
+      const aIn = (d.x >= x && d.x < x + rw && d.y >= y && d.y < y + rh);
+      const bIn = (ox >= x && ox < x + rw && oy >= y && oy < y + rh);
+      if (aIn && ox >= 0 && ox < BOARD_COLS && oy >= 0 && oy < BOARD_ROWS && isCellRevealed(mission, runtime, ox, oy)) return true;
+      if (bIn && isCellRevealed(mission, runtime, d.x, d.y)) return true;
+    }
+    return false;
+  }
+
+  function readNewestLiveState(cbLiveState, code) {
+    const candidates = [];
+    if (cbLiveState && typeof cbLiveState === 'object') candidates.push(cbLiveState);
+    try {
+      const keys = code ? [`nightshadow_live_state_${code}`, 'nightshadow_live_state'] : ['nightshadow_live_state'];
+      keys.forEach(k => {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') candidates.push(parsed);
+      });
+    } catch (_) {}
+    if (!candidates.length) return {};
+    candidates.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    return candidates[0];
+  }
+
   function computeDefaultHeroPositions(mission, activeHeroIds) {
     const ironDoor = (mission.doors || []).find(d => d && d.ironEntrance);
     const base = mission.startHero || mission.startPos || (ironDoor ? { x: ironDoor.x, y: ironDoor.y } : { x: 3, y: 15 });
@@ -583,9 +642,11 @@
 
   function buildMapContext() {
     const cbs = getActiveCallbacks();
-    const liveState = (typeof cbs.getLiveState === 'function' ? cbs.getLiveState() : null) || {};
+    const cbLive = (typeof cbs.getLiveState === 'function' ? cbs.getLiveState() : null) || {};
     const myHeroId = (typeof cbs.getActiveHeroId === 'function' ? cbs.getActiveHeroId() : null) || global.HERO_PAGE_ID || 'wizard';
-    const code = resolveCampaignCode(liveState);
+    const initialCode = resolveCampaignCode(cbLive);
+    const liveState = readNewestLiveState(cbLive, initialCode);
+    const code = resolveCampaignCode(liveState) || initialCode;
     if (code && code !== syncStore.campaignCode) {
       syncStore.campaignCode = code;
       refreshCampaignFromIDB(code);
@@ -598,9 +659,12 @@
     if (!mission) return null;
 
     const mid = mission.id;
-    const liveMap = (liveState && liveState.mapState && liveState.mapState.missionId === mid)
-      ? liveState.mapState
-      : null;
+    const liveTs = Number(liveState && liveState.ts) || 0;
+    const recTs = recordTimestamp(rec);
+    const hasMatchingLiveMap = Boolean(liveState && liveState.mapState && liveState.mapState.missionId === mid);
+    // Prefer whichever authoritative DM state is newer (real-time liveState.mapState vs campaign snapshot)
+    const useLiveMap = hasMatchingLiveMap && (!payload || liveTs >= recTs || !payload.revealedZones || !payload.revealedZones[mid]);
+    const liveMap = useLiveMap ? liveState.mapState : null;
 
     const activeHeroIds = (Array.isArray(liveState.activeHeroes) && liveState.activeHeroes.length)
       ? liveState.activeHeroes
@@ -609,10 +673,15 @@
         : ['barbarian', 'dwarf', 'elf', 'wizard']);
     const heroIdsToShow = activeHeroIds.includes(myHeroId) ? activeHeroIds : [...activeHeroIds, myHeroId];
 
-    // Hydrate DM runtime state for this mission (preferring real-time liveState.mapState when available!)
+    // Hydrate DM runtime state for this mission strictly from the authoritative DM source
+    // (if the DM hides a previously discovered room, it immediately disappears from revealedZones!)
     const rawRev = (liveMap && Array.isArray(liveMap.revealedZones))
       ? liveMap.revealedZones
-      : (payload && payload.revealedZones && payload.revealedZones[mid]);
+      : (payload && payload.revealedZones && Array.isArray(payload.revealedZones[mid])
+        ? payload.revealedZones[mid]
+        : (hasMatchingLiveMap && Array.isArray(liveState.mapState.revealedZones)
+          ? liveState.mapState.revealedZones
+          : null));
     const revealedZones = new Set(Array.isArray(rawRev) ? rawRev : (mission.initialRevealed || ['R14']));
 
     const rawDefeated = (liveMap && Array.isArray(liveMap.defeatedMonsters))
@@ -797,12 +866,14 @@
 
   function isDoorVisibleToHero(mission, runtime, door, idx) {
     const isOpen = runtime.openedDoors.has(idx);
+    const nb = getDoorNeighbor(door);
+    const touchingExplored = isCellRevealed(mission, runtime, door.x, door.y) || isCellRevealed(mission, runtime, nb.x, nb.y);
+    if (!touchingExplored) return false;
     if (door.secret) {
       // Secret doors are NEVER shown to Heroes unless explicitly revealed or opened by the DM!
       return (runtime.revealedSecretDoors && runtime.revealedSecretDoors.has(idx)) || isOpen;
     }
-    const nb = getDoorNeighbor(door);
-    return isCellRevealed(mission, runtime, door.x, door.y) || isCellRevealed(mission, runtime, nb.x, nb.y);
+    return true;
   }
 
   // ==================== SUMMARY HELPER FOR RIGHT PAGE ====================
@@ -927,6 +998,8 @@
     hoveredTarget: null,
     rafId: 0,
     pulsePhase: 0,
+    fogTime: 0,
+    lastDrawMs: 0,
     resizeObserver: null,
     cleanupFns: []
   };
@@ -2191,6 +2264,81 @@
     ctx.restore();
   }
 
+  // ==================== ANIMATED HAND-PAINTED FOG OF WAR ====================
+  let cachedFogPatCtx = null;
+  let cachedFogBasePat = null;
+  let cachedFogWispPat = null;
+
+  function drawAnimatedFogBackdrop(ctx, vw, vh, ox, oy, T, fogTime) {
+    const baseImg = getPropSprite('FogBase');
+    const wispImg = getPropSprite('FogWisp');
+    if (cachedFogPatCtx !== ctx) {
+      cachedFogPatCtx = ctx;
+      cachedFogBasePat = null;
+      cachedFogWispPat = null;
+    }
+    if (baseImg && baseImg.naturalWidth > 0 && !cachedFogBasePat) {
+      cachedFogBasePat = ctx.createPattern(baseImg, 'repeat');
+    }
+    if (wispImg && wispImg.naturalWidth > 0 && !cachedFogWispPat) {
+      cachedFogWispPat = ctx.createPattern(wispImg, 'repeat');
+    }
+
+    const t = fogTime || 0;
+    const baseS = Math.max(0.42, Math.min(1.18, (T * 5.6) / 512));
+
+    if (cachedFogBasePat) {
+      // Layer 1: Velvety sepia-charcoal hand-painted shadow mist drifting gently NE -> SW
+      const tile1 = 512 * baseS;
+      const dx1 = ((t * 11.0) % tile1 + tile1) % tile1;
+      const dy1 = ((-t * 6.4) % tile1 + tile1) % tile1;
+      const tx1 = ox + dx1;
+      const ty1 = oy + dy1;
+      ctx.save();
+      ctx.translate(tx1, ty1);
+      ctx.scale(baseS, baseS);
+      ctx.fillStyle = cachedFogBasePat;
+      ctx.fillRect(-tx1 / baseS - 2, -ty1 / baseS - 2, vw / baseS + 4, vh / baseS + 4);
+      ctx.restore();
+    } else {
+      const fallbackPat = ctx.createPattern(getFogPatternCanvas(), 'repeat');
+      ctx.fillStyle = fallbackPat || '#18110b';
+      ctx.fillRect(0, 0, vw, vh);
+    }
+
+    if (cachedFogWispPat) {
+      // Layer 2: Counter-drifting curling golden-sepia mist wisps with sinusoidal eddy & breathing opacity
+      const s2 = baseS * 1.26;
+      const tile2 = 512 * s2;
+      const dx2 = (((-t * 16.5 + Math.sin(t * 0.44) * 24) % tile2) + tile2) % tile2;
+      const dy2 = (((t * 9.8 + Math.cos(t * 0.36) * 18) % tile2) + tile2) % tile2;
+      const tx2 = ox + dx2;
+      const ty2 = oy + dy2;
+      ctx.save();
+      ctx.globalAlpha = 0.62 + 0.14 * Math.sin(t * 0.68);
+      ctx.translate(tx2, ty2);
+      ctx.scale(s2, s2);
+      ctx.fillStyle = cachedFogWispPat;
+      ctx.fillRect(-tx2 / s2 - 2, -ty2 / s2 - 2, vw / s2 + 4, vh / s2 + 4);
+      ctx.restore();
+
+      // Layer 3: Finer parallax mist tendrils slowly curling SE -> NW
+      const s3 = baseS * 0.78;
+      const tile3 = 512 * s3;
+      const dx3 = (((t * 7.6 + Math.cos(t * 0.31) * 14) % tile3) + tile3) % tile3;
+      const dy3 = (((t * 12.2 + Math.sin(t * 0.39) * 14) % tile3) + tile3) % tile3;
+      const tx3 = ox + dx3;
+      const ty3 = oy + dy3;
+      ctx.save();
+      ctx.globalAlpha = 0.28 + 0.10 * Math.cos(t * 0.54);
+      ctx.translate(tx3, ty3);
+      ctx.scale(s3, s3);
+      ctx.fillStyle = cachedFogWispPat;
+      ctx.fillRect(-tx3 / s3 - 2, -ty3 / s3 - 2, vw / s3 + 4, vh / s3 + 4);
+      ctx.restore();
+    }
+  }
+
   // ==================== MAIN CANVAS RENDER LOOP ====================
   function drawMapFrame() {
     if (!view.canvas || !view.viewport) return;
@@ -2254,9 +2402,8 @@
     view.lastTilePx = T;
     view.lastMapCtx = mapCtx;
 
-    // 0. Dark parchment/void backdrop behind board
-    ctx.fillStyle = '#120d08';
-    ctx.fillRect(0, 0, vw, vh);
+    // 0. Living swirling sepia-mist backdrop behind the dungeon board
+    drawAnimatedFogBackdrop(ctx, vw, vh, ox, oy, T, view.fogTime);
 
     const isTournament = mission.questType === 'tournament';
 
@@ -2276,13 +2423,19 @@
       const bImg = ensureBoardImage(scheduleRedraw);
       if (bImg) {
         // Map full 4096x3072 image so its exact playable grid [148..3946, 148..2924] lands on [ox..ox+26*T, oy..oy+19*T]
+        // Clip strictly to the 26x19 playable grid so the source image's outer black border never interrupts the animated mist
         const scaleX = T / SRC_TILE_W;
         const scaleY = T / SRC_TILE_H;
         const drawX = ox - GRID_X0 * scaleX;
         const drawY = oy - GRID_Y0 * scaleY;
         const drawW = IMG_W * scaleX;
         const drawH = IMG_H * scaleY;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ox, oy, boardPxW, boardPxH);
+        ctx.clip();
         ctx.drawImage(bImg, drawX, drawY, drawW, drawH);
+        ctx.restore();
       } else {
         // Instant placeholder stone floor while 4K WebP finishes decoding (first 50ms)
         ctx.fillStyle = '#8d7963';
@@ -2370,48 +2523,111 @@
       });
     });
 
-    // 7. Fog of War Veil (strictly covers EVERY unexplored cell!)
+    // 7. Animated Hand-Painted Fog of War Veil (strictly covers EVERY unexplored cell!)
     if (!isTournament) {
-      const fogPat = ctx.createPattern(getFogPatternCanvas(), 'repeat');
       ctx.save();
-      // Pass A: Opaque dark parchment fog across all unexplored cells
-      ctx.fillStyle = fogPat || '#1b140d';
+      // Pass A: Clip to all unexplored cells and composite living counter-drifting hand-painted mist
+      ctx.beginPath();
+      let hasFogCells = false;
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
           if (!isCellRevealed(mission, runtime, c, r)) {
-            ctx.fillRect(ox + c * T - 0.6, oy + r * T - 0.6, T + 1.2, T + 1.2);
+            ctx.rect(ox + c * T - 0.7, oy + r * T - 0.7, T + 1.4, T + 1.4);
+            hasFogCells = true;
           }
         }
       }
-      // Pass B: Subtle feathered shadow edge along the frontier between explored & unexplored cells
-      const edgeW = Math.max(5, T * 0.22);
+      if (hasFogCells) {
+        ctx.save();
+        ctx.clip();
+        drawAnimatedFogBackdrop(ctx, vw, vh, ox, oy, T, view.fogTime);
+        ctx.restore();
+      }
+      // Pass B: Soft creeping mist-shadow tendrils along the frontier between explored & unexplored cells
+      const edgeW = Math.max(8, T * 0.34);
+      const breathe = 0.74 + 0.08 * Math.sin((view.fogTime || 0) * 0.85);
+      const mistEdgeDark = `rgba(18, 12, 7, ${breathe.toFixed(3)})`;
+      const mistEdgeMid = `rgba(42, 30, 18, ${(breathe * 0.36).toFixed(3)})`;
+      const mistEdgeClear = 'rgba(18, 12, 7, 0)';
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
           if (!isCellRevealed(mission, runtime, c, r)) continue;
           const cx0 = ox + c * T, cy0 = oy + r * T;
           if (r > 0 && !isCellRevealed(mission, runtime, c, r - 1)) {
             const g = ctx.createLinearGradient(0, cy0, 0, cy0 + edgeW);
-            g.addColorStop(0, 'rgba(14, 9, 5, 0.72)'); g.addColorStop(1, 'rgba(14, 9, 5, 0)');
+            g.addColorStop(0, mistEdgeDark); g.addColorStop(0.45, mistEdgeMid); g.addColorStop(1, mistEdgeClear);
             ctx.fillStyle = g; ctx.fillRect(cx0, cy0, T, edgeW);
           }
           if (r < BOARD_ROWS - 1 && !isCellRevealed(mission, runtime, c, r + 1)) {
             const g = ctx.createLinearGradient(0, cy0 + T, 0, cy0 + T - edgeW);
-            g.addColorStop(0, 'rgba(14, 9, 5, 0.72)'); g.addColorStop(1, 'rgba(14, 9, 5, 0)');
+            g.addColorStop(0, mistEdgeDark); g.addColorStop(0.45, mistEdgeMid); g.addColorStop(1, mistEdgeClear);
             ctx.fillStyle = g; ctx.fillRect(cx0, cy0 + T - edgeW, T, edgeW);
           }
           if (c > 0 && !isCellRevealed(mission, runtime, c - 1, r)) {
             const g = ctx.createLinearGradient(cx0, 0, cx0 + edgeW, 0);
-            g.addColorStop(0, 'rgba(14, 9, 5, 0.72)'); g.addColorStop(1, 'rgba(14, 9, 5, 0)');
+            g.addColorStop(0, mistEdgeDark); g.addColorStop(0.45, mistEdgeMid); g.addColorStop(1, mistEdgeClear);
             ctx.fillStyle = g; ctx.fillRect(cx0, cy0, edgeW, T);
           }
           if (c < BOARD_COLS - 1 && !isCellRevealed(mission, runtime, c + 1, r)) {
             const g = ctx.createLinearGradient(cx0 + T, 0, cx0 + T - edgeW, 0);
-            g.addColorStop(0, 'rgba(14, 9, 5, 0.72)'); g.addColorStop(1, 'rgba(14, 9, 5, 0)');
+            g.addColorStop(0, mistEdgeDark); g.addColorStop(0.45, mistEdgeMid); g.addColorStop(1, mistEdgeClear);
             ctx.fillStyle = g; ctx.fillRect(cx0 + T - edgeW, cy0, edgeW, T);
           }
         }
       }
       ctx.restore();
+
+      // 7b. Visible Blocking Stones (Single & Double Blocked-Square Masonry Rock Tiles + frontier blocked corridors)
+      // Drawn AFTER Fog of War so stones blocking an explored passage are clearly visible without leaking behind fog!
+      const drawnRockCells = new Set();
+      (mission.rockBlocks || []).forEach(rb => {
+        const rw = rb.w || 1, rh = rb.h || 1;
+        for (let dy = 0; dy < rh; dy++) {
+          for (let dx = 0; dx < rw; dx++) {
+            drawnRockCells.add(`${rb.x + dx},${rb.y + dy}`);
+          }
+        }
+        if (!isBlockingStoneVisible(mission, runtime, rb.x, rb.y, rw, rh)) return;
+        const bx = ox + rb.x * T, by = oy + rb.y * T;
+        const bw = rw * T, bh = rh * T;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+        ctx.shadowBlur = Math.max(4, T * 0.14);
+        ctx.shadowOffsetY = Math.max(1.5, T * 0.04);
+        drawSolidRockBlock(ctx, bx, by, bw, bh, true);
+        ctx.restore();
+        view.hitTargets.push({
+          kind: 'rect',
+          x: bx,
+          y: by,
+          w: bw,
+          h: bh,
+          title: 'Blocked Passage',
+          sub: 'Solid Stone Block — Impassable'
+        });
+      });
+
+      (mission.blockedCorridors || []).forEach(sq => {
+        const key = `${sq[0]},${sq[1]}`;
+        if (drawnRockCells.has(key)) return;
+        if (!isBlockingStoneVisible(mission, runtime, sq[0], sq[1], 1, 1)) return;
+        const bx = ox + sq[0] * T, by = oy + sq[1] * T;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+        ctx.shadowBlur = Math.max(4, T * 0.12);
+        ctx.shadowOffsetY = Math.max(1.5, T * 0.04);
+        drawSolidRockBlock(ctx, bx, by, T, T, true);
+        ctx.restore();
+        view.hitTargets.push({
+          kind: 'rect',
+          x: bx,
+          y: by,
+          w: T,
+          h: T,
+          title: 'Blocked Passage',
+          sub: 'Collapsed Stone — Impassable'
+        });
+      });
     }
 
     // 8. Doors & Discovered Secret Doors (drawn AFTER fog so doors on the wall of an explored room stay crisp!)
@@ -2593,25 +2809,28 @@
       });
     });
 
-    // Subtle crisp gold outer border around the 26x19 board
-    ctx.strokeStyle = 'rgba(214, 178, 108, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(ox - 1, oy - 1, boardPxW + 2, boardPxH + 2);
-
     updateZoomControlsUI();
   }
 
-  function tickFrame() {
+  function tickFrame(nowMs) {
     view.rafId = 0;
     if (!view.canvas || !view.canvas.isConnected) return;
-    view.pulsePhase = (view.pulsePhase + 0.07) % (Math.PI * 2);
-    drawMapFrame();
-    if (view.animating) {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const now = typeof nowMs === 'number' ? nowMs : (global.performance ? global.performance.now() : Date.now());
+    const minInterval = view.animating ? 0 : 38; // 60fps during pan/zoom, smooth ~26fps for ambient drifting fog
+    if (!view.lastDrawMs || (now - view.lastDrawMs) >= minInterval) {
+      view.lastDrawMs = now;
+      view.fogTime = now * 0.001;
+      view.pulsePhase = (now * 0.0042) % (Math.PI * 2);
+      drawMapFrame();
+    }
+    if (view.canvas && view.canvas.isConnected) {
       view.rafId = global.requestAnimationFrame(tickFrame);
     }
   }
 
   function scheduleRedraw() {
+    view.lastDrawMs = 0;
     if (view.rafId || !view.canvas || !view.canvas.isConnected) return;
     view.rafId = global.requestAnimationFrame(tickFrame);
   }
@@ -2958,8 +3177,10 @@
   // ==================== LIVE STORAGE & SYNC LISTENERS ====================
   function computeDataFingerprint() {
     const cbs = getActiveCallbacks();
-    const liveState = (typeof cbs.getLiveState === 'function' ? cbs.getLiveState() : null) || {};
-    const code = resolveCampaignCode(liveState);
+    const cbLive = (typeof cbs.getLiveState === 'function' ? cbs.getLiveState() : null) || {};
+    const initialCode = resolveCampaignCode(cbLive);
+    const liveState = readNewestLiveState(cbLive, initialCode);
+    const code = resolveCampaignCode(liveState) || initialCode;
     const rec = getBestCampaignRecord(code);
     const p = rec && rec.snapshot && rec.snapshot.payload;
     return JSON.stringify({
@@ -3011,11 +3232,20 @@
       }
     });
 
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && view.canvas && view.canvas.isConnected) {
+          scheduleRedraw();
+        }
+      });
+    }
+
     // Gentle local check every 1.2s while the map canvas is mounted (catches same-tab or IDB updates)
     syncStore.pollInterval = global.setInterval(() => {
       if (!view.canvas || !view.canvas.isConnected) return;
       const cbs = getActiveCallbacks();
-      const liveState = (typeof cbs.getLiveState === 'function' ? cbs.getLiveState() : null) || {};
+      const cbLive = (typeof cbs.getLiveState === 'function' ? cbs.getLiveState() : null) || {};
+      const liveState = readNewestLiveState(cbLive, resolveCampaignCode(cbLive));
       const code = resolveCampaignCode(liveState);
       if (code && code !== syncStore.campaignCode) {
         syncStore.campaignCode = code;

@@ -21081,6 +21081,8 @@
       revealAllPlayableCorridorCells(m);
       drawDungeonMap();
       renderRoomInspector();
+      if (typeof syncPlayerDisplay === 'function') syncPlayerDisplay(true, true);
+      if (typeof saveActiveCampaignNow === 'function') saveActiveCampaignNow(false);
     });
     document.getElementById('btn-hide-all').addEventListener('click', () => {
       const m = getCurrentMission();
@@ -21091,6 +21093,8 @@
       updateQuestAlarmButton();
       drawDungeonMap();
       renderRoomInspector();
+      if (typeof syncPlayerDisplay === 'function') syncPlayerDisplay(true, true);
+      if (typeof saveActiveCampaignNow === 'function') saveActiveCampaignNow(false);
     });
 
     const alarmToolbarBtn = document.getElementById('btn-quest-alarm');
@@ -21170,6 +21174,8 @@
         }
         drawDungeonMap();
         renderRoomInspector();
+        if (typeof syncPlayerDisplay === 'function') syncPlayerDisplay(true, true);
+        if (typeof saveActiveCampaignNow === 'function') saveActiveCampaignNow(false);
         return;
       }
 
@@ -21189,6 +21195,8 @@
       }
       drawDungeonMap();
       renderRoomInspector();
+      if (typeof syncPlayerDisplay === 'function') syncPlayerDisplay(true, true);
+      if (typeof saveActiveCampaignNow === 'function') saveActiveCampaignNow(false);
     }
     document.getElementById('btn-toggle-room-fog').addEventListener('click', toggleSelectedZoneFog);
     document.getElementById('btn-toolbar-toggle-fog').addEventListener('click', toggleSelectedZoneFog);

@@ -3635,7 +3635,6 @@
               <div class="wiz-map-tooltip" id="wiz-map-tooltip"></div>
               <span class="wiz-map-zoom-badge is-shown" id="wiz-map-zoom-badge">100%</span>
             </div>
-            <img src="assets/wizard/map/compass-rose.webp" alt="North Compass" class="wiz-map-compass" />
           </div>
           <div class="wiz-map-controls">
             <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-in">+ ZOOM IN</button>
