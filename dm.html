@@ -1686,8 +1686,8 @@
         <!-- DRAG & DROP HINT BAR (Grid Mode) / HERO PIN PICKER (Custom Image Mode) -->
         <div id="grid-drag-hint-bar" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#14100d] border border-[rgba(201,155,66,0.22)] text-xs text-[#d6c3a1]">
           <span class="flex items-center gap-1.5">
-            <span class="text-[#f0c76b] font-bold">✋ Drag &amp; Drop:</span>
-            <span>Drag any <strong>Hero</strong> or <strong>Monster</strong> (routes around walls &amp; through doors) • Tap a room to select, then click <strong>Reveal / Hide</strong></span>
+            <span class="text-[#f0c76b] font-bold">✋ Drag &amp; Browse:</span>
+            <span>Drag <strong>Hero/Monster</strong> to move • <strong>Scroll / Pinch</strong> to zoom &amp; drag empty map to pan • Tap room to select, then <strong>Reveal / Hide</strong></span>
           </span>
         </div>
         <div id="hero-picker-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#14100d] border border-[rgba(201,155,66,0.22)]">
@@ -1698,9 +1698,17 @@
         </div>
 
         <!-- Map Canvas Viewport -->
-        <div class="relative rounded-lg overflow-hidden border-2 border-[#6e5633] bg-[#18130f] shadow-inner">
-          <div id="grid-map-wrapper" class="relative w-full">
-            <canvas id="dungeon-canvas" class="block w-full h-auto cursor-pointer" style="touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
+        <div class="relative rounded-lg overflow-hidden border-2 border-[#6e5633] bg-[#120d08] shadow-inner">
+          <div id="grid-map-wrapper" class="relative w-full overflow-hidden bg-[#120d08]" style="aspect-ratio:26/19;">
+            <canvas id="dungeon-canvas" class="block w-full h-full cursor-pointer" style="touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
+            <!-- Floating DM Map Zoom & Pan Controls -->
+            <div id="dm-map-nav-controls" class="absolute right-2.5 bottom-2.5 z-10 flex items-center gap-1 rounded-lg bg-[#17110c]/90 border border-[#c99b42]/55 px-1.5 py-1 shadow-xl backdrop-blur-sm">
+              <button type="button" id="btn-dm-zoom-out" class="hq-btn rounded px-2 py-0.5 text-xs font-bold" style="min-height:24px;" title="Zoom Out (−)">−</button>
+              <span id="dm-zoom-badge" class="px-1.5 text-[11px] font-bold text-[#f3dfb6] tabular-nums select-none">100%</span>
+              <button type="button" id="btn-dm-zoom-in" class="hq-btn rounded px-2 py-0.5 text-xs font-bold" style="min-height:24px;" title="Zoom In (+)">+</button>
+              <button type="button" id="btn-dm-center-heroes" class="hq-btn rounded px-2 py-0.5 text-[11px] font-semibold" style="min-height:24px;" title="Zoom &amp; Center on Active Heroes">⌖ Heroes</button>
+              <button type="button" id="btn-dm-fit-full" class="hq-btn rounded px-2 py-0.5 text-[11px] font-semibold" style="min-height:24px;" title="Fit Full Dungeon Board">⊞ Full</button>
+            </div>
             <!-- Rich Desktop Hover Tooltip for Monsters, Heroes, Traps, Props & Doors -->
             <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 w-[250px] rounded-lg bg-[#17120e]/95 border border-[#e3b85e]/75 p-2.5 shadow-2xl text-xs text-[#f5e7cb] backdrop-blur-sm"></div>
           </div>
@@ -17484,9 +17492,294 @@
     const dCtx = dungeonCanvas.getContext('2d');
     const TILE_SIZE = 32;
 
+    // ==================== DM HD HERO-MAP GRAPHICS & CAMERA ENGINE ====================
+    const DM_BOARD_URL = 'assets/wizard/map/dungeon-board-4k.webp';
+    const DM_IMG_W = 4096;
+    const DM_IMG_H = 3072;
+    const DM_GRID_X0 = 148;
+    const DM_GRID_Y0 = 148;
+    const DM_SRC_TILE_W = 3798 / 26;
+    const DM_SRC_TILE_H = 2776 / 19;
+
+    const DM_PROP_SPRITES = {
+      'Table':            'assets/wizard/map/props/table.webp?v=1',
+      'Alchemist':        'assets/wizard/map/props/alchemist.webp?v=1',
+      "Sorcerer's Table": 'assets/wizard/map/props/sorcerer_table.webp?v=1',
+      'Bookcase':         'assets/wizard/map/props/bookcase.webp?v=1',
+      'Cupboard':         'assets/wizard/map/props/cupboard.webp?v=1',
+      'Weapons Rack':     'assets/wizard/map/props/weapons_rack.webp?v=1',
+      'Fireplace':        'assets/wizard/map/props/fireplace.webp?v=1',
+      'Throne':           'assets/wizard/map/props/throne.webp?v=1',
+      'Tomb':             'assets/wizard/map/props/tomb.webp?v=1',
+      'Rack':             'assets/wizard/map/props/rack.webp?v=1',
+      'ChestClosed':      'assets/wizard/map/props/chest_closed.webp?v=1',
+      'ChestOpen':        'assets/wizard/map/props/chest_open.webp?v=1',
+      'Stairs':           'assets/wizard/map/props/stairs.webp?v=1',
+      'RockBlock':        'assets/wizard/map/props/rock_block.webp?v=1',
+      'PitTrap':          'assets/wizard/map/props/pit_trap.webp?v=1',
+      'DoorClosed':       'assets/wizard/map/props/door_closed.webp?v=1',
+      'DoorOpen':         'assets/wizard/map/props/door_open.webp?v=1',
+      'DoorSecret':       'assets/wizard/map/props/door_secret.webp?v=1'
+    };
+
+    const dmSpriteCache = new Map();
+    let dmSpriteRedrawPending = false;
+    function scheduleDmSpriteRedraw() {
+      if (dmSpriteRedrawPending) return;
+      dmSpriteRedrawPending = true;
+      requestAnimationFrame(() => {
+        dmSpriteRedrawPending = false;
+        if (typeof drawDungeonMap === 'function') drawDungeonMap(true);
+      });
+    }
+
+    function getDmSpriteByUrl(url) {
+      if (!url) return null;
+      const existing = dmSpriteCache.get(url);
+      if (existing) return existing.loaded ? existing.img : null;
+      const entry = { img: new Image(), loaded: false };
+      entry.img.decoding = 'async';
+      entry.img.onload = () => { entry.loaded = true; scheduleDmSpriteRedraw(); };
+      entry.img.onerror = () => { entry.loaded = false; };
+      entry.img.src = url;
+      dmSpriteCache.set(url, entry);
+      return null;
+    }
+
+    function getDmPropSprite(key) {
+      const url = DM_PROP_SPRITES[key];
+      return url ? getDmSpriteByUrl(url) : null;
+    }
+
+    function preloadDmMapSprites() {
+      getDmSpriteByUrl(DM_BOARD_URL);
+      Object.values(DM_PROP_SPRITES).forEach(u => getDmSpriteByUrl(u));
+    }
+
+    function drawDmPropSprite(ctx, img, x, y, w, h, padFrac = 0.04, allowRotate = true) {
+      if (!img || !img.naturalWidth) return false;
+      const padX = w * padFrac, padY = h * padFrac;
+      const rw = Math.max(2, w - padX * 2), rh = Math.max(2, h - padY * 2);
+      const cx = x + w / 2, cy = y + h / 2;
+      const imgIsHoriz = img.naturalWidth > img.naturalHeight * 1.15;
+      const slotIsVert = rh > rw * 1.15;
+      const rotate = allowRotate && imgIsHoriz && slotIsVert;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rotate) ctx.rotate(Math.PI / 2);
+      const boxW = rotate ? rh : rw;
+      const boxH = rotate ? rw : rh;
+      const imgAspect = img.naturalWidth / img.naturalHeight;
+      const boxAspect = boxW / boxH;
+      let dw = boxW, dh = boxH;
+      if (Math.abs(imgAspect - boxAspect) > 0.35) {
+        if (imgAspect > boxAspect) dh = boxW / imgAspect;
+        else dw = boxH * imgAspect;
+      }
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+      return true;
+    }
+
+    function getDmHeroPortraitUrl(heroId) {
+      if (state.customHeroPhotos && state.customHeroPhotos[heroId]) {
+        return state.customHeroPhotos[heroId];
+      }
+      const roster = window.HQ_HERO_ROSTER;
+      const hObj = (roster && roster.getHero) ? roster.getHero(heroId) : null;
+      const maxBp = (hObj && hObj.maxBp) || 6;
+      const curBp = (state.heroBp && typeof state.heroBp[heroId] === 'number') ? state.heroBp[heroId] : maxBp;
+      if (roster && roster.getHeroPortraitForBp) {
+        return roster.getHeroPortraitForBp(heroId, 'm', curBp, maxBp);
+      }
+      return `assets/heroes/${heroId}/m_0.webp`;
+    }
+
+    function drawDmCircularToken(ctx, cx, cy, rad, opts) {
+      const { imgUrl, fillColor, ringColor, ringWidth, label, fontSize } = opts;
+      const img = imgUrl ? getDmSpriteByUrl(imgUrl) : null;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowBlur = Math.max(3, rad * 0.28);
+      ctx.shadowOffsetY = 1.5;
+      ctx.fillStyle = fillColor || '#4a2c1d';
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      if (img && img.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(2, rad - (ringWidth || 2) * 0.6), 0, Math.PI * 2);
+        ctx.clip();
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - side) * 0.5;
+        const sy = Math.max(0, (img.naturalHeight - side) * 0.16);
+        ctx.drawImage(img, sx, sy, side, side, cx - rad, cy - rad, rad * 2, rad * 2);
+        ctx.restore();
+      } else if (label) {
+        ctx.fillStyle = '#fff8e7';
+        ctx.font = `bold ${fontSize || Math.max(8, Math.round(rad * 0.85))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, cy + 0.5);
+      }
+
+      ctx.strokeStyle = ringColor || '#f2d08a';
+      ctx.lineWidth = ringWidth || 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Smooth DM Map Camera (Zoom 100%..360%, Pan, Center-on-Heroes, Fit-Full)
+    const dmCam = {
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      targetZoom: 1,
+      targetPanX: 0,
+      targetPanY: 0,
+      rafId: 0,
+      animating: false,
+      panDrag: null,
+      pinch: null
+    };
+
+    function getDmViewportSize() {
+      const wrap = document.getElementById('grid-map-wrapper');
+      const r = wrap ? wrap.getBoundingClientRect() : dungeonCanvas.getBoundingClientRect();
+      const w = Math.max(320, r.width || 832);
+      const h = Math.max(220, r.height || Math.round(w * (BOARD_ROWS / BOARD_COLS)));
+      return { w, h };
+    }
+
+    function clampDmCamera(z, px, py) {
+      const { w, h } = getDmViewportSize();
+      const zoom = Math.max(1, Math.min(3.6, z));
+      const minX = w * (1 - zoom);
+      const minY = h * (1 - zoom);
+      const panX = zoom <= 1.001 ? 0 : Math.max(minX, Math.min(0, px));
+      const panY = zoom <= 1.001 ? 0 : Math.max(minY, Math.min(0, py));
+      return { zoom, panX, panY };
+    }
+
+    function updateDmZoomUI() {
+      const badge = document.getElementById('dm-zoom-badge');
+      if (badge) badge.textContent = `${Math.round(dmCam.zoom * 100)}%`;
+      const btnOut = document.getElementById('btn-dm-zoom-out');
+      const btnIn = document.getElementById('btn-dm-zoom-in');
+      if (btnOut) btnOut.disabled = dmCam.zoom <= 1.02;
+      if (btnIn) btnIn.disabled = dmCam.zoom >= 3.55;
+    }
+
+    function tickDmCamera() {
+      dmCam.rafId = 0;
+      const lerp = 0.24;
+      dmCam.zoom += (dmCam.targetZoom - dmCam.zoom) * lerp;
+      dmCam.panX += (dmCam.targetPanX - dmCam.panX) * lerp;
+      dmCam.panY += (dmCam.targetPanY - dmCam.panY) * lerp;
+      if (
+        Math.abs(dmCam.targetZoom - dmCam.zoom) < 0.004 &&
+        Math.abs(dmCam.targetPanX - dmCam.panX) < 0.35 &&
+        Math.abs(dmCam.targetPanY - dmCam.panY) < 0.35
+      ) {
+        dmCam.zoom = dmCam.targetZoom;
+        dmCam.panX = dmCam.targetPanX;
+        dmCam.panY = dmCam.targetPanY;
+        dmCam.animating = false;
+      }
+      updateDmZoomUI();
+      if (typeof drawDungeonMap === 'function') drawDungeonMap(true);
+      if (dmCam.animating) {
+        dmCam.rafId = requestAnimationFrame(tickDmCamera);
+      }
+    }
+
+    function setDmCamera(z, px, py, instant = false) {
+      const c = clampDmCamera(z, px, py);
+      dmCam.targetZoom = c.zoom;
+      dmCam.targetPanX = c.panX;
+      dmCam.targetPanY = c.panY;
+      if (instant) {
+        dmCam.zoom = c.zoom;
+        dmCam.panX = c.panX;
+        dmCam.panY = c.panY;
+        dmCam.animating = false;
+        if (dmCam.rafId) { cancelAnimationFrame(dmCam.rafId); dmCam.rafId = 0; }
+        updateDmZoomUI();
+        if (typeof drawDungeonMap === 'function') drawDungeonMap(true);
+      } else {
+        dmCam.animating = true;
+        if (!dmCam.rafId) dmCam.rafId = requestAnimationFrame(tickDmCamera);
+      }
+    }
+
+    function zoomDmAt(factor, clientX, clientY, instant = false) {
+      const rect = dungeonCanvas.getBoundingClientRect();
+      const { w, h } = getDmViewportSize();
+      const ax = (typeof clientX === 'number') ? (clientX - rect.left) : (w / 2);
+      const ay = (typeof clientY === 'number') ? (clientY - rect.top) : (h / 2);
+      const oldZ = dmCam.targetZoom;
+      const newZ = Math.max(1, Math.min(3.6, oldZ * factor));
+      const ratio = newZ / oldZ;
+      const newPanX = ax - (ax - dmCam.targetPanX) * ratio;
+      const newPanY = ay - (ay - dmCam.targetPanY) * ratio;
+      setDmCamera(newZ, newPanX, newPanY, instant);
+    }
+
+    function centerDmOnHeroes(instant = false) {
+      const m = getCurrentMission();
+      ensureMissionRuntime(m);
+      const hPos = state.heroPositions[m.id] || {};
+      const pts = getActiveCampaignHeroes().map(h => hPos[h.id]).filter(Boolean);
+      const { w, h } = getDmViewportSize();
+      const cxTile = pts.length ? (pts.reduce((s, p) => s + p.x + 0.5, 0) / pts.length) : (BOARD_COLS / 2);
+      const cyTile = pts.length ? (pts.reduce((s, p) => s + p.y + 0.5, 0) / pts.length) : (BOARD_ROWS / 2);
+      const targetZ = 2.15;
+      const boardXCss = (cxTile / BOARD_COLS) * w;
+      const boardYCss = (cyTile / BOARD_ROWS) * h;
+      setDmCamera(targetZ, w / 2 - boardXCss * targetZ, h / 2 - boardYCss * targetZ, instant);
+    }
+
+    function fitDmFullBoard(instant = false) {
+      setDmCamera(1, 0, 0, instant);
+    }
+
+    function syncDmCanvasBackingSize() {
+      const { w, h } = getDmViewportSize();
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      const tw = Math.round(w * dpr);
+      const th = Math.round(h * dpr);
+      if (dungeonCanvas.width !== tw || dungeonCanvas.height !== th) {
+        dungeonCanvas.width = tw;
+        dungeonCanvas.height = th;
+      }
+      return { w, h, dpr };
+    }
+
     function initDungeonCanvas() {
-      dungeonCanvas.width = BOARD_COLS * TILE_SIZE;
-      dungeonCanvas.height = BOARD_ROWS * TILE_SIZE;
+      syncDmCanvasBackingSize();
+      preloadDmMapSprites();
+      updateDmZoomUI();
+      if (typeof ResizeObserver !== 'undefined') {
+        const wrap = document.getElementById('grid-map-wrapper');
+        if (wrap && !wrap._dmResizeObs) {
+          wrap._dmResizeObs = new ResizeObserver(() => {
+            const clamped = clampDmCamera(dmCam.zoom, dmCam.panX, dmCam.panY);
+            dmCam.zoom = clamped.zoom;
+            dmCam.panX = clamped.panX;
+            dmCam.panY = clamped.panY;
+            dmCam.targetZoom = clamped.zoom;
+            dmCam.targetPanX = clamped.panX;
+            dmCam.targetPanY = clamped.panY;
+            if (typeof drawDungeonMap === 'function') drawDungeonMap(true);
+          });
+          wrap._dmResizeObs.observe(wrap);
+        }
+      }
     }
 
     function getRoomIdAt(col, row) {
@@ -17553,11 +17846,15 @@
       };
 
       const ethereal = isMoverEthereal(mover);
+      const revealedSet = state.revealedZones[mission.id] || new Set();
 
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
+          const cellRoomId = getRoomIdAt(c, r);
           if (isSquareImpassable(mission, c, r)) {
             setPass(c, r, 'Blocked by Solid Rock / Rubble');
+          } else if (cellRoomId && !revealedSet.has(cellRoomId)) {
+            setPass(c, r, 'Room not revealed by DM');
           } else if (isSquareBlockedByFurniture(mission, c, r)) {
             if (ethereal) setStop(c, r, 'Blocked by Furniture');
             else setPass(c, r, 'Blocked by Furniture');
@@ -17988,32 +18285,48 @@
       const drag = (state.gridDrag && state.gridDrag.dragging) ? state.gridDrag : null;
       const isTournament = m.questType === 'tournament';
 
-      const W = dungeonCanvas.width;
-      const H = dungeonCanvas.height;
+      const { w: viewW, h: viewH, dpr } = syncDmCanvasBackingSize();
+      const W = BOARD_COLS * TILE_SIZE;
+      const H = BOARD_ROWS * TILE_SIZE;
       const T = TILE_SIZE;
+      const baseScale = viewW / W;
+
+      dCtx.save();
+      dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dCtx.fillStyle = '#120d08';
+      dCtx.fillRect(0, 0, viewW, viewH);
+      dCtx.setTransform(
+        dpr * baseScale * dmCam.zoom, 0,
+        0, dpr * baseScale * dmCam.zoom,
+        dpr * dmCam.panX, dpr * dmCam.panY
+      );
+      dCtx.imageSmoothingEnabled = true;
+      dCtx.imageSmoothingQuality = 'high';
 
       const drawRockBlocks = () => {
+        const rockImg = getDmPropSprite('RockBlock');
         (m.rockBlocks || []).forEach(rb => {
           const bx = rb.x * T, by = rb.y * T, bw = (rb.w || 1) * T, bh = (rb.h || 1) * T;
           dCtx.save();
+          if (rockImg && rockImg.naturalWidth > 0) {
+            const cols = rb.w || 1, rows = rb.h || 1;
+            const cw = bw / cols, ch = bh / rows;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                dCtx.drawImage(rockImg, bx + c * cw, by + r * ch, cw, ch);
+              }
+            }
+            dCtx.strokeStyle = isTournament ? '#e8b95c' : 'rgba(18, 12, 8, 0.88)';
+            dCtx.lineWidth = isTournament ? 2 : 1.4;
+            dCtx.strokeRect(bx + 0.8, by + 0.8, bw - 1.6, bh - 1.6);
+            dCtx.restore();
+            return;
+          }
           dCtx.fillStyle = isTournament ? '#564c42' : '#47423e';
           dCtx.fillRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
           dCtx.strokeStyle = isTournament ? '#e8b95c' : '#181411';
           dCtx.lineWidth = 2;
           dCtx.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
-          // Stone masonry seams
-          dCtx.strokeStyle = 'rgba(20, 16, 14, 0.65)';
-          dCtx.lineWidth = 1.2;
-          const midY = by + bh * 0.5;
-          dCtx.beginPath();
-          dCtx.moveTo(bx + 3, midY); dCtx.lineTo(bx + bw - 3, midY);
-          for (let sx = bx + T * 0.45; sx < bx + bw - 5; sx += T * 0.65) {
-            dCtx.moveTo(sx, by + 3); dCtx.lineTo(sx, midY);
-            dCtx.moveTo(sx + 8, midY); dCtx.lineTo(sx + 8, by + bh - 3);
-          }
-          dCtx.stroke();
-          dCtx.strokeStyle = 'rgba(255, 248, 236, 0.16)';
-          dCtx.strokeRect(bx + 3.5, by + 3.5, bw - 7, bh - 7);
           dCtx.restore();
         });
       };
@@ -18034,167 +18347,86 @@
         dCtx.lineWidth = 4;
         dCtx.strokeRect(1, 1, W - 2, H - 2);
       } else {
-      // Authentic HeroQuest warm weathered limestone corridor base (matched to HQ_Board.jpg)
-      dCtx.fillStyle = '#a28c74';
-      dCtx.fillRect(0, 0, W, H);
-
-      // Room floor fills with authentic HQ_Board.jpg colors & tile patterns (parquet, checker, cobble)
-      for (const room of BOARD_ROOMS) {
-        dCtx.save();
-        traceRoomPath(dCtx, room, T, 0);
-        dCtx.fillStyle = room.tint;
-        dCtx.fill();
-        if (room.pattern) {
+        // 4K Hand-Painted HeroQuest Dungeon Board (exact same art & sub-pixel 26x19 grid alignment as the Hero Map!)
+        const bImg = getDmSpriteByUrl(DM_BOARD_URL);
+        if (bImg && bImg.naturalWidth > 0) {
+          const sx = T / DM_SRC_TILE_W;
+          const sy = T / DM_SRC_TILE_H;
+          dCtx.save();
+          dCtx.beginPath();
+          dCtx.rect(0, 0, W, H);
           dCtx.clip();
+          dCtx.drawImage(bImg, -DM_GRID_X0 * sx, -DM_GRID_Y0 * sy, DM_IMG_W * sx, DM_IMG_H * sy);
+          dCtx.restore();
+        } else {
+          // Instant warm limestone placeholder while 4K WebP decodes (first ~40ms)
+          dCtx.fillStyle = '#9b866f';
+          dCtx.fillRect(0, 0, W, H);
+          for (const room of BOARD_ROOMS) {
+            dCtx.save();
+            traceRoomPath(dCtx, room, T, 0);
+            dCtx.fillStyle = room.tint;
+            dCtx.fill();
+            dCtx.strokeStyle = '#18120c';
+            dCtx.lineWidth = 2.6;
+            dCtx.stroke();
+            dCtx.restore();
+          }
+        }
+
+        // Inaccessible / Shaded Solid Rock Areas (grayed out per Official HeroQuest Quest Book!)
+        dCtx.save();
+        const drawSolidRockTile = (col, row) => {
+          const rx = col * T, ry = row * T;
+          dCtx.fillStyle = '#231f1e';
+          dCtx.fillRect(rx, ry, T, T);
+          dCtx.strokeStyle = 'rgba(255, 245, 228, 0.065)';
+          dCtx.lineWidth = 1;
+          dCtx.beginPath();
+          dCtx.moveTo(rx + 2, ry + T - 2); dCtx.lineTo(rx + T - 2, ry + 2);
+          dCtx.moveTo(rx + 2, ry + T * 0.5); dCtx.lineTo(rx + T * 0.5, ry + 2);
+          dCtx.moveTo(rx + T * 0.5, ry + T - 2); dCtx.lineTo(rx + T - 2, ry + T * 0.5);
+          dCtx.stroke();
+          dCtx.strokeStyle = 'rgba(12, 10, 12, 0.58)';
+          dCtx.strokeRect(rx + 0.5, ry + 0.5, T - 1, T - 1);
+        };
+        for (const room of BOARD_ROOMS) {
+          if (!isRoomBlockedForMission(m, room.id)) continue;
           for (let r = room.y; r < room.y + room.h; r++) {
             for (let c = room.x; c < room.x + room.w; c++) {
-              if (!roomHasCell(room, c, r)) continue;
-              const rx = c * T, ry = r * T;
-              if (room.pattern === 'checker') {
-                // Classic 2x2 sub-checkerboard inside each HeroQuest board square
-                const half = T / 2;
-                dCtx.fillStyle = room.altTint || '#2b2427';
-                dCtx.fillRect(rx, ry, half, half);
-                dCtx.fillRect(rx + half, ry + half, half, half);
-              } else if (room.pattern === 'parquet') {
-                // Alternating horizontal/vertical walnut parquet timber planks
-                const horiz = ((c + r) % 2 === 0);
-                dCtx.fillStyle = horiz ? room.tint : (room.altTint || '#4d2b12');
-                dCtx.fillRect(rx, ry, T, T);
-                dCtx.strokeStyle = 'rgba(24, 12, 4, 0.42)';
-                dCtx.lineWidth = 1;
-                const slats = 4;
-                for (let s = 1; s < slats; s++) {
-                  dCtx.beginPath();
-                  if (horiz) {
-                    const yy = ry + (T * s) / slats;
-                    dCtx.moveTo(rx, yy); dCtx.lineTo(rx + T, yy);
-                  } else {
-                    const xx = rx + (T * s) / slats;
-                    dCtx.moveTo(xx, ry); dCtx.lineTo(xx, ry + T);
-                  }
-                  dCtx.stroke();
-                }
-              } else if (room.pattern === 'cobble') {
-                // Warm golden staggered brick cobblestone seams
-                dCtx.strokeStyle = 'rgba(72, 38, 10, 0.34)';
-                dCtx.lineWidth = 1;
-                const midY = ry + T / 2;
-                dCtx.beginPath();
-                dCtx.moveTo(rx, midY); dCtx.lineTo(rx + T, midY);
-                dCtx.moveTo(rx + T * 0.5, ry); dCtx.lineTo(rx + T * 0.5, midY);
-                dCtx.moveTo(rx + T * 0.25, midY); dCtx.lineTo(rx + T * 0.25, ry + T);
-                dCtx.moveTo(rx + T * 0.75, midY); dCtx.lineTo(rx + T * 0.75, ry + T);
-                dCtx.stroke();
-              }
+              if (roomHasCell(room, c, r)) drawSolidRockTile(c, r);
             }
           }
+          dCtx.strokeStyle = '#131012';
+          dCtx.lineWidth = 3;
+          traceRoomPath(dCtx, room, T, 0);
+          dCtx.stroke();
         }
+        (m.blockedCorridors || []).forEach(sq => drawSolidRockTile(sq[0], sq[1]));
         dCtx.restore();
-      }
 
-      // Subtle deterministic stone flagstone shading per square
-      for (let r = 0; r < BOARD_ROWS; r++) {
-        for (let c = 0; c < BOARD_COLS; c++) {
-          const h = ((r * 37 + c * 73) ^ (r * c * 13)) & 7;
-          if (h < 3) {
-            dCtx.fillStyle = 'rgba(38, 28, 18, 0.075)';
-            dCtx.fillRect(c * T, r * T, T, T);
-          } else if (h === 7) {
-            dCtx.fillStyle = 'rgba(255, 250, 238, 0.08)';
-            dCtx.fillRect(c * T, r * T, T, T);
+        // Single & Double Blocked-Square Masonry Rock Tiles (corridor stone blocks)
+        drawRockBlocks();
+
+        // Clean legible DM room labels (skip blocked solid-rock rooms so playable rooms pop!)
+        dCtx.textAlign = 'left';
+        dCtx.textBaseline = 'top';
+        for (const room of BOARD_ROOMS) {
+          if (isRoomBlockedForMission(m, room.id)) {
+            dCtx.font = 'bold 7px sans-serif';
+            dCtx.fillStyle = 'rgba(155, 148, 160, 0.34)';
+            dCtx.fillText('SOLID ROCK', room.x * T + 5, room.y * T + 4);
+            continue;
           }
-        }
-      }
-
-      // Crisp dungeon tile grid lines
-      dCtx.strokeStyle = 'rgba(32, 24, 16, 0.36)';
-      dCtx.lineWidth = 1;
-      for (let c = 0; c <= BOARD_COLS; c++) {
-        dCtx.beginPath(); dCtx.moveTo(c * T + 0.5, 0); dCtx.lineTo(c * T + 0.5, H); dCtx.stroke();
-      }
-      for (let r = 0; r <= BOARD_ROWS; r++) {
-        dCtx.beginPath(); dCtx.moveTo(0, r * T + 0.5); dCtx.lineTo(W, r * T + 0.5); dCtx.stroke();
-      }
-
-      // Classic HeroQuest bold stone room walls with crisp inner highlight bevel
-      dCtx.lineJoin = 'miter';
-      for (const room of BOARD_ROOMS) {
-        dCtx.strokeStyle = 'rgba(255, 250, 236, 0.32)';
-        dCtx.lineWidth = 5.6;
-        traceRoomPath(dCtx, room, T, 0);
-        dCtx.stroke();
-        dCtx.strokeStyle = '#18120c';
-        dCtx.lineWidth = 3.4;
-        traceRoomPath(dCtx, room, T, 0);
-        dCtx.stroke();
-      }
-      dCtx.strokeStyle = '#18120c';
-      dCtx.lineWidth = 5;
-      dCtx.strokeRect(1, 1, W - 2, H - 2);
-
-      // Inaccessible / Shaded Solid Rock Areas (grayed out per Official HeroQuest Quest Book!)
-      dCtx.save();
-      const drawSolidRockTile = (col, row) => {
-        const rx = col * T, ry = row * T;
-        dCtx.fillStyle = '#252328';
-        dCtx.fillRect(rx, ry, T, T);
-        // Crisp carved diagonal rock hatch lines
-        dCtx.strokeStyle = 'rgba(255, 255, 255, 0.065)';
-        dCtx.lineWidth = 1;
-        dCtx.beginPath();
-        dCtx.moveTo(rx + 2, ry + T - 2); dCtx.lineTo(rx + T - 2, ry + 2);
-        dCtx.moveTo(rx + 2, ry + T * 0.5); dCtx.lineTo(rx + T * 0.5, ry + 2);
-        dCtx.moveTo(rx + T * 0.5, ry + T - 2); dCtx.lineTo(rx + T - 2, ry + T * 0.5);
-        dCtx.stroke();
-        dCtx.strokeStyle = 'rgba(12, 10, 12, 0.55)';
-        dCtx.strokeRect(rx + 0.5, ry + 0.5, T - 1, T - 1);
-      };
-      for (const room of BOARD_ROOMS) {
-        if (!isRoomBlockedForMission(m, room.id)) continue;
-        for (let r = room.y; r < room.y + room.h; r++) {
-          for (let c = room.x; c < room.x + room.w; c++) {
-            if (roomHasCell(room, c, r)) drawSolidRockTile(c, r);
-          }
-        }
-        // Re-stroke room wall clearly over solid rock
-        dCtx.strokeStyle = '#131012';
-        dCtx.lineWidth = 3;
-        traceRoomPath(dCtx, room, T, 0);
-        dCtx.stroke();
-      }
-      (m.blockedCorridors || []).forEach(sq => drawSolidRockTile(sq[0], sq[1]));
-      dCtx.restore();
-
-      // Single & Double Blocked-Square Masonry Rock Tiles (corridor stone blocks)
-      drawRockBlocks();
-
-      // Clean room labels (skip blocked solid-rock rooms so playable rooms pop!)
-      dCtx.textAlign = 'left';
-      dCtx.textBaseline = 'top';
-      for (const room of BOARD_ROOMS) {
-        if (isRoomBlockedForMission(m, room.id)) {
-          dCtx.font = 'bold 7px sans-serif';
-          dCtx.fillStyle = 'rgba(155, 148, 160, 0.34)';
-          dCtx.fillText('SOLID ROCK', room.x * T + 5, room.y * T + 4);
-          continue;
-        }
-        const isNarrow = room.w <= 2;
-        dCtx.font = isNarrow ? 'bold 7px sans-serif' : 'bold 8.5px sans-serif';
-        const label = isNarrow ? room.name.replace(/^SW\s+/i, '').toUpperCase() : room.name.toUpperCase();
-        dCtx.lineWidth = 2.6;
-        if (room.lightText) {
-          dCtx.strokeStyle = 'rgba(18, 10, 6, 0.85)';
+          const isNarrow = room.w <= 2;
+          dCtx.font = isNarrow ? 'bold 7px sans-serif' : 'bold 8.5px sans-serif';
+          const label = isNarrow ? room.name.replace(/^SW\s+/i, '').toUpperCase() : room.name.toUpperCase();
+          dCtx.lineWidth = 2.6;
+          dCtx.strokeStyle = 'rgba(18, 10, 6, 0.88)';
           dCtx.strokeText(label, room.x * T + 4, room.y * T + 3);
-          dCtx.fillStyle = 'rgba(255, 244, 218, 0.94)';
-          dCtx.fillText(label, room.x * T + 4, room.y * T + 3);
-        } else {
-          dCtx.strokeStyle = 'rgba(255, 248, 232, 0.68)';
-          dCtx.strokeText(label, room.x * T + 4, room.y * T + 3);
-          dCtx.fillStyle = 'rgba(30, 18, 10, 0.86)';
+          dCtx.fillStyle = 'rgba(255, 245, 222, 0.94)';
           dCtx.fillText(label, room.x * T + 4, room.y * T + 3);
         }
-      }
       }
 
       // Expansion Special Tiles (Ice Vault, Living Fog, Chasm, Icy River, Ice Tunnels, Ice Slides, Slippery Ice, Ice Gremlin Treasure Room, Seat of Power)
@@ -19040,50 +19272,45 @@
         drawRockBlocks();
       }
 
-      // Official 2x2 Spiral Dungeon Stairway
+      // Official 2x2 Spiral Dungeon Stairway (HD Sprite + Vector Fallback)
       if (m.stairs) {
         const sx = m.stairs.x * T, sy = m.stairs.y * T;
         const sw = (m.stairs.w || 2) * T, sh = (m.stairs.h || 2) * T;
         const corner = m.stairs.corner || 'NW';
+        const stairsImg = getDmPropSprite('Stairs');
         dCtx.save();
-        dCtx.fillStyle = '#5c4938';
-        dCtx.fillRect(sx + 2, sy + 2, sw - 4, sh - 4);
-        dCtx.strokeStyle = '#1b1109';
-        dCtx.lineWidth = 2;
-        dCtx.strokeRect(sx + 2, sy + 2, sw - 4, sh - 4);
-        // Curved fan steps radiating from corner
-        const pivX = (corner === 'NE' || corner === 'SE') ? sx + sw - 3 : sx + 3;
-        const pivY = (corner === 'SW' || corner === 'SE') ? sy + sh - 3 : sy + 3;
-        const a0 = corner === 'NW' ? 0 : (corner === 'NE' ? Math.PI * 0.5 : (corner === 'SE' ? Math.PI : Math.PI * 1.5));
-        const maxR = Math.min(sw, sh) - 6;
-        dCtx.fillStyle = '#c8b391';
-        dCtx.beginPath();
-        dCtx.moveTo(pivX, pivY);
-        dCtx.arc(pivX, pivY, maxR, a0, a0 + Math.PI * 0.5);
-        dCtx.closePath();
-        dCtx.fill();
-        dCtx.strokeStyle = '#2d1c10';
-        dCtx.lineWidth = 1.4;
-        dCtx.stroke();
-        // Radial stone steps
-        for (let i = 1; i <= 6; i++) {
-          const ang = a0 + (i / 7) * (Math.PI * 0.5);
+        if (stairsImg && stairsImg.naturalWidth > 0) {
+          const rotMap = { NW: 0, NE: Math.PI * 0.5, SE: Math.PI, SW: Math.PI * 1.5 };
+          dCtx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+          dCtx.shadowBlur = 4;
+          dCtx.translate(sx + sw / 2, sy + sh / 2);
+          dCtx.rotate(rotMap[corner] || 0);
+          dCtx.drawImage(stairsImg, -sw * 0.48, -sh * 0.48, sw * 0.96, sh * 0.96);
+          dCtx.restore();
+        } else {
+          dCtx.fillStyle = '#5c4938';
+          dCtx.fillRect(sx + 2, sy + 2, sw - 4, sh - 4);
+          dCtx.strokeStyle = '#1b1109';
+          dCtx.lineWidth = 2;
+          dCtx.strokeRect(sx + 2, sy + 2, sw - 4, sh - 4);
+          const pivX = (corner === 'NE' || corner === 'SE') ? sx + sw - 3 : sx + 3;
+          const pivY = (corner === 'SW' || corner === 'SE') ? sy + sh - 3 : sy + 3;
+          const a0 = corner === 'NW' ? 0 : (corner === 'NE' ? Math.PI * 0.5 : (corner === 'SE' ? Math.PI : Math.PI * 1.5));
+          const maxR = Math.min(sw, sh) - 6;
+          dCtx.fillStyle = '#c8b391';
           dCtx.beginPath();
           dCtx.moveTo(pivX, pivY);
-          dCtx.lineTo(pivX + Math.cos(ang) * maxR, pivY + Math.sin(ang) * maxR);
+          dCtx.arc(pivX, pivY, maxR, a0, a0 + Math.PI * 0.5);
+          dCtx.closePath();
+          dCtx.fill();
+          dCtx.strokeStyle = '#2d1c10';
+          dCtx.lineWidth = 1.4;
           dCtx.stroke();
+          dCtx.restore();
         }
-        // Dark inner stairwell core
-        dCtx.fillStyle = '#24140c';
-        dCtx.beginPath();
-        dCtx.moveTo(pivX, pivY);
-        dCtx.arc(pivX, pivY, maxR * 0.34, a0, a0 + Math.PI * 0.5);
-        dCtx.closePath();
-        dCtx.fill();
-        dCtx.restore();
       }
 
-      // Multi-Tile HeroQuest Furniture, Treasure Chests, Prisoners & Quest Markers
+      // Multi-Tile HeroQuest Furniture, Treasure Chests, Prisoners & Quest Markers (HD Hero Map Sprites!)
       const openedChests = state.openedChests[m.id] || new Set();
       (m.props || []).forEach(p => {
         const fx = p.x * T, fy = p.y * T;
@@ -19093,18 +19320,40 @@
         dCtx.save();
 
         if (p.kind === 'Chest') {
-          if (isOpenedChest) dCtx.globalAlpha = 0.65;
-          dCtx.fillStyle = isOpenedChest ? '#4e4334' : (p.trapped ? '#9e471a' : '#b87b22');
-          dCtx.strokeStyle = isOpenedChest ? '#8fe09b' : (p.trapped ? '#ff9b6b' : '#fff3d1');
-          dCtx.lineWidth = 1.7;
-          dCtx.beginPath(); dCtx.roundRect(fx + 4, fy + 5, T - 8, T - 10, 4); dCtx.fill(); dCtx.stroke();
-          // Iron band
-          dCtx.fillStyle = '#2d1c0c';
-          dCtx.fillRect(fx + 4, cy - 1.5, T - 8, 3);
-          dCtx.fillStyle = isOpenedChest ? '#c5f5cc' : '#fff8e7';
-          dCtx.font = 'bold 10px sans-serif';
-          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText(isOpenedChest ? '✓' : (p.noteLetter || 'C'), cx, cy + 0.5);
+          const chestImg = getDmPropSprite(isOpenedChest ? 'ChestOpen' : 'ChestClosed');
+          if (chestImg && chestImg.naturalWidth > 0) {
+            if (isOpenedChest) dCtx.globalAlpha = 0.78;
+            dCtx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+            dCtx.shadowBlur = 4;
+            dCtx.shadowOffsetY = 1.5;
+            drawDmPropSprite(dCtx, chestImg, fx, fy, fw, fh, 0.04, false);
+            dCtx.shadowColor = 'transparent';
+            if (p.trapped && !isOpenedChest) {
+              dCtx.strokeStyle = '#ff7b54';
+              dCtx.lineWidth = 1.6;
+              dCtx.strokeRect(fx + 2, fy + 2, fw - 4, fh - 4);
+            }
+            if (p.noteLetter || isOpenedChest) {
+              dCtx.fillStyle = isOpenedChest ? 'rgba(28, 72, 38, 0.92)' : 'rgba(28, 16, 8, 0.92)';
+              dCtx.strokeStyle = isOpenedChest ? '#8fe09b' : '#ffe394';
+              dCtx.lineWidth = 1.1;
+              dCtx.beginPath(); dCtx.arc(fx + fw - 6, fy + 6, 5.8, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
+              dCtx.fillStyle = isOpenedChest ? '#c5f5cc' : '#fff4cf';
+              dCtx.font = 'bold 7.5px sans-serif';
+              dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+              dCtx.fillText(isOpenedChest ? '✓' : p.noteLetter, fx + fw - 6, fy + 6.5);
+            }
+          } else {
+            if (isOpenedChest) dCtx.globalAlpha = 0.65;
+            dCtx.fillStyle = isOpenedChest ? '#4e4334' : (p.trapped ? '#9e471a' : '#b87b22');
+            dCtx.strokeStyle = isOpenedChest ? '#8fe09b' : (p.trapped ? '#ff9b6b' : '#fff3d1');
+            dCtx.lineWidth = 1.7;
+            dCtx.beginPath(); dCtx.roundRect(fx + 4, fy + 5, T - 8, T - 10, 4); dCtx.fill(); dCtx.stroke();
+            dCtx.fillStyle = isOpenedChest ? '#c5f5cc' : '#fff8e7';
+            dCtx.font = 'bold 10px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText(isOpenedChest ? '✓' : (p.noteLetter || 'C'), cx, cy + 0.5);
+          }
         } else if (p.kind === 'Prisoner') {
           const npc = (window.HQ_NPCS && window.HQ_NPCS.resolveNpcForProp)
             ? window.HQ_NPCS.resolveNpcForProp(m.id, p)
@@ -19129,48 +19378,57 @@
           dCtx.font = mt.length > 3 ? 'bold 8.5px sans-serif' : 'bold 10.5px sans-serif';
           dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
           dCtx.fillText(mt, cx, cy + 0.5);
-        } else if (p.kind === 'Throne') {
-          dCtx.fillStyle = '#752020';
-          dCtx.strokeStyle = '#f2cc72';
-          dCtx.lineWidth = 1.8;
-          dCtx.beginPath(); dCtx.roundRect(fx + 4, fy + 4, T - 8, T - 8, 5); dCtx.fill(); dCtx.stroke();
-          dCtx.fillStyle = '#ffe59c';
-          dCtx.font = 'bold 12px sans-serif';
-          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText('♛', cx, cy + 0.5);
         } else {
-          // Multi-tile tabletop furniture (Table, Bookcase, Cupboard, Fireplace, Weapons Rack, Alchemist, Sorcerer's Table, Tomb, Rack)
-          const palette = {
-            'Table':            { bg: '#6e4726', bd: '#2c190a', lbl: 'TABLE', fg: '#f6dfba' },
-            'Bookcase':         { bg: '#5e3c22', bd: '#26160a', lbl: 'BOOKS', fg: '#f2d9b0' },
-            'Cupboard':         { bg: '#694426', bd: '#28170a', lbl: 'CUPBD', fg: '#f2d9b0' },
-            'Fireplace':        { bg: '#5a5049', bd: '#231b16', lbl: '🔥',    fg: '#ffbe6b' },
-            'Weapons Rack':     { bg: '#5b4330', bd: '#24170c', lbl: '⚔',     fg: '#f7e0b5' },
-            'Alchemist':        { bg: '#3e4c3a', bd: '#1a2417', lbl: '🧪',    fg: '#b8f5c2' },
-            "Sorcerer's Table": { bg: '#4b2d52', bd: '#221026', lbl: '✦',     fg: '#e8c4ff' },
-            'Tomb':             { bg: '#6d665f', bd: '#221e1b', lbl: '† TOMB',fg: '#f2eadf' },
-            'Rack':             { bg: '#5e3124', bd: '#24100a', lbl: 'RACK',  fg: '#f2c4b4' }
-          }[p.kind] || { bg: '#6b4a2b', bd: '#24150a', lbl: p.kind.slice(0,5).toUpperCase(), fg: '#f5e2c0' };
+          // HD Furniture & Throne Sprites (exact same painted top-down assets as the Hero Map!)
+          const propImg = getDmPropSprite(p.kind);
+          if (propImg && propImg.naturalWidth > 0) {
+            dCtx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+            dCtx.shadowBlur = 4.5;
+            dCtx.shadowOffsetY = 2;
+            drawDmPropSprite(dCtx, propImg, fx, fy, fw, fh, 0.03, p.kind !== 'Throne');
+            dCtx.shadowColor = 'transparent';
+            if (p.noteLetter) {
+              dCtx.fillStyle = 'rgba(26, 15, 7, 0.92)';
+              dCtx.strokeStyle = '#ffe394';
+              dCtx.lineWidth = 1.1;
+              dCtx.beginPath(); dCtx.arc(fx + fw - 7, fy + 7, 6.2, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
+              dCtx.fillStyle = '#fff5d2';
+              dCtx.font = 'bold 8px sans-serif';
+              dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+              dCtx.fillText(p.noteLetter, fx + fw - 7, fy + 7.5);
+            }
+          } else if (p.kind === 'Throne') {
+            dCtx.fillStyle = '#752020';
+            dCtx.strokeStyle = '#f2cc72';
+            dCtx.lineWidth = 1.8;
+            dCtx.beginPath(); dCtx.roundRect(fx + 4, fy + 4, T - 8, T - 8, 5); dCtx.fill(); dCtx.stroke();
+            dCtx.fillStyle = '#ffe59c';
+            dCtx.font = 'bold 12px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText('♛', cx, cy + 0.5);
+          } else {
+            const palette = {
+              'Table':            { bg: '#6e4726', bd: '#2c190a', lbl: 'TABLE', fg: '#f6dfba' },
+              'Bookcase':         { bg: '#5e3c22', bd: '#26160a', lbl: 'BOOKS', fg: '#f2d9b0' },
+              'Cupboard':         { bg: '#694426', bd: '#28170a', lbl: 'CUPBD', fg: '#f2d9b0' },
+              'Fireplace':        { bg: '#5a5049', bd: '#231b16', lbl: '🔥',    fg: '#ffbe6b' },
+              'Weapons Rack':     { bg: '#5b4330', bd: '#24170c', lbl: '⚔',     fg: '#f7e0b5' },
+              'Alchemist':        { bg: '#3e4c3a', bd: '#1a2417', lbl: '🧪',    fg: '#b8f5c2' },
+              "Sorcerer's Table": { bg: '#4b2d52', bd: '#221026', lbl: '✦',     fg: '#e8c4ff' },
+              'Tomb':             { bg: '#6d665f', bd: '#221e1b', lbl: '† TOMB',fg: '#f2eadf' },
+              'Rack':             { bg: '#5e3124', bd: '#24100a', lbl: 'RACK',  fg: '#f2c4b4' }
+            }[p.kind] || { bg: '#6b4a2b', bd: '#24150a', lbl: p.kind.slice(0,5).toUpperCase(), fg: '#f5e2c0' };
 
-          dCtx.fillStyle = palette.bg;
-          dCtx.strokeStyle = palette.bd;
-          dCtx.lineWidth = 2;
-          dCtx.beginPath(); dCtx.roundRect(fx + 3, fy + 3, fw - 6, fh - 6, 4); dCtx.fill(); dCtx.stroke();
-          dCtx.strokeStyle = 'rgba(255, 240, 208, 0.28)';
-          dCtx.lineWidth = 1;
-          dCtx.strokeRect(fx + 5.5, fy + 5.5, fw - 11, fh - 11);
-
-          // Decorative detail for Fireplace glow / Table planks
-          if (p.kind === 'Fireplace') {
-            dCtx.fillStyle = 'rgba(245, 130, 38, 0.35)';
-            dCtx.fillRect(fx + 7, fy + 7, fw - 14, fh - 14);
+            dCtx.fillStyle = palette.bg;
+            dCtx.strokeStyle = palette.bd;
+            dCtx.lineWidth = 2;
+            dCtx.beginPath(); dCtx.roundRect(fx + 3, fy + 3, fw - 6, fh - 6, 4); dCtx.fill(); dCtx.stroke();
+            dCtx.fillStyle = palette.fg;
+            const labelTxt = p.noteLetter ? `${palette.lbl} (${p.noteLetter})` : palette.lbl;
+            dCtx.font = (fw < 44 && labelTxt.length > 4) ? 'bold 7.5px sans-serif' : 'bold 9px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText(labelTxt, cx, cy + 0.5);
           }
-
-          dCtx.fillStyle = palette.fg;
-          const labelTxt = p.noteLetter ? `${palette.lbl} (${p.noteLetter})` : palette.lbl;
-          dCtx.font = (fw < 44 && labelTxt.length > 4) ? 'bold 7.5px sans-serif' : 'bold 9px sans-serif';
-          dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-          dCtx.fillText(labelTxt, cx, cy + 0.5);
         }
         dCtx.restore();
       });
@@ -19341,10 +19599,57 @@
         dCtx.restore();
       });
 
-      // Doors
+      // Doors (HD DoorOpen / DoorClosed / DoorSecret sprites + crisp badges for special expansion doors)
       (m.doors || []).forEach((door, idx) => {
         if (door.secret && !state.showZargonIcons) return;
         const isOpen = state.openedDoors[m.id].has(idx);
+        const isHoriz = (door.side === 'N' || door.side === 'S');
+        const wx = door.side === 'W' ? door.x * T : (door.side === 'E' ? (door.x + 1) * T : (door.x + 0.5) * T);
+        const wy = door.side === 'N' ? door.y * T : (door.side === 'S' ? (door.y + 1) * T : (door.y + 0.5) * T);
+        const isSpecialDoor = Boolean(door.falseDoor || door.ironEntrance || door.woodenExit || door.portcullis || door.stoneDoor || door.locked || door.magical || door.barricaded);
+
+        const doorSprite = !isSpecialDoor
+          ? getDmPropSprite(door.secret ? 'DoorSecret' : (isOpen ? 'DoorOpen' : 'DoorClosed'))
+          : null;
+
+        if (doorSprite && doorSprite.naturalWidth > 0) {
+          dCtx.save();
+          dCtx.translate(wx, wy);
+          if (!isHoriz) dCtx.rotate(Math.PI / 2);
+          const spW = T * 0.90;
+          const spH = T * (isOpen ? 0.52 : 0.44);
+          dCtx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+          dCtx.shadowBlur = 3;
+          dCtx.drawImage(doorSprite, -spW / 2, -spH / 2, spW, spH);
+          dCtx.restore();
+
+          if (door.secret) {
+            const isRevSec = Boolean(state.revealedSecretDoors[m.id] && state.revealedSecretDoors[m.id].has(idx));
+            dCtx.save();
+            dCtx.fillStyle = isRevSec ? '#2f7f56' : '#9c2c2c';
+            dCtx.strokeStyle = '#ffe59c';
+            dCtx.lineWidth = 1.2;
+            dCtx.beginPath(); dCtx.arc(wx, wy, 5.5, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
+            dCtx.fillStyle = '#ffffff';
+            dCtx.font = 'bold 7.5px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText('S', wx, wy + 0.5);
+            dCtx.restore();
+          } else if (state.showZargonIcons && isDoorAlarmArmed(m, door)) {
+            dCtx.save();
+            dCtx.fillStyle = '#d92626';
+            dCtx.strokeStyle = '#fff2c2';
+            dCtx.lineWidth = 1.2;
+            dCtx.beginPath(); dCtx.arc(wx, wy, 5.5, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
+            dCtx.fillStyle = '#fff8d6';
+            dCtx.font = 'bold 7.5px sans-serif';
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText('!', wx, wy + 0.5);
+            dCtx.restore();
+          }
+          return;
+        }
+
         let dx = door.x * T, dy = door.y * T, dw = 8, dh = 8;
         if (door.side === 'N') { dx += 6; dy -= 4; dw = T - 12; dh = 8; }
         else if (door.side === 'S') { dx += 6; dy += T - 4; dw = T - 12; dh = 8; }
@@ -19400,7 +19705,7 @@
         }
       });
 
-      // Monsters (with clean sub-tile stacking support, #1/#2 battle badges, + ghosting while dragged)
+      // Monsters (HD Circular Portrait Tokens + sub-tile stacking + #1/#2 badges + ghosting while dragged)
       const monOrdinals = getActiveMonsterOrdinalMap(m);
       const renderedMonsters = getMonsterRenderedPositions(m);
       renderedMonsters.forEach(item => {
@@ -19409,30 +19714,47 @@
         if (isBeingDragged) dCtx.globalAlpha = 0.25;
         else if (item.isDead) dCtx.globalAlpha = 0.42;
 
-        dCtx.fillStyle = item.stats.color || (item.stats.isBoss ? '#5b2878' : '#8f2222');
-        dCtx.strokeStyle = item.stats.isBoss ? '#ffe27a' : (item.stats.isMercenary ? '#d9e3a8' : '#f2d08a');
-        dCtx.lineWidth = item.stats.isBoss ? 2.6 : 1.6;
-        dCtx.beginPath();
+        const artUrl = typeof getMonsterArtUrl === 'function' ? getMonsterArtUrl(item.mon.type) : null;
+        const ringColor = item.stats.isBoss ? '#ffe27a' : (item.stats.isMercenary ? '#d9e3a8' : '#e05848');
+        const ringWidth = item.stats.isBoss ? 2.6 : 1.8;
+
         if (item.isRectLarge) {
           const pad = 3;
           const rw = item.mw * T - pad * 2;
           const rh = item.mh * T - pad * 2;
           const rx = item.mon.x * T + pad;
           const ry = item.mon.y * T + pad;
-          dCtx.roundRect(rx, ry, rw, rh, Math.min(rw, rh) * 0.45);
+          const img = artUrl ? getDmSpriteByUrl(artUrl) : null;
+          dCtx.fillStyle = item.stats.color || (item.stats.isBoss ? '#5b2878' : '#8f2222');
+          dCtx.beginPath(); dCtx.roundRect(rx, ry, rw, rh, Math.min(rw, rh) * 0.45); dCtx.fill();
+          if (img && img.naturalWidth > 0) {
+            dCtx.save();
+            dCtx.beginPath(); dCtx.roundRect(rx + 1.5, ry + 1.5, rw - 3, rh - 3, Math.min(rw, rh) * 0.42); dCtx.clip();
+            dCtx.drawImage(img, rx, ry, rw, rh);
+            dCtx.restore();
+          } else {
+            dCtx.fillStyle = '#fff8e7';
+            dCtx.font = `bold ${item.fontSize}px sans-serif`;
+            dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+            dCtx.fillText(item.stats.code, item.cx, item.cy + 0.5);
+          }
+          dCtx.strokeStyle = ringColor;
+          dCtx.lineWidth = ringWidth;
+          dCtx.beginPath(); dCtx.roundRect(rx, ry, rw, rh, Math.min(rw, rh) * 0.45); dCtx.stroke();
         } else {
-          dCtx.arc(item.cx, item.cy, item.rad, 0, Math.PI * 2);
+          drawDmCircularToken(dCtx, item.cx, item.cy, item.rad, {
+            imgUrl: artUrl,
+            fillColor: item.stats.color || (item.stats.isBoss ? '#5b2878' : '#8f2222'),
+            ringColor,
+            ringWidth,
+            label: item.stats.code,
+            fontSize: item.fontSize
+          });
         }
-        dCtx.fill(); dCtx.stroke();
-
-        dCtx.fillStyle = '#fff8e7';
-        dCtx.font = `bold ${item.fontSize}px sans-serif`;
-        dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-        dCtx.fillText(item.stats.code, item.cx, item.cy + 0.5);
 
         if (item.isDead) {
           dCtx.strokeStyle = '#ff6b6b';
-          dCtx.lineWidth = 2.0;
+          dCtx.lineWidth = 2.2;
           dCtx.beginPath();
           dCtx.moveTo(item.cx - 7, item.cy - 7); dCtx.lineTo(item.cx + 7, item.cy + 7);
           dCtx.moveTo(item.cx + 7, item.cy - 7); dCtx.lineTo(item.cx - 7, item.cy + 7);
@@ -19457,18 +19779,18 @@
         dCtx.restore();
       });
 
-      // Fog of War overlay (skipped on open-air World's End Tournament Arena quests!)
+      // DM Fog of War overlay: slight darkening ONLY (no opaque mist!) so DM can clearly read unrevealed rooms, items & monsters
       if (!isTournament) {
       const heroCorridorLOS = getHeroCorridorLOSData(m);
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
           if (isSquareSolidRock(m, c, r)) continue;
           if (!isCellRevealed(m, c, r)) {
-            dCtx.fillStyle = 'rgba(18, 13, 10, 0.36)';
+            dCtx.fillStyle = 'rgba(10, 7, 5, 0.42)';
             dCtx.fillRect(c * T, r * T, T, T);
             // Subtle emerald glint on unrevealed corridor squares currently within Hero Line of Sight!
             if (isCorridorCell(c, r) && heroCorridorLOS.unionSet.has(`${c},${r}`)) {
-              dCtx.fillStyle = 'rgba(116, 226, 168, 0.14)';
+              dCtx.fillStyle = 'rgba(116, 226, 168, 0.16)';
               dCtx.fillRect(c * T + 1, r * T + 1, T - 2, T - 2);
             }
           }
@@ -19525,23 +19847,31 @@
         dCtx.restore();
       }
 
-      // All 4 Individual Hero Tokens (ghosted at origin while dragged)
+      // All Individual Hero Tokens (HD Circular Portrait Tokens, ghosted at origin while dragged)
       const renderedHeroes = getHeroRenderedPositions(m);
       renderedHeroes.forEach(item => {
         const isBeingDragged = drag && drag.token.kind === 'hero' && (state.movePartyTogether || drag.token.heroId === item.hero.id);
         dCtx.save();
         if (isBeingDragged) dCtx.globalAlpha = 0.25;
-        dCtx.fillStyle = item.hero.color;
-        dCtx.strokeStyle = state.movePartyTogether ? '#ffe380' : '#ffffff';
-        dCtx.lineWidth = state.movePartyTogether ? 2.6 : 2.0;
-        dCtx.beginPath();
-        dCtx.arc(item.cx, item.cy, item.rad, 0, Math.PI * 2);
-        dCtx.fill(); dCtx.stroke();
-
-        dCtx.fillStyle = '#ffffff';
-        dCtx.font = `bold ${item.fontSize}px sans-serif`;
+        drawDmCircularToken(dCtx, item.cx, item.cy, item.rad, {
+          imgUrl: getDmHeroPortraitUrl(item.hero.id),
+          fillColor: item.hero.color,
+          ringColor: state.movePartyTogether ? '#ffe380' : '#f2f7ff',
+          ringWidth: state.movePartyTogether ? 2.6 : 2.1,
+          label: item.hero.short,
+          fontSize: item.fontSize
+        });
+        // Small crisp hero short badge at bottom-right so DM identifies every hero at a glance
+        const bx = item.cx + item.rad * 0.72;
+        const by = item.cy + item.rad * 0.72;
+        dCtx.fillStyle = '#1b120c';
+        dCtx.strokeStyle = state.movePartyTogether ? '#ffe380' : '#eef4ff';
+        dCtx.lineWidth = 1.1;
+        dCtx.beginPath(); dCtx.arc(bx, by, 5.6, 0, Math.PI * 2); dCtx.fill(); dCtx.stroke();
+        dCtx.fillStyle = '#fff8e2';
+        dCtx.font = 'bold 6.8px sans-serif';
         dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
-        dCtx.fillText(item.hero.short, item.cx, item.cy + 0.5);
+        dCtx.fillText(item.hero.short, bx, by + 0.5);
         dCtx.restore();
       });
 
@@ -19814,13 +20144,17 @@
         dCtx.restore();
       }
 
+      dCtx.restore();
       if (!skipSync && typeof syncPlayerDisplay === 'function') syncPlayerDisplay();
     }
 
     function getCanvasTile(canvas, evt) {
       const rect = canvas.getBoundingClientRect();
-      const px = (evt.clientX - rect.left) * (canvas.width / rect.width);
-      const py = (evt.clientY - rect.top) * (canvas.height / rect.height);
+      const cssX = evt.clientX - rect.left;
+      const cssY = evt.clientY - rect.top;
+      const scale = (rect.width / (BOARD_COLS * TILE_SIZE)) * dmCam.zoom;
+      const px = (cssX - dmCam.panX) / scale;
+      const py = (cssY - dmCam.panY) / scale;
       return {
         col: Math.max(0, Math.min(BOARD_COLS - 1, Math.floor(px / TILE_SIZE))),
         row: Math.max(0, Math.min(BOARD_ROWS - 1, Math.floor(py / TILE_SIZE))),
@@ -19909,18 +20243,18 @@
       renderRoomInspector();
     }
 
-    // Unified Mouse + Touch Drag & Drop + Hover + Tap on Dungeon Board
+    // Unified Mouse + Touch Drag & Drop + Pan/Zoom Browsing + Hover + Tap on Dungeon Board
     dungeonCanvas.addEventListener('pointerdown', (evt) => {
-      if (evt.button !== undefined && evt.button !== 0) return;
+      if (evt.button !== undefined && evt.button !== 0 && evt.button !== 1) return;
       const m = getCurrentMission();
       ensureMissionRuntime(m);
       const { col, row, px, py } = getCanvasTile(dungeonCanvas, evt);
-      if (state.spawnPlacement && state.spawnPlacement.queue.length > 0) {
+      if (state.spawnPlacement && state.spawnPlacement.queue.length > 0 && evt.button !== 1) {
         evt.preventDefault();
         placeNextSpawnedMonsterAt(col, row);
         return;
       }
-      const token = findDraggableTokenAt(m, px, py);
+      const token = (evt.button === 1 || evt.altKey) ? null : findDraggableTokenAt(m, px, py);
       const oCol = token ? token.col : col;
       const oRow = token ? token.row : row;
 
@@ -19931,6 +20265,12 @@
       state.gridDrag = {
         pointerId: evt.pointerId,
         token,
+        isPanCandidate: !token && (dmCam.zoom > 1.01 || evt.button === 1 || evt.altKey),
+        panning: false,
+        panStartClientX: evt.clientX,
+        panStartClientY: evt.clientY,
+        panOrigX: dmCam.panX,
+        panOrigY: dmCam.panY,
         maxMove,
         reachMap,
         startPx: px,
@@ -19945,7 +20285,7 @@
         dragging: false
       };
 
-      if (token) {
+      if (token || state.gridDrag.isPanCandidate) {
         evt.preventDefault();
         try { dungeonCanvas.setPointerCapture(evt.pointerId); } catch (e) {}
       }
@@ -19956,25 +20296,43 @@
       const { col, row, px, py, rect } = getCanvasTile(dungeonCanvas, evt);
       const tip = document.getElementById('map-hover-tooltip');
 
-      if (state.gridDrag && state.gridDrag.pointerId === evt.pointerId && state.gridDrag.token) {
-        const distPx = Math.hypot(px - state.gridDrag.startPx, py - state.gridDrag.startPy);
-        if (!state.gridDrag.dragging && distPx >= 6) {
-          state.gridDrag.dragging = true;
-          tip.classList.add('hidden');
-          dungeonCanvas.style.cursor = 'grabbing';
-        }
-        if (state.gridDrag.dragging) {
-          evt.preventDefault();
-          state.gridDrag.currPx = Math.max(8, Math.min(dungeonCanvas.width - 8, px));
-          state.gridDrag.currPy = Math.max(8, Math.min(dungeonCanvas.height - 8, py));
-          if (col !== state.gridDrag.targetCol || row !== state.gridDrag.targetRow) {
-            state.gridDrag.targetCol = col;
-            state.gridDrag.targetRow = row;
-            state.gridDrag.path = findDragPath(m, state.gridDrag, col, row);
+      if (state.gridDrag && state.gridDrag.pointerId === evt.pointerId) {
+        if (state.gridDrag.token) {
+          const distPx = Math.hypot(px - state.gridDrag.startPx, py - state.gridDrag.startPy);
+          if (!state.gridDrag.dragging && distPx >= 6) {
+            state.gridDrag.dragging = true;
+            tip.classList.add('hidden');
+            dungeonCanvas.style.cursor = 'grabbing';
           }
-          drawDungeonMap(true);
+          if (state.gridDrag.dragging) {
+            evt.preventDefault();
+            const logicalW = BOARD_COLS * TILE_SIZE;
+            const logicalH = BOARD_ROWS * TILE_SIZE;
+            state.gridDrag.currPx = Math.max(8, Math.min(logicalW - 8, px));
+            state.gridDrag.currPy = Math.max(8, Math.min(logicalH - 8, py));
+            if (col !== state.gridDrag.targetCol || row !== state.gridDrag.targetRow) {
+              state.gridDrag.targetCol = col;
+              state.gridDrag.targetRow = row;
+              state.gridDrag.path = findDragPath(m, state.gridDrag, col, row);
+            }
+            drawDungeonMap(true);
+          }
+          return;
         }
-        return;
+        if (state.gridDrag.isPanCandidate) {
+          const dx = evt.clientX - state.gridDrag.panStartClientX;
+          const dy = evt.clientY - state.gridDrag.panStartClientY;
+          if (!state.gridDrag.panning && Math.hypot(dx, dy) >= 6) {
+            state.gridDrag.panning = true;
+            tip.classList.add('hidden');
+            dungeonCanvas.style.cursor = 'grabbing';
+          }
+          if (state.gridDrag.panning) {
+            evt.preventDefault();
+            setDmCamera(dmCam.zoom, state.gridDrag.panOrigX + dx, state.gridDrag.panOrigY + dy, true);
+          }
+          return;
+        }
       }
 
       if (state.spawnPlacement && state.spawnPlacement.queue.length > 0) {
@@ -19991,7 +20349,7 @@
       // Desktop hover cursor & rich tooltip (skip touch hover)
       if (evt.pointerType === 'touch') return;
       const hoverToken = findDraggableTokenAt(m, px, py);
-      dungeonCanvas.style.cursor = hoverToken ? 'grab' : 'pointer';
+      dungeonCanvas.style.cursor = hoverToken ? 'grab' : (dmCam.zoom > 1.01 ? 'grab' : 'pointer');
 
       const zoneId = getZoneId(col, row);
       const element = inspectMapElement(m, col, row, px, py);
@@ -20012,7 +20370,7 @@
       const drag = state.gridDrag;
       if (!drag || (evt && drag.pointerId !== evt.pointerId)) return;
       state.gridDrag = null;
-      dungeonCanvas.style.cursor = 'pointer';
+      dungeonCanvas.style.cursor = dmCam.zoom > 1.01 ? 'grab' : 'pointer';
       try { if (evt) dungeonCanvas.releasePointerCapture(evt.pointerId); } catch (e) {}
 
       const m = getCurrentMission();
@@ -20020,6 +20378,10 @@
 
       if (canceled) {
         drawDungeonMap(true);
+        return;
+      }
+
+      if (drag.panning) {
         return;
       }
 
@@ -20110,7 +20472,7 @@
         return;
       }
 
-      // Not dragged (<6px) -> treat as crisp click/tap to inspect or toggle Fog of War!
+      // Not dragged (<6px) -> treat as crisp click/tap to inspect or select Room / LOS Corridor!
       const { col, row, px, py } = getCanvasTile(dungeonCanvas, evt);
       handleDungeonTap(m, col, row, px, py);
     };
@@ -20122,6 +20484,67 @@
         document.getElementById('map-hover-tooltip').classList.add('hidden');
       }
     });
+
+    // Wheel zoom toward cursor, double-click zoom toggle, 2-finger pinch-to-zoom, and floating nav buttons
+    dungeonCanvas.addEventListener('wheel', (evt) => {
+      evt.preventDefault();
+      const factor = evt.deltaY < 0 ? 1.18 : (1 / 1.18);
+      zoomDmAt(factor, evt.clientX, evt.clientY, false);
+    }, { passive: false });
+
+    dungeonCanvas.addEventListener('dblclick', (evt) => {
+      evt.preventDefault();
+      if (dmCam.zoom > 1.25) fitDmFullBoard(false);
+      else zoomDmAt(2.15 / dmCam.targetZoom, evt.clientX, evt.clientY, false);
+    });
+
+    dungeonCanvas.addEventListener('touchstart', (evt) => {
+      if (evt.touches.length === 2) {
+        state.gridDrag = null;
+        const t0 = evt.touches[0], t1 = evt.touches[1];
+        dmCam.pinch = {
+          dist: Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
+          midX: (t0.clientX + t1.clientX) / 2,
+          midY: (t0.clientY + t1.clientY) / 2,
+          startZoom: dmCam.zoom,
+          startPanX: dmCam.panX,
+          startPanY: dmCam.panY
+        };
+      }
+    }, { passive: true });
+
+    dungeonCanvas.addEventListener('touchmove', (evt) => {
+      if (evt.touches.length === 2 && dmCam.pinch) {
+        evt.preventDefault();
+        const t0 = evt.touches[0], t1 = evt.touches[1];
+        const dist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+        const midX = (t0.clientX + t1.clientX) / 2;
+        const midY = (t0.clientY + t1.clientY) / 2;
+        const rect = dungeonCanvas.getBoundingClientRect();
+        const ax0 = dmCam.pinch.midX - rect.left;
+        const ay0 = dmCam.pinch.midY - rect.top;
+        const ax1 = midX - rect.left;
+        const ay1 = midY - rect.top;
+        const newZ = Math.max(1, Math.min(3.6, dmCam.pinch.startZoom * (dist / dmCam.pinch.dist)));
+        const ratio = newZ / dmCam.pinch.startZoom;
+        const newPanX = ax1 - (ax0 - dmCam.pinch.startPanX) * ratio;
+        const newPanY = ay1 - (ay0 - dmCam.pinch.startPanY) * ratio;
+        setDmCamera(newZ, newPanX, newPanY, true);
+      }
+    }, { passive: false });
+
+    dungeonCanvas.addEventListener('touchend', (evt) => {
+      if (evt.touches.length < 2) dmCam.pinch = null;
+    }, { passive: true });
+
+    const btnDmZoomIn = document.getElementById('btn-dm-zoom-in');
+    const btnDmZoomOut = document.getElementById('btn-dm-zoom-out');
+    const btnDmCenterHeroes = document.getElementById('btn-dm-center-heroes');
+    const btnDmFitFull = document.getElementById('btn-dm-fit-full');
+    if (btnDmZoomIn) btnDmZoomIn.addEventListener('click', () => zoomDmAt(1.32));
+    if (btnDmZoomOut) btnDmZoomOut.addEventListener('click', () => zoomDmAt(1 / 1.32));
+    if (btnDmCenterHeroes) btnDmCenterHeroes.addEventListener('click', () => centerDmOnHeroes(false));
+    if (btnDmFitFull) btnDmFitFull.addEventListener('click', () => fitDmFullBoard(false));
 
     document.getElementById('btn-close-spotlight').addEventListener('click', () => {
       document.getElementById('element-spotlight').classList.add('hidden');

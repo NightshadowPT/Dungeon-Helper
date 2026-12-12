@@ -928,6 +928,30 @@
       if (!grid) return;
       grid.innerHTML = '';
 
+      // 1. Hero-specific painted paper doll matching the active character class!
+      const dollId = (HERO_CONFIG && HERO_CONFIG.id) ? HERO_CONFIG.id : 'wizard';
+      const dollImg = document.createElement('img');
+      dollImg.className = 'wiz-hero-doll-art';
+      dollImg.src = `assets/heroes/dolls/${dollId}.webp?v=1`;
+      dollImg.alt = `${HERO_CONFIG.name || 'Hero'} Paper Doll`;
+      dollImg.setAttribute('aria-hidden', 'true');
+      grid.appendChild(dollImg);
+
+      // 2. Subtle gold RPG equipment connector lines (aligned to FEET-under-BELT layout)
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const conn = document.createElementNS(svgNS, 'svg');
+      conn.setAttribute('class', 'wiz-doll-connectors');
+      conn.setAttribute('viewBox', '0 0 100 100');
+      conn.setAttribute('preserveAspectRatio', 'none');
+      conn.setAttribute('aria-hidden', 'true');
+      conn.innerHTML = `
+        <path d="M 27 66.9 L 36 66.9 L 41 70.6" />
+        <path d="M 73 66.9 L 64 66.9 L 59 70.6" />
+        <path d="M 27 83.3 L 33 83.3 L 38 78.8" />
+        <path d="M 73 83.3 L 67 83.3 L 62 78.8" />
+      `;
+      grid.appendChild(conn);
+
       DIABLO_SLOTS.forEach(slot => {
         if (slot.spacer) return;
 
@@ -1151,14 +1175,18 @@
     }
 
     function renderHeroLog() {
+      if (window.HeroDockExperience && typeof window.HeroDockExperience.syncHeroLog === 'function') {
+        window.HeroDockExperience.syncHeroLog(heroPageState.heroLog);
+        return;
+      }
       const list = document.getElementById('hero-log-list');
       const scroller = document.getElementById('hero-log-scroll');
       if (!list) return;
       list.innerHTML = '';
-      heroPageState.heroLog.forEach(item => {
+      heroPageState.heroLog.slice(-3).forEach(item => {
         const li = document.createElement('li');
         li.className = 'wiz-log-item';
-        li.innerHTML = `<span class="wiz-log-time">[${escapeHtml(item.time)}]</span><span>${item.html}</span>`;
+        li.innerHTML = `<span class="wiz-log-time">[${escapeHtml(item.time)}]</span><span class="wiz-log-msg">${item.html}</span>`;
         list.appendChild(li);
       });
       if (scroller) scroller.scrollTop = scroller.scrollHeight;
@@ -1588,9 +1616,94 @@
       }, 520);
     }
 
+    function rollIn3DDiceTray(mode) {
+      const m = mode || diceState.mode || 'defend';
+      diceState.mode = m;
+      setActiveDockRollMode(m);
+      const count = getEffectiveRollCount(m);
+      PlayerAudio.playDiceClatter(count);
+
+      let consumedPotionNote = '';
+      if (m === 'attack' && heroPageState.activeBuffs.atkBonus > 0) {
+        consumedPotionNote = `Potion of Strength (+${heroPageState.activeBuffs.atkBonus} Atk) applied!`;
+        heroPageState.activeBuffs.atkBonus = 0;
+        renderHeroSheet();
+      } else if (m === 'defend' && heroPageState.activeBuffs.defBonus > 0) {
+        consumedPotionNote = `Potion of Defense (+${heroPageState.activeBuffs.defBonus} Def) applied!`;
+        heroPageState.activeBuffs.defBonus = 0;
+        renderHeroSheet();
+      } else if (m === 'move' && heroPageState.activeBuffs.moveBonus > 0) {
+        consumedPotionNote = `Potion of Speed (+${heroPageState.activeBuffs.moveBonus} Move) applied!`;
+        heroPageState.activeBuffs.moveBonus = 0;
+        renderHeroSheet();
+      }
+
+      const hName = escapeHtml(heroPageState.charName || HERO_CONFIG.name);
+      const results = [];
+      let headline = '';
+      let detail = '';
+      let isMiss = false;
+      let logHtml = '';
+
+      if (m === 'move') {
+        let total = 0;
+        for (let i = 0; i < count; i++) {
+          const val = 1 + Math.floor(Math.random() * 6);
+          total += val;
+          results.push(val);
+        }
+        headline = `🥾 Move ${total} Squares`;
+        detail = (results.length > 1 ? `Rolled ${results.join(' + ')}` : `Rolled ${total}`) + (consumedPotionNote ? ` • ✨ ${consumedPotionNote}` : '');
+        logHtml = `${hName} rolls Movement: <strong>${total} Squares</strong> (${results.join(' + ')})`;
+      } else {
+        let skulls = 0, whites = 0, blacks = 0;
+        for (let i = 0; i < count; i++) {
+          const face = COMBAT_FACES[Math.floor(Math.random() * 6)];
+          results.push(face);
+          if (face === 'skull') skulls++;
+          else if (face === 'white') whites++;
+          else blacks++;
+        }
+        const parts = [];
+        if (skulls) parts.push(`${skulls} Skull${skulls !== 1 ? 's' : ''}`);
+        if (whites) parts.push(`${whites} White Shield${whites !== 1 ? 's' : ''}`);
+        if (blacks) parts.push(`${blacks} Black Shield${blacks !== 1 ? 's' : ''}`);
+        detail = parts.join(' • ') + (consumedPotionNote ? ` • ✨ ${consumedPotionNote}` : '');
+
+        if (m === 'attack') {
+          isMiss = skulls === 0;
+          headline = skulls > 0 ? `⚔️ ${skulls} Skull${skulls !== 1 ? 's' : ''} Hit!` : '💨 Missed — 0 Skulls';
+          logHtml = `${hName} rolls Attack: <strong>${count} ${count === 1 ? 'Die' : 'Dice'} (${skulls} ${skulls === 1 ? 'Skull' : 'Skulls'})</strong>`;
+        } else {
+          isMiss = whites === 0;
+          headline = whites > 0 ? `🛡️ ${whites} Hit${whites !== 1 ? 's' : ''} Blocked!` : '💥 No Blocks — 0 White Shields';
+          logHtml = `${hName} rolls Defend: <strong>${count} ${count === 1 ? 'Die' : 'Dice'} (${whites} ${whites === 1 ? 'Shield' : 'Shields'})</strong>`;
+        }
+      }
+
+      window.HeroDockExperience.expandAndRoll({
+        mode: m,
+        count,
+        results,
+        headline,
+        detail,
+        isMiss,
+        potionNote: consumedPotionNote,
+        onComplete() {
+          heroPageState.lastDockDice = { mode: m, faces: results.slice(0, 3) };
+          renderDockDicePreview();
+          appendHeroLog(logHtml);
+        }
+      });
+    }
+
     function openDiceTray(mode) {
       diceState.mode = mode;
       setActiveDockRollMode(mode);
+      if (window.HeroDockExperience && typeof window.HeroDockExperience.expandAndRoll === 'function') {
+        rollIn3DDiceTray(mode);
+        return;
+      }
       document.getElementById('dice-tray-modal').classList.remove('hidden');
       executeDiceRoll();
     }
@@ -1598,7 +1711,24 @@
     function closeDiceTray() {
       clearInterval(diceState.rollingTimer);
       clearTimeout(diceState.finishTimer);
+      if (window.HeroDockExperience && typeof window.HeroDockExperience.toggleTray === 'function') {
+        window.HeroDockExperience.toggleTray(false);
+      }
       document.getElementById('dice-tray-modal').classList.add('hidden');
+    }
+
+    if (window.HeroDockExperience && typeof window.HeroDockExperience.configure === 'function') {
+      window.HeroDockExperience.configure({
+        getRollCount: (m) => getEffectiveRollCount(m || diceState.mode || 'defend'),
+        adjustDiceCount: (m, delta) => {
+          const mode = m || diceState.mode || 'defend';
+          const cur = getEffectiveRollCount(mode);
+          const next = Math.max(1, Math.min(8, cur + delta));
+          diceState.manualDelta[mode] = (diceState.manualDelta[mode] || 0) + (next - cur);
+        },
+        getLastDockDice: () => heroPageState.lastDockDice || { mode: 'defend', faces: ['white', 'white', 'skull'] },
+        triggerRoll: (m) => openDiceTray(m || diceState.mode || 'defend')
+      });
     }
 
     // Dynamic Device Detection (Phone vs. Tablet/PC)

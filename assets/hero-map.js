@@ -184,8 +184,8 @@
     'DoorClosed':       'assets/wizard/map/props/door_closed.webp?v=1',
     'DoorOpen':         'assets/wizard/map/props/door_open.webp?v=1',
     'DoorSecret':       'assets/wizard/map/props/door_secret.webp?v=1',
-    'FogBase':          'assets/wizard/map/fog-mist-base.webp?v=1',
-    'FogWisp':          'assets/wizard/map/fog-mist-wisp.webp?v=1'
+    'FogBase':          'assets/wizard/map/fog-mist-base.webp?v=2',
+    'FogWisp':          'assets/wizard/map/fog-mist-wisp.webp?v=2'
   };
 
   let propsPreloaded = false;
@@ -2285,13 +2285,13 @@
     }
 
     const t = fogTime || 0;
-    const baseS = Math.max(0.42, Math.min(1.18, (T * 5.6) / 512));
+    const baseS = Math.max(0.46, Math.min(1.24, (T * 5.2) / 512));
 
     if (cachedFogBasePat) {
-      // Layer 1: Velvety sepia-charcoal hand-painted shadow mist drifting gently NE -> SW
+      // Layer 1: Dense velvety umber-charcoal base cloud bank drifting slowly NE -> SW
       const tile1 = 512 * baseS;
-      const dx1 = ((t * 11.0) % tile1 + tile1) % tile1;
-      const dy1 = ((-t * 6.4) % tile1 + tile1) % tile1;
+      const dx1 = ((t * 9.5) % tile1 + tile1) % tile1;
+      const dy1 = ((-t * 5.6) % tile1 + tile1) % tile1;
       const tx1 = ox + dx1;
       const ty1 = oy + dy1;
       ctx.save();
@@ -2307,34 +2307,49 @@
     }
 
     if (cachedFogWispPat) {
-      // Layer 2: Counter-drifting curling golden-sepia mist wisps with sinusoidal eddy & breathing opacity
-      const s2 = baseS * 1.26;
+      // Layer 2: Heavy billowing mid-layer dungeon fog clouds counter-drifting with sinusoidal roll
+      const s2 = baseS * 1.18;
       const tile2 = 512 * s2;
-      const dx2 = (((-t * 16.5 + Math.sin(t * 0.44) * 24) % tile2) + tile2) % tile2;
-      const dy2 = (((t * 9.8 + Math.cos(t * 0.36) * 18) % tile2) + tile2) % tile2;
+      const dx2 = (((-t * 15.0 + Math.sin(t * 0.44) * 26) % tile2) + tile2) % tile2;
+      const dy2 = (((t * 8.8 + Math.cos(t * 0.36) * 20) % tile2) + tile2) % tile2;
       const tx2 = ox + dx2;
       const ty2 = oy + dy2;
       ctx.save();
-      ctx.globalAlpha = 0.62 + 0.14 * Math.sin(t * 0.68);
+      ctx.globalAlpha = 0.84 + 0.12 * Math.sin(t * 0.65);
       ctx.translate(tx2, ty2);
       ctx.scale(s2, s2);
       ctx.fillStyle = cachedFogWispPat;
       ctx.fillRect(-tx2 / s2 - 2, -ty2 / s2 - 2, vw / s2 + 4, vh / s2 + 4);
       ctx.restore();
 
-      // Layer 3: Finer parallax mist tendrils slowly curling SE -> NW
-      const s3 = baseS * 0.78;
+      // Layer 3: Thick foreground rolling fog banks curling SE -> NW for dense 3D cloud volume
+      const s3 = baseS * 0.84;
       const tile3 = 512 * s3;
-      const dx3 = (((t * 7.6 + Math.cos(t * 0.31) * 14) % tile3) + tile3) % tile3;
-      const dy3 = (((t * 12.2 + Math.sin(t * 0.39) * 14) % tile3) + tile3) % tile3;
+      const dx3 = (((t * 11.4 + Math.cos(t * 0.31) * 18) % tile3) + tile3) % tile3;
+      const dy3 = (((t * 13.6 + Math.sin(t * 0.39) * 16) % tile3) + tile3) % tile3;
       const tx3 = ox + dx3;
       const ty3 = oy + dy3;
       ctx.save();
-      ctx.globalAlpha = 0.28 + 0.10 * Math.cos(t * 0.54);
+      ctx.globalAlpha = 0.56 + 0.14 * Math.cos(t * 0.52);
       ctx.translate(tx3, ty3);
       ctx.scale(s3, s3);
       ctx.fillStyle = cachedFogWispPat;
       ctx.fillRect(-tx3 / s3 - 2, -ty3 / s3 - 2, vw / s3 + 4, vh / s3 + 4);
+      ctx.restore();
+
+      // Layer 4: Slow heavy low-lying mist blanket binding all layers into a thick impenetrable veil
+      const s4 = baseS * 1.52;
+      const tile4 = 512 * s4;
+      const dx4 = (((-t * 6.2 + Math.cos(t * 0.27) * 16) % tile4) + tile4) % tile4;
+      const dy4 = (((-t * 7.8 + Math.sin(t * 0.29) * 16) % tile4) + tile4) % tile4;
+      const tx4 = ox + dx4;
+      const ty4 = oy + dy4;
+      ctx.save();
+      ctx.globalAlpha = 0.42 + 0.10 * Math.sin(t * 0.41 + 1.2);
+      ctx.translate(tx4, ty4);
+      ctx.scale(s4, s4);
+      ctx.fillStyle = cachedFogWispPat;
+      ctx.fillRect(-tx4 / s4 - 2, -ty4 / s4 - 2, vw / s4 + 4, vh / s4 + 4);
       ctx.restore();
     }
   }
@@ -2543,11 +2558,11 @@
         drawAnimatedFogBackdrop(ctx, vw, vh, ox, oy, T, view.fogTime);
         ctx.restore();
       }
-      // Pass B: Soft creeping mist-shadow tendrils along the frontier between explored & unexplored cells
-      const edgeW = Math.max(8, T * 0.34);
-      const breathe = 0.74 + 0.08 * Math.sin((view.fogTime || 0) * 0.85);
-      const mistEdgeDark = `rgba(18, 12, 7, ${breathe.toFixed(3)})`;
-      const mistEdgeMid = `rgba(42, 30, 18, ${(breathe * 0.36).toFixed(3)})`;
+      // Pass B: Thick creeping mist-shadow tendrils along the frontier between explored & unexplored cells
+      const edgeW = Math.max(12, T * 0.46);
+      const breathe = 0.88 + 0.08 * Math.sin((view.fogTime || 0) * 0.85);
+      const mistEdgeDark = `rgba(14, 9, 5, ${breathe.toFixed(3)})`;
+      const mistEdgeMid = `rgba(38, 28, 17, ${(breathe * 0.56).toFixed(3)})`;
       const mistEdgeClear = 'rgba(18, 12, 7, 0)';
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
