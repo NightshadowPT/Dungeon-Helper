@@ -7028,6 +7028,7 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
+  <script src="heroes/roster.js?v=1"></script>
   <script id="hero-main-script">
     const HERO_CONFIG = {"id": "wizard", "name": "Wizard", "atk": 1, "def": 2, "bp": 4, "mp": 6};
     const DEFAULT_CHAR_NAME = "Raistlin";
@@ -10740,7 +10741,31 @@
     }
 
     function renderPartyTabPages() {
-      const companions = COMPANION_PROFILES.map(computeCompanionLiveData);
+      const roster = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.HEROES) || [];
+      const data = getActiveBookDataSource();
+      const activeIds = (data && Array.isArray(data.activeHeroes) && data.activeHeroes.length)
+        ? data.activeHeroes.filter((id) => id !== HERO_CONFIG.id)
+        : ['barbarian', 'dwarf', 'elf'];
+      const profiles = roster.length
+        ? activeIds.slice(0, 4).map((id) => {
+            const h = roster.find((x) => x.id === id);
+            if (!h) return null;
+            const curBp = (data && data.heroBp && typeof data.heroBp[id] === 'number') ? data.heroBp[id] : h.maxBp;
+            return {
+              id: h.id,
+              role: h.name,
+              defaultName: h.defaultName,
+              portrait: window.HQ_HERO_ROSTER.getHeroPortraitForBp(id, 'M', curBp, h.maxBp),
+              baseBp: h.maxBp,
+              baseMp: h.mp,
+              baseAtk: h.atk,
+              baseDef: h.def,
+              defaultEquipped: h.startGearText || h.startWeapon || 'Adventuring Gear',
+              defaultGold: 0
+            };
+          }).filter(Boolean)
+        : COMPANION_PROFILES;
+      const companions = profiles.map(computeCompanionLiveData);
       const leftCards = companions.slice(0, 2).map(renderCompanionCardHtml).join('');
       const rightCards = companions.slice(2).map(renderCompanionCardHtml).join('');
 

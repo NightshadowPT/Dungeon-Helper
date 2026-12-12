@@ -2736,6 +2736,7 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
+  <script src="heroes/roster.js?v=1"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -2745,12 +2746,34 @@
     /*************************************************************************
      * 1. HEROES, MONSTERS (WITH LORE & FULL STATS), 26x19 BOARD & ROOMS
      *************************************************************************/
-    const HEROES = [
-      { id: 'barbarian', name: 'Caramon',  className: 'Barbarian', short: 'C', icon: '🪓', color: '#b83227', maxBp: 8, mp: 2, atk: 3, def: 2, desc: 'Barbarian — Mighty northern warrior wielding a broadsword—toughest fighter in the party.' },
-      { id: 'dwarf',     name: 'Flint',    className: 'Dwarf',     short: 'F', icon: '⛏️', color: '#b86f18', maxBp: 7, mp: 3, atk: 2, def: 2, desc: 'Dwarf — Stout master of stone and steel—can disarm dungeon traps without a toolkit.' },
-      { id: 'elf',       name: 'Tanis',    className: 'Elf',       short: 'T', icon: '🏹', color: '#2b7a4b', maxBp: 6, mp: 4, atk: 2, def: 2, desc: 'Elf — Swift warrior-mage balancing swordsmanship with 1 elemental spell group (3 spells).' },
-      { id: 'wizard',    name: 'Raistlin', className: 'Wizard',    short: 'R', icon: '🔮', color: '#2860a8', maxBp: 4, mp: 6, atk: 1, def: 2, desc: 'Wizard — Master of arcane arts wielding 3 elemental spell groups (9 spells)—fragile in melee.' }
-    ];
+    const HEROES = (window.HQ_HERO_ROSTER && Array.isArray(window.HQ_HERO_ROSTER.HEROES))
+      ? window.HQ_HERO_ROSTER.HEROES.map(h => ({
+          id: h.id,
+          name: h.defaultName,
+          className: h.name,
+          short: h.short,
+          icon: h.icon,
+          color: h.color,
+          maxBp: h.maxBp,
+          mp: h.mp,
+          atk: h.atk,
+          def: h.def,
+          desc: `${h.name} — ${h.desc}`,
+          restrictions: h.restrictions || {},
+          startingItems: h.startingItems || []
+        }))
+      : [
+          { id: 'barbarian', name: 'Caramon',  className: 'Barbarian', short: 'C', icon: '🪓', color: '#b83227', maxBp: 8, mp: 2, atk: 3, def: 2, desc: 'Barbarian — Mighty northern warrior wielding a broadsword—toughest fighter in the party.' },
+          { id: 'dwarf',     name: 'Flint',    className: 'Dwarf',     short: 'F', icon: '⛏️', color: '#b86f18', maxBp: 7, mp: 3, atk: 2, def: 2, desc: 'Dwarf — Stout master of stone and steel—can disarm dungeon traps without a toolkit.' },
+          { id: 'elf',       name: 'Tanis',    className: 'Elf',       short: 'T', icon: '🏹', color: '#2b7a4b', maxBp: 6, mp: 4, atk: 2, def: 2, desc: 'Elf — Swift warrior-mage balancing swordsmanship with 1 elemental spell group (3 spells).' },
+          { id: 'wizard',    name: 'Raistlin', className: 'Wizard',    short: 'R', icon: '🔮', color: '#2860a8', maxBp: 4, mp: 6, atk: 1, def: 2, desc: 'Wizard — Master of arcane arts wielding 3 elemental spell groups (9 spells)—fragile in melee.' }
+        ];
+
+    function makeHeroStateMap(fn) {
+      const out = {};
+      HEROES.forEach(h => { out[h.id] = fn(h); });
+      return out;
+    }
 
     const HQ_ITEM_CATALOG = [{"id":"dagger","name":"Dagger","icon":"\ud83d\udde1\ufe0f","category":"weapon","source":"Armory","cost":25,"atk":1,"twoHanded":false,"noWizard":false,"wizardOnly":false,"modSummary":"1 Atk \u2022 Diagonal / Throw","desc":"Gives 1 Attack Die. May attack diagonally or be thrown at any enemy you can see (lost once thrown)."},{"id":"staff","name":"Staff","icon":"\ud83e\udeb5","category":"weapon","source":"Armory","cost":100,"atk":1,"twoHanded":true,"noWizard":false,"wizardOnly":false,"modSummary":"1 Atk \u2022 Diagonal \u2022 2-Handed","desc":"Gives 1 Attack Die and allows diagonal attacks. Two-handed (cannot be used with a Shield)."},{"id":"shortsword","name":"Shortsword","icon":"\u2694\ufe0f","category":"weapon","source":"Armory","cost":150,"atk":2,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"2 Atk \u2022 Diagonal","desc":"Gives 2 Attack Dice and allows you to attack diagonally. May not be used by the Wizard."},{"id":"hand_axe","name":"Hand Axe","icon":"\ud83e\ude93","category":"weapon","source":"Armory","cost":200,"atk":2,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"2 Atk \u2022 Throwable","desc":"Gives 2 Attack Dice. Can also be thrown at any monster in line of sight (lost once thrown). Not for Wizard."},{"id":"broadsword","name":"Broadsword","icon":"\ud83d\udde1\ufe0f","category":"weapon","source":"Armory","cost":250,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk","desc":"Heavy blade giving 3 Attack Dice in close combat. May not be used by the Wizard."},{"id":"longsword","name":"Longsword","icon":"\u2694\ufe0f","category":"weapon","source":"Armory","cost":350,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk \u2022 Diagonal","desc":"Masterwork blade giving 3 Attack Dice and allowing diagonal attacks. May not be used by the Wizard."},{"id":"crossbow","name":"Crossbow","icon":"\ud83c\udff9","category":"weapon","source":"Armory","cost":350,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk \u2022 Ranged","desc":"Gives 3 Attack Dice against any visible monster (cannot fire at an adjacent enemy). Not for Wizard."},{"id":"battle_axe","name":"Battle Axe","icon":"\ud83e\ude93","category":"weapon","source":"Armory","cost":450,"atk":4,"twoHanded":true,"noWizard":true,"wizardOnly":false,"modSummary":"4 Atk \u2022 2-Handed","desc":"Mighty two-handed axe giving 4 Attack Dice! Cannot be used with a Shield. Not for Wizard."},{"id":"helmet","name":"Helmet","icon":"\ud83e\ude96","category":"armor","slot":"head","source":"Armory","cost":125,"defBonus":1,"noWizard":true,"wizardOnly":false,"modSummary":"+1 Defend Die","desc":"Forged steel helm adding +1 extra Defend Die. May not be used by the Wizard."},{"id":"shield","name":"Shield","icon":"\ud83d\udee1\ufe0f","category":"armor","slot":"offhand","source":"Armory","cost":150,"defBonus":1,"noWizard":true,"wizardOnly":false,"modSummary":"+1 Defend Die (1-Handed)","desc":"Sturdy shield adding +1 extra Defend Die. Cannot be used with a two-handed weapon or by the Wizard."},{"id":"chain_mail","name":"Chain Mail","icon":"\u26d3\ufe0f","category":"armor","slot":"body","source":"Armory","cost":500,"defBonus":1,"noWizard":true,"wizardOnly":false,"modSummary":"+1 Defend Die","desc":"Linked iron armor adding +1 extra Defend Die with no movement penalty. Not for Wizard."},{"id":"plate_mail","name":"Plate Mail","icon":"⚜️","category":"armor","slot":"body","source":"Armory","cost":850,"defBonus":2,"moveOverride":1,"noWizard":true,"wizardOnly":false,"modSummary":"+2 Def \u2022 Move \u2192 1 Red Die","desc":"Heavy full plate adding +2 Defend Dice, but you may only roll 1 Red Die for movement. Not for Wizard."},{"id":"bracers","name":"Bracers","icon":"\ud83e\uddbe","category":"armor","slot":"wrist","source":"Armory","cost":550,"defBonus":1,"noWizard":false,"wizardOnly":false,"modSummary":"+1 Defend Die (Wizard OK)","desc":"Hardened leather & metal bracers adding +1 extra Defend Die. Usable by all Heroes including the Wizard!"},{"id":"potion_healing","name":"Healing Potion","icon":"\ud83e\uddea","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"heal","healBp":4,"modSummary":"Use: Restore +4 BP","desc":"Drink at any time to restore up to 4 lost Body Points (cannot exceed starting max)."},{"id":"potion_strength","name":"Potion of Strength","icon":"\ud83d\udcaa","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"buff_atk","buffAmt":2,"modSummary":"Use: +2 Atk Next Roll","desc":"Drink before attacking to add +2 extra Combat Dice to your very next Attack Roll!"},{"id":"potion_defense","name":"Potion of Defense","icon":"\ud83d\udee1\ufe0f","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"buff_def","buffAmt":2,"modSummary":"Use: +2 Def Next Roll","desc":"Drink before defending to add +2 extra Combat Dice to your very next Defend Roll!"},{"id":"potion_speed","name":"Potion of Speed","icon":"\u26a1","category":"potion","source":"Armory","cost":200,"consumable":true,"effect":"buff_move","buffAmt":2,"modSummary":"Use: +2 Move Dice Next Roll","desc":"Drink before moving to roll +2 extra Red Movement Dice on your very next movement!"},{"id":"heroic_brew","name":"Heroic Brew","icon":"\ud83c\udf7a","category":"potion","source":"Treasure","cost":0,"consumable":true,"effect":"heroic_brew","modSummary":"Use: 2 Attacks This Turn","desc":"Drink before attacking to make TWO full attacks on your turn instead of one!"},{"id":"holy_water","name":"Holy Water","icon":"\u2728","category":"potion","source":"Armory","cost":400,"consumable":true,"effect":"holy_water","modSummary":"Use: Destroy 1 Undead","desc":"Throw at any Skeleton, Zombie, or Mummy instead of attacking to destroy it instantly!"},{"id":"elixir_of_life","name":"Elixir of Life","icon":"\u2764\ufe0f\u200d\ud83d\udd25","category":"potion","source":"Artifact","cost":0,"consumable":true,"effect":"full_heal","modSummary":"Use: Restore Full BP","desc":"Legendary draught! Immediately restores a Hero to full Body Points\u2014even bringing a Fallen Hero back to life!"},{"id":"tool_kit","name":"Tool Kit","icon":"\ud83e\uddf0","category":"artifact","source":"Armory","cost":250,"noWizard":false,"wizardOnly":false,"modSummary":"Disarm Traps","desc":"Allows any Hero to attempt to disarm discovered traps (roll 1 combat die; on a Skull the trap springs)."},{"id":"borins_armor","name":"Borin's Armor","icon":"\ud83d\udc51","category":"artifact","slot":"body","source":"Artifact","cost":0,"defBonus":2,"moveOverride":null,"noWizard":true,"wizardOnly":false,"modSummary":"+2 Def \u2022 Full 2d6 Move","desc":"Enchanted Plate Mail giving +2 Defend Dice with NO movement penalty! Not for Wizard."},{"id":"spirit_blade","name":"Spirit Blade","icon":"\ud83d\udde1\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk (4 vs. Undead)","desc":"Ancient runed sword giving 3 Attack Dice\u2014or 4 Attack Dice against Skeletons, Zombies, and Mummies!"},{"id":"orcs_bane","name":"Orc's Bane","icon":"\u2694\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":2,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"2 Atk \u2022 2\u00d7 Attacks vs. Orcs","desc":"Elven shortsword giving 2 Attack Dice and letting you attack TWICE if fighting an Orc!"},{"id":"wizards_cloak","name":"Wizard's Cloak","icon":"\ud83e\udde5","category":"artifact","slot":"body","source":"Artifact","cost":0,"defBonus":1,"noWizard":false,"wizardOnly":true,"modSummary":"+1 Defend Die \u2022 Wizard Only","desc":"Mystic protective cloak granting +1 extra Defend Die. May only be worn by the Wizard."},{"id":"wizards_staff","name":"Wizard's Staff","icon":"\ud83e\ude84","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":2,"twoHanded":true,"noWizard":false,"wizardOnly":true,"modSummary":"2 Atk \u2022 Diagonal \u2022 Wizard Only","desc":"Arcane staff granting 2 Attack Dice and diagonal reach. May only be used by the Wizard."},{"id":"talisman_of_lore","name":"Talisman of Lore","icon":"\ud83d\udcff","category":"artifact","source":"Artifact","cost":0,"mpBonus":2,"noWizard":false,"wizardOnly":false,"modSummary":"+2 Mind Points","desc":"Ancient golden amulet that permanently increases your Mind Points by +2 while carried!"},{"id":"ring_of_fortitude","name":"Ring of Fortitude","icon":"\ud83d\udc8d","category":"artifact","source":"Artifact","cost":0,"bpBonus":1,"noWizard":false,"wizardOnly":false,"modSummary":"+1 Max Body Point","desc":"Enchanted iron band that permanently increases your maximum Body Points by +1 while worn!"},{"id":"fortunes_longsword","name":"Fortune's Longsword","icon":"\u2694\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":3,"twoHanded":false,"noWizard":true,"wizardOnly":false,"modSummary":"3 Atk \u2022 Diagonal \u2022 1 Reroll","desc":"Gives 3 Attack Dice and diagonal attacks. Once per Quest, you may reroll an attack roll. Not for Wizard."},{"id":"phantom_blade","name":"Phantom Blade","icon":"\ud83d\udde1\ufe0f","category":"artifact","isWeapon":true,"source":"Artifact","cost":0,"atk":1,"twoHanded":false,"noWizard":false,"wizardOnly":false,"modSummary":"1 Atk \u2022 Unblockable 1\u00d7/Quest","desc":"Gives 1 Attack Die. Once per Quest, make an attack that the enemy cannot defend against!"},{"id":"wand_of_magic","name":"Wand of Magic","icon":"\u2728","category":"artifact","source":"Artifact","cost":0,"noWizard":false,"wizardOnly":false,"modSummary":"Cast 2 Spells / Turn","desc":"Allows a spellcaster to cast TWO separate spells during a single turn."},{"id":"spell_ring","name":"Spell Ring","icon":"\ud83d\udc8d","category":"artifact","source":"Artifact","cost":0,"noWizard":false,"wizardOnly":false,"modSummary":"Recast 1 Spell / Quest","desc":"Stores one spell so you may cast it TWICE during a single Quest."},{"id":"ring_of_return","name":"Ring of Return","icon":"\ud83c\udf00","category":"potion","source":"Artifact","cost":0,"consumable":true,"effect":"ring_return","modSummary":"Use: Teleport to Stairway","desc":"Single-use Artifact! Instantly teleports you and all Heroes in sight back to the entrance stairway."},{"id":"rod_of_telekinesis","name":"Rod of Telekinesis","icon":"\ud83d\udd2e","category":"artifact","source":"Artifact","cost":0,"noWizard":false,"wizardOnly":false,"modSummary":"Remote Trap / Door","desc":"Once per Quest, trap a monster or remotely open a door / spring a trap in line of sight."}];
     const HQ_ITEM_MAP = Object.fromEntries(HQ_ITEM_CATALOG.map(it => [it.id, it]));
@@ -2763,10 +2786,13 @@
 
       const isWizard = heroId === 'wizard';
       const isBarbarian = heroId === 'barbarian';
+      const restr = base.restrictions || {};
       const usable = (it) => {
         if (it.wizardOnly && !isWizard) return false;
         if (it.noWizard && isWizard) return false;
         if (it.barbarianOnly && !isBarbarian) return false;
+        if (restr.noMetalArmor && (it.slot === 'body' || it.slot === 'head') && it.noWizard) return false;
+        if (restr.noShield && it.slot === 'offhand') return false;
         return true;
       };
 
@@ -14845,13 +14871,13 @@
       triggeredAlarms: {},
       lastAlarmEvent: null,
       heroPositions: {},
-      heroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
-      heroMp: { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 },
-      heroDisguised: { barbarian: false, dwarf: false, elf: false, wizard: false },
+      heroBp: makeHeroStateMap(h => h.maxBp),
+      heroMp: makeHeroStateMap(h => h.mp),
+      heroDisguised: makeHeroStateMap(() => false),
       reputationTokens: 0,
       lunarCharms: 0,
-      heroInventory: { barbarian: [], dwarf: [], elf: [], wizard: [] },
-      heroGold: { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 },
+      heroInventory: makeHeroStateMap(h => Array.isArray(h.startingItems) ? h.startingItems.map((id, i) => ({ u: `start_${h.id}_${id}_${i}`, id })) : []),
+      heroGold: makeHeroStateMap(() => 0),
       armoryActiveHero: 'barbarian',
       armoryActiveCat: 'all',
       armoryMode: 'give',
@@ -14862,7 +14888,7 @@
       trapStates: {},
       lastTreasureEvent: null,
       lastFallenEvent: null,
-      prevSyncedHeroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
+      prevSyncedHeroBp: makeHeroStateMap(h => h.maxBp),
       treasureTab: 'search',
       treasureHeroId: 'barbarian',
       treasureSelectedChestKey: null,
@@ -16831,18 +16857,18 @@
       state.openedChests = hydrateSets(p.openedChests);
       state.trapStates = p.trapStates ? JSON.parse(JSON.stringify(p.trapStates)) : {};
       state.heroPositions = p.heroPositions ? JSON.parse(JSON.stringify(p.heroPositions)) : {};
-      state.heroBp = p.heroBp ? { ...p.heroBp } : { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 };
-      state.heroMp = p.heroMp ? { ...p.heroMp } : { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 };
-      state.heroDisguised = p.heroDisguised ? { ...p.heroDisguised } : { barbarian: false, dwarf: false, elf: false, wizard: false };
+      state.heroBp = { ...makeHeroStateMap(h => h.maxBp), ...(p.heroBp || {}) };
+      state.heroMp = { ...makeHeroStateMap(h => h.mp), ...(p.heroMp || {}) };
+      state.heroDisguised = { ...makeHeroStateMap(() => false), ...(p.heroDisguised || {}) };
       state.reputationTokens = typeof p.reputationTokens === 'number' ? p.reputationTokens : 0;
       state.lunarCharms = typeof p.lunarCharms === 'number' ? p.lunarCharms : 0;
-      state.heroInventory = { barbarian: [], dwarf: [], elf: [], wizard: [] };
+      state.heroInventory = makeHeroStateMap(h => Array.isArray(h.startingItems) ? h.startingItems.map((id, i) => ({ u: `start_${h.id}_${id}_${i}`, id })) : []);
       if (p.heroInventory && typeof p.heroInventory === 'object') {
         HEROES.forEach(h => {
           if (Array.isArray(p.heroInventory[h.id])) state.heroInventory[h.id] = JSON.parse(JSON.stringify(p.heroInventory[h.id]));
         });
       }
-      state.heroGold = { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 };
+      state.heroGold = makeHeroStateMap(() => 0);
       if (p.heroGold && typeof p.heroGold === 'object') {
         HEROES.forEach(h => {
           if (typeof p.heroGold[h.id] === 'number') state.heroGold[h.id] = Math.max(0, Math.round(p.heroGold[h.id]));
@@ -23547,7 +23573,7 @@
           state.reputationTokens = (state.reputationTokens || 0) + 1;
           try { localStorage.setItem('hq_elethorn_tokens', JSON.stringify({ rep: state.reputationTokens, lunar: state.lunarCharms || 0 })); } catch (e) {}
         }
-        state.heroDisguised = { barbarian: false, dwarf: false, elf: false, wizard: false };
+        state.heroDisguised = makeHeroStateMap(() => false);
         // Heal all active heroes back to max BP & MP between quests — EXCEPT between linked Double Quests or noHealAfter (FH Q9↔Q10, RotDM Q9→Q10)!
         if (!isLinkedDouble) {
           HEROES.forEach(h => {

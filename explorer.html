@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Explorer — Dungeon Helper" />
+  <title>Explorer — NightShadow's Dungeon Helper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/hero-dashboard.css?v=1" />
+</head>
+<body class="wiz-refreshed hero-generic-panel hero-id-explorer">
+  <div class="dungeon-bg"></div>
+  <div class="embers-layer" id="embers-layer"></div>
+  <div id="hero-toast" class="hero-toast hidden" role="status"></div>
+
+  <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
+  <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
+    <img src="assets/wizard/topbar-full.webp" alt="Dungeon Helper" class="wiz-topbar-art" />
+    <div class="wiz-topbar-controls">
+      <div class="wiz-topbar-side">
+        <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
+        <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-txt" id="status-text">Waiting for DM…</span>
+        </button>
+      </div>
+      <div class="wiz-topbar-side">
+        <button type="button" class="wiz-top-pill" id="btn-open-pack" title="Open Backpack, Potions, Scrolls & Wizard Lore">
+          🎒 <span class="hide-sm">Pack</span>
+          <span class="wiz-pack-badge" id="pack-count-pill">0</span>
+        </button>
+        <button type="button" class="wiz-top-pill" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-sm">Sound</span></button>
+        <button type="button" class="wiz-top-pill" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN DARK WALNUT TABLETOP WORKSPACE -->
+  <div class="hero-shell wiz-tabletop">
+    <!-- LEFT: EXACT MAHOGANY & BRASS HERO PANEL (SHARED WIZARD FRAME) -->
+    <aside class="hero-panel wiz-exact-panel" aria-label="Explorer Character Sheet">
+      <img src="assets/heroes/hero-panel-generic.webp" alt="" class="wiz-panel-art" aria-hidden="true" />
+
+      <div class="wiz-panel-overlay">
+        <!-- 1. Editable Nameplate -->
+        <div class="wiz-ov-nameplate">
+          <div id="hero-name-row" class="hero-name-row">
+            <h1 id="hero-char-name" class="hero-name is-editable" title="Tap to edit character name">Bram</h1>
+            <button type="button" id="btn-edit-hero-name" class="hero-name-edit-btn" aria-label="Edit Character Name" title="Edit Character Name">✏️</button>
+          </div>
+          <div id="hero-name-input-wrap" class="hero-name-input-wrap hidden">
+            <input id="hero-name-input" class="hero-name-input" type="text" maxlength="28" placeholder="Character name…" aria-label="Character Name" />
+            <button type="button" id="btn-save-hero-name" class="hero-name-save-btn" aria-label="Save Name">✓</button>
+          </div>
+        </div>
+
+        <!-- 2. M / F Portrait Gender Toggle -->
+        <div class="gender-toggle" role="group" aria-label="Switch Male or Female Portrait">
+          <button type="button" id="btn-gender-m" class="gender-btn is-active" data-gender="M" aria-pressed="true" title="Male Explorer Portrait">M</button>
+          <button type="button" id="btn-gender-f" class="gender-btn" data-gender="F" aria-pressed="false" title="Female Explorer Portrait">F</button>
+        </div>
+
+        <!-- 3. Dynamic 5-Stage BP Progression Portrait Window behind the EXACT Wizard Ornate Frame -->
+        <div class="wiz-ov-portrait">
+          <img id="hero-portrait-img" src="assets/heroes/explorer/m_0.webp" alt="Explorer Portrait" />
+          <div id="hero-fallen-stamp" class="hero-fallen-stamp is-skeleton-mode hidden">
+            <span>FALLEN</span>
+          </div>
+        </div>
+        <img src="assets/heroes/hero-portrait-frame.webp" alt="" class="wiz-ov-frame-img" aria-hidden="true" />
+        <div class="wiz-ov-class-label" id="hero-class-banner">EXPLORER</div>
+
+        <!-- 4. Body Points & Mind Points Exact Orbs + -/+ Hitboxes -->
+        <div id="tile-bp-max" class="hidden">
+          <span id="stat-bp-max-val">4</span>
+          <span id="stat-bp-sub"></span>
+        </div>
+        <span id="hero-bp-value" class="wiz-ov-bp-val">6 / 6</span>
+        <div id="hero-bp-pips" class="wiz-ov-bp-orbs" aria-label="Body Point Crystals"></div>
+        <button type="button" id="btn-hero-take-dmg" class="wiz-hit-btn" title="Take 1 Body Point of damage (syncs to DM)" aria-label="Decrease Body Points">−</button>
+        <button type="button" id="btn-hero-heal-bp" class="wiz-hit-btn" title="Restore 1 Body Point (syncs to DM)" aria-label="Increase Body Points">+</button>
+
+        <div id="tile-mp" aria-hidden="true"><span id="stat-mp-sub" class="hidden"></span></div>
+        <span id="stat-mp-val" class="wiz-ov-mp-val">4 / 4</span>
+        <div id="hero-mp-pips" class="wiz-ov-mp-orbs" aria-label="Mind Point Crystals"></div>
+        <button type="button" id="btn-hero-mp-minus" class="wiz-hit-btn" title="Lose 1 Mind Point" aria-label="Decrease Mind Points">−</button>
+        <button type="button" id="btn-hero-mp-plus" class="wiz-hit-btn" title="Restore 1 Mind Point" aria-label="Increase Mind Points">+</button>
+
+        <!-- 5. ATTACK / DEFEND / GOLD COINS Plaques -->
+        <button type="button" id="btn-roll-attack" class="wiz-ov-plaque" title="Tap to roll Attack Dice" aria-label="Roll Attack Dice">
+          <span id="stat-atk-val" class="wiz-plaque-val-ov">2 DICE</span>
+          <span id="stat-atk-sub" class="hidden"></span>
+        </button>
+
+        <button type="button" id="btn-roll-defend" class="wiz-ov-plaque" title="Tap to roll Defend Dice" aria-label="Roll Defend Dice">
+          <span id="stat-def-val" class="wiz-plaque-val-ov">2 DICE</span>
+          <span id="stat-def-sub" class="hidden"></span>
+        </button>
+
+        <button type="button" id="hero-coin-bag" class="wiz-ov-plaque" title="Tap to open Pack, Potions, Scrolls & Coin Bag" aria-label="Hero Coin Bag and Pack">
+          <span id="hero-coin-amount" class="wiz-plaque-val-ov">0 GP</span>
+        </button>
+
+        <!-- Legacy movement stat readout mirror (hidden) -->
+        <button type="button" id="btn-roll-move" class="hidden" aria-hidden="true">
+          <span id="stat-move-val">2 Red Dice</span>
+          <span id="stat-move-sub"></span>
+        </button>
+
+        <!-- Active Potion / Shock / Disguise Buffs -->
+        <div id="hero-active-buffs" class="hero-buffs-bar hidden"></div>
+
+        <!-- 6. Equipped Gear 10 Interactive Paper-Doll Slots -->
+        <section id="hero-gear-card" class="wiz-doll-slots" aria-label="Equipped Gear">
+          <div id="diablo-slots-grid" class="wiz-doll-slots"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- RIGHT: EXACT LEATHER SPELLBOOK TOME & ACTIVE DUNGEON ENCOUNTER -->
+    <main class="player-stage wiz-stage" aria-label="Wizard Spellbook and Active Dungeon Encounter">
+      <div class="phone-stage-divider"><span>Active Dungeon View</span></div>
+
+      <!-- LANDING / EXPLORING VIEW: CLOSED LEATHER TOME <-> 3D OPEN SPELLBOOK -->
+      <section id="logo-view">
+        <div class="wiz-book-scene" id="wiz-book-scene">
+          <button type="button" id="wiz-spellbook-btn" class="wiz-spellbook-btn" title="Click to open Explorer's Tome">
+            <img src="assets/wizard/spellbook-tome.webp" alt="Dungeon Helper Wizard Spellbook" class="wiz-spellbook-img" />
+            <div class="wiz-book-inscription">
+              <div class="wiz-book-meta">
+                <span id="book-expansion-name" class="wiz-book-expansion">BASE GAME</span>
+                <span class="wiz-book-sep" aria-hidden="true">◆</span>
+                <span id="book-quest-num" class="wiz-book-qnum">QUEST 1</span>
+              </div>
+              <div class="wiz-book-rule"></div>
+              <div id="logo-quest-name" class="wiz-book-qtitle">THE TRIAL</div>
+            </div>
+          </button>
+
+          <!-- 4K OPEN SPELLBOOK TOME (revealed via seamless 1-motion 3D cover-swing transition) -->
+          <div id="wiz-openbook-wrap" class="wiz-openbook-wrap hidden" role="region" aria-label="Open Wizard Spellbook">
+            <div class="wiz-openbook-frame" id="wiz-openbook-frame">
+              <!-- 6 Faithful 4K HD Leather Bookmark Tabs along the top of the Open Book -->
+              <nav class="wiz-ob-tabs" id="wiz-ob-tabs" role="tablist" aria-label="Wizard Tome Sections">
+                <button type="button" class="wiz-ob-tab" data-tab="map" role="tab" aria-selected="false" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false" aria-label="Monsters" title="Monsters"><img src="assets/wizard/tabs/tab-monsters.webp" alt="MONSTERS" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false" aria-label="Party" title="Party"><img src="assets/wizard/tabs/tab-party.webp" alt="PARTY" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false" aria-label="Skills" title="Skills"><img src="assets/wizard/tabs/tab-skills.webp" alt="SKILLS" /></button>
+                <button type="button" class="wiz-ob-tab is-active" data-tab="spellbook" role="tab" aria-selected="true" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=2" alt="SPELLBOOK" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false" aria-label="Inventory" title="Inventory"><img src="assets/wizard/tabs/tab-inventory.webp" alt="INVENTORY" /></button>
+              </nav>
+
+              <!-- Clippable Open Book Body (shell + pages + bottom corner arrows) -->
+              <div class="wiz-ob-body-layer" id="wiz-ob-body-layer">
+                <!-- High-Resolution Transparent Open Book Shell -->
+                <img src="assets/wizard/openbook-base.webp?v=3" alt="" class="wiz-ob-shell" aria-hidden="true" />
+
+                <!-- Dynamic Two-Page Spread Content -->
+                <div class="wiz-ob-spread" id="wiz-ob-spread">
+                  <div class="wiz-ob-page wiz-ob-page-left" id="wiz-ob-page-left"></div>
+                  <div class="wiz-ob-page wiz-ob-page-right" id="wiz-ob-page-right"></div>
+                </div>
+
+                <!-- Interactive Ornate Bottom-Corner Brass Page-Turn Arrows -->
+                <button type="button" id="btn-ob-prev" class="wiz-ob-corner-arrow wiz-ob-corner-prev" title="Previous Page (Left Arrow)" aria-label="Previous Page">
+                  <img src="assets/wizard/openbook-arrow-left.webp" alt="" aria-hidden="true" />
+                </button>
+                <button type="button" id="btn-ob-next" class="wiz-ob-corner-arrow wiz-ob-corner-next" title="Next Page (Right Arrow)" aria-label="Next Page">
+                  <img src="assets/wizard/openbook-arrow-right.webp" alt="" aria-hidden="true" />
+                </button>
+              </div>
+
+              <!-- Antique Crimson & Bronze Close Cross Button (Top-Right of Book) -->
+              <button type="button" id="btn-close-spellbook" class="wiz-ob-close-x" title="Close Spellbook (Esc)" aria-label="Close Spellbook">
+                <img src="assets/wizard/openbook-close-x.webp" alt="Close" />
+              </button>
+
+              <!-- 3D Turning Parchment Page Leaf -->
+              <div class="wiz-3d-page-leaf" id="wiz-3d-page-leaf" aria-hidden="true">
+                <div class="wiz-3d-page-face wiz-3d-page-front"></div>
+                <div class="wiz-3d-page-face wiz-3d-page-back"></div>
+              </div>
+
+              <!-- 3D Swinging Leather Front Cover Leaf (Front=Closed Tome, Back=Live Left Open Page!) -->
+              <div class="wiz-3d-cover-leaf" id="wiz-3d-cover-leaf" aria-hidden="true">
+                <div class="wiz-3d-cover-face wiz-3d-cover-front">
+                  <img src="assets/wizard/spellbook-tome.webp" alt="" />
+                  <div class="wiz-book-inscription" id="wiz-3d-cover-inscription"></div>
+                </div>
+                <div class="wiz-3d-cover-face wiz-3d-cover-back">
+                  <div class="wiz-3d-back-stage">
+                    <img src="assets/wizard/openbook-base.webp?v=3" alt="" class="wiz-ob-shell" />
+                    <div class="wiz-ob-page wiz-ob-page-left" id="wiz-3d-left-page-clone"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Antique Parchment Monster Card Popup (Bestiary & Active Monsters) -->
+          <div id="wiz-monster-card-modal" class="wiz-mcard-backdrop hidden" role="dialog" aria-modal="true" aria-label="Monster Card">
+            <div class="wiz-mcard-dialog" id="wiz-mcard-dialog">
+              <button type="button" class="wiz-mcard-close" id="btn-close-mcard" title="Close Monster Card (Esc)" aria-label="Close Monster Card">
+                <img src="assets/wizard/openbook-close-x.webp" alt="Close" />
+              </button>
+              <div id="wiz-mcard-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom DM Logo Override Container (hidden unless DM uploads a custom emblem) -->
+        <div class="wiz-custom-logo-wrap hidden" id="emblem-frame">
+          <img id="emblem-img" src="" alt="Dungeon Helper Custom Emblem" />
+          <div class="hidden" id="emblem-vignette"></div>
+          <div class="hidden" id="logo-title-block"></div>
+        </div>
+        <p class="hidden" id="logo-tagline">Awaiting what lurks beyond the next door…</p>
+      </section>
+
+      <!-- ACTIVE ENCOUNTER VIEW: REVEALED UNDEFEATED MONSTER CARDS -->
+      <section id="monsters-view" class="hidden">
+        <header class="encounter-header">
+          <div>
+            <div class="encounter-quest" id="encounter-quest-name">Quest 1: The Trial</div>
+            <div style="font-size:0.74rem; color:#c8b28e;">Revealed Undefeated Monsters • Tap any card to hear its cry</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="encounter-badge" id="encounter-count-badge">0 Enemies in Sight</div>
+            <button type="button" id="btn-peek-spellbook" class="wiz-top-pill" title="Peek at Spellbook cover">📖 Tome</button>
+          </div>
+        </header>
+        <div class="cards-stage" id="cards-stage"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EXACT BOTTOM CONSOLE DOCK: DICE TRAY (LEFT) + HERO LOG PARCHMENT (RIGHT) -->
+  <footer class="wiz-bottom-dock" aria-label="Dice Tray and Hero Log">
+    <div class="wiz-dice-canvas">
+      <img src="assets/wizard/dice-tray-base.webp" alt="" class="wiz-dock-art" aria-hidden="true" />
+      <div id="dock-dice-preview" class="wiz-dock-dice-preview" title="Tap dice to roll again" role="button" tabindex="0"></div>
+      <button type="button" id="btn-dock-roll-attack" class="wiz-roll-btn">Roll Attack</button>
+      <button type="button" id="btn-dock-roll-defend" class="wiz-roll-btn is-active">Roll Defend</button>
+      <button type="button" id="btn-dock-roll-move" class="wiz-roll-btn">Roll Movement</button>
+    </div>
+
+    <div class="wiz-log-canvas">
+      <img src="assets/wizard/hero-log-base.webp" alt="" class="wiz-dock-art" aria-hidden="true" />
+      <div class="wiz-parchment-scroll" id="hero-log-scroll">
+        <ul id="hero-log-list" class="wiz-log-list" aria-live="polite"></ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PACK, POTIONS, SCROLLS & WIZARD LORE MODAL -->
+  <div id="pack-drawer-modal" class="wiz-pack-backdrop hidden" role="dialog" aria-modal="true" aria-label="Wizard Pack and Lore">
+    <div class="wiz-pack-card">
+      <div class="wiz-pack-head">
+        <div class="wiz-pack-title">🎒 Wizard's Pack &amp; Coin Bag</div>
+        <button type="button" id="btn-close-pack-modal" class="dice-close-btn" aria-label="Close Pack">✕</button>
+      </div>
+      <div class="wiz-pack-body">
+        <div class="wiz-pack-gold-banner">
+          <span>🪙 Gold Coins (DM Managed)</span>
+          <span id="pack-modal-gold">0 GP</span>
+        </div>
+
+        <section id="hero-inventory-card" class="hero-inv-card" aria-label="Hero Inventory">
+          <div class="hero-inv-head">
+            <span class="hero-inv-title">🎒 Inventory &amp; Consumables</span>
+            <span id="hero-inv-badge" class="hero-inv-badge">DM Managed</span>
+          </div>
+          <div id="hero-inv-body"></div>
+        </section>
+
+        <div class="hero-info-card">
+          <div class="hero-info-row">
+            <span class="hero-info-k">⚔️ Starting Weapon</span>
+            <span class="hero-info-v">Dagger (1 Attack Die)</span>
+          </div>
+          <div class="hero-info-row">
+            <span class="hero-info-k">🛡️ Armor &amp; Defense</span>
+            <span class="hero-info-v">No Metal Armor (2 Defend Dice)</span>
+          </div>
+          <div class="hero-info-row">
+            <span class="hero-info-k">✨ Heroic Trait</span>
+            <span class="hero-info-v">Master of Magic: Commands the remaining 3 Elemental Spell Groups (9 Spells total). Avoid close melee!</span>
+          </div>
+          <div class="hero-lore">"You are the Wizard, master of forbidden arts. Though frail in body, your spells turn the tide of battle."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIABLO EQUIPMENT SLOT PICKER MODAL -->
+  <div id="slot-equip-modal" class="slot-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Equip Gear Slot">
+    <div class="slot-modal-card">
+      <div class="slot-modal-head">
+        <div>
+          <div id="slot-modal-title" class="slot-modal-title">⚔️ Main Hand</div>
+          <div id="slot-modal-sub" class="slot-modal-sub">Select an item from your pack to equip</div>
+        </div>
+        <button type="button" id="btn-close-slot-modal" class="dice-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="slot-modal-body" class="slot-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ANIMATED HEROQUEST DICE TRAY MODAL -->
+  <div id="dice-tray-modal" class="dice-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="HeroQuest Dice Roller">
+    <div class="dice-tray-card">
+      <div id="dice-tray-header" class="dice-tray-header mode-atk">
+        <div>
+          <div id="dice-tray-title" class="dice-tray-title">⚔️ Attack Roll</div>
+          <div id="dice-tray-sub" class="dice-tray-sub">Wizard • HeroQuest Combat Dice</div>
+        </div>
+        <button type="button" id="btn-close-dice" class="dice-close-btn" aria-label="Close Dice Tray">✕</button>
+      </div>
+
+      <div id="dice-velvet-arena" class="dice-velvet-arena mode-atk"></div>
+
+      <div class="dice-result-box">
+        <div id="dice-result-headline" class="dice-result-headline">Rolling…</div>
+        <div id="dice-result-detail" class="dice-result-detail"></div>
+      </div>
+
+      <div class="dice-tray-footer">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="dice-stepper" title="Adjust dice count for Weapons, Shields, or Spells">
+            <button type="button" id="btn-dice-minus" class="dice-step-btn" aria-label="Remove 1 die">−</button>
+            <span id="dice-count-label" class="dice-step-count">3 Dice</span>
+            <button type="button" id="btn-dice-plus" class="dice-step-btn" aria-label="Add 1 die">+</button>
+          </div>
+          <button type="button" id="btn-dice-reset" class="dice-reset-link hidden">↺ Base</button>
+        </div>
+        <button type="button" id="btn-roll-again" class="dice-roll-again-btn">🎲 Roll Again</button>
+      </div>
+    </div>
+  </div>
+
+  <span id="device-mode-chip" class="hidden" aria-hidden="true"></span>
+
+
+
+  <!-- Room Code Modal -->
+  <div class="modal-backdrop hidden" id="room-modal">
+    <div class="modal-box">
+      <h3>🔗 Sync With Dungeon Master</h3>
+      <p>
+        On Netlify, this Hero page syncs <strong>automatically</strong> with your DM Console — no Room Code needed! Only enter a custom Room Code below if your DM generated one.
+      </p>
+      <input id="room-code-input" class="modal-input" type="text" maxlength="16" placeholder="e.g. X7K9Q2" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-room-clear">Use Auto Sync</button>
+        <button class="btn-secondary" id="btn-room-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-room-connect">Connect</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- CINEMATIC TREASURE REVEAL OVERLAY (Map Chest & Search Animations) -->
+  
+  
+  <!-- NEW ENEMY SIGHTED! PRE-REVEAL CINEMATIC OVERLAY -->
+  <div id="enemy-sighted-overlay" role="dialog" aria-modal="true" aria-label="New Enemy Sighted">
+    <div class="sighted-bar-top"></div>
+    <div class="sighted-bar-bottom"></div>
+    <div class="sighted-torch-glow is-left"></div>
+    <div class="sighted-torch-glow is-right"></div>
+    <div class="sighted-beam"></div>
+    <div class="sighted-mist"></div>
+    <div class="sighted-sparks" id="sighted-sparks"></div>
+    <div class="sighted-stage" id="enemy-sighted-stage">
+      <div class="sighted-crest-wrap">
+        <div class="sighted-pulse-ring"></div>
+        <div class="sighted-pulse-ring ring-2"></div>
+        <svg class="sighted-crest-svg" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sgBlade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff8df"/>
+              <stop offset="52%" stop-color="#d8b578"/>
+              <stop offset="100%" stop-color="#7c4f1d"/>
+            </linearGradient>
+            <linearGradient id="sgShield" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4e2912"/>
+              <stop offset="55%" stop-color="#281309"/>
+              <stop offset="100%" stop-color="#140905"/>
+            </linearGradient>
+            <linearGradient id="sgFlameOuter" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#c93616"/>
+              <stop offset="52%" stop-color="#f59a28"/>
+              <stop offset="100%" stop-color="#fff3ba"/>
+            </linearGradient>
+            <linearGradient id="sgFlameInner" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#ff9924"/>
+              <stop offset="100%" stop-color="#fffbe6"/>
+            </linearGradient>
+          </defs>
+          <!-- Crossed runed blades behind crest -->
+          <path d="M14 78 L98 16 L104 22 L22 84 Z" fill="url(#sgBlade)" stroke="#ffe5a3" stroke-width="1.2"/>
+          <path d="M106 78 L22 16 L16 22 L98 84 Z" fill="url(#sgBlade)" stroke="#ffe5a3" stroke-width="1.2"/>
+          <!-- Ornate Dungeon Shield Crest -->
+          <path d="M60 12 L88 24 V50 C88 68 74 80 60 88 C46 80 32 68 32 50 V24 Z" fill="url(#sgShield)" stroke="#f2be5c" stroke-width="2.6"/>
+          <path d="M60 18 L82 28 V49 C82 64 71 74 60 81 C49 74 38 64 38 49 V28 Z" fill="none" stroke="rgba(255,228,158,0.38)" stroke-width="1.1"/>
+          <!-- Animated Torch Flame inside crest -->
+          <g class="sighted-flame-outer">
+            <path d="M60 22 C69 34 74 42 72 52 C70 60 65 65 60 66 C55 65 50 60 48 52 C46 42 51 34 60 22 Z" fill="url(#sgFlameOuter)"/>
+          </g>
+          <g class="sighted-flame-inner">
+            <path d="M60 34 C65 42 67 48 65 54 C64 59 62 62 60 63 C58 62 56 59 55 54 C53 48 55 42 60 34 Z" fill="url(#sgFlameInner)"/>
+          </g>
+          <!-- Torch bracket hilt -->
+          <rect x="55" y="64" width="10" height="4" rx="1.5" fill="#e6b65a"/>
+          <path d="M57 68 H63 L61.5 76 H58.5 Z" fill="#a86d24"/>
+        </svg>
+      </div>
+      <div class="sighted-kicker-row">
+        <span class="sighted-wing"></span>
+        <span class="sighted-kicker" id="sighted-kicker">TORCHLIGHT PIERCES THE DARKNESS</span>
+        <span class="sighted-wing is-right"></span>
+      </div>
+      <h2 class="sighted-title" id="sighted-title">New Enemy Sighted!</h2>
+      <div class="sighted-subtitle" id="sighted-subtitle">Shadows stir ahead — unveiling enemy stats…</div>
+      <div class="sighted-foes-row" id="sighted-foes-row"></div>
+      <div class="sighted-progress-wrap"><div class="sighted-progress-bar"></div></div>
+      <div class="sighted-hint">🔥 Unveiling combat stats… • Tap anywhere to reveal now</div>
+    </div>
+  </div>
+
+  <!-- SURPRISE ATTACK! CINEMATIC OVERLAY -->
+  <div id="ambush-reveal-overlay" role="dialog" aria-modal="true" aria-label="Surprise Attack">
+    <div class="ambush-embers" id="ambush-embers"></div>
+    <div class="ambush-stage" id="ambush-reveal-stage">
+      <div class="ambush-shockwave"></div>
+      <div class="ambush-emblem-wrap">
+        <svg class="ambush-blades-svg" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ambBladeSteel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff8e0"/>
+              <stop offset="48%" stop-color="#e3c694"/>
+              <stop offset="100%" stop-color="#8b281c"/>
+            </linearGradient>
+          </defs>
+          <g class="ambush-blade-l">
+            <path d="M16 12 L94 68 L84 74 L12 20 Z" fill="url(#ambBladeSteel)" stroke="#ffdfb0" stroke-width="1.5"/>
+            <path d="M84 62 L98 76 L91 81 L78 68 Z" fill="#c98e32" stroke="#ffe5a3" stroke-width="1.2"/>
+          </g>
+          <g class="ambush-blade-r">
+            <path d="M104 12 L26 68 L36 74 L108 20 Z" fill="url(#ambBladeSteel)" stroke="#ffdfb0" stroke-width="1.5"/>
+            <path d="M36 62 L22 76 L29 81 L42 68 Z" fill="#c98e32" stroke="#ffe5a3" stroke-width="1.2"/>
+          </g>
+          <circle cx="60" cy="44" r="10" fill="#ff944d" opacity="0.28"/>
+        </svg>
+      </div>
+      <div class="ambush-kicker" id="amb-kicker">ZARGON'S FORCES STRIKE!</div>
+      <h2 class="ambush-title" id="amb-title">Surprise Attack!</h2>
+      <div class="ambush-subtitle" id="amb-subtitle">Enemies burst from the shadows!</div>
+      <div class="ambush-squad-row" id="amb-squad-row"></div>
+      <div class="ambush-dismiss-hint">⚔️ Prepare for Battle • Tap anywhere to dismiss</div>
+    </div>
+  </div>
+
+    <!-- Full-Screen Dungeon Alarm Cinematic Overlay -->
+  <div id="alarm-reveal-overlay" onclick="closeAlarmOverlay()" role="alertdialog" aria-live="assertive">
+    <div class="alm-beacon-vignette"></div>
+    <div class="alm-hazard-bar top"></div>
+    <div class="alm-hazard-bar bottom"></div>
+    <div class="alm-stage">
+      <div class="alm-bell-wrap">
+        <div class="alm-wave"></div>
+        <div class="alm-wave w2"></div>
+        <div class="alm-wave w3"></div>
+        <div class="alm-bell-crest">
+          <svg class="alm-bell-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 7C29.8 7 28 8.8 28 11V13.4C20.4 15.2 15 22 15 30V41L10 47V50H54V47L49 41V30C49 22 43.6 15.2 36 13.4V11C36 8.8 34.2 7 32 7Z" fill="url(#almBellGrad)" stroke="#3d1e07" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M25 50C25.5 54 28.4 57 32 57C35.6 57 38.5 54 39 50H25Z" fill="#ffd875" stroke="#3d1e07" stroke-width="2.2"/>
+            <path d="M23 24C24.5 20.5 27.6 18.2 31.5 17.8" stroke="#fff4cc" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+            <defs>
+              <linearGradient id="almBellGrad" x1="16" y1="12" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffe79e"/>
+                <stop offset="50%" stop-color="#e3a83c"/>
+                <stop offset="100%" stop-color="#9c6216"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      <div id="alm-kicker" class="alm-kicker">🚨 DUNGEON ALARM SOUNDED!</div>
+      <h2 id="alm-title" class="alm-title">ALARM TRIGGERED!</h2>
+      <div id="alm-message" class="alm-message-box">The dungeon alarm echoes through the halls!</div>
+      <div id="alm-footer" class="alm-footer">Tap anywhere to dismiss</div>
+    </div>
+  </div>
+
+  <div id="treasure-reveal-overlay" class="treasure-overlay hidden" role="dialog" aria-modal="true" aria-label="Treasure Reveal">
+    <div id="treasure-reveal-stage" class="treasure-stage">
+      <div id="tr-kicker" class="tr-kicker">Treasure Discovered</div>
+      <div id="tr-visual-box" class="tr-visual-box"></div>
+      <h2 id="tr-title" class="tr-title">Treasure!</h2>
+      <div id="tr-badges" class="tr-badges"></div>
+      <p id="tr-desc" class="tr-desc"></p>
+      <button type="button" id="btn-close-treasure-overlay" class="tr-dismiss-btn">✓ Continue</button>
+    </div>
+  </div>
+
+
+  <!-- HERO FALLEN CINEMATIC OVERLAY (Unique Animated Scene per Hero) -->
+  <div id="hero-fallen-overlay" class="fallen-overlay hidden" role="dialog" aria-modal="true" aria-label="Hero Fallen">
+    <div id="hero-fallen-stage" class="fallen-stage hero-barbarian">
+      <div id="fallen-kicker" class="fallen-kicker">A Hero Has Fallen</div>
+      <div id="fallen-theater" class="fallen-theater"></div>
+      <h2 id="fallen-title" class="fallen-title">CARAMON FALLS</h2>
+      <div id="fallen-class-pill" class="fallen-class-pill">Barbarian • 0 Body Points</div>
+      <p id="fallen-epitaph" class="fallen-epitaph"></p>
+      <button type="button" id="btn-close-fallen-overlay" class="tr-dismiss-btn">Continue</button>
+    </div>
+  </div>
+
+  <script src="expansions/registry.js?v=3"></script>
+  <script src="expansions/frozen-horror.js?v=2"></script>
+  <script src="expansions/dread-moon.js?v=2"></script>
+  <script src="expansions/witch-lord.js?v=1"></script>
+  <script src="expansions/ogre-horde.js?v=1"></script>
+  <script src="expansions/mage-mirror.js?v=1"></script>
+  <script src="expansions/kellars-keep.js?v=1"></script>
+  <script src="heroes/roster.js?v=1"></script>
+  <script>window.HERO_PAGE_ID = "explorer";</script>
+  <script src="assets/hero-dashboard.js?v=1"></script>
+</body>
+</html>

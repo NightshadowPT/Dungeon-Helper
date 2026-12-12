@@ -351,36 +351,130 @@
     .set-title { font-size: 0.82rem; font-weight: 700; color: var(--gold-bright); }
     .set-sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 3px; }
 
+    .hero-roster-rules {
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.77rem;
+      line-height: 1.4;
+      border: 1px solid rgba(227, 184, 94, 0.35);
+      background: rgba(34, 24, 16, 0.9);
+      color: #ebd8b4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hero-roster-rules.is-solo {
+      border-color: rgba(126, 200, 242, 0.55);
+      background: rgba(18, 34, 48, 0.88);
+      color: #c7ecff;
+    }
+    .hero-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(201, 155, 66, 0.16);
+      border: 1px solid rgba(240, 202, 110, 0.52);
+      color: #ffe6a3;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
     .hero-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
-    @media (max-width: 560px) { .hero-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .hero-grid { grid-template-columns: 1fr; } }
     .hero-pick-card {
       border-radius: 12px;
-      border: 1.5px solid rgba(201, 155, 66, 0.24);
+      border: 1.5px solid rgba(201, 155, 66, 0.22);
       background: #15100c;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       transition: all 0.15s ease;
     }
     .hero-pick-card.active {
-      border-color: rgba(240, 202, 110, 0.75);
-      background: linear-gradient(180deg, #271d14 0%, #17110d 100%);
+      border-color: rgba(240, 202, 110, 0.8);
+      background: linear-gradient(180deg, #291e14 0%, #17110d 100%);
+      box-shadow: 0 0 16px rgba(217, 155, 58, 0.14);
     }
-    .hero-pick-card.inactive { opacity: 0.52; }
+    .hero-pick-card.inactive { opacity: 0.62; }
+    .hero-pick-card.locked {
+      opacity: 0.36;
+      filter: grayscale(0.55);
+      pointer-events: none;
+    }
+    .hero-pick-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .hero-pick-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(227, 184, 94, 0.62);
+      background: #120c08;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+    .hero-pick-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+    .hero-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .hero-tag {
+      font-size: 0.63rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(201, 155, 66, 0.35);
+      background: rgba(201, 155, 66, 0.12);
+      color: #d9bf8e;
+    }
+    .hero-tag.is-featured {
+      border-color: rgba(255, 214, 112, 0.72);
+      background: rgba(166, 114, 31, 0.28);
+      color: #ffe8a3;
+    }
+    .hero-tag.is-required {
+      border-color: rgba(126, 200, 242, 0.75);
+      background: rgba(34, 92, 134, 0.38);
+      color: #c2ebff;
+    }
+    .hero-tag.is-locked {
+      border-color: rgba(214, 92, 82, 0.55);
+      background: rgba(96, 22, 22, 0.4);
+      color: #ffb8b0;
+    }
 
     .player-hero-card {
       border-radius: 14px;
       border: 1.5px solid rgba(201, 155, 66, 0.36);
       background: linear-gradient(180deg, #251b14 0%, #15100c 100%);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
       cursor: pointer;
       text-align: left;
       color: inherit;
@@ -392,15 +486,24 @@
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(217, 155, 58, 0.22);
     }
     .hero-avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 12px;
+      width: 56px;
+      height: 56px;
+      border-radius: 11px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.6rem;
-      border: 1.5px solid rgba(255, 226, 153, 0.5);
+      border: 2px solid rgba(242, 204, 114, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
       flex-shrink: 0;
+    }
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
     }
 
     /* Saved Campaign Row */
@@ -620,9 +723,10 @@
 
         <div>
           <div class="row-between" style="margin-bottom:6px;">
-            <label class="field-label" style="margin:0;">4. Select Participating Heroes</label>
-            <span style="font-size:0.74rem;color:#9b8c76;">At least 1 Hero • You can drop heroes in/out later</span>
+            <label class="field-label" style="margin:0;">4. Select Participating Heroes (12-Hero Roster)</label>
+            <span id="hero-selection-counter" class="hero-count-pill">4 / 4 Heroes Selected</span>
           </div>
+          <div id="hero-roster-rules-bar" class="hero-roster-rules"></div>
           <div class="hero-grid" id="new-camp-heroes-grid"></div>
         </div>
 
@@ -729,6 +833,7 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
+  <script src="heroes/roster.js?v=1"></script>
   <script>
     /***************************************************************************
      * NIGHTSHADOW'S DUNGEON HELPER — CAMPAIGN PORTAL ENGINE
@@ -750,12 +855,7 @@
       { id: 'q14', name: 'Quest 14: Return to Barak Tor' }
     ];
 
-    const HERO_ROSTER = [
-      { id: 'barbarian', name: 'Barbarian', icon: '🪓', page: 'barbarian.html', color: '#8f2222', maxBp: 8, mp: 2, atk: 3, def: 2, desc: 'Mighty warrior — 8 BP, 2 MP, Broadsword' },
-      { id: 'dwarf',     name: 'Dwarf',     icon: '⚒️', page: 'dwarf.html',     color: '#9e681b', maxBp: 7, mp: 3, atk: 2, def: 2, desc: 'Master trap disarmer — 7 BP, 3 MP, Shortsword' },
-      { id: 'elf',       name: 'Elf',       icon: '🏹', page: 'elf.html',       color: '#2b7a4b', maxBp: 6, mp: 4, atk: 2, def: 2, desc: 'Agile spellblade — 6 BP, 4 MP, 3 Spells' },
-      { id: 'wizard',    name: 'Wizard',    icon: '🔮', page: 'wizard.html',    color: '#34589c', maxBp: 4, mp: 6, atk: 1, def: 2, desc: 'Arcane master — 4 BP, 6 MP, 9 Spells' }
-    ];
+    const HERO_ROSTER = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.HEROES) || [];
 
     const CAMPAIGNS_INDEX_KEY = 'nightshadow_campaigns_index_v1';
 
@@ -924,10 +1024,12 @@
       if (tab === 'continue') refreshSavedCampaignsUI();
     }
 
-    // Populate Quest Dropdown & Hero Selector for New Campaign
-    const selectedHeroesSet = new Set(HERO_ROSTER.map(h => h.id));
+    // Populate Quest Dropdown & 12-Hero Selector for New Campaign
+    const selectedHeroesSet = new Set(['barbarian', 'dwarf', 'elf', 'wizard']);
+    const heroNameDrafts = {};
     let selectedGameSet = 'base_game';
     let lastCreatedCampaign = null;
+    let currentHeroRules = null;
 
     function getAllKnownQuests() {
       const expQuests = (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getAllQuests) ? window.HQ_EXPANSIONS.getAllQuests() : [];
@@ -946,6 +1048,163 @@
         return window.HQ_EXPANSIONS.getSetLabel(setId);
       }
       return 'Base Game';
+    }
+
+    function getSelectedQuestObj() {
+      const sel = document.getElementById('new-camp-quest');
+      if (!sel) return null;
+      return getAllKnownQuests().find(q => q.id === sel.value) || null;
+    }
+
+    function applyExpansionHeroRules(resetToDefaults) {
+      const qObj = getSelectedQuestObj();
+      const rules = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getExpansionHeroRules)
+        ? window.HQ_HERO_ROSTER.getExpansionHeroRules(selectedGameSet, qObj)
+        : {
+            maxParty: 4, minParty: 1,
+            allowedHeroes: HERO_ROSTER.map(h => h.id),
+            requiredHeroes: [],
+            featuredHeroes: ['barbarian', 'dwarf', 'elf', 'wizard'],
+            defaultSelected: ['barbarian', 'dwarf', 'elf', 'wizard'],
+            lockReason: '',
+            ruleSummary: 'Choose 1–4 Heroes.'
+          };
+      currentHeroRules = rules;
+
+      if (resetToDefaults) {
+        selectedHeroesSet.clear();
+        rules.defaultSelected.forEach(id => selectedHeroesSet.add(id));
+      } else {
+        // Remove any disallowed heroes
+        [...selectedHeroesSet].forEach(id => {
+          if (!rules.allowedHeroes.includes(id)) selectedHeroesSet.delete(id);
+        });
+        // Add any required heroes
+        rules.requiredHeroes.forEach(id => selectedHeroesSet.add(id));
+        // Trim to maxParty while preserving required heroes
+        while (selectedHeroesSet.size > rules.maxParty) {
+          const removable = [...selectedHeroesSet].reverse().find(id => !rules.requiredHeroes.includes(id));
+          if (!removable) break;
+          selectedHeroesSet.delete(removable);
+        }
+        // Ensure minParty
+        if (selectedHeroesSet.size < rules.minParty) {
+          rules.defaultSelected.forEach(id => {
+            if (selectedHeroesSet.size < Math.max(rules.minParty, rules.defaultSelected.length) && selectedHeroesSet.size < rules.maxParty) {
+              selectedHeroesSet.add(id);
+            }
+          });
+        }
+      }
+      renderHeroRosterGrid();
+    }
+
+    function updateHeroCounterUI() {
+      const counter = document.getElementById('hero-selection-counter');
+      const rules = currentHeroRules || { maxParty: 4, minParty: 1 };
+      if (counter) {
+        counter.textContent = rules.maxParty === 1
+          ? `${selectedHeroesSet.size} / 1 Solo Hero`
+          : `${selectedHeroesSet.size} / ${rules.maxParty} Heroes Selected`;
+      }
+    }
+
+    function renderHeroRosterGrid() {
+      const grid = document.getElementById('new-camp-heroes-grid');
+      const rulesBar = document.getElementById('hero-roster-rules-bar');
+      if (!grid) return;
+      const rules = currentHeroRules || {
+        maxParty: 4, minParty: 1,
+        allowedHeroes: HERO_ROSTER.map(h => h.id),
+        requiredHeroes: [],
+        featuredHeroes: [],
+        lockReason: '',
+        ruleSummary: ''
+      };
+
+      if (rulesBar) {
+        rulesBar.className = 'hero-roster-rules' + (rules.maxParty === 1 ? ' is-solo' : '');
+        rulesBar.innerHTML = `<span>${escapeHtml(rules.ruleSummary)}</span>`;
+      }
+      updateHeroCounterUI();
+
+      // Save any typed hero names before re-rendering
+      grid.querySelectorAll('.js-hero-name').forEach(inp => {
+        if (inp.dataset.hero) heroNameDrafts[inp.dataset.hero] = inp.value;
+      });
+
+      grid.innerHTML = '';
+      HERO_ROSTER.forEach(h => {
+        const isAllowed = rules.allowedHeroes.includes(h.id);
+        const isRequired = rules.requiredHeroes.includes(h.id);
+        const isFeatured = rules.featuredHeroes.includes(h.id) && h.originGroup !== 'core';
+        const isChecked = isAllowed && selectedHeroesSet.has(h.id);
+        const thumbUrl = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getHeroPortraitForBp)
+          ? window.HQ_HERO_ROSTER.getHeroPortraitForBp(h.id, 'M', h.maxBp, h.maxBp)
+          : `assets/heroes/${h.id}/m_0.webp`;
+
+        let tagHtml = `<span class="hero-tag">${escapeHtml(h.origin)}</span>`;
+        if (!isAllowed) {
+          tagHtml = `<span class="hero-tag is-locked">🔒 ${escapeHtml(rules.lockReason || 'Locked')}</span>`;
+        } else if (isRequired) {
+          tagHtml = `<span class="hero-tag is-required">★ Required</span>` + (isFeatured ? `<span class="hero-tag is-featured">${escapeHtml(h.origin)}</span>` : '');
+        } else if (isFeatured) {
+          tagHtml = `<span class="hero-tag is-featured">★ ${escapeHtml(h.origin)}</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'hero-pick-card ' + (!isAllowed ? 'locked' : (isChecked ? 'active' : 'inactive'));
+        card.dataset.heroId = h.id;
+        card.innerHTML = `
+          <div class="hero-pick-top">
+            <div class="hero-pick-thumb">
+              <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(h.name)}" />
+            </div>
+            <div style="min-width:0;flex:1;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:${!isAllowed || isRequired ? 'default' : 'pointer'};font-weight:700;color:#ffe6a3;">
+                <input type="checkbox" class="js-hero-cb" data-hero="${h.id}" ${isChecked ? 'checked' : ''} ${!isAllowed ? 'disabled' : ''} style="accent-color:#d9a94e;width:15px;height:15px;flex-shrink:0;" />
+                <span class="font-serif-hq" style="font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.name)}</span>
+              </label>
+              <div style="font-size:0.69rem;color:#c9b48d;margin-top:2px;">❤️ ${h.maxBp} BP • 🧠 ${h.mp} MP • ⚔️ ${h.atk} • 🛡️ ${h.def}</div>
+            </div>
+          </div>
+          <div class="hero-badge-row">${tagHtml}</div>
+          <div style="font-size:0.71rem;color:#9b8c76;line-height:1.35;">${escapeHtml(h.desc)}</div>
+          <input type="text" maxlength="24" class="field-input js-hero-name" data-hero="${h.id}" value="${escapeHtml(heroNameDrafts[h.id] || '')}" placeholder="Name (default: ${escapeHtml(h.defaultName)})" ${!isAllowed ? 'disabled' : ''} style="padding:6px 9px;font-size:0.76rem;" />
+        `;
+
+        const cb = card.querySelector('.js-hero-cb');
+        cb.addEventListener('change', () => {
+          if (!isAllowed) {
+            cb.checked = false;
+            return;
+          }
+          if (cb.checked) {
+            if (selectedHeroesSet.size >= rules.maxParty) {
+              cb.checked = false;
+              showToast(`Party limit is ${rules.maxParty} Hero${rules.maxParty === 1 ? '' : 'es'} — uncheck another Hero to swap.`);
+              return;
+            }
+            selectedHeroesSet.add(h.id);
+          } else {
+            if (isRequired) {
+              cb.checked = true;
+              showToast(`${h.name} is required for this expansion quest.`);
+              return;
+            }
+            if (selectedHeroesSet.size <= rules.minParty) {
+              cb.checked = true;
+              showToast(`Select at least ${rules.minParty} Hero${rules.minParty === 1 ? '' : 'es'} to start this quest.`);
+              return;
+            }
+            selectedHeroesSet.delete(h.id);
+          }
+          card.classList.toggle('active', cb.checked);
+          card.classList.toggle('inactive', !cb.checked);
+          updateHeroCounterUI();
+        });
+        grid.appendChild(card);
+      });
     }
 
     function updateQuestHintUI() {
@@ -976,7 +1235,7 @@
         hint.textContent = '⛓️ Capture Quest: Confront Bellthor together — there is no exit (Ring of Return does not work) and the Heroes are captured into Quest 6!';
         hint.style.display = 'block';
       } else if (qObj && qObj.splitStart) {
-        hint.textContent = '⛓️ Split Start: Only the Wizard & Dwarf act at first until they rescue the chained Barbarian & Elf from the Hall of the Witch Lord!';
+        hint.textContent = '⛓️ Split Start: Only half the party acts at first until they rescue their chained companions from the Hall of the Witch Lord!';
         hint.style.display = 'block';
       } else if (qObj && qObj.undeadSpawnsPerTurn) {
         hint.textContent = `☠️ Endless Undead: At the start of each Zargon turn, ${qObj.undeadSpawnsPerTurn} undead spawn on the X passages!`;
@@ -1028,6 +1287,7 @@
         nameInp.placeholder = `e.g. Friday Night Heroes — ${getGameSetLabel(setId)}`;
       }
       updateQuestHintUI();
+      applyExpansionHeroRules(true);
     }
 
     function renderGameSetGrid() {
@@ -1067,44 +1327,11 @@
       const sel = document.getElementById('new-camp-quest');
       if (sel && !sel.dataset.boundHint) {
         sel.dataset.boundHint = '1';
-        sel.addEventListener('change', updateQuestHintUI);
-      }
-
-      const grid = document.getElementById('new-camp-heroes-grid');
-      grid.innerHTML = '';
-      HERO_ROSTER.forEach(h => {
-        const card = document.createElement('div');
-        card.className = 'hero-pick-card active';
-        card.dataset.heroId = h.id;
-        card.innerHTML = `
-          <div class="row-between">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:#ffe6a3;">
-              <input type="checkbox" class="js-hero-cb" data-hero="${h.id}" checked style="accent-color:#d9a94e;width:16px;height:16px;" />
-              <span style="font-size:1.1rem;">${h.icon}</span>
-              <span class="font-serif-hq">${h.name}</span>
-            </label>
-            <span style="font-size:0.72rem;color:#c9b48d;">❤️ ${h.maxBp} BP • 🧠 ${h.mp} MP</span>
-          </div>
-          <div style="font-size:0.74rem;color:#9b8c76;">${h.desc}</div>
-          <input type="text" maxlength="24" class="field-input js-hero-name" data-hero="${h.id}" placeholder="Player / Hero name (optional)" style="padding:7px 10px;font-size:0.8rem;" />
-        `;
-        const cb = card.querySelector('.js-hero-cb');
-        cb.addEventListener('change', () => {
-          if (cb.checked) {
-            selectedHeroesSet.add(h.id);
-          } else {
-            if (selectedHeroesSet.size <= 1) {
-              cb.checked = true;
-              showToast('Select at least 1 Hero to start a campaign.');
-              return;
-            }
-            selectedHeroesSet.delete(h.id);
-          }
-          card.classList.toggle('active', cb.checked);
-          card.classList.toggle('inactive', !cb.checked);
+        sel.addEventListener('change', () => {
+          updateQuestHintUI();
+          applyExpansionHeroRules(false);
         });
-        grid.appendChild(card);
-      });
+      }
     }
 
     function upsertLocalCampaignIndex(entry) {
@@ -1223,6 +1450,18 @@
         PortalDB.save('campaigns', record).catch(() => {});
 
         if (window.location.protocol.startsWith('http')) {
+          const heroBpInit = {};
+          const heroMpInit = {};
+          const heroInvInit = {};
+          const heroGoldInit = {};
+          HERO_ROSTER.forEach(h => {
+            heroBpInit[h.id] = h.maxBp;
+            heroMpInit[h.id] = h.mp;
+            heroInvInit[h.id] = Array.isArray(h.startingItems)
+              ? h.startingItems.map((itemId, idx) => ({ u: `start_${h.id}_${itemId}_${idx}`, id: itemId }))
+              : [];
+            heroGoldInit[h.id] = 0;
+          });
           const initLive = {
             campaignCode: code,
             campaignDisplayCode: displayCode,
@@ -1235,10 +1474,10 @@
             questName,
             forceLogo: false,
             monsters: [],
-            heroBp: { barbarian: 8, dwarf: 7, elf: 6, wizard: 4 },
-            heroMp: { barbarian: 2, dwarf: 3, elf: 4, wizard: 6 },
-            heroInventory: { barbarian: [], dwarf: [], elf: [], wizard: [] },
-            heroGold: { barbarian: 0, dwarf: 0, elf: 0, wizard: 0 },
+            heroBp: heroBpInit,
+            heroMp: heroMpInit,
+            heroInventory: heroInvInit,
+            heroGold: heroGoldInit,
             ts: Date.now()
           };
           try { localStorage.setItem('nightshadow_live_state_' + code, JSON.stringify(initLive)); } catch (e) {}
@@ -1446,13 +1685,20 @@
         const customName = heroNames[h.id];
         const curBp = (heroBp && typeof heroBp[h.id] === 'number') ? heroBp[h.id] : h.maxBp;
         const curGold = (heroGold && typeof heroGold[h.id] === 'number') ? heroGold[h.id] : null;
+        let savedGender = 'M';
+        try { savedGender = localStorage.getItem('nightshadow_hero_gender_' + h.id) || 'M'; } catch (e) {}
+        const avatarSrc = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getHeroPortraitForBp)
+          ? window.HQ_HERO_ROSTER.getHeroPortraitForBp(h.id, savedGender, curBp, h.maxBp)
+          : `assets/heroes/${h.id}/m_0.webp`;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'player-hero-card';
         card.innerHTML = `
-          <div class="hero-avatar" style="background:${h.color};">${h.icon}</div>
+          <div class="hero-avatar" style="background:${h.color};">
+            <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(h.name)}" />
+          </div>
           <div style="min-width:0;flex:1;">
-            <div class="font-serif-hq" style="font-size:1.05rem;font-weight:800;color:#ffe6a3;">
+            <div class="font-serif-hq" style="font-size:1.02rem;font-weight:800;color:#ffe6a3;">
               ${escapeHtml(customName ? `${customName} — ${h.name}` : h.name)}
             </div>
             <div style="font-size:0.78rem;color:#c9b48d;margin-top:3px;">
