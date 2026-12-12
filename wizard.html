@@ -5422,19 +5422,19 @@
     .wiz-topbar-logo-hd {
       position: absolute;
       left: 50%;
-      top: 56%;
-      transform: translate(-50%, -47%);
-      height: 122%;
+      top: 0;
+      transform: translateX(-50%);
+      height: 132.5%;
       width: auto;
-      max-width: 34vw;
+      max-width: 72vw;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
       z-index: 4;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
     }
     @media (max-width: 720px) {
-      .wiz-topbar-logo-hd { height: 112%; max-width: 44vw; }
+      .wiz-topbar-logo-hd { height: 129.6%; max-width: 78vw; }
     }
 
     .wiz-ob-page-right .wiz-ob-dyn-hdr {
@@ -6546,20 +6546,15 @@
   <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
   <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
     <img src="assets/wizard/topbar-wood-clean.webp" alt="" class="wiz-topbar-art" aria-hidden="true" />
-    <img src="assets/wizard/dungeon-helper-logo-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
+    <img src="assets/wizard/topbar-center-carved-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
     <div class="wiz-topbar-controls">
       <div class="wiz-topbar-side">
-        <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
         <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
           <span class="status-dot" id="status-dot"></span>
           <span class="status-txt" id="status-text">Waiting for DM…</span>
         </button>
       </div>
       <div class="wiz-topbar-side">
-        <button type="button" class="wiz-top-pill" id="btn-open-pack" title="Open Backpack, Potions, Scrolls & Wizard Lore">
-          🎒 <span class="hide-sm">Pack</span>
-          <span class="wiz-pack-badge" id="pack-count-pill">0</span>
-        </button>
         <button type="button" class="wiz-top-pill" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-sm">Sound</span></button>
         <button type="button" class="wiz-top-pill" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
       </div>

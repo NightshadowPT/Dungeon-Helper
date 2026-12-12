@@ -442,10 +442,10 @@
       if (hero.id === 'wizard') {
         return g === 'm' ? 'assets/wizard/wizard-portrait-m.webp' : 'assets/heroes/wizard/f_0.webp';
       }
-      return `assets/heroes/${hero.id}/${g}_0.webp?v=2`;
+      return `assets/heroes/${hero.id}/${g}_0.webp?v=3`;
     }
     const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
-    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=2`;
+    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=3`;
   }
 
   function getHeroPortraitPopoutForBp(heroId, gender, curBp, maxBpOverride) {
@@ -454,7 +454,7 @@
     const g = String(gender || 'M').toUpperCase() === 'F' ? 'f' : 'm';
     if (!POPOUT_VARIANTS.has(`${hero.id}:${g}`)) return null;
     const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
-    return `assets/heroes/${hero.id}/${g}_${stage}_pop.webp?v=2`;
+    return `assets/heroes/${hero.id}/${g}_${stage}_pop.webp?v=3`;
   }
 
   function heroHasSpells(heroId) {

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/hero-dashboard.css?v=2" />
+  <link rel="stylesheet" href="assets/hero-dashboard.css?v=3" />
 </head>
 <body class="wiz-refreshed hero-generic-panel hero-id-warlock">
   <div class="dungeon-bg"></div>
@@ -21,20 +21,15 @@
   <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
   <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
     <img src="assets/wizard/topbar-wood-clean.webp" alt="" class="wiz-topbar-art" aria-hidden="true" />
-    <img src="assets/wizard/dungeon-helper-logo-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
+    <img src="assets/wizard/topbar-center-carved-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
     <div class="wiz-topbar-controls">
       <div class="wiz-topbar-side">
-        <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
         <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
           <span class="status-dot" id="status-dot"></span>
           <span class="status-txt" id="status-text">Waiting for DM…</span>
         </button>
       </div>
       <div class="wiz-topbar-side">
-        <button type="button" class="wiz-top-pill" id="btn-open-pack" title="Open Backpack, Potions, Scrolls & Wizard Lore">
-          🎒 <span class="hide-sm">Pack</span>
-          <span class="wiz-pack-badge" id="pack-count-pill">0</span>
-        </button>
         <button type="button" class="wiz-top-pill" id="btn-sound-toggle" title="Toggle Monster & Dice Sound Effects">🔊 <span class="hide-sm">Sound</span></button>
         <button type="button" class="wiz-top-pill" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
       </div>
@@ -68,7 +63,7 @@
 
         <!-- 3. Dynamic 5-Stage BP Progression Portrait Window behind the EXACT Wizard Ornate Frame -->
         <div class="wiz-ov-portrait">
-          <img id="hero-portrait-img" src="assets/heroes/warlock/m_0.webp?v=2" alt="Warlock Portrait" />
+          <img id="hero-portrait-img" src="assets/heroes/warlock/m_0.webp?v=3" alt="Warlock Portrait" />
           <div id="hero-fallen-stamp" class="hero-fallen-stamp is-skeleton-mode hidden">
             <span>FALLEN</span>
           </div>
@@ -531,8 +526,8 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
-  <script src="heroes/roster.js?v=2"></script>
+  <script src="heroes/roster.js?v=3"></script>
   <script>window.HERO_PAGE_ID = "warlock";</script>
-  <script src="assets/hero-dashboard.js?v=2"></script>
+  <script src="assets/hero-dashboard.js?v=3"></script>
 </body>
 </html>

@@ -6655,21 +6655,21 @@
     .wiz-topbar-logo-hd {
       position: absolute;
       left: 50%;
-      top: 56%;
-      transform: translate(-50%, -47%);
-      height: 122%;
+      top: 0;
+      transform: translateX(-50%);
+      height: 132.5%;
       width: auto;
-      max-width: 34vw;
+      max-width: 72vw;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
       z-index: 4;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
     }
     @media (max-width: 720px) {
       .wiz-topbar-logo-hd {
-        height: 112%;
-        max-width: 44vw;
+        height: 129.6%;
+        max-width: 78vw;
       }
     }
 
