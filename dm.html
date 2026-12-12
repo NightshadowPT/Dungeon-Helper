@@ -15727,8 +15727,8 @@
       if (!force && trigSet.has(alarm.id)) return false;
       trigSet.add(alarm.id);
 
-      // Official Quest 2 rule: when Sir Ragnar is found, all doors open & all remaining playable areas reveal!
-      if (alarm.revealAllAndOpenDoors) {
+      // Official Quest 2 rule: when Sir Ragnar is found, all doors open & all remaining playable rooms/corridors reveal!
+      if (alarm.revealAllAndOpenDoors || mission.id === 'q2') {
         BOARD_ROOMS.forEach(r => {
           if (!isRoomBlockedForMission(mission, r.id)) state.revealedZones[mission.id].add(r.id);
         });
@@ -15753,10 +15753,11 @@
 
       playSynthAlarmBell(alarm.theme || 'crimson');
       updateQuestAlarmButton();
-      showToast(`🚨 ${alarm.kicker} ${alarm.title}`);
+      showToast(`🚨 ${alarm.kicker} ${alarm.title}${(alarm.revealAllAndOpenDoors || mission.id === 'q2') ? ' — All rooms revealed!' : ''}`);
       drawDungeonMap();
       renderRoomInspector();
-      syncPlayerDisplay(true);
+      syncPlayerDisplay(true, true);
+      if (typeof saveActiveCampaignNow === 'function') saveActiveCampaignNow(false);
       return true;
     }
 
@@ -20235,6 +20236,8 @@
         showElementSpotlight(m, element);
         if (element.kind === 'monster') {
           openMonsterCard(m, element.monster);
+        } else if (m && m.id === 'q2' && element.kind === 'prop' && element.prop && element.prop.kind === 'Prisoner') {
+          checkQuestAlarmTriggers(m, { type: 'room', roomId: getRoomIdAt(col, row) || 'R13' });
         }
       } else {
         showElementSpotlight(m, null);
@@ -20423,6 +20426,9 @@
             state.selectedZoneId = destZone;
             state.selectedCorridorCells = null;
             state.selectedCorridorBlocked = false;
+            if (getRoomIdAt(destCol, destRow)) {
+              checkQuestAlarmTriggers(m, { type: 'room', roomId: destZone });
+            }
           }
           drawDungeonMap();
           renderRoomInspector();

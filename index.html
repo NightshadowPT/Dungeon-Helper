@@ -616,9 +616,205 @@
       transition: opacity 0.2s ease;
     }
     .toast.show { opacity: 1; }
+
+    /* ==================== CINEMATIC 10s HEROQUEST SPLASH / LOADING SCREEN ==================== */
+    body.splash-active {
+      overflow: hidden;
+    }
+    .hq-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(16px, 3.2vh, 38px) 20px clamp(20px, 4.2vh, 46px);
+      background: #070504;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s ease;
+    }
+    .hq-splash.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .hq-splash-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      transform: scale(1.0);
+      animation: hqSplashKenBurns 11s ease-out forwards;
+      user-select: none;
+      pointer-events: none;
+    }
+    @keyframes hqSplashKenBurns {
+      0%   { transform: scale(1.00); filter: brightness(0.94) contrast(1.04); }
+      100% { transform: scale(1.065); filter: brightness(1.02) contrast(1.06); }
+    }
+    .hq-splash-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 84% 72% at 50% 48%, transparent 38%, rgba(6, 4, 3, 0.62) 84%, rgba(4, 2, 1, 0.90) 100%),
+        linear-gradient(180deg, rgba(8, 5, 3, 0.62) 0%, transparent 24%, transparent 72%, rgba(7, 4, 2, 0.90) 100%);
+    }
+    .hq-splash-embers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hq-splash-logo-wrap {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: clamp(0px, 0.8vh, 10px);
+      animation: hqLogoEntrance 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes hqLogoEntrance {
+      0%   { opacity: 0; transform: translateY(-18px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hq-splash-logo {
+      width: clamp(270px, 46vw, 600px);
+      max-height: 22vh;
+      object-fit: contain;
+      display: block;
+      filter:
+        drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92))
+        drop-shadow(0 0 26px rgba(235, 162, 56, 0.42));
+      user-select: none;
+      pointer-events: none;
+    }
+    .hq-splash-loader-panel {
+      position: relative;
+      z-index: 5;
+      width: min(620px, 90vw);
+      padding: 14px 20px 16px;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(58, 34, 17, 0.92) 0%, rgba(31, 17, 9, 0.96) 52%, rgba(20, 11, 5, 0.98) 100%);
+      border: 2px solid #b88842;
+      box-shadow:
+        0 16px 44px rgba(0, 0, 0, 0.92),
+        0 0 28px rgba(218, 146, 48, 0.22),
+        inset 0 1px 0 rgba(255, 232, 178, 0.38),
+        inset 0 0 0 2px rgba(24, 12, 5, 0.85);
+    }
+    /* Ornate antique brass corner rivets matching the app's carved wooden frames */
+    .hq-splash-loader-panel::before,
+    .hq-splash-loader-panel::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe9aa 0%, #b57e32 70%, #4d2f0e 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .hq-splash-loader-panel::before { left: 7px; }
+    .hq-splash-loader-panel::after  { right: 7px; }
+
+    .hq-splash-msg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 0 6px;
+    }
+    .hq-splash-msg {
+      font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-size: clamp(0.84rem, 1.9vw, 1.06rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #f8e5ba;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .hq-splash-msg.is-fading {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    .hq-splash-pct {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(0.82rem, 1.8vw, 1.02rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffde8f;
+      text-shadow: 0 0 10px rgba(245, 178, 66, 0.45), 0 1px 3px rgba(0, 0, 0, 0.95);
+      flex: 0 0 auto;
+      min-width: 44px;
+      text-align: right;
+    }
+    .hq-splash-track {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, #0b0704 0%, #170e08 55%, #100905 100%);
+      border: 1.5px solid #8a622d;
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.92),
+        0 1px 0 rgba(255, 224, 152, 0.2);
+      overflow: hidden;
+    }
+    .hq-splash-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 3px;
+      background:
+        linear-gradient(180deg, #ffe79a 0%, #df9d36 38%, #a75814 78%, #6d2e08 100%);
+      box-shadow:
+        0 0 14px rgba(245, 174, 56, 0.72),
+        inset 0 1px 0 rgba(255, 252, 232, 0.72);
+      will-change: width;
+    }
+    .hq-splash-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -2px;
+      bottom: 0;
+      width: 14px;
+      background: radial-gradient(circle at 70% 50%, #fffbe0 0%, rgba(255, 210, 102, 0.8) 45%, transparent 100%);
+      filter: blur(1px);
+    }
   </style>
 </head>
-<body>
+<body class="splash-active">
+  <!-- Cinematic 10-Second HeroQuest-Style Splash / Loading Screen -->
+  <div class="hq-splash" id="hq-splash-screen" role="status" aria-live="polite" aria-label="Loading Dungeon Helper">
+    <img src="assets/splash-cover-hero.webp?v=1" alt="Dungeon Helper Dark Fantasy Heroes Cover" class="hq-splash-bg" />
+    <div class="hq-splash-vignette" aria-hidden="true"></div>
+    <div class="hq-splash-embers" id="hq-splash-embers" aria-hidden="true"></div>
+
+    <div class="hq-splash-logo-wrap">
+      <img src="assets/wizard/dungeon-helper-logo-hd.webp" alt="Dungeon Helper" class="hq-splash-logo" />
+    </div>
+
+    <div class="hq-splash-loader-panel">
+      <div class="hq-splash-msg-row">
+        <span class="hq-splash-msg" id="hq-splash-msg">Dusting off the Dungeon...</span>
+        <span class="hq-splash-pct" id="hq-splash-pct">0%</span>
+      </div>
+      <div class="hq-splash-track">
+        <div class="hq-splash-fill" id="hq-splash-fill"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="torch-backdrop"></div>
   <div class="embers-layer" id="embers-layer"></div>
 
@@ -1813,6 +2009,91 @@
     document.getElementById('table-join-code').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('btn-table-go').click();
     });
+
+    // Cinematic 10-Second HeroQuest Splash / Loading Screen Controller
+    (function runHeroSplashScreen() {
+      const splash = document.getElementById('hq-splash-screen');
+      const fillEl = document.getElementById('hq-splash-fill');
+      const pctEl = document.getElementById('hq-splash-pct');
+      const msgEl = document.getElementById('hq-splash-msg');
+      const embersBox = document.getElementById('hq-splash-embers');
+      if (!splash || !fillEl || !pctEl || !msgEl) {
+        document.body.classList.remove('splash-active');
+        return;
+      }
+
+      // Spawn glowing torch embers across the cover art
+      if (embersBox) {
+        for (let i = 0; i < 28; i++) {
+          const e = document.createElement('span');
+          e.className = 'ember';
+          const size = 2.2 + Math.random() * 4.2;
+          e.style.width = size + 'px';
+          e.style.height = size + 'px';
+          e.style.left = (Math.random() * 100) + '%';
+          e.style.setProperty('--drift', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
+          e.style.animationDuration = (4.2 + Math.random() * 5.2).toFixed(2) + 's';
+          e.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's';
+          embersBox.appendChild(e);
+        }
+      }
+
+      const funnyMessages = [
+        'Dusting off the Dungeon...',
+        'Waking up the Goblins...',
+        'Polishing the Barbarian\'s Broadsword...',
+        'Hiding Secret Doors from the Elf...',
+        'Bribing the Gargoyle to stand still...',
+        'Sharpening the Pit Trap spikes...',
+        'Refilling the Potions of Healing...',
+        'Arguing with Zargon over line of sight...',
+        'Opening the Dungeon Gates...'
+      ];
+
+      const DURATION_MS = 10000;
+      const startMs = performance.now();
+      let lastMsgIdx = 0;
+
+      function setMessage(idx) {
+        if (idx === lastMsgIdx || idx < 0 || idx >= funnyMessages.length) return;
+        lastMsgIdx = idx;
+        msgEl.classList.add('is-fading');
+        setTimeout(() => {
+          msgEl.textContent = funnyMessages[idx];
+          msgEl.classList.remove('is-fading');
+        }, 200);
+      }
+
+      function tickSplash(now) {
+        const elapsed = Math.max(0, now - startMs);
+        const linear = Math.min(1, elapsed / DURATION_MS);
+        // Organic subtle dungeon-loading rhythm (steady smooth climb from 0% to 100% in exactly 10s)
+        const eased = Math.min(1, linear + Math.sin(linear * Math.PI * 3) * 0.014 * (1 - linear));
+        const pct = Math.min(100, Math.round(eased * 100));
+
+        fillEl.style.width = (eased * 100).toFixed(2) + '%';
+        pctEl.textContent = pct + '%';
+
+        const msgIdx = Math.min(funnyMessages.length - 1, Math.floor(linear * funnyMessages.length));
+        if (msgIdx !== lastMsgIdx) setMessage(msgIdx);
+
+        if (elapsed < DURATION_MS) {
+          requestAnimationFrame(tickSplash);
+        } else {
+          fillEl.style.width = '100%';
+          pctEl.textContent = '100%';
+          setTimeout(() => {
+            splash.classList.add('is-done');
+            document.body.classList.remove('splash-active');
+            setTimeout(() => {
+              if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+            }, 760);
+          }, 140);
+        }
+      }
+
+      requestAnimationFrame(tickSplash);
+    })();
 
     // Startup initialization & Invite Link Auto-Join (?join=HQ-XXXX)
     spawnEmbers();

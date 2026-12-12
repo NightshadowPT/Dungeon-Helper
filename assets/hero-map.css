@@ -367,8 +367,65 @@
   z-index: 18 !important;
 }
 
+/* ==================== OPEN-BOOK SEAMLESS SPINE WELD (ZERO GAP DURING OPENING) ==================== */
+.wiz-openbook-frame .wiz-ob-body-layer .wiz-ob-shell {
+  object-fit: fill !important;
+}
+
+.wiz-openbook-frame .wiz-3d-cover-leaf {
+  left: 50% !important;
+  width: 50% !important;
+  transform-origin: left center !important;
+}
+
+.wiz-openbook-frame .wiz-3d-back-stage {
+  left: 0 !important;
+  width: 200% !important;
+}
+
+/* Solid dark-leather spine hinge bridge behind the 3D cover leaf so the table NEVER shows between halves */
+.wiz-openbook-wrap.is-animating .wiz-openbook-frame::after {
+  content: '';
+  position: absolute;
+  left: 49.2%;
+  width: 1.65%;
+  top: 1.5%;
+  bottom: 1.5%;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 11, 5, 0.96) 0%,
+    #3d2111 28%,
+    #52301a 52%,
+    #2a1509 80%,
+    rgba(18, 8, 3, 0.96) 100%
+  );
+  box-shadow:
+    inset 1px 0 2px rgba(255, 212, 148, 0.14),
+    inset -1px 0 2px rgba(0, 0, 0, 0.72),
+    0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+/* ==================== PAINTED RISING PARCHMENT HERO LOG (hero-log-tall.webp) ==================== */
+.wiz-log-canvas {
+  cursor: pointer;
+  overflow: visible !important;
+  z-index: 20 !important;
+}
+
 .wiz-log-canvas.is-log-expanded {
-  z-index: 46 !important;
+  z-index: 48 !important;
+}
+
+.wiz-log-canvas .wiz-dock-art {
+  z-index: 4;
+  transition: opacity 0.2s ease;
+}
+
+.wiz-log-canvas.is-log-expanded .wiz-dock-art {
+  opacity: 0;
 }
 
 .wiz-log-canvas .wiz-parchment-scroll {
@@ -381,7 +438,8 @@
   flex-direction: column !important;
   justify-content: center !important;
   padding: 0 0.8% !important;
-  transition: opacity 0.2s ease;
+  z-index: 5;
+  transition: opacity 0.18s ease;
 }
 
 .wiz-log-canvas.is-log-expanded .wiz-parchment-scroll {
@@ -410,123 +468,139 @@
 
 .wiz-log-expand-cue {
   position: absolute;
-  right: 4.5%;
-  top: 6%;
-  z-index: 6;
-  padding: 0.12cqw 0.65cqw;
+  right: 3.8%;
+  top: 5.5%;
+  z-index: 7;
+  padding: 0.12cqw 0.7cqw;
   border-radius: 3px;
-  background: rgba(34, 20, 10, 0.86);
-  border: 1px solid rgba(214, 174, 104, 0.52);
-  color: #f0d7a2;
+  background: linear-gradient(180deg, #4b2b15 0%, #2a160a 100%);
+  border: 1px solid rgba(214, 174, 104, 0.56);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  color: #f4dca6;
   font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.5rem, 1.15cqw, 0.66rem);
+  font-size: clamp(0.48rem, 1.12cqw, 0.64rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   pointer-events: none;
-  transition: background 0.16s, color 0.16s, opacity 0.2s;
+  transition: filter 0.16s, opacity 0.18s;
 }
 
 .wiz-log-canvas:hover .wiz-log-expand-cue {
-  background: rgba(58, 34, 16, 0.96);
-  color: #ffeab8;
+  filter: brightness(1.18);
 }
 
 .wiz-log-canvas.is-log-expanded .wiz-log-expand-cue {
   opacity: 0;
 }
 
-/* Rising Antique Parchment Scroll Drawer (Last 15 Events) */
+/* Rising Clip Container: reveals more of the painted mahogany + torn parchment Hero Log smoothly upward! */
 .wiz-log-drawer {
   position: absolute;
-  left: 1.8%;
-  right: 2.0%;
-  bottom: 4%;
-  height: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
   opacity: 0;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border-radius: 7px 7px 4px 4px;
-  border: 2px solid #8c6634;
-  background: linear-gradient(180deg, #ecd8ab 0%, #e5cb94 12%, #dfbe82 88%, #cba466 100%);
-  box-shadow: 0 -14px 38px rgba(0, 0, 0, 0.86), 0 4px 16px rgba(0, 0, 0, 0.72), inset 0 0 28px rgba(108, 66, 22, 0.34);
   z-index: 30;
-  transform: translateY(14px);
-  transition: height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.26s ease,
-              transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 -14px 28px rgba(0, 0, 0, 0.85));
+  transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.18s ease;
 }
 
 .wiz-log-canvas.is-log-expanded .wiz-log-drawer {
-  height: clamp(275px, 44vh, 420px);
+  height: min(468%, 54vh);
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
 }
 
+/* Full Painted Hero Log Tall Sheet (1340 x 754) pinned to top of rising clip window so plaque & parchment glide UP together */
+.wiz-log-tall-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+}
+
+.wiz-log-tall-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Discreet carved mahogany top-rail controls sitting seamlessly on the painted wood rail */
 .wiz-log-drawer-head {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 0.9%;
+  left: 22%;
+  right: 1.6%;
+  height: 8.5%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 7px 12px;
-  background: linear-gradient(180deg, #4b2d18 0%, #2d180b 100%);
-  border-bottom: 2px solid #b58947;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 4px;
   cursor: pointer;
-}
-
-.wiz-log-drawer-title {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #f6dfad;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  z-index: 6;
 }
 
 .wiz-log-drawer-meta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .wiz-log-drawer-count {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #d7be8f;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(18, 10, 4, 0.55);
-  border: 1px solid rgba(214, 174, 104, 0.4);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.58rem, 1.25cqw, 0.72rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f3dca8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  padding: 2px 9px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b2a14 0%, #271409 100%);
+  border: 1px solid rgba(208, 166, 94, 0.62);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
 .wiz-log-drawer-close {
-  border: 1px solid rgba(220, 180, 106, 0.65);
-  background: linear-gradient(180deg, #633d1f 0%, #3a210f 100%);
+  border: 1px solid rgba(214, 174, 102, 0.68);
+  background: linear-gradient(180deg, #593319 0%, #301a0c 100%);
   color: #ffe8b5;
-  border-radius: 4px;
+  border-radius: 3px;
   font-size: 0.7rem;
-  font-weight: 800;
-  padding: 2px 7px;
+  font-weight: 900;
+  padding: 2px 8px;
+  line-height: 1.25;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68);
 }
 
 .wiz-log-drawer-close:hover {
-  filter: brightness(1.18);
+  filter: brightness(1.22);
 }
 
+/* Transparent text container aligned strictly inside the painted torn parchment sheet margins */
 .wiz-log-drawer-parchment {
-  flex: 1 1 auto;
-  min-height: 0;
+  position: absolute;
+  left: 5.0%;
+  right: 5.8%;
+  top: 10.2%;
+  bottom: 6.2%;
   overflow-y: auto;
-  padding: 10px 14px 12px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(120, 74, 24, 0.14) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 100%, rgba(110, 64, 18, 0.18) 0%, transparent 55%),
-    linear-gradient(180deg, #eedcb3 0%, #e5cd98 50%, #ddc084 100%);
+  padding: 4px 8px 6px;
+  background: transparent;
+  z-index: 5;
   scrollbar-width: thin;
   scrollbar-color: rgba(112, 72, 28, 0.55) transparent;
 }
@@ -537,18 +611,18 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .wiz-log-expanded-list .wiz-log-item.is-expanded-row {
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
-  font-size: 0.78rem !important;
-  line-height: 1.32 !important;
-  padding: 3.5px 4px;
-  border-bottom: 1px solid rgba(112, 74, 30, 0.16);
-  color: #241306;
+  font-size: clamp(0.68rem, 1.52cqw, 0.80rem) !important;
+  line-height: 1.3 !important;
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(110, 72, 28, 0.18);
+  color: #261407;
   align-items: baseline !important;
 }
 
@@ -561,7 +635,7 @@
   overflow: visible;
 }
 
-/* ==================== EXPANDABLE 3x WOODEN 3D DICE TRAY ==================== */
+/* ==================== PAINTED 3x RISING WOODEN DICE TRAY (dice-tray-tall.webp) ==================== */
 .wiz-dice-canvas {
   cursor: pointer;
   overflow: visible !important;
@@ -569,22 +643,41 @@
 }
 
 .wiz-dice-canvas.is-tray-expanded {
-  z-index: 52 !important;
+  z-index: 54 !important;
 }
 
-/* Keep the 3 gleaming dock roll buttons clickable right on top of the tray's lower wood rail */
+/* Keep the 3 gleaming dock roll buttons clickable right on the lower felt/wood dock */
 .wiz-dice-canvas .wiz-roll-btn {
-  z-index: 28 !important;
+  z-index: 32 !important;
+}
+
+/* When expanded, give idle roll buttons the exact painted beveled gold-bronze button art! */
+.wiz-dice-canvas.is-tray-expanded .wiz-roll-btn:not(.is-active)::before {
+  content: '';
+  position: absolute;
+  inset: -14% -8%;
+  background-image: url('wizard/btn-roll-idle.webp?v=1');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  z-index: -1;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
 }
 
 .wiz-dice-canvas .wiz-dock-art {
   z-index: 12;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.2s ease;
+}
+
+/* Fade out the 1x base image cleanly once the rising 3x painted wooden tray takes over */
+.wiz-dice-canvas.is-tray-expanded .wiz-dock-art {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .wiz-dice-canvas .wiz-dock-dice-preview {
   z-index: 26;
-  transition: opacity 0.22s ease, transform 0.14s ease;
+  transition: opacity 0.18s ease, transform 0.14s ease;
 }
 
 .wiz-dice-canvas.is-tray-expanded .wiz-dock-dice-preview {
@@ -592,31 +685,23 @@
   pointer-events: none;
 }
 
-/* The wooden drawer anchored at the bottom that rises smoothly to EXACTLY 3x height (300%)! */
+/* Rising Clip Window (NO box border!): smoothly rises from 100% to 300% revealing more of the painted trapezoidal oak tray! */
 .wiz-dice-drawer {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 100%;
-  display: flex;
-  flex-direction: column;
   opacity: 0;
   pointer-events: none;
-  border-radius: 10px 10px 3px 3px;
-  border: 3px solid #59351c;
-  outline: 1.5px solid #221107;
-  background: linear-gradient(180deg, #4b2b16 0%, #2d180b 14%, #18130e 16%, #14120f 100%);
-  box-shadow:
-    0 -18px 46px rgba(0, 0, 0, 0.88),
-    0 6px 20px rgba(0, 0, 0, 0.8),
-    inset 0 2px 0 rgba(235, 192, 118, 0.28),
-    inset 0 0 0 2px rgba(24, 12, 5, 0.85);
-  z-index: 10;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  z-index: 16;
   overflow: hidden;
-  transition: height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.22s ease,
-              box-shadow 0.35s ease;
+  filter: drop-shadow(0 -16px 32px rgba(0, 0, 0, 0.86));
+  transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.18s ease;
 }
 
 .wiz-dice-canvas.is-tray-expanded .wiz-dice-drawer {
@@ -625,77 +710,83 @@
   pointer-events: auto;
 }
 
-/* Keep the bottom wood rail + 3 button frames crisp at the bottom third of the 3x tray */
-.wiz-dice-canvas.is-tray-expanded .wiz-dock-art {
-  z-index: 18;
-  clip-path: inset(28% 0 0 0);
+/* Full 3x Painted Trapezoidal Oak Tray pinned to TOP of rising window so the top oak rim + plaque glide UP revealing more tray! */
+.wiz-dice-tall-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  aspect-ratio: 1342 / 495;
 }
 
-.wiz-d3-top-rim {
-  flex: 0 0 auto;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  background: linear-gradient(180deg, #5d371c 0%, #3d2210 55%, #271408 100%);
-  border-bottom: 2px solid #a97c3e;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-  cursor: pointer;
+.wiz-dice-tall-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
   user-select: none;
 }
 
-.wiz-d3-plaque {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.82rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  color: #f4d99c;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-  padding: 2px 10px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #4b2a14 0%, #2b160a 100%);
-  border: 1px solid rgba(214, 174, 102, 0.65);
+/* Discreet carved-wood & antique-brass control cluster seated directly on the upper-right oak rim */
+.wiz-d3-top-rim {
+  position: absolute;
+  top: 0.4%;
+  left: 33%;
+  right: 11.2%;
+  height: 7.4%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  user-select: none;
+  z-index: 10;
 }
 
 .wiz-d3-top-right {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .wiz-d3-mode-tag {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.68rem;
+  font-size: clamp(0.56rem, 1.18cqw, 0.68rem);
   font-weight: 800;
   letter-spacing: 0.06em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(235, 194, 112, 0.55);
-  color: #fff3d2;
+  padding: 2px 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(214, 174, 102, 0.62);
+  color: #f8e5b8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68);
 }
-.wiz-d3-mode-tag.mode-attack { background: linear-gradient(180deg, #7c1f1c 0%, #4b100e 100%); }
-.wiz-d3-mode-tag.mode-defend { background: linear-gradient(180deg, #1f4d82 0%, #122d4f 100%); }
-.wiz-d3-mode-tag.mode-move   { background: linear-gradient(180deg, #8b4e16 0%, #522c0a 100%); }
+.wiz-d3-mode-tag.mode-attack { background: linear-gradient(180deg, #6e221b 0%, #3d100d 100%); }
+.wiz-d3-mode-tag.mode-defend { background: linear-gradient(180deg, #4b2d17 0%, #2a170a 100%); }
+.wiz-d3-mode-tag.mode-move   { background: linear-gradient(180deg, #744116 0%, #412209 100%); }
 
 .wiz-d3-stepper {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 1px 4px;
-  border-radius: 5px;
-  background: rgba(16, 9, 4, 0.72);
-  border: 1px solid rgba(206, 166, 98, 0.45);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #3c2211 0%, #211107 100%);
+  border: 1px solid rgba(208, 168, 96, 0.58);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68);
 }
 
 .wiz-d3-step-btn {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   border: none;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #6b4322 0%, #3d2310 100%);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #6a4120 0%, #3b220f 100%);
   color: #ffe8b5;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
@@ -706,8 +797,8 @@
 .wiz-d3-step-btn:hover { filter: brightness(1.22); }
 
 .wiz-d3-count {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.70rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.56rem, 1.15cqw, 0.68rem);
   font-weight: 800;
   color: #f6e4bc;
   min-width: 44px;
@@ -715,35 +806,32 @@
 }
 
 .wiz-d3-close-btn {
-  border: 1px solid rgba(220, 180, 106, 0.68);
-  background: linear-gradient(180deg, #633d1f 0%, #3a210f 100%);
+  border: 1px solid rgba(214, 174, 102, 0.68);
+  background: linear-gradient(180deg, #593319 0%, #301a0c 100%);
   color: #ffe8b5;
-  border-radius: 4px;
-  font-size: 0.72rem;
-  font-weight: 800;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 900;
   padding: 2px 8px;
+  line-height: 1.2;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68);
 }
-.wiz-d3-close-btn:hover { filter: brightness(1.2); }
+.wiz-d3-close-btn:hover { filter: brightness(1.22); }
 
-/* Deep Recessed Velvet Felt 3D Dice Arena Pit */
+/* Transparent 3D Dice Arena Pit mapped strictly over the painted charcoal-green felt interior! */
 .wiz-dice-arena-pit {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 6px 10px 4px;
-  border-radius: 6px;
-  border: 2.5px solid #4a2d17;
-  background:
-    radial-gradient(ellipse at 50% 42%, #232c22 0%, #151c16 58%, #0c100d 100%);
-  box-shadow:
-    inset 0 10px 24px rgba(0, 0, 0, 0.88),
-    inset 0 -8px 18px rgba(0, 0, 0, 0.78),
-    inset 10px 0 18px rgba(0, 0, 0, 0.76),
-    inset -10px 0 18px rgba(0, 0, 0, 0.76),
-    0 1px 0 rgba(235, 192, 116, 0.25);
-  overflow: hidden;
+  position: absolute;
+  left: 7.2%;
+  right: 7.2%;
+  top: 8.5%;
+  bottom: 24.5%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
   cursor: pointer;
+  z-index: 6;
 }
 
 .wiz-dice-3d-canvas {
@@ -756,7 +844,7 @@
 .wiz-dice-3d-banner {
   position: absolute;
   left: 50%;
-  top: 7px;
+  top: 4px;
   transform: translateX(-50%) translateY(-8px) scale(0.94);
   opacity: 0;
   pointer-events: none;
@@ -764,12 +852,12 @@
   align-items: center;
   gap: 8px;
   padding: 4px 13px;
-  border-radius: 999px;
-  background: rgba(20, 12, 6, 0.92);
-  border: 1.5px solid #e6bf6e;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8), 0 0 14px rgba(242, 198, 98, 0.3);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(46, 26, 13, 0.94) 0%, rgba(24, 13, 6, 0.96) 100%);
+  border: 1.5px solid #d9ad5e;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 232, 178, 0.25);
   white-space: nowrap;
-  z-index: 6;
+  z-index: 8;
   transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -780,7 +868,6 @@
 
 .wiz-dice-3d-banner.is-miss {
   border-color: #c86258;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
 }
 
 .wiz-d3-res-head {
@@ -806,22 +893,18 @@
 
 .wiz-d3-tap-hint {
   position: absolute;
-  right: 8px;
-  bottom: 5px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.62rem;
+  left: 2.5%;
+  bottom: 2px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(226, 206, 166, 0.48);
+  color: rgba(226, 206, 166, 0.44);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
   pointer-events: none;
 }
 
-/* Exact lower 1/3rd spacer matching the original 1x dice dock height where the 3 roll buttons sit! */
-.wiz-d3-bottom-dock-spacer {
-  flex: 0 0 26%;
-  pointer-events: none;
-}
 
 
 

@@ -4869,10 +4869,14 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Strictly clip bodyLayer to the RIGHT half and fade it in cleanly after cover lifts so zero vertical lines peek out!
+      // Keep bodyLayer clipped tightly at the spine hinge (50% -> 49.4%) and fully opaque so left & right halves NEVER disconnect!
       if (bodyLayer) {
-        bodyLayer.style.clipPath = 'inset(5% 6% 5% 54%)';
-        bodyLayer.style.opacity = '0';
+        bodyLayer.style.clipPath = 'inset(0% 0% 0% 50%)';
+        bodyLayer.style.opacity = '1';
+      }
+      const backShellImg = document.querySelector('#wiz-3d-cover-leaf .wiz-3d-back-stage .wiz-ob-shell');
+      if (backShellImg && backShellImg.getAttribute('src') !== 'assets/wizard/openbook-base.webp?v=4') {
+        backShellImg.setAttribute('src', 'assets/wizard/openbook-base.webp?v=4');
       }
 
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
@@ -4890,10 +4894,9 @@
 
       if (bodyLayer && typeof bodyLayer.animate === 'function') {
         anims.push(bodyLayer.animate([
-          { opacity: 0, clipPath: 'inset(5% 6% 5% 54%)', offset: 0 },
-          { opacity: 0, clipPath: 'inset(5% 6% 5% 54%)', offset: 0.08 },
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 0.28 },
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 1 }
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 50%)', offset: 0 },
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 0.06 },
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 1 }
         ], { duration: dur, easing: 'linear', fill: 'both' }));
       }
 
@@ -4977,9 +4980,9 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Clip bodyLayer to the RIGHT half and smoothly tuck & fade it before cover lands at 0deg so ZERO vertical lines ever peek out!
+      // Keep bodyLayer welded to the spine center (49.4%) until cover settles closed!
       if (bodyLayer) {
-        bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.8%)';
+        bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.4%)';
         bodyLayer.style.opacity = '1';
       }
 
@@ -4998,11 +5001,10 @@
 
       if (bodyLayer && typeof bodyLayer.animate === 'function') {
         anims.push(bodyLayer.animate([
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 0 },
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.8%)', offset: 0.34 },
-          { opacity: 0.22, clipPath: 'inset(3% 4% 3% 52.5%)', offset: 0.46 },
-          { opacity: 0, clipPath: 'inset(6% 7% 6% 55%)', offset: 0.54 },
-          { opacity: 0, clipPath: 'inset(6% 7% 6% 55%)', offset: 1 }
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 0 },
+          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 0.72 },
+          { opacity: 0, clipPath: 'inset(1% 2% 1% 49.4%)', offset: 0.90 },
+          { opacity: 0, clipPath: 'inset(1% 2% 1% 49.4%)', offset: 1 }
         ], { duration: dur, easing: 'linear', fill: 'both' }));
       }
 

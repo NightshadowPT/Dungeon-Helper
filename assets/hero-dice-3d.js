@@ -88,46 +88,52 @@
     c.height = size;
     const ctx = c.getContext('2d');
 
-    // Warm antique bone/ivory gradient
-    const bg = ctx.createRadialGradient(size * 0.34, size * 0.28, size * 0.08, size * 0.5, size * 0.5, size * 0.78);
-    bg.addColorStop(0, '#fcf6e7');
-    bg.addColorStop(0.55, '#ece0c5');
-    bg.addColorStop(0.86, '#cfb994');
-    bg.addColorStop(1, '#a98d66');
+    // Creamy tumbled stone-ivory matching die-skull.webp & die-white-shield.webp
+    const bg = ctx.createRadialGradient(size * 0.34, size * 0.26, size * 0.05, size * 0.52, size * 0.52, size * 0.80);
+    bg.addColorStop(0, '#fdfaf3');
+    bg.addColorStop(0.45, '#f2e9da');
+    bg.addColorStop(0.80, '#dfd1bc');
+    bg.addColorStop(1, '#c3b197');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle organic bone mottling & age grain
+    // Subtle matte bone grain & stone mottling
     let s = seed * 9301 + 49297;
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-    for (let i = 0; i < 65; i++) {
-      const rx = rnd() * size, ry = rnd() * size, rr = 1.5 + rnd() * 5.5;
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(128, 98, 62, 0.065)' : 'rgba(255, 252, 240, 0.08)';
+    for (let i = 0; i < 48; i++) {
+      const rx = rnd() * size, ry = rnd() * size, rr = 2 + rnd() * 6.5;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(134, 112, 86, 0.045)' : 'rgba(255, 253, 248, 0.07)';
       ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Subtle hairline ivory crack on one corner (matches die-skull.webp!)
-    ctx.strokeStyle = 'rgba(116, 86, 52, 0.26)';
-    ctx.lineWidth = 1.4;
+    // Soft glossy enamel highlight band across upper-left bevel (signature look of static dice!)
+    const gloss = ctx.createLinearGradient(size * 0.06, size * 0.04, size * 0.52, size * 0.44);
+    gloss.addColorStop(0, 'rgba(255, 255, 252, 0.62)');
+    gloss.addColorStop(0.45, 'rgba(255, 252, 244, 0.16)');
+    gloss.addColorStop(1, 'rgba(255, 252, 244, 0)');
+    ctx.fillStyle = gloss;
     ctx.beginPath();
-    ctx.moveTo(size * 0.88, size * 0.64);
-    ctx.lineTo(size * 0.81, size * 0.71);
-    ctx.lineTo(size * 0.75, size * 0.70);
-    ctx.moveTo(size * 0.81, size * 0.71);
-    ctx.lineTo(size * 0.80, size * 0.79);
+    ctx.roundRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92, size * 0.18);
+    ctx.fill();
+
+    // Signature delicate antique hairline crack near lower-right corner (matches die-skull.webp)
+    ctx.strokeStyle = 'rgba(138, 108, 76, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(size * 0.93, size * 0.56);
+    ctx.lineTo(size * 0.85, size * 0.66);
+    ctx.lineTo(size * 0.78, size * 0.69);
+    ctx.moveTo(size * 0.85, size * 0.66);
+    ctx.lineTo(size * 0.86, size * 0.78);
     ctx.stroke();
 
-    // Chamfered recessed edge bezel
-    const pad = size * 0.065;
-    ctx.strokeStyle = 'rgba(255, 250, 236, 0.58)';
-    ctx.lineWidth = size * 0.032;
+    // Soft rounded ceramic bevel highlight (no harsh dark square border!)
+    const pad = size * 0.045;
+    ctx.strokeStyle = 'rgba(255, 253, 246, 0.65)';
+    ctx.lineWidth = size * 0.036;
     ctx.beginPath();
-    ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.14);
+    ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.20);
     ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(66, 46, 24, 0.42)';
-    ctx.lineWidth = size * 0.038;
-    ctx.strokeRect(0, 0, size, size);
 
     return { c, ctx };
   }
@@ -138,106 +144,107 @@
     c.height = size;
     const ctx = c.getContext('2d');
 
-    const bg = ctx.createRadialGradient(size * 0.34, size * 0.26, size * 0.06, size * 0.5, size * 0.5, size * 0.78);
-    bg.addColorStop(0, '#e34136');
-    bg.addColorStop(0.5, '#b6201a');
-    bg.addColorStop(0.86, '#7d120e');
-    bg.addColorStop(1, '#4f0806');
+    const bg = ctx.createRadialGradient(size * 0.34, size * 0.26, size * 0.06, size * 0.5, size * 0.5, size * 0.80);
+    bg.addColorStop(0, '#e8473b');
+    bg.addColorStop(0.5, '#b9221b');
+    bg.addColorStop(0.84, '#84130f');
+    bg.addColorStop(1, '#580a08');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle lacquered woodgrain sheen
-    let s = seed * 7919 + 104729;
-    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-    ctx.strokeStyle = 'rgba(255, 190, 165, 0.06)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 14; i++) {
-      const yy = rnd() * size;
-      ctx.beginPath(); ctx.moveTo(0, yy); ctx.bezierCurveTo(size * 0.33, yy - 6, size * 0.66, yy + 6, size, yy); ctx.stroke();
-    }
+    // Subtle lacquered gloss
+    const gloss = ctx.createLinearGradient(size * 0.06, size * 0.05, size * 0.48, size * 0.42);
+    gloss.addColorStop(0, 'rgba(255, 220, 204, 0.38)');
+    gloss.addColorStop(0.5, 'rgba(255, 200, 180, 0.08)');
+    gloss.addColorStop(1, 'rgba(255, 200, 180, 0)');
+    ctx.fillStyle = gloss;
+    ctx.fillRect(0, 0, size, size);
 
-    const pad = size * 0.07;
-    ctx.strokeStyle = 'rgba(255, 178, 152, 0.36)';
-    ctx.lineWidth = size * 0.028;
+    const pad = size * 0.05;
+    ctx.strokeStyle = 'rgba(255, 196, 174, 0.36)';
+    ctx.lineWidth = size * 0.032;
     ctx.beginPath();
-    ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.14);
+    ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.20);
     ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(38, 4, 3, 0.55)';
-    ctx.lineWidth = size * 0.038;
-    ctx.strokeRect(0, 0, size, size);
 
     return { c, ctx };
   }
 
   function drawHeroQuestSkull(ctx, S) {
     ctx.save();
-    ctx.translate(S * 0.5, S * 0.5);
+    ctx.translate(S * 0.5, S * 0.51);
     const sc = S / 256;
     ctx.scale(sc, sc);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Subtle warm ink drop-shadow for engraved look
-    ctx.fillStyle = '#f8f0dc';
-    ctx.strokeStyle = '#15100b';
-    ctx.lineWidth = 11.5;
+    // Exact HeroQuest die-skull.webp silhouette: broad rounded cranium, soft cheekbones, compact flat-jawed mouth
+    ctx.fillStyle = '#f5eee0';
+    ctx.strokeStyle = '#14110e';
+    ctx.lineWidth = 13.5;
 
-    // Cranium + cheekbones + jaw silhouette (authentic HeroQuest woodcut skull)
     ctx.beginPath();
-    ctx.moveTo(-42, 66);
-    ctx.lineTo(-42, 34);
-    ctx.bezierCurveTo(-72, 22, -78, -14, -74, -36);
-    ctx.bezierCurveTo(-70, -78, -36, -94, 0, -94);
-    ctx.bezierCurveTo(36, -94, 70, -78, 74, -36);
-    ctx.bezierCurveTo(78, -14, 72, 22, 42, 34);
-    ctx.lineTo(42, 66);
-    ctx.quadraticCurveTo(42, 82, 26, 82);
-    ctx.lineTo(-26, 82);
-    ctx.quadraticCurveTo(-42, 82, -42, 66);
+    ctx.moveTo(-40, 56);
+    ctx.quadraticCurveTo(-44, 42, -48, 34);
+    ctx.bezierCurveTo(-78, 26, -84, -10, -76, -38);
+    ctx.bezierCurveTo(-68, -80, -34, -96, 0, -96);
+    ctx.bezierCurveTo(34, -96, 68, -80, 76, -38);
+    ctx.bezierCurveTo(84, -10, 78, 26, 48, 34);
+    ctx.quadraticCurveTo(44, 42, 40, 56);
+    ctx.quadraticCurveTo(38, 76, 20, 78);
+    ctx.lineTo(-20, 78);
+    ctx.quadraticCurveTo(-38, 76, -40, 56);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Subtle brow & temple woodcut hatching lines
-    ctx.strokeStyle = '#1d150e';
-    ctx.lineWidth = 4.5;
+    // Expressive temple contour lines matching die-skull.webp
+    ctx.strokeStyle = '#191410';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(-54, -42); ctx.quadraticCurveTo(-56, -24, -46, -14);
-    ctx.moveTo(54, -42); ctx.quadraticCurveTo(56, -24, 46, -14);
+    ctx.moveTo(-58, -32); ctx.quadraticCurveTo(-56, -12, -48, 2);
+    ctx.moveTo(58, -32); ctx.quadraticCurveTo(56, -12, 48, 2);
     ctx.stroke();
 
-    // Deep shaded eye sockets
-    ctx.fillStyle = '#16110c';
-    ctx.beginPath();
-    ctx.ellipse(-28, -8, 21, 18, -0.22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(28, -8, 21, 18, 0.22, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Subtle inner socket graphite highlight
-    ctx.fillStyle = 'rgba(105, 92, 74, 0.35)';
-    ctx.beginPath(); ctx.ellipse(-24, -12, 7, 5, -0.2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(24, -12, 7, 5, 0.2, 0, Math.PI * 2); ctx.fill();
-
-    // Inverted heart nasal cavity
-    ctx.fillStyle = '#16110c';
-    ctx.beginPath();
-    ctx.moveTo(0, 10);
-    ctx.lineTo(12, 34);
-    ctx.quadraticCurveTo(4, 40, 0, 32);
-    ctx.quadraticCurveTo(-4, 40, -12, 34);
-    ctx.closePath();
-    ctx.fill();
-
-    // Carved teeth slits along jaw
-    ctx.strokeStyle = '#16110c';
-    ctx.lineWidth = 6.5;
-    [-24, -8, 8, 24].forEach(tx => {
+    // Deep graphite-shaded rounded oval eye sockets
+    const drawEye = (ex, ey, rot) => {
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(rot);
+      const eg = ctx.createRadialGradient(-3, -3, 2, 0, 0, 22);
+      eg.addColorStop(0, '#3a332b');
+      eg.addColorStop(0.55, '#191511');
+      eg.addColorStop(1, '#0d0a08');
+      ctx.fillStyle = eg;
       ctx.beginPath();
-      ctx.moveTo(tx, 52);
-      ctx.lineTo(tx, 78);
+      ctx.ellipse(0, 0, 22, 17.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#100d0a';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawEye(-29, 0, -0.18);
+    drawEye(29, 0, 0.18);
+
+    // Compact dark inverted-heart nasal cavity
+    ctx.fillStyle = '#14110e';
+    ctx.beginPath();
+    ctx.moveTo(0, 16);
+    ctx.quadraticCurveTo(11, 30, 10, 38);
+    ctx.quadraticCurveTo(4, 42, 0, 35);
+    ctx.quadraticCurveTo(-4, 42, -10, 38);
+    ctx.quadraticCurveTo(-11, 30, 0, 16);
+    ctx.closePath();
+    ctx.fill();
+
+    // Short crisp teeth notches along lower jaw edge (just like die-skull.webp!)
+    ctx.strokeStyle = '#14110e';
+    ctx.lineWidth = 6.2;
+    [-23, -8, 8, 23].forEach(tx => {
+      ctx.beginPath();
+      ctx.moveTo(tx, 58);
+      ctx.lineTo(tx, 75);
       ctx.stroke();
     });
     ctx.restore();
@@ -254,47 +261,47 @@
     const traceShield = (inset) => {
       const k = 1 - inset;
       ctx.beginPath();
-      ctx.moveTo(0, -86 * k);
-      ctx.quadraticCurveTo(36 * k, -68 * k, 72 * k, -74 * k);
-      ctx.bezierCurveTo(78 * k, 4 * k, 56 * k, 58 * k, 0, 92 * k);
-      ctx.bezierCurveTo(-56 * k, 58 * k, -78 * k, 4 * k, -72 * k, -74 * k);
-      ctx.quadraticCurveTo(-36 * k, -68 * k, 0, -86 * k);
+      ctx.moveTo(0, -88 * k);
+      ctx.quadraticCurveTo(38 * k, -66 * k, 78 * k, -74 * k);
+      ctx.bezierCurveTo(82 * k, 8 * k, 58 * k, 62 * k, 0, 94 * k);
+      ctx.bezierCurveTo(-58 * k, 62 * k, -82 * k, 8 * k, -78 * k, -74 * k);
+      ctx.quadraticCurveTo(-38 * k, -66 * k, 0, -88 * k);
       ctx.closePath();
     };
 
-    // Outer dark ink frame
+    // Bold black outer woodcut heater-shield rim
     traceShield(0);
-    ctx.fillStyle = '#17110c';
+    ctx.fillStyle = '#14100d';
     ctx.fill();
 
-    // Crisp ivory inner border ring
-    traceShield(0.11);
-    ctx.fillStyle = '#f6edd9';
+    // Crisp creamy ivory middle band
+    traceShield(0.115);
+    ctx.fillStyle = '#f5eee0';
     ctx.fill();
 
-    // Inner heraldic field
-    traceShield(0.19);
-    ctx.fillStyle = '#17110c';
+    // Inner black frame border
+    traceShield(0.205);
+    ctx.fillStyle = '#14100d';
     ctx.fill();
 
-    traceShield(0.24);
+    // Split interior field: pure ivory left, charcoal diagonal-hatched right (exact die-white-shield.webp match!)
+    traceShield(0.27);
     ctx.save();
     ctx.clip();
-    // Left half warm ivory, right half woodcut diagonal hatched dark (matching die-white-shield.webp!)
-    ctx.fillStyle = '#f2e5ca';
-    ctx.fillRect(-90, -100, 90, 210);
-    ctx.fillStyle = '#1b140e';
-    ctx.fillRect(0, -100, 90, 210);
-    ctx.strokeStyle = 'rgba(235, 220, 190, 0.22)';
-    ctx.lineWidth = 3.5;
-    for (let d = -120; d < 140; d += 12) {
-      ctx.beginPath(); ctx.moveTo(0, d); ctx.lineTo(90, d - 65); ctx.stroke();
+    ctx.fillStyle = '#f3ebdc';
+    ctx.fillRect(-95, -100, 95, 210);
+    ctx.fillStyle = '#171310';
+    ctx.fillRect(0, -100, 95, 210);
+    ctx.strokeStyle = 'rgba(220, 206, 182, 0.26)';
+    ctx.lineWidth = 3.2;
+    for (let d = -120; d < 145; d += 10.5) {
+      ctx.beginPath(); ctx.moveTo(0, d); ctx.lineTo(95, d - 72); ctx.stroke();
     }
     ctx.restore();
 
-    // Crisp center dividing rib
-    ctx.strokeStyle = '#17110c';
-    ctx.lineWidth = 5;
+    // Crisp center dividing line
+    ctx.strokeStyle = '#14100d';
+    ctx.lineWidth = 5.5;
     ctx.beginPath(); ctx.moveTo(0, -64); ctx.lineTo(0, 68); ctx.stroke();
     ctx.restore();
   }
@@ -481,15 +488,60 @@
     ctx.restore();
   }
 
+  // Andrew's monotone chain 2D convex hull for softly rounded tumbled-die cushion silhouette
+  function computeConvexHull2D(pts) {
+    const arr = pts.map(p => [p[0], p[1]]).sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+    if (arr.length <= 3) return arr;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower = [];
+    for (let i = 0; i < arr.length; i++) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], arr[i]) <= 0) lower.pop();
+      lower.push(arr[i]);
+    }
+    const upper = [];
+    for (let i = arr.length - 1; i >= 0; i--) {
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], arr[i]) <= 0) upper.pop();
+      upper.push(arr[i]);
+    }
+    upper.pop();
+    lower.pop();
+    return lower.concat(upper);
+  }
+
+  function traceRoundedQuad(ctx, p0, p1, p2, p3, cornerFrac) {
+    const pts = [p0, p1, p2, p3];
+    const t = cornerFrac || 0.17;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const prev = pts[(i + 3) % 4];
+      const curr = pts[i];
+      const next = pts[(i + 1) % 4];
+      const ax = curr[0] + (prev[0] - curr[0]) * t;
+      const ay = curr[1] + (prev[1] - curr[1]) * t;
+      const bx = curr[0] + (next[0] - curr[0]) * t;
+      const by = curr[1] + (next[1] - curr[1]) * t;
+      if (i === 0) ctx.moveTo(ax, ay);
+      else ctx.lineTo(ax, ay);
+      ctx.quadraticCurveTo(curr[0], curr[1], bx, by);
+    }
+    ctx.closePath();
+  }
+
   function drawSubdividedTexturedQuad(ctx, img, p0, p1, p2, p3, shadeAlpha, specAlpha) {
     const W = img.width, H = img.height;
+    // Gently inset face quad slightly toward its centroid so the softly rounded tumbled bevel frame gleams around every edge!
+    const cx = (p0[0] + p1[0] + p2[0] + p3[0]) * 0.25;
+    const cy = (p0[1] + p1[1] + p2[1] + p3[1]) * 0.25;
+    const insetPt = (p) => [cx + (p[0] - cx) * 0.90, cy + (p[1] - cy) * 0.90];
+    const q0 = insetPt(p0), q1 = insetPt(p1), q2 = insetPt(p2), q3 = insetPt(p3);
+
     const lerpP = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     // 2x2 bilinear grid
     const g = [];
     for (let r = 0; r <= 2; r++) {
       const ty = r * 0.5;
-      const left = lerpP(p0, p3, ty);
-      const right = lerpP(p1, p2, ty);
+      const left = lerpP(q0, q3, ty);
+      const right = lerpP(q1, q2, ty);
       const row = [];
       for (let c = 0; c <= 2; c++) {
         const tx = c * 0.5;
@@ -498,6 +550,11 @@
       }
       g.push(row);
     }
+
+    ctx.save();
+    traceRoundedQuad(ctx, q0, q1, q2, q3, 0.17);
+    ctx.clip();
+
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 2; c++) {
         const tl = g[r][c], tr = g[r][c + 1], br = g[r + 1][c + 1], bl = g[r + 1][c];
@@ -506,26 +563,15 @@
       }
     }
 
-    // Dynamic Lambertian shadow & warm Blinn-Phong specular sheen overlay on the face quad
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(p0[0], p0[1]);
-    ctx.lineTo(p1[0], p1[1]);
-    ctx.lineTo(p2[0], p2[1]);
-    ctx.lineTo(p3[0], p3[1]);
-    ctx.closePath();
+    // Dynamic Lambertian warm stone shadow & glossy ceramic specular highlight
     if (shadeAlpha > 0.01) {
-      ctx.fillStyle = `rgba(14, 8, 3, ${Math.min(0.66, shadeAlpha).toFixed(3)})`;
-      ctx.fill();
+      ctx.fillStyle = `rgba(34, 24, 15, ${Math.min(0.48, shadeAlpha).toFixed(3)})`;
+      ctx.fillRect(cx - 200, cy - 200, 400, 400);
     }
     if (specAlpha > 0.02) {
-      ctx.fillStyle = `rgba(255, 246, 222, ${Math.min(0.28, specAlpha).toFixed(3)})`;
-      ctx.fill();
+      ctx.fillStyle = `rgba(255, 252, 242, ${Math.min(0.32, specAlpha).toFixed(3)})`;
+      ctx.fillRect(cx - 200, cy - 200, 400, 400);
     }
-    ctx.strokeStyle = 'rgba(28, 16, 8, 0.42)';
-    ctx.lineWidth = 1.25;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -886,7 +932,7 @@
       if (d.x > maxX) {
         d.x = maxX;
         wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(d.vx));
-        d.vx = -Math.abs(d.vx) * 0.56;
+        d.vx = -Math.abs(d.vx) * 0.66;
         d.vy += (Math.random() - 0.5) * 90;
         d.vz = Math.max(d.vz, 45 + Math.random() * 55);
         d.wy -= Math.abs(d.vx) / d.r * 0.45;
@@ -1025,31 +1071,23 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle tabletop overhead candle spotlight on the felt pit
-    const spot = ctx.createRadialGradient(w * 0.5, h * 0.44, 12, w * 0.5, h * 0.5, Math.max(w, h) * 0.64);
-    spot.addColorStop(0, 'rgba(245, 206, 130, 0.09)');
-    spot.addColorStop(0.55, 'rgba(30, 38, 28, 0.04)');
-    spot.addColorStop(1, 'rgba(0, 0, 0, 0.34)');
-    ctx.fillStyle = spot;
-    ctx.fillRect(0, 0, w, h);
-
     // Sort dice back-to-front by world Y then Z
     const sorted = dock.dice
       .filter(d => d.delay <= 0)
       .slice()
       .sort((a, b) => (a.y - b.y) || (a.z - b.z));
 
-    // Pass 1: Dynamic ground contact & height-aware cast shadows on the felt floor
+    // Pass 1: Dynamic ground contact & height-aware cast shadows directly on the painted charcoal-green felt
     sorted.forEach(d => {
       const hAbove = Math.max(0, d.z - d.r);
       const shadowShiftX = 5 + hAbove * 0.24;
       const shadowShiftY = 6 + hAbove * 0.28;
       const [sx, sy, persp] = project3D(d.x + shadowShiftX, d.y + shadowShiftY, 0, w, h);
-      const rx = d.r * (1.28 + hAbove * 0.008) * persp;
-      const ry = d.r * (1.02 + hAbove * 0.007) * persp;
-      const alpha = Math.max(0.16, 0.66 - hAbove * 0.0038);
+      const rx = d.r * (1.32 + hAbove * 0.008) * persp;
+      const ry = d.r * (1.06 + hAbove * 0.007) * persp;
+      const alpha = Math.max(0.18, 0.68 - hAbove * 0.0038);
 
-      const sg = ctx.createRadialGradient(sx, sy, rx * 0.15, sx, sy, rx);
+      const sg = ctx.createRadialGradient(sx, sy, rx * 0.14, sx, sy, rx);
       sg.addColorStop(0, `rgba(4, 3, 2, ${alpha.toFixed(3)})`);
       sg.addColorStop(0.65, `rgba(4, 3, 2, ${(alpha * 0.52).toFixed(3)})`);
       sg.addColorStop(1, 'rgba(4, 3, 2, 0)');
@@ -1061,29 +1099,70 @@
       ctx.restore();
     });
 
-    // Light direction (overhead warm tavern chandelier from upper-left)
-    const lx = -0.34, ly = -0.42, lz = 0.84;
+    // Light direction (overhead warm tavern light from upper-left matching static dice highlights!)
+    const lx = -0.36, ly = -0.44, lz = 0.82;
     const vx = 0, vy = 0.33, vz = 0.94; // camera view vector
 
-    // Pass 2: True 3D Beveled Textured Cubes!
+    // Pass 2: Softly Tumbled Rounded-Bevel 3D HeroQuest Dice!
     sorted.forEach(d => {
+      const [dcx, dcy, dPersp] = project3D(d.x, d.y, d.z, w, h);
+
       // Winning settle golden glow ring on the felt directly under hit dice
       if (d.settled && d.isHit && d.glowPhase > 0) {
         const [gx, gy, gp] = project3D(d.x, d.y, 1, w, h);
-        const gr = d.r * 1.65 * gp;
-        const gg = ctx.createRadialGradient(gx, gy, d.r * 0.4 * gp, gx, gy, gr);
-        const glowColor = d.kind === 'move' ? '255, 198, 96' : '255, 222, 118';
+        const gr = d.r * 1.68 * gp;
+        const gg = ctx.createRadialGradient(gx, gy, d.r * 0.38 * gp, gx, gy, gr);
+        const glowColor = d.kind === 'move' ? '255, 198, 96' : '255, 224, 126';
         gg.addColorStop(0, `rgba(${glowColor}, ${(0.40 * d.glowPhase).toFixed(3)})`);
         gg.addColorStop(1, `rgba(${glowColor}, 0)`);
         ctx.fillStyle = gg;
         ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Compute all 8 world-space cube vertices
+      // Compute all 8 world-space cube vertices (slightly shrunk to 0.96 so rounded bevel stroke matches dieR cleanly)
       const projVerts = CUBE_VERTS.map(v => {
-        const rv = qRotateVec(d.q, v[0] * d.r, v[1] * d.r, v[2] * d.r);
+        const rv = qRotateVec(d.q, v[0] * d.r * 0.96, v[1] * d.r * 0.96, v[2] * d.r * 0.96);
         return project3D(d.x + rv[0], d.y + rv[1], d.z + rv[2], w, h);
       });
+
+      // Draw softly rounded tumbled 3D bevel hull (2D convex hull stroked with thick round-join cushion!)
+      const hull = computeConvexHull2D(projVerts);
+      if (hull.length >= 3) {
+        const bevelW = Math.max(4.5, d.r * 0.28 * dPersp);
+        const hullGrad = ctx.createLinearGradient(
+          dcx - d.r * 1.15 * dPersp, dcy - d.r * 1.15 * dPersp,
+          dcx + d.r * 1.15 * dPersp, dcy + d.r * 1.15 * dPersp
+        );
+        if (d.kind === 'move') {
+          hullGrad.addColorStop(0, '#dc4035');
+          hullGrad.addColorStop(0.5, '#9d1b15');
+          hullGrad.addColorStop(1, '#4c0907');
+        } else {
+          // Exact creamy ivory top-left -> warm stone taupe lower-right bevel matching die-skull.webp!
+          hullGrad.addColorStop(0, '#f8f2e6');
+          hullGrad.addColorStop(0.45, '#d8c9b2');
+          hullGrad.addColorStop(0.78, '#a4917a');
+          hullGrad.addColorStop(1, '#6f5f4d');
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(hull[0][0], hull[0][1]);
+        for (let hi = 1; hi < hull.length; hi++) ctx.lineTo(hull[hi][0], hull[hi][1]);
+        ctx.closePath();
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        // Outer dark crisp ambient-occlusion rim
+        ctx.strokeStyle = d.kind === 'move' ? 'rgba(34, 4, 2, 0.72)' : 'rgba(42, 31, 20, 0.62)';
+        ctx.lineWidth = bevelW + 2.2;
+        ctx.stroke();
+        // Rounded ceramic/ivory bevel body
+        ctx.fillStyle = hullGrad;
+        ctx.strokeStyle = hullGrad;
+        ctx.lineWidth = bevelW;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Collect visible front-facing cube faces
       const visibleFaces = [];
@@ -1103,34 +1182,34 @@
 
       visibleFaces.sort((a, b) => a.depth - b.depth);
 
-      // Draw each visible textured face with Lambert diffuse + Blinn-Phong specular lighting
+      // Draw each visible rounded face with soft ceramic Lambert diffuse + Blinn-Phong gloss
       visibleFaces.forEach(({ cf, rn, pts }) => {
         const texKey = d.kind === 'move' ? String(cf.move) : cf.combat;
         const img = getFaceTexture(texKey);
         const ndl = Math.max(0, rn[0] * lx + rn[1] * ly + rn[2] * lz);
-        const shadeAlpha = Math.max(0, (1 - ndl) * 0.62);
+        const shadeAlpha = Math.max(0, (1 - ndl) * 0.44);
         // Half-vector specular
         const hx = lx + vx, hy = ly + vy, hz = lz + vz;
         const hl = Math.hypot(hx, hy, hz) || 1;
         const ndh = Math.max(0, (rn[0] * hx + rn[1] * hy + rn[2] * hz) / hl);
-        const specAlpha = Math.pow(ndh, 14) * 0.34;
+        const specAlpha = Math.pow(ndh, 12) * 0.30;
         drawSubdividedTexturedQuad(ctx, img, pts[0], pts[1], pts[2], pts[3], shadeAlpha, specAlpha);
       });
 
-      // Subtle golden rim highlight on settled hit dice (muted darken on non-hit combat dice)
-      if (d.settled && !d.isHit && d.kind === 'combat' && d.glowPhase > 0) {
-        visibleFaces.forEach(({ pts }) => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(pts[0][0], pts[0][1]);
-          ctx.lineTo(pts[1][0], pts[1][1]);
-          ctx.lineTo(pts[2][0], pts[2][1]);
-          ctx.lineTo(pts[3][0], pts[3][1]);
-          ctx.closePath();
-          ctx.fillStyle = `rgba(12, 8, 5, ${(0.24 * d.glowPhase).toFixed(3)})`;
-          ctx.fill();
-          ctx.restore();
-        });
+      // Soft muted darken on non-hit combat dice once settled (keeps focus cleanly on winning dice)
+      if (d.settled && !d.isHit && d.kind === 'combat' && d.glowPhase > 0 && hull.length >= 3) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(hull[0][0], hull[0][1]);
+        for (let hi = 1; hi < hull.length; hi++) ctx.lineTo(hull[hi][0], hull[hi][1]);
+        ctx.closePath();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(4, d.r * 0.26 * dPersp);
+        ctx.fillStyle = `rgba(14, 10, 6, ${(0.22 * d.glowPhase).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(14, 10, 6, ${(0.22 * d.glowPhase).toFixed(3)})`;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       }
     });
 
@@ -1199,13 +1278,30 @@
       } else {
         setTimeout(() => renderDiceFrame(), 50);
       }
-      setTimeout(() => renderDiceFrame(), 440);
+      setTimeout(() => renderDiceFrame(), 470);
     }
   }
 
   function setLogExpanded(expanded) {
     if (!dock.logCanvasEl) return;
     dock.logExpanded = Boolean(expanded);
+    if (dock.logExpanded) {
+      if (Array.isArray(dock.lastEntries) && dock.lastEntries.length) {
+        syncHeroLog(dock.lastEntries);
+      } else if (dock.logExpandedListEl && dock.logExpandedListEl.children.length === 0) {
+        const collapsedList = document.getElementById('hero-log-list');
+        if (collapsedList && collapsedList.children.length > 0) {
+          Array.from(collapsedList.children).forEach(li => {
+            const clone = li.cloneNode(true);
+            clone.classList.add('is-expanded-row');
+            dock.logExpandedListEl.appendChild(clone);
+          });
+          if (dock.logCountEl) {
+            dock.logCountEl.textContent = `${dock.logExpandedListEl.children.length} / 15`;
+          }
+        }
+      }
+    }
     dock.logCanvasEl.classList.toggle('is-log-expanded', dock.logExpanded);
     if (dock.logExpanded && dock.logExpandedScrollEl) {
       requestAnimationFrame(() => {
@@ -1216,6 +1312,7 @@
 
   function syncHeroLog(entries) {
     const arr = Array.isArray(entries) ? entries : [];
+    dock.lastEntries = arr.slice();
     // 1. Collapsed Hero Log: strictly show ONLY the last 3 events cleanly aligned!
     const collapsedList = document.getElementById('hero-log-list');
     if (collapsedList) {
@@ -1252,33 +1349,34 @@
     if (dock.initialized) return;
     dock.initialized = true;
 
-    // 1. Enhance Dice Tray (.wiz-dice-canvas) with 3x Rising Wooden Arena & 3D Canvas
+    // 1. Enhance Dice Tray (.wiz-dice-canvas) with Painted 3x Rising Trapezoidal Wooden Tray (dice-tray-tall.webp)
     const trayEl = document.querySelector('.wiz-dice-canvas');
     if (trayEl && !trayEl.querySelector('.wiz-dice-drawer')) {
       dock.trayEl = trayEl;
-      trayEl.setAttribute('title', 'Click Dice Tray to expand 3D rolling arena');
+      trayEl.setAttribute('title', 'Click Dice Tray to reveal full 3D rolling arena');
 
       const drawer = document.createElement('div');
       drawer.className = 'wiz-dice-drawer';
       drawer.innerHTML = `
-        <div class="wiz-d3-top-rim" id="wiz-d3-top-rim">
-          <div class="wiz-d3-plaque">DICE TRAY</div>
-          <div class="wiz-d3-top-right">
-            <span class="wiz-d3-mode-tag mode-defend" id="wiz-d3-mode-tag">🛡️ DEFEND</span>
-            <div class="wiz-d3-stepper" title="Adjust number of dice">
-              <button type="button" class="wiz-d3-step-btn" id="btn-d3-minus" aria-label="Remove die">−</button>
-              <span class="wiz-d3-count" id="wiz-d3-count">2 Dice</span>
-              <button type="button" class="wiz-d3-step-btn" id="btn-d3-plus" aria-label="Add die">+</button>
+        <div class="wiz-dice-tall-stage">
+          <img src="assets/wizard/dice-tray-tall.webp?v=1" alt="" class="wiz-dice-tall-art" aria-hidden="true" />
+          <div class="wiz-d3-top-rim" id="wiz-d3-top-rim">
+            <div class="wiz-d3-top-right">
+              <span class="wiz-d3-mode-tag mode-defend" id="wiz-d3-mode-tag">🛡️ DEFEND</span>
+              <div class="wiz-d3-stepper" title="Adjust number of dice">
+                <button type="button" class="wiz-d3-step-btn" id="btn-d3-minus" aria-label="Remove die">−</button>
+                <span class="wiz-d3-count" id="wiz-d3-count">2 Dice</span>
+                <button type="button" class="wiz-d3-step-btn" id="btn-d3-plus" aria-label="Add die">+</button>
+              </div>
+              <button type="button" class="wiz-d3-close-btn" id="btn-d3-collapse" title="Lower Dice Tray">▼</button>
             </div>
-            <button type="button" class="wiz-d3-close-btn" id="btn-d3-collapse" title="Lower Dice Tray">▼</button>
+          </div>
+          <div class="wiz-dice-arena-pit" id="wiz-dice-arena-pit" title="Click felt to roll again">
+            <canvas id="wiz-dice-3d-canvas" class="wiz-dice-3d-canvas"></canvas>
+            <div id="wiz-dice-3d-banner" class="wiz-dice-3d-banner"></div>
+            <div class="wiz-d3-tap-hint">Tap felt to roll</div>
           </div>
         </div>
-        <div class="wiz-dice-arena-pit" id="wiz-dice-arena-pit" title="Click felt to roll again">
-          <canvas id="wiz-dice-3d-canvas" class="wiz-dice-3d-canvas"></canvas>
-          <div id="wiz-dice-3d-banner" class="wiz-dice-3d-banner"></div>
-          <div class="wiz-d3-tap-hint">Tap tray to roll</div>
-        </div>
-        <div class="wiz-d3-bottom-dock-spacer" aria-hidden="true"></div>
       `;
       trayEl.insertBefore(drawer, trayEl.firstChild);
 
@@ -1289,7 +1387,7 @@
       dock.countBadgeEl = drawer.querySelector('#wiz-d3-count');
       dock.modeTagEl = drawer.querySelector('#wiz-d3-mode-tag');
 
-      // Clicking the collapsed Dice Tray raises it 3x! Clicking the top bar collapses it.
+      // Clicking the collapsed Dice Tray smoothly reveals 3x more of the wooden tray!
       trayEl.addEventListener('click', (e) => {
         if (e.target.closest('.wiz-roll-btn') || e.target.closest('.wiz-d3-stepper') || e.target.closest('#btn-d3-collapse')) {
           return;
@@ -1333,7 +1431,7 @@
       });
     }
 
-    // 2. Enhance Hero Log (.wiz-log-canvas) with Click-to-Raise 15-Line Parchment Scroll
+    // 2. Enhance Hero Log (.wiz-log-canvas) with Painted Rising Mahogany & Parchment Ledger (hero-log-tall.webp)
     const logEl = document.querySelector('.wiz-log-canvas');
     if (logEl && !logEl.querySelector('.wiz-log-drawer')) {
       dock.logCanvasEl = logEl;
@@ -1349,15 +1447,17 @@
       const logDrawer = document.createElement('div');
       logDrawer.className = 'wiz-log-drawer';
       logDrawer.innerHTML = `
-        <div class="wiz-log-drawer-head" id="wiz-log-drawer-head">
-          <span class="wiz-log-drawer-title">HERO LOG — LAST 15 EVENTS</span>
-          <span class="wiz-log-drawer-meta">
-            <span id="wiz-log-drawer-count" class="wiz-log-drawer-count">0 / 15</span>
-            <button type="button" class="wiz-log-drawer-close" id="btn-log-collapse" aria-label="Lower Hero Log">▼</button>
-          </span>
-        </div>
-        <div class="wiz-log-drawer-parchment" id="wiz-log-drawer-scroll">
-          <ul id="hero-log-expanded-list" class="wiz-log-expanded-list"></ul>
+        <div class="wiz-log-tall-sheet">
+          <img src="assets/wizard/hero-log-tall.webp?v=2" alt="" class="wiz-log-tall-art" aria-hidden="true" />
+          <div class="wiz-log-drawer-head" id="wiz-log-drawer-head">
+            <span class="wiz-log-drawer-meta">
+              <span id="wiz-log-drawer-count" class="wiz-log-drawer-count">0 / 15</span>
+              <button type="button" class="wiz-log-drawer-close" id="btn-log-collapse" aria-label="Lower Hero Log">▼</button>
+            </span>
+          </div>
+          <div class="wiz-log-drawer-parchment" id="wiz-log-drawer-scroll">
+            <ul id="hero-log-expanded-list" class="wiz-log-expanded-list"></ul>
+          </div>
         </div>
       `;
       logEl.appendChild(logDrawer);
