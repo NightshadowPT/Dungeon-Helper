@@ -3155,13 +3155,14 @@
       const customMatch = remoteCards[type] || localCards[type];
       if (customMatch) return { url: customMatch, preframed: false };
       if (UNIFIED_MONSTER_MUGSHOT_MAP[k]) {
-        return { url: UNIFIED_MONSTER_MUGSHOT_MAP[k], preframed: false };
+        const u = UNIFIED_MONSTER_MUGSHOT_MAP[k];
+        return { url: u.includes('?') ? u : `${u}?v=5`, preframed: false };
       }
       if (typeof EMBEDDED_MONSTER_ART !== 'undefined') {
         const direct = EMBEDDED_MONSTER_ART[type] || EMBEDDED_MONSTER_ART[Object.keys(EMBEDDED_MONSTER_ART).find((ek) => ek.toLowerCase() === k)];
-        if (direct) return { url: direct, preframed: false };
+        if (direct) return { url: direct.includes('?') ? direct : `${direct}?v=5`, preframed: false };
       }
-      return { url: 'assets/monsters/goblin.webp', preframed: false };
+      return { url: 'assets/monsters/goblin.webp?v=5', preframed: false };
     }
 
     function renderFramedMonsterPortrait(artUrl, altText, frameKind) {
@@ -4319,14 +4320,17 @@
       : ['map', 'monsters', 'party', 'skills', 'inventory'];
 
     function syncDisabledBookmarkTabs() {
+      const tabsNav = document.getElementById('wiz-ob-tabs');
+      if (tabsNav) {
+        tabsNav.classList.toggle('is-five-tabs', !HERO_HAS_SPELLS);
+      }
       document.querySelectorAll('#wiz-ob-tabs .wiz-ob-tab').forEach((btn) => {
-        const isDisabled = (btn.dataset.tab === 'spellbook' && !HERO_HAS_SPELLS);
-        btn.classList.toggle('is-disabled', isDisabled);
-        btn.disabled = isDisabled;
-        btn.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
-        if (isDisabled) {
-          btn.title = `${HERO_CONFIG.name} does not cast spells`;
-        }
+        const isHidden = (btn.dataset.tab === 'spellbook' && !HERO_HAS_SPELLS);
+        btn.classList.toggle('is-hidden-tab', isHidden);
+        btn.classList.remove('is-disabled');
+        btn.hidden = isHidden;
+        btn.disabled = isHidden;
+        btn.setAttribute('aria-hidden', isHidden ? 'true' : 'false');
       });
     }
     syncDisabledBookmarkTabs();

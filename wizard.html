@@ -4555,24 +4555,35 @@
       will-change: clip-path, opacity;
     }
 
-    /* 6 Faithful 4K HD Leather Bookmark Tabs tucked behind the top book cover */
+    /* Faithful 4K HD Stitched Leather Bookmark Tabs tucked seamlessly behind the top book cover */
     .wiz-ob-tabs {
       position: absolute;
-      top: -5.4%;
+      top: -5.45%;
       left: 0;
       right: 0;
-      height: 7.2%;
+      height: 6.45%;
+      padding: 0 6.8%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.95%;
       z-index: 2;
       pointer-events: none;
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .wiz-ob-tabs.is-five-tabs {
+      padding: 0 9.6%;
+      gap: 1.85%;
     }
     .wiz-ob-tabs.is-tucked {
       transform: translateY(58%);
       opacity: 0;
     }
     .wiz-ob-tab {
-      position: absolute;
-      bottom: 14%;
+      position: relative;
+      bottom: -4%;
+      flex: 0 1 13.85%;
+      min-width: 0;
       padding: 0;
       border: none;
       background: transparent;
@@ -4581,8 +4592,17 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      filter: brightness(0.94) drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.55));
+      filter: brightness(0.92) drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.62));
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+    .wiz-ob-tabs:not(.is-five-tabs) .wiz-ob-tab[data-tab="party"] {
+      margin-right: 1.55%;
+    }
+    .wiz-ob-tabs.is-five-tabs .wiz-ob-tab {
+      flex: 0 1 14.8%;
+    }
+    .wiz-ob-tab.is-hidden-tab {
+      display: none !important;
     }
     .wiz-ob-tab img {
       display: block;
@@ -4591,21 +4611,15 @@
       user-select: none;
       pointer-events: none;
     }
-    .wiz-ob-tab[data-tab="map"]       { left: 11.6%; width: 13.4%; }
-    .wiz-ob-tab[data-tab="monsters"]  { left: 24.9%; width: 13.6%; }
-    .wiz-ob-tab[data-tab="party"]     { left: 38.4%; width: 10.7%; }
-    .wiz-ob-tab[data-tab="skills"]    { left: 51.4%; width: 10.7%; }
-    .wiz-ob-tab[data-tab="spellbook"] { left: 62.1%; width: 13.1%; }
-    .wiz-ob-tab[data-tab="inventory"] { left: 75.7%; width: 12.9%; }
 
     .wiz-ob-tab:hover:not(.is-active) {
-      transform: translateY(-10%);
-      filter: brightness(1.12) drop-shadow(0 -3px 8px rgba(240, 194, 96, 0.38));
+      transform: translateY(-11%);
+      filter: brightness(1.08) drop-shadow(0 -3px 7px rgba(240, 194, 96, 0.38)) drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.65));
     }
     .wiz-ob-tab.is-active {
       z-index: 6;
-      transform: translateY(-16%);
-      filter: brightness(1.12) drop-shadow(0 0 2px rgba(255, 224, 130, 0.95)) drop-shadow(0 0 9px rgba(246, 204, 102, 0.78)) drop-shadow(0 -3px 8px rgba(0, 0, 0, 0.65));
+      transform: translateY(-17%);
+      filter: brightness(1.13) drop-shadow(0 0 2px rgba(255, 226, 138, 0.92)) drop-shadow(0 0 8px rgba(244, 198, 96, 0.68)) drop-shadow(0 -3px 8px rgba(0, 0, 0, 0.72));
     }
 
     /* Antique Crimson & Bronze Close Cross Medallion (Top-Right of Book) */
@@ -5751,8 +5765,8 @@
       pointer-events: none;
       text-shadow: 0 1px 0 rgba(255, 244, 218, 0.45);
     }
-    .wiz-tcard-title.is-med  { font-size: 5.3cqw; }
-    .wiz-tcard-title.is-long { font-size: 4.4cqw; letter-spacing: 0.01em; }
+    .wiz-tcard-title.is-med  { font-size: 4.55cqw; letter-spacing: 0.02em; }
+    .wiz-tcard-title.is-long { font-size: 3.85cqw; letter-spacing: 0.01em; }
 
     .wiz-tcard-stats {
       position: absolute;
@@ -6101,7 +6115,7 @@
       justify-content: space-between;
       text-align: left;
       color: #211206;
-      padding: 0.35cqw 0 0.25cqw;
+      padding: 0.35cqw 1.35cqw 0.25cqw 0.15cqw;
     }
     .wiz-party-name {
       font-family: 'Inter', 'Cinzel', sans-serif;
@@ -6124,12 +6138,19 @@
     }
     .wiz-party-meter-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
+      padding-right: 0.55cqw;
       font-family: 'Inter', sans-serif;
       font-size: 1.12cqw;
       font-weight: 800;
       color: #1f1106;
+    }
+    .wiz-party-meter-head span:last-child {
+      font-variant-numeric: tabular-nums;
+      min-width: 3.3em;
+      text-align: right;
+      letter-spacing: 0.02em;
     }
     .wiz-party-orbs {
       display: flex;
@@ -6756,12 +6777,12 @@
             <div class="wiz-openbook-frame" id="wiz-openbook-frame">
               <!-- 6 Faithful 4K HD Leather Bookmark Tabs along the top of the Open Book -->
               <nav class="wiz-ob-tabs" id="wiz-ob-tabs" role="tablist" aria-label="Wizard Tome Sections">
-                <button type="button" class="wiz-ob-tab is-active" data-tab="map" role="tab" aria-selected="true" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
-                <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false" aria-label="Monsters" title="Monsters"><img src="assets/wizard/tabs/tab-monsters.webp" alt="MONSTERS" /></button>
-                <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false" aria-label="Party" title="Party"><img src="assets/wizard/tabs/tab-party.webp" alt="PARTY" /></button>
-                <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false" aria-label="Skills" title="Skills"><img src="assets/wizard/tabs/tab-skills.webp" alt="SKILLS" /></button>
-                <button type="button" class="wiz-ob-tab" data-tab="spellbook" role="tab" aria-selected="false" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=2" alt="SPELLBOOK" /></button>
-                <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false" aria-label="Inventory" title="Inventory"><img src="assets/wizard/tabs/tab-inventory.webp" alt="INVENTORY" /></button>
+                <button type="button" class="wiz-ob-tab is-active" data-tab="map" role="tab" aria-selected="true" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp?v=5" alt="MAP" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false" aria-label="Monsters" title="Monsters"><img src="assets/wizard/tabs/tab-monsters.webp?v=5" alt="MONSTERS" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false" aria-label="Party" title="Party"><img src="assets/wizard/tabs/tab-party.webp?v=5" alt="PARTY" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false" aria-label="Skills" title="Skills"><img src="assets/wizard/tabs/tab-skills.webp?v=5" alt="SKILLS" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="spellbook" role="tab" aria-selected="false" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=5" alt="SPELLBOOK" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false" aria-label="Inventory" title="Inventory"><img src="assets/wizard/tabs/tab-inventory.webp?v=5" alt="INVENTORY" /></button>
               </nav>
 
               <!-- Clippable Open Book Body (shell + pages + bottom corner arrows) -->
@@ -10188,13 +10209,14 @@
       const customMatch = remoteCards[type] || localCards[type];
       if (customMatch) return { url: customMatch, preframed: false };
       if (UNIFIED_MONSTER_MUGSHOT_MAP[k]) {
-        return { url: UNIFIED_MONSTER_MUGSHOT_MAP[k], preframed: false };
+        const u = UNIFIED_MONSTER_MUGSHOT_MAP[k];
+        return { url: u.includes('?') ? u : `${u}?v=5`, preframed: false };
       }
       if (typeof EMBEDDED_MONSTER_ART !== 'undefined') {
         const direct = EMBEDDED_MONSTER_ART[type] || EMBEDDED_MONSTER_ART[Object.keys(EMBEDDED_MONSTER_ART).find((ek) => ek.toLowerCase() === k)];
-        if (direct) return { url: direct, preframed: false };
+        if (direct) return { url: direct.includes('?') ? direct : `${direct}?v=5`, preframed: false };
       }
-      return { url: 'assets/monsters/goblin.webp', preframed: false };
+      return { url: 'assets/monsters/goblin.webp?v=5', preframed: false };
     }
 
     function renderFramedMonsterPortrait(artUrl, altText, frameKind) {
