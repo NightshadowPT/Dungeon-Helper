@@ -5589,7 +5589,7 @@
       filter: sepia(0.88) saturate(0.68) contrast(1.02) brightness(0.95);
     }
 
-    /* Antique Parchment & Bronze Monster Card Popup Modal (Matches Open Book Vibe) */
+    /* Exact 4K Monster Card Template (Shared by Book Monster Card Popup & Tabletop Encounter Cards) */
     .wiz-mcard-backdrop {
       position: fixed;
       inset: 0;
@@ -5605,19 +5605,11 @@
     .wiz-mcard-backdrop.hidden { display: none; }
     .wiz-mcard-dialog {
       position: relative;
-      width: min(92vw, 430px);
-      padding: 24px 24px 20px;
-      border-radius: 12px;
-      background:
-        radial-gradient(ellipse 95% 80% at 50% 20%, rgba(252, 244, 224, 0.96), rgba(226, 206, 170, 0.98) 72%, rgba(198, 172, 130, 0.99) 100%);
-      border: 3px solid #4e3518;
-      box-shadow:
-        0 28px 72px rgba(0, 0, 0, 0.92),
-        0 0 0 1.5px rgba(224, 186, 108, 0.72),
-        inset 0 0 0 2px rgba(244, 226, 184, 0.65),
-        inset 0 0 28px rgba(102, 68, 28, 0.34);
-      color: #211206;
-      text-align: center;
+      width: min(88vw, calc(86vh * 2 / 3), 430px);
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       animation: wizMcardPop 0.22s cubic-bezier(0.22, 1.15, 0.36, 1);
     }
     @keyframes wizMcardPop {
@@ -5628,8 +5620,9 @@
       position: absolute;
       top: -14px;
       right: -14px;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
+      z-index: 20;
       border: none;
       background: transparent;
       padding: 0;
@@ -5642,170 +5635,198 @@
       transform: scale(1.1);
       filter: brightness(1.16) drop-shadow(0 0 12px rgba(235, 76, 62, 0.78));
     }
-    .wiz-mcard-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-    .wiz-mcard-hdr img {
-      height: 18px;
-      width: auto;
-      opacity: 0.92;
-      user-select: none;
-    }
-    .wiz-mcard-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.48rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #1f1005;
-      margin: 0;
-      line-height: 1.12;
-    }
-    .wiz-mcard-subtag {
-      display: inline-block;
-      margin: 0 0 12px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: rgba(94, 62, 26, 0.14);
-      border: 1px solid rgba(112, 78, 36, 0.42);
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #5c3a16;
-    }
-    .wiz-mcard-subtag.is-boss {
-      background: rgba(146, 28, 22, 0.14);
-      border-color: rgba(146, 28, 22, 0.5);
-      color: #841812;
-    }
-    .wiz-mcard-art-frame {
+
+    /* Pixel-Exact 2:3 Monster Card Shell Component */
+    .wiz-tcard {
       position: relative;
-      width: 240px;
-      max-width: 78%;
-      aspect-ratio: 182 / 151;
-      margin: 0 auto 14px;
-      padding: 5px;
-      background: linear-gradient(155deg, #9c793e 0%, #3d270f 48%, #7d5c2b 100%);
-      border: 2px solid #2b1a09;
-      border-radius: 5px;
-      box-shadow: 0 8px 20px rgba(34, 18, 6, 0.48), inset 0 0 0 1px rgba(246, 218, 148, 0.72);
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      container-type: inline-size;
+      border-radius: 3.4cqw;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+      transition: transform 0.16s ease, filter 0.18s ease;
+    }
+    .wiz-tcard:hover {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 14px rgba(235, 190, 96, 0.26));
+    }
+    /* Layer 1: Dynamic Monster Illustration cleanly framed inside the bronze cutout window */
+    .wiz-tcard-art-win {
+      position: absolute;
+      left: 10.6%;
+      top: 19.1%;
+      width: 78.8%;
+      height: 39.6%;
+      z-index: 1;
       overflow: hidden;
+      background: #171009;
     }
-    .wiz-mcard-art-frame.is-preframed {
-      padding: 0;
-      background: transparent;
-      border: none;
-      box-shadow: 0 8px 20px rgba(34, 18, 6, 0.46);
-    }
-    .wiz-mcard-art-frame img {
+    .wiz-tcard-art-win img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 20%;
       display: block;
+      user-select: none;
+      pointer-events: none;
     }
-    .wiz-mcard-art-frame.is-preframed img {
-      object-fit: contain;
+    .wiz-tcard-art-win.is-cropped-portrait img {
+      transform: scale(1.16);
+      object-position: center 24%;
     }
-    .wiz-mcard-art-frame.is-sepia img {
-      filter: sepia(0.88) saturate(0.68) contrast(1.02) brightness(0.92);
+    .wiz-tcard-art-win.is-sepia img {
+      filter: sepia(0.92) saturate(0.7) contrast(1.02) brightness(0.92);
     }
-    .wiz-mcard-art-frame.is-undiscovered img {
-      filter: sepia(0.94) contrast(0.88) brightness(0.76);
+    .wiz-tcard-art-win.is-undiscovered img {
+      filter: sepia(0.95) saturate(0.55) contrast(0.9) brightness(0.76);
     }
-    .wiz-mcard-pips {
+    /* Layer 2: Transparent 4K Monster Card Shell (wood frame, rivets, ribbon, skull medallion, bronze corners, stone stat headers, divider) */
+    .wiz-tcard-shell {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+    /* Layer 3: Exact Dynamic Typography Overlays */
+    .wiz-tcard-title {
+      position: absolute;
+      top: 7.3%;
+      left: 26.5%;
+      width: 47.0%;
+      height: 6.4%;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.84rem;
+      text-align: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 7.4cqw;
       font-weight: 800;
-      color: #241408;
+      letter-spacing: 0.03em;
+      color: #2b190a;
+      font-variant: small-caps;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      text-shadow: 0 1px 0 rgba(255, 244, 218, 0.45);
     }
-    .wiz-mcard-pips .wiz-mon-pip {
-      width: 12px;
-      height: 12px;
-    }
-    .wiz-mcard-stats {
+    .wiz-tcard-title.is-med  { font-size: 5.3cqw; }
+    .wiz-tcard-title.is-long { font-size: 4.4cqw; letter-spacing: 0.01em; }
+
+    .wiz-tcard-stats {
+      position: absolute;
+      left: 10.3%;
+      top: 66.8%;
+      width: 79.4%;
+      height: 9.0%;
+      padding-top: 1.45cqw;
+      z-index: 3;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      margin-bottom: 13px;
-      padding: 4px;
-      border-radius: 6px;
-      background: #2b1b0c;
-      border: 1.5px solid #6e5026;
-      box-shadow: inset 0 1px 0 rgba(244, 214, 144, 0.45);
+      align-items: start;
+      pointer-events: none;
     }
-    .wiz-mcard-stat {
+    .wiz-tcard-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      line-height: 1;
+      color: #26170b;
+    }
+    .wiz-tcard-stat-num {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 6.4cqw;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+    .wiz-tcard-stat-num.is-frac {
+      font-size: 4.8cqw;
+      line-height: 1.18;
+      color: #8a1d15;
+    }
+    .wiz-tcard-stat-num.is-compact {
+      font-size: 4.6cqw;
+      line-height: 1.18;
+    }
+    .wiz-tcard-stat-sub {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 2.55cqw;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-top: 0.55cqw;
+      color: #2c1b0e;
+    }
+
+    .wiz-tcard-lore {
+      position: absolute;
+      left: 11.2%;
+      top: 80.5%;
+      width: 77.6%;
+      height: 14.0%;
+      z-index: 3;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 6px 2px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #4b3927 0%, #2d2015 100%);
-      color: #f6ead2;
+      gap: 1.5cqw;
+      text-align: center;
+      color: #231409;
+      pointer-events: none;
+      overflow: hidden;
     }
-    .wiz-mcard-stat.is-bp { background: linear-gradient(180deg, #9c2b24 0%, #681713 100%); }
-    .wiz-mcard-stat.is-mp { background: linear-gradient(180deg, #275896 0%, #173763 100%); }
-    .wiz-mcard-stat-k {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      opacity: 0.88;
+    .wiz-tcard-tagline {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 3.55cqw;
+      font-weight: 500;
+      line-height: 1.24;
+      color: #231409;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .wiz-mcard-stat-v {
-      font-family: 'Inter', sans-serif;
-      font-size: 1.12rem;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-    .wiz-mcard-desc {
-      margin: 0 0 14px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      background: rgba(252, 246, 232, 0.62);
-      border: 1px solid rgba(124, 92, 50, 0.35);
+    .wiz-tcard-body {
+      margin: 0;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 0.86rem;
-      line-height: 1.44;
-      color: #2b1a0c;
+      font-size: 3.15cqw;
+      font-weight: 500;
+      line-height: 1.26;
+      color: #26160a;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .wiz-mcard-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+
+    /* Tabletop Encounter View cards styled with exact same 4K Monster Card Template */
+    .hq-monster-card.is-template-card {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
     }
-    .wiz-mcard-sound-btn {
-      padding: 8px 18px;
-      border: 1.5px solid #2b1a0c;
-      border-radius: 6px;
-      outline: 1px solid rgba(212, 182, 122, 0.72);
-      outline-offset: -3px;
-      background: linear-gradient(180deg, #68492e 0%, #442b18 52%, #2c1a0e 100%);
-      color: #f6e7ca;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(26, 14, 4, 0.45);
-      transition: filter 0.15s ease, transform 0.12s ease;
+    .hq-monster-card.is-template-card:hover {
+      box-shadow: none !important;
     }
-    .wiz-mcard-sound-btn:hover { filter: brightness(1.16); outline-color: #f6dc96; }
-    .wiz-mcard-sound-btn:active { transform: translateY(1px) scale(0.98); }
+    .hq-monster-card.is-template-card.just-damaged .wiz-tcard {
+      animation: monsterDmgFlash 0.48s ease-out !important;
+    }
     .wiz-mon-body {
       height: 100%;
       min-width: 0;
@@ -9035,70 +9056,33 @@
         nextBpMap[cardKey] = curBp;
 
         const baseTitle = mon.label || mon.type;
-        const isNumberedGeneric = Boolean(mon.num) && baseTitle === `${mon.type} #${mon.num}`;
-        const hasDistinctLabel = Boolean(mon.label && mon.label !== mon.type && !isNumberedGeneric);
-        const subtitle = hasDistinctLabel
-          ? `${mon.type}${isBoss ? ' • Quest Boss' : ''}`
-          : (isBoss ? 'Quest Boss' : (isWounded ? '🩸 Wounded' : ''));
-
-        const pipTotal = Math.max(maxBp, curBp);
-        let pipsHtml = '<div class="hq-card-bp-pips">';
-        for (let pi = 0; pi < pipTotal; pi++) {
-          const isLost = pi >= curBp;
-          const isBonus = pi >= maxBp;
-          pipsHtml += `<span class="hq-card-bp-pip${isLost ? ' is-lost' : (isBonus ? ' is-bonus' : '')}"></span>`;
-        }
-        pipsHtml += '</div>';
-
         const badgeHtml = mon.num
           ? `<div class="card-count-pill is-num-badge">#${mon.num}</div>`
           : (mon.count > 1 ? `<div class="card-count-pill">×${mon.count}</div>` : '');
 
         const card = document.createElement('article');
-        card.className = 'hq-monster-card' + (justDamaged ? ' just-damaged' : (wasPresent ? ' no-enter-anim' : ''));
+        card.className = 'hq-monster-card is-template-card' + (justDamaged ? ' just-damaged' : (wasPresent ? ' no-enter-anim' : ''));
         card.title = `Tap to hear ${baseTitle} sound`;
         if (!wasPresent) card.style.animationDelay = (idx * 60) + 'ms';
         card.innerHTML = `
           ${badgeHtml}
-          <div class="hq-card-inner">
-            <div class="hq-card-banner ${isBoss ? 'is-boss' : ''}">
-              <div class="hq-card-title">${escapeHtml(baseTitle)}</div>
-              ${subtitle ? `<div class="hq-card-subtitle">${escapeHtml(subtitle)}</div>` : ''}
-            </div>
-            <div class="hq-card-art-frame ${hasCustom ? 'is-custom-scan' : ''}">
-              <img src="${escapeHtml(artUrl)}" alt="${escapeHtml(baseTitle)}" />
-            </div>
-            <div class="hq-card-stats-table">
-              <div class="hq-card-stats-row">
-                <div class="hq-card-stat-cell">
-                  <div class="hq-card-stat-label">Movement</div>
-                  <div class="hq-card-stat-val">${stats.move}</div>
-                </div>
-                <div class="hq-card-stat-cell">
-                  <div class="hq-card-stat-label">Attack Dice</div>
-                  <div class="hq-card-stat-val">${escapeHtml(String(stats.atkLabel || stats.atk))}</div>
-                </div>
-                <div class="hq-card-stat-cell">
-                  <div class="hq-card-stat-label">Defend Dice</div>
-                  <div class="hq-card-stat-val">${escapeHtml(String(stats.defLabel || stats.def))}</div>
-                </div>
-              </div>
-              <div class="hq-card-stats-row bottom-row">
-                <div class="hq-card-stat-cell is-bp-cell ${isWounded ? 'is-wounded' : ''}">
-                  <div class="hq-card-stat-label">Body Points</div>
-                  <div class="hq-card-stat-val is-body">
-                    <span class="hq-card-bp-val-row"><span>${curBp}</span><span class="hq-card-bp-max">/${maxBp}</span></span>
-                  </div>
-                  ${pipsHtml}
-                </div>
-                <div class="hq-card-stat-cell">
-                  <div class="hq-card-stat-label">Mind Points</div>
-                  <div class="hq-card-stat-val is-mind">${stats.mp}</div>
-                </div>
-              </div>
-            </div>
-            <div class="hq-card-flavor">${escapeHtml(stats.desc)}</div>
-          </div>
+          ${buildTemplateMonsterCardHtml({
+            type: mon.type,
+            displayName: baseTitle,
+            move: stats.move,
+            atk: stats.atk,
+            atkLabel: stats.atkLabel,
+            def: stats.def,
+            defLabel: stats.defLabel,
+            bp: curBp,
+            maxBp: maxBp,
+            mp: stats.mp,
+            desc: stats.desc,
+            customArt: hasCustom ? customArt : '',
+            source: 'active',
+            discovered: true,
+            isBoss
+          })}
         `;
         card.addEventListener('click', () => {
           PlayerAudio.unlock();
@@ -10152,6 +10136,159 @@
       };
     }
 
+    const MONSTER_CARD_LORE = {
+      'goblin': {
+        tagline: 'A fast, wicked greenskin skirmisher lurking in the shadows.',
+        body: 'Cunning raiders of Zargon\'s horde that dart through doorways and strike in ambushes.'
+      },
+      'orc': {
+        tagline: 'A vicious, aggressive raider wielding a heavy blade.',
+        body: 'Savage, brutal warriors of Zargon\'s horde that rely on raw strength and aggressive ambush.'
+      },
+      'skeleton': {
+        tagline: 'A rattling undead warrior raised by Dread sorcery.',
+        body: 'Tireless servants of the dark realms that advance relentlessly with rusted scythes.'
+      },
+      'zombie': {
+        tagline: 'A relentless shambling corpse driven by dark magic.',
+        body: 'Slow yet eerily resilient undead whose deadened flesh shrugs off glancing blows.'
+      },
+      'mummy': {
+        tagline: 'An ancient tomb guardian wrapped in cursed linen.',
+        body: 'Slow, resilient, and terrifyingly strong protectors bound to guard Zargon\'s crypts.'
+      },
+      'abomination': {
+        tagline: 'A heavy-scaled amphibious brute of the deep swamps.',
+        body: 'Ferocious, hulking shock troopers of Zargon feared for their savagery in close quarters.'
+      },
+      'dread warrior': {
+        tagline: 'An elite black-plated champion sworn to Zargon.',
+        body: 'Heavily armored killers of the Dread legions who shatter hero lines in close combat.'
+      },
+      'gargoyle': {
+        tagline: 'A living stone statue awakened by dark sorcery.',
+        body: 'Towering guardians nearly impervious to steel, wielding devastating blades and whips.'
+      },
+      'dread boss': {
+        tagline: 'A supreme commander of Zargon\'s Dread legions.',
+        body: 'Formidable masters of war and dark sorcery who direct the monsters of the dungeon.'
+      }
+    };
+
+    function getTemplateMonsterLore(type, desc, discovered) {
+      if (!discovered) {
+        return {
+          tagline: 'An unseen denizen of Zargon\'s dungeons.',
+          body: 'Sight this creature in the dungeon to uncover its combat statistics.'
+        };
+      }
+      const k = String(type || '').trim().toLowerCase();
+      if (MONSTER_CARD_LORE[k]) return MONSTER_CARD_LORE[k];
+      const clean = String(desc || '').replace(/\s+/g, ' ').trim();
+      if (!clean) {
+        return {
+          tagline: 'A dangerous foe serving the forces of Dread.',
+          body: 'Recorded among the creatures haunting Zargon\'s ancient corridors.'
+        };
+      }
+      const parts = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return { tagline: parts[0], body: parts.slice(1).join(' ') };
+      }
+      const dashSplit = clean.split(/\s*[—–;]\s*/).filter(Boolean);
+      if (dashSplit.length >= 2) {
+        const t = dashSplit[0].endsWith('.') ? dashSplit[0] : `${dashSplit[0]}.`;
+        const bRaw = dashSplit.slice(1).join('. ');
+        const b = bRaw.charAt(0).toUpperCase() + bRaw.slice(1) + (/[.!?]$/.test(bRaw) ? '' : '.');
+        return { tagline: t, body: b };
+      }
+      return { tagline: clean, body: 'A fearsome creature allied with Zargon\'s dark forces.' };
+    }
+
+    function getTemplateMonsterArt(type, customArt) {
+      if (customArt) return { url: customArt, cropped: false };
+      const k = String(type || '').trim().toLowerCase();
+      const remoteCards = (heroPageState.liveState && heroPageState.liveState.customCardUrls) || {};
+      const localCards = heroPageState.customCards || {};
+      const customMatch = remoteCards[type] || localCards[type];
+      if (customMatch) return { url: customMatch, cropped: false };
+      if (typeof EMBEDDED_MONSTER_ART !== 'undefined') {
+        const direct = EMBEDDED_MONSTER_ART[type] || EMBEDDED_MONSTER_ART[Object.keys(EMBEDDED_MONSTER_ART).find((ek) => ek.toLowerCase() === k)];
+        if (direct) return { url: direct, cropped: false };
+      }
+      if (typeof BOOK_MONSTER_WIDE_COLOR !== 'undefined' && BOOK_MONSTER_WIDE_COLOR[k]) {
+        return { url: BOOK_MONSTER_WIDE_COLOR[k], cropped: false };
+      }
+      const fallback = getMonsterArtUrl(type, 'color');
+      return { url: fallback.url, cropped: Boolean(fallback.preframed) };
+    }
+
+    function buildTemplateMonsterCardHtml(opts) {
+      const o = opts || {};
+      const discovered = o.source === 'active' || o.source === 'map' || Boolean(o.discovered);
+      const displayName = String(o.displayName || o.type || 'Monster').trim();
+      const titleCls = displayName.length > 15 ? ' is-long' : (displayName.length > 10 ? ' is-med' : '');
+
+      const art = getTemplateMonsterArt(o.type, o.customArt);
+      const artWinCls = [
+        art.cropped ? 'is-cropped-portrait' : '',
+        !discovered ? 'is-undiscovered' : ''
+      ].filter(Boolean).join(' ');
+
+      const fmtDice = (rawNum, rawLabel) => {
+        if (!discovered) return { num: '?', sub: 'DICE', compact: false };
+        const txt = (rawLabel && String(rawLabel).trim()) ? String(rawLabel).trim() : String(rawNum ?? '?');
+        const numeric = Number(txt);
+        const sub = (Number.isFinite(numeric) && numeric === 1) ? 'DIE' : 'DICE';
+        return { num: txt, sub, compact: txt.length > 2 };
+      };
+
+      const moveVal = discovered ? String(o.move ?? '?') : '?';
+      const atkFmt = fmtDice(o.atk, o.atkLabel);
+      const defFmt = fmtDice(o.def, o.defLabel);
+
+      const isWoundedActive = discovered && o.source === 'active' && o.maxBp && typeof o.bp === 'number' && o.bp !== o.maxBp;
+      const bpVal = !discovered
+        ? '?'
+        : (isWoundedActive ? `${o.bp}/${o.maxBp}` : String(o.bp ?? o.maxBp ?? '?'));
+      const mpVal = discovered ? String(o.mp ?? '?') : '?';
+
+      const lore = getTemplateMonsterLore(o.type, o.desc, discovered);
+
+      return `
+        <div class="wiz-tcard" role="button" tabindex="0" aria-label="${escapeHtml(displayName)} monster card — click to hear monster cry">
+          <div class="wiz-tcard-art-win ${artWinCls}">
+            <img src="${escapeHtml(art.url)}" alt="${escapeHtml(displayName)}" />
+          </div>
+          <img class="wiz-tcard-shell" src="assets/wizard/monster-card-shell.webp" alt="" />
+          <div class="wiz-tcard-title${titleCls}">${escapeHtml(displayName)}</div>
+          <div class="wiz-tcard-stats">
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${moveVal.length > 2 ? ' is-compact' : ''}">${escapeHtml(moveVal)}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${atkFmt.compact ? ' is-compact' : ''}">${escapeHtml(atkFmt.num)}</span>
+              <span class="wiz-tcard-stat-sub">${atkFmt.sub}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${defFmt.compact ? ' is-compact' : ''}">${escapeHtml(defFmt.num)}</span>
+              <span class="wiz-tcard-stat-sub">${defFmt.sub}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${isWoundedActive ? ' is-frac' : (bpVal.length > 2 ? ' is-compact' : '')}">${escapeHtml(bpVal)}</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span class="wiz-tcard-stat-num${mpVal.length > 2 ? ' is-compact' : ''}">${escapeHtml(mpVal)}</span>
+            </div>
+          </div>
+          <div class="wiz-tcard-lore">
+            <p class="wiz-tcard-tagline">${escapeHtml(lore.tagline)}</p>
+            <p class="wiz-tcard-body">${escapeHtml(lore.body)}</p>
+          </div>
+        </div>
+      `;
+    }
+
     function openBookMonsterCard(payload) {
       if (!payload) return;
       const modal = document.getElementById('wiz-monster-card-modal');
@@ -10164,67 +10301,38 @@
         PlayerAudio.playMonsterSfx(sfx, true);
       } catch (_) {}
 
-      const discovered = payload.source === 'active' || payload.source === 'map' || Boolean(payload.discovered);
-      const artMode = payload.source === 'bestiary' ? 'sepia' : 'color';
-      const art = getMonsterArtUrl(payload.type, artMode);
-      const artCls = [
-        art.preframed ? 'is-preframed' : '',
-        (!art.preframed && payload.source === 'bestiary') ? 'is-sepia' : '',
-        !discovered ? 'is-undiscovered' : ''
-      ].filter(Boolean).join(' ');
+      const st = (typeof MONSTER_STATS !== 'undefined' && MONSTER_STATS[payload.type]) ? MONSTER_STATS[payload.type] : {};
+      box.innerHTML = buildTemplateMonsterCardHtml({
+        type: payload.type,
+        displayName: payload.displayName || payload.type || 'Monster',
+        move: payload.move,
+        atk: payload.atk,
+        atkLabel: payload.atkLabel || st.atkLabel || '',
+        def: payload.def,
+        defLabel: payload.defLabel || st.defLabel || '',
+        bp: payload.bp,
+        maxBp: payload.maxBp,
+        mp: payload.mp,
+        desc: payload.desc || st.desc || '',
+        source: payload.source,
+        discovered: payload.discovered,
+        isBoss: payload.isBoss
+      });
 
-      const val = (v) => (discovered ? escapeHtml(String(v)) : '?');
-      const bpVal = discovered
-        ? (payload.source === 'active' && payload.maxBp && payload.bp !== payload.maxBp ? `${payload.bp}/${payload.maxBp}` : String(payload.bp ?? '?'))
-        : '?';
-
-      const subtagText = !discovered
-        ? 'Undiscovered Creature'
-        : (payload.isBoss ? 'Dungeon Boss' : (payload.source === 'active' ? 'Active Encounter' : 'Bestiary Entry'));
-
-      const pipsHtml = (payload.source === 'active' && discovered)
-        ? `<div class="wiz-mcard-pips">
-             <span>BP:</span>${renderGemPips(payload.bp, 6, 'is-bp')}
-             <span style="opacity:0.45;">|</span>
-             <span>MP:</span>${renderGemPips(payload.mp, 6, 'is-mp')}
-           </div>`
-        : '';
-
-      const descText = discovered
-        ? (payload.desc || 'Recorded creature of Zargon\'s dungeons.')
-        : 'Not yet encountered by the party. Sight this creature in the dungeon to uncover its combat statistics.';
-
-      box.innerHTML = `
-        <div class="wiz-mcard-hdr">
-          <img src="assets/wizard/headers/scrollwork-left.webp" alt="" />
-          <h3 class="wiz-mcard-title">${escapeHtml(payload.displayName || payload.type || 'Monster')}</h3>
-          <img src="assets/wizard/headers/scrollwork-right.webp" alt="" />
-        </div>
-        <div class="wiz-mcard-subtag ${payload.isBoss && discovered ? 'is-boss' : ''}">${escapeHtml(subtagText)}</div>
-        <div class="wiz-mcard-art-frame ${artCls}">
-          <img src="${art.url}" alt="${escapeHtml(payload.displayName || payload.type)}" />
-        </div>
-        ${pipsHtml}
-        <div class="wiz-mcard-stats">
-          <div class="wiz-mcard-stat"><span class="wiz-mcard-stat-k">MOVE</span><span class="wiz-mcard-stat-v">${val(payload.move)}</span></div>
-          <div class="wiz-mcard-stat"><span class="wiz-mcard-stat-k">ATK</span><span class="wiz-mcard-stat-v">${val(payload.atk)}</span></div>
-          <div class="wiz-mcard-stat"><span class="wiz-mcard-stat-k">DEF</span><span class="wiz-mcard-stat-v">${val(payload.def)}</span></div>
-          <div class="wiz-mcard-stat is-bp"><span class="wiz-mcard-stat-k">BP</span><span class="wiz-mcard-stat-v">${escapeHtml(bpVal)}</span></div>
-          <div class="wiz-mcard-stat is-mp"><span class="wiz-mcard-stat-k">MP</span><span class="wiz-mcard-stat-v">${val(payload.mp)}</span></div>
-        </div>
-        <p class="wiz-mcard-desc">${escapeHtml(descText)}</p>
-        <div class="wiz-mcard-actions">
-          <button type="button" class="wiz-mcard-sound-btn" id="btn-mcard-replay-sfx">🔊 Play Monster Cry</button>
-        </div>
-      `;
-
-      const replayBtn = box.querySelector('#btn-mcard-replay-sfx');
-      if (replayBtn) {
-        replayBtn.addEventListener('click', () => {
+      const tcard = box.querySelector('.wiz-tcard');
+      if (tcard) {
+        const playCry = () => {
           try {
             PlayerAudio.unlock();
             PlayerAudio.playMonsterSfx(sfx, true);
           } catch (_) {}
+        };
+        tcard.addEventListener('click', playCry);
+        tcard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            playCry();
+          }
         });
       }
 
