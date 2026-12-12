@@ -6711,6 +6711,7 @@
     }
 
   </style>
+  <link rel="stylesheet" href="assets/hero-map.css?v=1" />
 </head>
 <body class="wiz-refreshed">
   <div class="dungeon-bg"></div>
@@ -7226,6 +7227,8 @@
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
   <script src="heroes/roster.js?v=5"></script>
+  <script src="assets/hero-map-quests.js?v=1"></script>
+  <script src="assets/hero-map.js?v=1"></script>
   <script id="hero-main-script">
     const HERO_CONFIG = {"id": "wizard", "name": "Wizard", "atk": 1, "def": 2, "bp": 4, "mp": 6};
     const DEFAULT_CHAR_NAME = "Raistlin";
@@ -9372,6 +9375,9 @@
         showTreasureRevealAnimation(payload.treasureEvent, allowSound);
       }
       checkHeroFallenTransitions(payload, allowSound);
+      if (window.HeroDungeonMap && typeof window.HeroDungeonMap.onLiveStateUpdated === 'function') {
+        window.HeroDungeonMap.onLiveStateUpdated();
+      }
     }
 
     // 1. Local Same-Device Sync
@@ -10651,9 +10657,14 @@
 
     function renderMapTabPages() {
       const data = getActiveBookDataSource();
-      const rawQuest = (data && data.questName ? String(data.questName) : 'Quest 1: The Trial').replace(/\s*\(Preview\)\s*/i, '').trim();
+      const mapSummary = (window.HeroDungeonMap && typeof window.HeroDungeonMap.getLiveMapSummary === 'function')
+        ? window.HeroDungeonMap.getLiveMapSummary()
+        : null;
+      const rawQuest = ((mapSummary && mapSummary.questName) || (data && data.questName ? String(data.questName) : 'Quest 1: The Trial')).replace(/\s*\(Preview\)\s*/i, '').trim();
       const mapSubtitle = `${rawQuest.toUpperCase()} — EXPLORED AREA`;
-      const chamberTitle = (data && data.currentRoom) ? String(data.currentRoom) : 'Central Chamber';
+      const chamberTitle = (mapSummary && mapSummary.chamberTitle)
+        ? String(mapSummary.chamberTitle)
+        : ((data && data.currentRoom) ? String(data.currentRoom) : 'SW Storeroom');
 
       // Display ONLY monsters actually visible to this Hero (same room or line of sight)
       const activeInfo = getBookActiveMonstersList();
@@ -10693,18 +10704,12 @@
           }).join('')}</div>`
         : `<div class="wiz-vmon-empty">No Monsters in sight</div>`;
 
-      const poiItems = (data && Array.isArray(data.pointsOfInterest) && data.pointsOfInterest.length)
-        ? data.pointsOfInterest
-        : [
-            'Open Door (North)',
-            'Closed Door (West)',
-            'Treasure Chest (Unopened)',
-            'Stone Table'
-          ];
+      const poiItems = (mapSummary && Array.isArray(mapSummary.pointsOfInterest) && mapSummary.pointsOfInterest.length)
+        ? mapSummary.pointsOfInterest
+        : ((data && Array.isArray(data.pointsOfInterest) && data.pointsOfInterest.length)
+          ? data.pointsOfInterest
+          : ['Explore surrounding passages and rooms']);
       const obj = getQuestObjectiveSummary(rawQuest);
-      const z = wizardSpellbookState.mapZoom || 1;
-      const px = wizardSpellbookState.mapPanX || 0;
-      const py = wizardSpellbookState.mapPanY || 0;
 
       return {
         left: `
@@ -10713,17 +10718,18 @@
           </div>
           <div class="wiz-map-frame-outer">
             <div class="wiz-map-subtitle">${escapeHtml(mapSubtitle)}</div>
-            <div class="wiz-map-viewport" id="wiz-map-viewport" title="${z > 1 ? 'Drag to pan · Double-click to reset zoom' : 'Use + Zoom In to inspect dungeon rooms'}">
-              <div class="wiz-map-canvas" id="wiz-map-canvas" style="transform: translate(${px}px, ${py}px) scale(${z});">
-                <img src="assets/wizard/map/explored-dungeon.webp" alt="Explored Dungeon Map" draggable="false" />
-              </div>
-              <span class="wiz-map-zoom-badge ${z > 1.01 ? 'is-shown' : ''}" id="wiz-map-zoom-badge">${Math.round(z * 100)}%</span>
+            <div class="wiz-map-viewport" id="wiz-map-viewport" title="Drag or swipe to pan · Scroll or pinch to zoom · Double-click to toggle full map">
+              <canvas class="wiz-map-canvas-el" id="wiz-map-canvas-el"></canvas>
+              <div class="wiz-map-tooltip" id="wiz-map-tooltip"></div>
+              <span class="wiz-map-zoom-badge is-shown" id="wiz-map-zoom-badge">100%</span>
             </div>
             <img src="assets/wizard/map/compass-rose.webp" alt="North Compass" class="wiz-map-compass" />
           </div>
           <div class="wiz-map-controls">
-            <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-in" ${z >= 2.2 ? 'disabled' : ''}>+ ZOOM IN</button>
-            <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-out" ${z <= 1.0 ? 'disabled' : ''}>− ZOOM OUT</button>
+            <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-in">+ ZOOM IN</button>
+            <button type="button" class="wiz-map-zoom-btn" id="btn-ob-map-zoom-out">− ZOOM OUT</button>
+            <button type="button" class="wiz-map-zoom-btn is-aux" id="btn-ob-map-center" title="Center on your Hero's room">⌖ HERO</button>
+            <button type="button" class="wiz-map-zoom-btn is-aux" id="btn-ob-map-full" title="View full dungeon board">⊞ FULL</button>
           </div>`,
         right: `
           <div class="wiz-ob-dyn-hdr">
@@ -11330,64 +11336,34 @@
     }
 
     function wireMapInteractions(leftEl) {
-      const zIn = leftEl.querySelector('#btn-ob-map-zoom-in');
-      const zOut = leftEl.querySelector('#btn-ob-map-zoom-out');
-      const viewport = leftEl.querySelector('#wiz-map-viewport');
-      const steps = [1.0, 1.25, 1.5, 1.85, 2.2];
-
-      if (zIn) {
-        zIn.addEventListener('click', () => {
-          const cur = wizardSpellbookState.mapZoom || 1.0;
-          const next = steps.find((s) => s > cur + 0.01) || steps[steps.length - 1];
-          wizardSpellbookState.mapZoom = next;
-          applyBookMapTransform();
-        });
-      }
-      if (zOut) {
-        zOut.addEventListener('click', () => {
-          const cur = wizardSpellbookState.mapZoom || 1.0;
-          const prev = [...steps].reverse().find((s) => s < cur - 0.01) || steps[0];
-          wizardSpellbookState.mapZoom = prev;
-          const maxShift = Math.max(0, (prev - 1) * 110);
-          wizardSpellbookState.mapPanX = Math.max(-maxShift, Math.min(maxShift, wizardSpellbookState.mapPanX));
-          wizardSpellbookState.mapPanY = Math.max(-maxShift, Math.min(maxShift, wizardSpellbookState.mapPanY));
-          applyBookMapTransform();
-        });
-      }
-      if (viewport) {
-        let dragging = false;
-        let sx = 0, sy = 0, ox = 0, oy = 0;
-        viewport.addEventListener('pointerdown', (e) => {
-          if ((wizardSpellbookState.mapZoom || 1) <= 1.01) return;
-          dragging = true;
-          sx = e.clientX;
-          sy = e.clientY;
-          ox = wizardSpellbookState.mapPanX || 0;
-          oy = wizardSpellbookState.mapPanY || 0;
-          viewport.classList.add('is-dragging');
-          if (viewport.setPointerCapture) viewport.setPointerCapture(e.pointerId);
-        });
-        viewport.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          const z = wizardSpellbookState.mapZoom || 1;
-          const limit = (z - 1) * Math.min(viewport.clientWidth, viewport.clientHeight) * 0.45;
-          wizardSpellbookState.mapPanX = Math.max(-limit, Math.min(limit, ox + (e.clientX - sx)));
-          wizardSpellbookState.mapPanY = Math.max(-limit, Math.min(limit, oy + (e.clientY - sy)));
-          applyBookMapTransform();
-        });
-        const stopDrag = () => {
-          dragging = false;
-          viewport.classList.remove('is-dragging');
-        };
-        viewport.addEventListener('pointerup', stopDrag);
-        viewport.addEventListener('pointercancel', stopDrag);
-        viewport.addEventListener('dblclick', () => {
-          wizardSpellbookState.mapZoom = 1.0;
-          wizardSpellbookState.mapPanX = 0;
-          wizardSpellbookState.mapPanY = 0;
-          applyBookMapTransform();
-        });
-      }
+      if (!window.HeroDungeonMap || typeof window.HeroDungeonMap.mount !== 'function') return;
+      window.HeroDungeonMap.mount(leftEl, {
+        getLiveState: () => getActiveBookDataSource(),
+        getActiveHeroId: () => HERO_CONFIG.id,
+        getHeroGender: (hid) => {
+          try {
+            return localStorage.getItem('nightshadow_hero_gender_' + hid) || (hid === HERO_CONFIG.id ? (heroPageState.heroGender || 'M') : 'M');
+          } catch (_) {
+            return 'M';
+          }
+        },
+        getMonsterArtUrl: (type) => getMonsterArtUrl(type),
+        getMonsterStats: (type) => (typeof MONSTER_STATS !== 'undefined' && MONSTER_STATS[type]) || null,
+        onStateRefresh: () => {
+          if (wizardSpellbookState.isOpen && wizardSpellbookState.activeTab === 'map') {
+            const sum = window.HeroDungeonMap.getLiveMapSummary ? window.HeroDungeonMap.getLiveMapSummary() : null;
+            if (!sum) return;
+            const subEl = document.querySelector('#wiz-ob-page-left .wiz-map-subtitle');
+            if (subEl) subEl.textContent = `${sum.questName.toUpperCase()} — EXPLORED AREA`;
+            const titleEl = document.querySelector('#wiz-ob-page-right .wiz-ob-dyn-hdr-title');
+            if (titleEl) titleEl.textContent = sum.chamberTitle;
+            const poiList = document.querySelector('#wiz-ob-page-right .wiz-map-poi-list');
+            if (poiList && Array.isArray(sum.pointsOfInterest) && sum.pointsOfInterest.length) {
+              poiList.innerHTML = sum.pointsOfInterest.map((it) => `<li>${escapeHtml(it)}</li>`).join('');
+            }
+          }
+        }
+      });
     }
 
     function renderAuxTabPages(tabKey) {
@@ -11497,6 +11473,8 @@
       // Wire Map Zoom & Pan interactions
       if (tab === 'map') {
         wireMapInteractions(leftEl);
+      } else if (window.HeroDungeonMap && typeof window.HeroDungeonMap.unmount === 'function') {
+        window.HeroDungeonMap.unmount();
       }
 
       // Wire Monster Card popup + monster cry SFX on Active Monsters, Bestiary & Map Visible Monsters
@@ -11960,7 +11938,7 @@
       const shouldIgnoreStart = (target) => {
         if (!target || !wizardSpellbookState.isOpen || wizardSpellbookState.isAnimating) return true;
         if (target.closest('input, textarea, select, .wiz-ob-tabs, .wiz-ob-close-x, .wiz-ob-corner-arrow')) return true;
-        if (target.closest('#wiz-map-viewport') && (wizardSpellbookState.mapZoom || 1) > 1.01) return true;
+        if (target.closest('#wiz-map-viewport')) return true;
         return false;
       };
 
