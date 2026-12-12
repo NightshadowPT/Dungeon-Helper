@@ -5418,13 +5418,37 @@
       font-weight: 850;
     }
 
+    .wiz-topbar { overflow: visible !important; }
+    .wiz-topbar-logo-hd {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -47%);
+      height: 122%;
+      width: auto;
+      max-width: 34vw;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      z-index: 4;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
+    }
+    @media (max-width: 720px) {
+      .wiz-topbar-logo-hd { height: 112%; max-width: 44vw; }
+    }
+
+    .wiz-ob-page-right .wiz-ob-dyn-hdr {
+      margin-top: 2.2%;
+    }
     .wiz-map-notes {
       flex: 1 1 auto;
       min-height: 0;
-      padding: 0.2% 1.8% 0;
+      margin-top: auto;
+      padding: 2.0% 1.8% 3.8%;
       display: flex;
       flex-direction: column;
-      gap: 1.5cqw;
+      justify-content: flex-end;
+      gap: 1.4cqw;
       color: #211307;
       text-align: left;
     }
@@ -6521,7 +6545,8 @@
 
   <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
   <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
-    <img src="assets/wizard/topbar-full.webp" alt="Dungeon Helper" class="wiz-topbar-art" />
+    <img src="assets/wizard/topbar-wood-clean.webp" alt="" class="wiz-topbar-art" aria-hidden="true" />
+    <img src="assets/wizard/dungeon-helper-logo-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
     <div class="wiz-topbar-controls">
       <div class="wiz-topbar-side">
         <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
@@ -6545,7 +6570,7 @@
   <div class="hero-shell wiz-tabletop">
     <!-- LEFT: EXACT MAHOGANY & BRASS WIZARD HERO PANEL -->
     <aside class="hero-panel wiz-exact-panel" aria-label="Wizard Character Sheet">
-      <img src="assets/wizard/hero-panel-base.webp" alt="" class="wiz-panel-art" aria-hidden="true" />
+      <img src="assets/wizard/hero-panel-base.webp?v=2" alt="" class="wiz-panel-art" aria-hidden="true" />
 
       <div class="wiz-panel-overlay">
         <!-- 1. Editable Nameplate -->
@@ -6646,11 +6671,11 @@
             <div class="wiz-openbook-frame" id="wiz-openbook-frame">
               <!-- 6 Faithful 4K HD Leather Bookmark Tabs along the top of the Open Book -->
               <nav class="wiz-ob-tabs" id="wiz-ob-tabs" role="tablist" aria-label="Wizard Tome Sections">
-                <button type="button" class="wiz-ob-tab" data-tab="map" role="tab" aria-selected="false" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
+                <button type="button" class="wiz-ob-tab is-active" data-tab="map" role="tab" aria-selected="true" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false" aria-label="Monsters" title="Monsters"><img src="assets/wizard/tabs/tab-monsters.webp" alt="MONSTERS" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false" aria-label="Party" title="Party"><img src="assets/wizard/tabs/tab-party.webp" alt="PARTY" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false" aria-label="Skills" title="Skills"><img src="assets/wizard/tabs/tab-skills.webp" alt="SKILLS" /></button>
-                <button type="button" class="wiz-ob-tab is-active" data-tab="spellbook" role="tab" aria-selected="true" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=2" alt="SPELLBOOK" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="spellbook" role="tab" aria-selected="false" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=2" alt="SPELLBOOK" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false" aria-label="Inventory" title="Inventory"><img src="assets/wizard/tabs/tab-inventory.webp" alt="INVENTORY" /></button>
               </nav>
 
@@ -9692,7 +9717,7 @@
     const wizardSpellbookState = {
       isOpen: false,
       isAnimating: false,
-      activeTab: 'spellbook',
+      activeTab: 'map',
       spreadIdx: 0,
       monsterPageIdx: 0,
       inventoryPageIdx: 0,
@@ -11401,7 +11426,7 @@
       };
     }
 
-    function openSpellbook(initialTab = 'spellbook') {
+    function openSpellbook(initialTab = 'map') {
       if (wizardSpellbookState.isOpen || wizardSpellbookState.isAnimating) return;
       const bookBtn = document.getElementById('wiz-spellbook-btn');
       const openWrap = document.getElementById('wiz-openbook-wrap');
@@ -11685,7 +11710,7 @@
 
     const _spellbookBtn = document.getElementById('wiz-spellbook-btn');
     if (_spellbookBtn) _spellbookBtn.addEventListener('click', () => {
-      openSpellbook('spellbook');
+      openSpellbook('map');
     });
     const _closeSpellbookBtn = document.getElementById('btn-close-spellbook');
     if (_closeSpellbookBtn) _closeSpellbookBtn.addEventListener('click', () => closeSpellbook(false));
@@ -11798,7 +11823,7 @@
     if (_peekBookBtn) _peekBookBtn.addEventListener('click', () => {
       heroPageState.peekSpellbook = true;
       renderDisplay();
-      openSpellbook('spellbook');
+      openSpellbook('map');
     });
 
     document.getElementById('btn-close-slot-modal').addEventListener('click', closeSlotEquipModal);

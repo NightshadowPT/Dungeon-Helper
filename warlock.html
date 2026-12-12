@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/hero-dashboard.css?v=1" />
+  <link rel="stylesheet" href="assets/hero-dashboard.css?v=2" />
 </head>
 <body class="wiz-refreshed hero-generic-panel hero-id-warlock">
   <div class="dungeon-bg"></div>
@@ -20,7 +20,8 @@
 
   <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
   <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
-    <img src="assets/wizard/topbar-full.webp" alt="Dungeon Helper" class="wiz-topbar-art" />
+    <img src="assets/wizard/topbar-wood-clean.webp" alt="" class="wiz-topbar-art" aria-hidden="true" />
+    <img src="assets/wizard/dungeon-helper-logo-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
     <div class="wiz-topbar-controls">
       <div class="wiz-topbar-side">
         <button type="button" class="wiz-top-pill" id="btn-back-portal" title="Return to Campaign Portal or Switch Hero">🏠 <span class="hide-sm">Portal</span></button>
@@ -44,7 +45,7 @@
   <div class="hero-shell wiz-tabletop">
     <!-- LEFT: EXACT MAHOGANY & BRASS HERO PANEL (SHARED WIZARD FRAME) -->
     <aside class="hero-panel wiz-exact-panel" aria-label="Warlock Character Sheet">
-      <img src="assets/heroes/hero-panel-generic.webp" alt="" class="wiz-panel-art" aria-hidden="true" />
+      <img src="assets/heroes/hero-panel-generic.webp?v=2" alt="" class="wiz-panel-art" aria-hidden="true" />
 
       <div class="wiz-panel-overlay">
         <!-- 1. Editable Nameplate -->
@@ -67,12 +68,13 @@
 
         <!-- 3. Dynamic 5-Stage BP Progression Portrait Window behind the EXACT Wizard Ornate Frame -->
         <div class="wiz-ov-portrait">
-          <img id="hero-portrait-img" src="assets/heroes/warlock/m_0.webp" alt="Warlock Portrait" />
+          <img id="hero-portrait-img" src="assets/heroes/warlock/m_0.webp?v=2" alt="Warlock Portrait" />
           <div id="hero-fallen-stamp" class="hero-fallen-stamp is-skeleton-mode hidden">
             <span>FALLEN</span>
           </div>
         </div>
         <img src="assets/heroes/hero-portrait-frame.webp" alt="" class="wiz-ov-frame-img" aria-hidden="true" />
+        <img id="hero-portrait-popout-img" class="wiz-ov-portrait-popout hidden" alt="" aria-hidden="true" />
         <div class="wiz-ov-class-label" id="hero-class-banner">WARLOCK</div>
 
         <!-- 4. Body Points & Mind Points Exact Orbs + -/+ Hitboxes -->
@@ -147,11 +149,11 @@
             <div class="wiz-openbook-frame" id="wiz-openbook-frame">
               <!-- 6 Faithful 4K HD Leather Bookmark Tabs along the top of the Open Book -->
               <nav class="wiz-ob-tabs" id="wiz-ob-tabs" role="tablist" aria-label="Wizard Tome Sections">
-                <button type="button" class="wiz-ob-tab" data-tab="map" role="tab" aria-selected="false" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
+                <button type="button" class="wiz-ob-tab is-active" data-tab="map" role="tab" aria-selected="true" aria-label="Map" title="Dungeon Map"><img src="assets/wizard/tabs/tab-map.webp" alt="MAP" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="monsters" role="tab" aria-selected="false" aria-label="Monsters" title="Monsters"><img src="assets/wizard/tabs/tab-monsters.webp" alt="MONSTERS" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="party" role="tab" aria-selected="false" aria-label="Party" title="Party"><img src="assets/wizard/tabs/tab-party.webp" alt="PARTY" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="skills" role="tab" aria-selected="false" aria-label="Skills" title="Skills"><img src="assets/wizard/tabs/tab-skills.webp" alt="SKILLS" /></button>
-                <button type="button" class="wiz-ob-tab is-active" data-tab="spellbook" role="tab" aria-selected="true" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=2" alt="SPELLBOOK" /></button>
+                <button type="button" class="wiz-ob-tab" data-tab="spellbook" role="tab" aria-selected="false" aria-label="Spellbook" title="Spellbook"><img src="assets/wizard/tabs/tab-spellbook.webp?v=2" alt="SPELLBOOK" /></button>
                 <button type="button" class="wiz-ob-tab" data-tab="inventory" role="tab" aria-selected="false" aria-label="Inventory" title="Inventory"><img src="assets/wizard/tabs/tab-inventory.webp" alt="INVENTORY" /></button>
               </nav>
 
@@ -529,8 +531,8 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
-  <script src="heroes/roster.js?v=1"></script>
+  <script src="heroes/roster.js?v=2"></script>
   <script>window.HERO_PAGE_ID = "warlock";</script>
-  <script src="assets/hero-dashboard.js?v=1"></script>
+  <script src="assets/hero-dashboard.js?v=2"></script>
 </body>
 </html>

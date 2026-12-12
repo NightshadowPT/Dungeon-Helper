@@ -1709,6 +1709,20 @@
       }
       portraitEl.classList.toggle('is-baked-male', desiredPortrait === 'assets/wizard/wizard-portrait-m.webp');
 
+      const popoutEl = document.getElementById('hero-portrait-popout-img');
+      if (popoutEl) {
+        const popSrc = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getHeroPortraitPopoutForBp)
+          ? window.HQ_HERO_ROSTER.getHeroPortraitPopoutForBp(HERO_CONFIG.id, g, syncedBp, maxBp)
+          : null;
+        if (popSrc) {
+          if (popoutEl.getAttribute('src') !== popSrc) popoutEl.src = popSrc;
+          popoutEl.classList.remove('hidden');
+        } else {
+          popoutEl.classList.add('hidden');
+          popoutEl.removeAttribute('src');
+        }
+      }
+
       const btnM = document.getElementById('btn-gender-m');
       const btnF = document.getElementById('btn-gender-f');
       if (btnM) { btnM.classList.toggle('is-active', g === 'M'); btnM.setAttribute('aria-pressed', g === 'M' ? 'true' : 'false'); }
@@ -2750,7 +2764,7 @@
     const wizardSpellbookState = {
       isOpen: false,
       isAnimating: false,
-      activeTab: (_ROSTER_HERO && (_ROSTER_HERO.spellSystem === 'elemental_3' || _ROSTER_HERO.spellSystem === 'elemental_1')) ? 'spellbook' : 'skills',
+      activeTab: 'map',
       spreadIdx: 0,
       monsterPageIdx: 0,
       inventoryPageIdx: 0,
@@ -4271,8 +4285,26 @@
     }
 
     const IS_ELEMENTAL_CASTER = Boolean(_ROSTER_HERO && (_ROSTER_HERO.spellSystem === 'elemental_3' || _ROSTER_HERO.spellSystem === 'elemental_1'));
-    const DEFAULT_OPEN_BOOK_TAB = IS_ELEMENTAL_CASTER ? 'spellbook' : 'skills';
-    const BOOK_TAB_ORDER = ['map', 'monsters', 'party', 'skills', 'spellbook', 'inventory'];
+    const HERO_HAS_SPELLS = window.HQ_HERO_ROSTER
+      ? window.HQ_HERO_ROSTER.heroHasSpells(HERO_CONFIG.id)
+      : (IS_ELEMENTAL_CASTER || (Array.isArray(_ROSTER_HERO && _ROSTER_HERO.classSpells) && _ROSTER_HERO.classSpells.length > 0));
+    const DEFAULT_OPEN_BOOK_TAB = 'map';
+    const BOOK_TAB_ORDER = HERO_HAS_SPELLS
+      ? ['map', 'monsters', 'party', 'skills', 'spellbook', 'inventory']
+      : ['map', 'monsters', 'party', 'skills', 'inventory'];
+
+    function syncDisabledBookmarkTabs() {
+      document.querySelectorAll('#wiz-ob-tabs .wiz-ob-tab').forEach((btn) => {
+        const isDisabled = (btn.dataset.tab === 'spellbook' && !HERO_HAS_SPELLS);
+        btn.classList.toggle('is-disabled', isDisabled);
+        btn.disabled = isDisabled;
+        btn.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
+        if (isDisabled) {
+          btn.title = `${HERO_CONFIG.name} does not cast spells`;
+        }
+      });
+    }
+    syncDisabledBookmarkTabs();
 
     function renderClassSpellbookSpread() {
       const rh = _ROSTER_HERO || {};
@@ -4376,7 +4408,11 @@
       const nextBtn = document.getElementById('btn-ob-next');
       if (!leftEl || !rightEl) return;
 
-      // Sync active bookmark tab highlight
+      // Sync disabled & active bookmark tab highlights
+      syncDisabledBookmarkTabs();
+      if (wizardSpellbookState.activeTab === 'spellbook' && !HERO_HAS_SPELLS) {
+        wizardSpellbookState.activeTab = 'map';
+      }
       document.querySelectorAll('#wiz-ob-tabs .wiz-ob-tab').forEach((btn) => {
         const active = btn.dataset.tab === wizardSpellbookState.activeTab;
         btn.classList.toggle('is-active', active);
@@ -4852,6 +4888,7 @@
 
     function switchBookTab(tabKey) {
       if (!wizardSpellbookState.isOpen || wizardSpellbookState.isAnimating) return;
+      if (tabKey === 'spellbook' && !HERO_HAS_SPELLS) return;
       if (wizardSpellbookState.activeTab === tabKey) return;
       const dir = BOOK_TAB_ORDER.indexOf(tabKey) >= BOOK_TAB_ORDER.indexOf(wizardSpellbookState.activeTab) ? 'next' : 'prev';
       animateBookFlip(dir, () => {

@@ -427,6 +427,14 @@
     return 0;
   }
 
+  const POPOUT_VARIANTS = new Set([
+    'barbarian:m', 'barbarian:f',
+    'dwarf:m', 'dwarf:f',
+    'berserker:m', 'berserker:f',
+    'explorer:m', 'explorer:f',
+    'bard:f'
+  ]);
+
   function getHeroPortraitForBp(heroId, gender, curBp, maxBpOverride) {
     const hero = getHero(heroId);
     const g = String(gender || 'M').toUpperCase() === 'F' ? 'f' : 'm';
@@ -434,10 +442,25 @@
       if (hero.id === 'wizard') {
         return g === 'm' ? 'assets/wizard/wizard-portrait-m.webp' : 'assets/heroes/wizard/f_0.webp';
       }
-      return `assets/heroes/${hero.id}/${g}_0.webp`;
+      return `assets/heroes/${hero.id}/${g}_0.webp?v=2`;
     }
     const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
-    return `assets/heroes/${hero.id}/${g}_${stage}.webp`;
+    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=2`;
+  }
+
+  function getHeroPortraitPopoutForBp(heroId, gender, curBp, maxBpOverride) {
+    const hero = getHero(heroId);
+    if (!hero || !hero.hasProgression) return null;
+    const g = String(gender || 'M').toUpperCase() === 'F' ? 'f' : 'm';
+    if (!POPOUT_VARIANTS.has(`${hero.id}:${g}`)) return null;
+    const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
+    return `assets/heroes/${hero.id}/${g}_${stage}_pop.webp?v=2`;
+  }
+
+  function heroHasSpells(heroId) {
+    const hero = getHero(heroId);
+    if (!hero) return false;
+    return Number(hero.spellSlots || 0) > 0 || (Array.isArray(hero.classSpells) && hero.classSpells.length > 0);
   }
 
   /**
@@ -569,6 +592,8 @@
     getHero,
     getPortraitStageForBp,
     getHeroPortraitForBp,
+    getHeroPortraitPopoutForBp,
+    heroHasSpells,
     getExpansionHeroRules,
     makeInitialHeroMap
   };
