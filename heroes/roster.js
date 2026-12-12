@@ -448,13 +448,19 @@
     return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=3`;
   }
 
-  function getHeroPortraitPopoutForBp(heroId, gender, curBp, maxBpOverride) {
+  const PORTRAIT_BACKDROP = 'assets/heroes/portrait-backdrop.webp?v=4';
+
+  function getHeroPortraitCutoutForBp(heroId, gender, curBp, maxBpOverride) {
     const hero = getHero(heroId);
     if (!hero || !hero.hasProgression) return null;
     const g = String(gender || 'M').toUpperCase() === 'F' ? 'f' : 'm';
     if (!POPOUT_VARIANTS.has(`${hero.id}:${g}`)) return null;
     const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
-    return `assets/heroes/${hero.id}/${g}_${stage}_pop.webp?v=3`;
+    return `assets/heroes/${hero.id}/${g}_${stage}_cutout.webp?v=4`;
+  }
+
+  function getHeroPortraitPopoutForBp(heroId, gender, curBp, maxBpOverride) {
+    return getHeroPortraitCutoutForBp(heroId, gender, curBp, maxBpOverride);
   }
 
   function heroHasSpells(heroId) {
@@ -589,9 +595,11 @@
   global.HQ_HERO_ROSTER = {
     HEROES,
     HERO_MAP,
+    PORTRAIT_BACKDROP,
     getHero,
     getPortraitStageForBp,
     getHeroPortraitForBp,
+    getHeroPortraitCutoutForBp,
     getHeroPortraitPopoutForBp,
     heroHasSpells,
     getExpansionHeroRules,

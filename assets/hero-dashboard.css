@@ -5960,14 +5960,104 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow: visible;
+      position: relative;
+      padding: 2% 2% 1%;
     }
-    .wiz-party-portrait img {
+    .wiz-party-frame-stage {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 312 / 372;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+    .wiz-party-frame-inner {
+      position: absolute;
+      left: 8.65%;
+      top: 8.87%;
+      width: 82.69%;
+      height: 76.61%;
+      z-index: 1;
+      overflow: hidden;
+      background: #140d08;
+    }
+    .wiz-party-frame-inner img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center 14%;
       display: block;
       user-select: none;
+    }
+    .wiz-party-frame-inner img.is-backdrop {
+      object-position: center center;
+    }
+    .wiz-party-frame-border {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+    }
+    .wiz-party-frame-cutout {
+      position: absolute;
+      left: -19.2308%;
+      top: -12.9032%;
+      width: 138.4615%;
+      height: 116.1290%;
+      object-fit: fill;
+      z-index: 3;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    }
+    .wiz-party-frame-ribbon {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+    }
+    .wiz-party-frame-label {
+      position: absolute;
+      left: 16.5%;
+      right: 16.5%;
+      top: 81.8%;
+      height: 10.2%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.92cqw;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f4e6c8;
+      text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-party-frame-label.is-med {
+      font-size: 0.78cqw;
+      letter-spacing: 0.025em;
+    }
+    .wiz-party-frame-label.is-long {
+      font-size: 0.64cqw;
+      letter-spacing: 0.01em;
     }
     .wiz-party-body {
       min-width: 0;
@@ -6647,7 +6737,7 @@
     }
 
     /* =====================================================================
-       HD DUNGEON HELPER TOPBAR LOGO WITH SOFT DROP SHADOW
+       HD DUNGEON HELPER TOPBAR LOGO WITH SOFT DROP SHADOW (TRANSPARENT CARVED EMBLEM)
        ===================================================================== */
     .wiz-topbar {
       overflow: visible !important;
@@ -6655,26 +6745,27 @@
     .wiz-topbar-logo-hd {
       position: absolute;
       left: 50%;
-      top: 0;
+      top: 2px;
       transform: translateX(-50%);
-      height: 132.5%;
+      height: 124%;
       width: auto;
       max-width: 72vw;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
       z-index: 4;
-      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.86)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
     }
     @media (max-width: 720px) {
       .wiz-topbar-logo-hd {
-        height: 129.6%;
+        top: 1px;
+        height: 120%;
         max-width: 78vw;
       }
     }
 
     /* =====================================================================
-       3D PORTRAIT POP-OUT OVERLAY (weapons/lute spill cleanly over Wizard frame)
+       3D FULL-CHARACTER CUTOUT OVERLAY (100% SOLID ON TOP OF INTACT FRAME)
        ===================================================================== */
     body.hero-generic-panel .wiz-exact-panel {
       overflow: visible !important;
@@ -6682,12 +6773,15 @@
     body.hero-generic-panel .wiz-panel-overlay {
       overflow: visible !important;
     }
+    body.hero-generic-panel .wiz-ov-portrait img.is-cutout-backdrop {
+      object-position: center center;
+    }
     body.hero-generic-panel .wiz-ov-portrait-popout {
       position: absolute;
-      left: 1.1773%;
-      top: 6.9653%;
-      width: 44.0454%;
-      height: 35.0694%;
+      left: -1.8519%;
+      top: 5.0347%;
+      width: 50.0000%;
+      height: 37.5000%;
       object-fit: fill;
       z-index: 4;
       pointer-events: none;
@@ -6697,11 +6791,23 @@
     body.hero-generic-panel .wiz-ov-portrait-popout.hidden {
       display: none !important;
     }
+    body.hero-generic-panel .wiz-ov-ribbon-top {
+      position: absolute;
+      left: 5.0926%;
+      top: 9.2014%;
+      width: 36.1111%;
+      height: 32.2917%;
+      z-index: 5;
+      object-fit: fill;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+    }
     body.hero-generic-panel .wiz-ov-class-label {
-      z-index: 5 !important;
+      z-index: 6 !important;
     }
     body.hero-generic-panel .gender-toggle {
-      z-index: 6 !important;
+      z-index: 7 !important;
     }
 
     /* =====================================================================

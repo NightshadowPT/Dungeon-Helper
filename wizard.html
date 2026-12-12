@@ -5422,19 +5422,19 @@
     .wiz-topbar-logo-hd {
       position: absolute;
       left: 50%;
-      top: 0;
+      top: 2px;
       transform: translateX(-50%);
-      height: 132.5%;
+      height: 124%;
       width: auto;
       max-width: 72vw;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
       z-index: 4;
-      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.88)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.86)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
     }
     @media (max-width: 720px) {
-      .wiz-topbar-logo-hd { height: 129.6%; max-width: 78vw; }
+      .wiz-topbar-logo-hd { top: 1px; height: 120%; max-width: 78vw; }
     }
 
     .wiz-ob-page-right .wiz-ob-dyn-hdr {
@@ -5995,14 +5995,104 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow: visible;
+      position: relative;
+      padding: 2% 2% 1%;
     }
-    .wiz-party-portrait img {
+    .wiz-party-frame-stage {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 312 / 372;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+    .wiz-party-frame-inner {
+      position: absolute;
+      left: 8.65%;
+      top: 8.87%;
+      width: 82.69%;
+      height: 76.61%;
+      z-index: 1;
+      overflow: hidden;
+      background: #140d08;
+    }
+    .wiz-party-frame-inner img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center 14%;
       display: block;
       user-select: none;
+    }
+    .wiz-party-frame-inner img.is-backdrop {
+      object-position: center center;
+    }
+    .wiz-party-frame-border {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+    }
+    .wiz-party-frame-cutout {
+      position: absolute;
+      left: -19.2308%;
+      top: -12.9032%;
+      width: 138.4615%;
+      height: 116.1290%;
+      object-fit: fill;
+      z-index: 3;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    }
+    .wiz-party-frame-ribbon {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+      display: block;
+    }
+    .wiz-party-frame-label {
+      position: absolute;
+      left: 16.5%;
+      right: 16.5%;
+      top: 81.8%;
+      height: 10.2%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.92cqw;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f4e6c8;
+      text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wiz-party-frame-label.is-med {
+      font-size: 0.78cqw;
+      letter-spacing: 0.025em;
+    }
+    .wiz-party-frame-label.is-long {
+      font-size: 0.64cqw;
+      letter-spacing: 0.01em;
     }
     .wiz-party-body {
       min-width: 0;
@@ -6546,7 +6636,7 @@
   <!-- EXACT TOP WOOD, BRONZE SCROLLS & SCULPTED DUNGEON HELPER HEADER BAR -->
   <header class="wiz-topbar" aria-label="Dungeon Helper Top Bar">
     <img src="assets/wizard/topbar-wood-clean.webp" alt="" class="wiz-topbar-art" aria-hidden="true" />
-    <img src="assets/wizard/topbar-center-carved-hd.webp" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
+    <img src="assets/wizard/topbar-logo-carved-only.webp?v=4" alt="Dungeon Helper" class="wiz-topbar-logo-hd" />
     <div class="wiz-topbar-controls">
       <div class="wiz-topbar-side">
         <button type="button" class="wiz-top-pill" id="btn-room-modal" title="Sync status — Tap to enter or switch Room Code">
@@ -7048,7 +7138,7 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
-  <script src="heroes/roster.js?v=1"></script>
+  <script src="heroes/roster.js?v=4"></script>
   <script id="hero-main-script">
     const HERO_CONFIG = {"id": "wizard", "name": "Wizard", "atk": 1, "def": 2, "bp": 4, "mp": 6};
     const DEFAULT_CHAR_NAME = "Raistlin";
@@ -10730,10 +10820,24 @@
     }
 
     function renderCompanionCardHtml(c) {
+      const backdropSrc = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.PORTRAIT_BACKDROP)
+        ? window.HQ_HERO_ROSTER.PORTRAIT_BACKDROP
+        : 'assets/heroes/portrait-backdrop.webp?v=4';
+      const innerSrc = c.cutout ? backdropSrc : c.portrait;
+      const bannerText = c.bannerLabel || String(c.role || c.id || '').toUpperCase();
+      const bannerSizeCls = bannerText.length >= 13 ? 'is-long' : (bannerText.length >= 9 ? 'is-med' : '');
       return `
         <article class="wiz-party-card ${c.curBp <= 0 ? 'is-fallen' : ''}">
           <div class="wiz-party-portrait">
-            <img src="${c.portrait}" alt="${escapeHtml(c.displayName)}" />
+            <div class="wiz-party-frame-stage" aria-label="${escapeHtml(c.displayName)} Portrait">
+              <div class="wiz-party-frame-inner">
+                <img src="${innerSrc}" alt="${escapeHtml(c.displayName)}" class="${c.cutout ? 'is-backdrop' : ''}" />
+              </div>
+              <img src="assets/heroes/hero-portrait-frame-companion.webp?v=4" alt="" class="wiz-party-frame-border" aria-hidden="true" />
+              ${c.cutout ? `<img src="${c.cutout}" alt="${escapeHtml(c.displayName)}" class="wiz-party-frame-cutout" />` : ''}
+              <img src="assets/heroes/hero-portrait-ribbon-companion.webp?v=4" alt="" class="wiz-party-frame-ribbon" aria-hidden="true" />
+              <div class="wiz-party-frame-label ${bannerSizeCls}">${escapeHtml(bannerText)}</div>
+            </div>
           </div>
           <div class="wiz-party-body">
             <div class="wiz-party-name">${escapeHtml(c.displayName)}</div>
@@ -10771,11 +10875,16 @@
             const h = roster.find((x) => x.id === id);
             if (!h) return null;
             const curBp = (data && data.heroBp && typeof data.heroBp[id] === 'number') ? data.heroBp[id] : h.maxBp;
+            const g = (data && data.heroGender && data.heroGender[id]) ? data.heroGender[id] : 'M';
             return {
               id: h.id,
               role: h.name,
+              bannerLabel: h.bannerLabel || h.name.toUpperCase(),
               defaultName: h.defaultName,
-              portrait: window.HQ_HERO_ROSTER.getHeroPortraitForBp(id, 'M', curBp, h.maxBp),
+              portrait: window.HQ_HERO_ROSTER.getHeroPortraitForBp(id, g, curBp, h.maxBp),
+              cutout: window.HQ_HERO_ROSTER.getHeroPortraitCutoutForBp
+                ? window.HQ_HERO_ROSTER.getHeroPortraitCutoutForBp(id, g, curBp, h.maxBp)
+                : null,
               baseBp: h.maxBp,
               baseMp: h.mp,
               baseAtk: h.atk,
@@ -12408,48 +12517,11 @@
     }
 
     function showHeroFallenCinematic(ev, allowSound = true) {
+      // Hero death cinematic animation displays ONLY on the shared Players Dashboard (player.html),
+      // never popping up on individual Hero Dashboards.
       if (!ev || !ev.heroId) return;
-      const heroId = ev.heroId;
-      const profile = HERO_FALLEN_PROFILES[heroId];
-      if (!profile) return;
-
-      // Deduplicate by event ID or recent trigger for the same hero (prevents double-play on local+remote echo)
-      if (ev.id && heroPageState.lastFallenEventId === ev.id) return;
-      const now = Date.now();
-      if (!ev.forceReplay && recentFallenTimestamps[heroId] && (now - recentFallenTimestamps[heroId] < 5000)) return;
-      if (!allowSound && ev.ts && (now - ev.ts > 20000)) return;
-
       if (ev.id) heroPageState.lastFallenEventId = ev.id;
-      recentFallenTimestamps[heroId] = now;
-
-      let displayName = ev.heroName || profile.defaultName;
-      
-      // Use the player's own edited name if this is their Hero page
-      if (typeof HERO_CONFIG !== 'undefined' && heroId === HERO_CONFIG.id && typeof heroPageState !== 'undefined' && heroPageState.customCharName) {
-        displayName = heroPageState.customCharName;
-      }
-
-      const ov = document.getElementById('hero-fallen-overlay');
-      const stage = document.getElementById('hero-fallen-stage');
-      if (!ov || !stage) return;
-
-      stage.className = `fallen-stage hero-${heroId}`;
-      document.getElementById('fallen-kicker').textContent = profile.kicker;
-      document.getElementById('fallen-theater').innerHTML = profile.buildScene();
-      document.getElementById('fallen-title').textContent = `${displayName} ${profile.titleSuffix}`;
-      document.getElementById('fallen-class-pill').textContent = `${profile.className} • 0 Body Points`;
-      document.getElementById('fallen-epitaph').textContent = profile.epitaph;
-
-      ov.classList.remove('hidden');
-      fallenOpenedAt = now;
-
-      if (allowSound) {
-        playFallenSfx(profile.sfx1, 0.9);
-        setTimeout(() => playFallenSfx(profile.sfx2, 0.8), 280);
-      }
-
-      clearTimeout(fallenAutoCloseTimer);
-      fallenAutoCloseTimer = setTimeout(closeHeroFallenOverlay, 9500);
+      recentFallenTimestamps[ev.heroId] = Date.now();
     }
 
     function checkHeroFallenTransitions(payload, allowSound = true) {

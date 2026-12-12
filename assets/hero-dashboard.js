@@ -1697,9 +1697,16 @@
         : fallbackPortrait;
       const remoteHeroes = (heroPageState.liveState && heroPageState.liveState.customHeroUrls) || {};
       const dmOverride = remoteHeroes[HERO_CONFIG.id] || heroPageState.customHeroPortrait;
-      const desiredPortrait = (heroPageState.preferGenderPortrait || _ROSTER_HERO.hasProgression)
-        ? stagePortrait
-        : (dmOverride || stagePortrait);
+      const useCustomPortrait = !heroPageState.preferGenderPortrait && !_ROSTER_HERO.hasProgression && Boolean(dmOverride);
+      const cutoutSrc = (!useCustomPortrait && window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getHeroPortraitCutoutForBp)
+        ? window.HQ_HERO_ROSTER.getHeroPortraitCutoutForBp(HERO_CONFIG.id, g, syncedBp, maxBp)
+        : null;
+      const backdropSrc = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.PORTRAIT_BACKDROP)
+        ? window.HQ_HERO_ROSTER.PORTRAIT_BACKDROP
+        : 'assets/heroes/portrait-backdrop.webp?v=4';
+      const desiredPortrait = cutoutSrc
+        ? backdropSrc
+        : (useCustomPortrait ? dmOverride : stagePortrait);
       portraitEl.onerror = () => {
         portraitEl.onerror = null;
         portraitEl.src = fallbackPortrait;
@@ -1708,14 +1715,12 @@
         portraitEl.src = desiredPortrait;
       }
       portraitEl.classList.toggle('is-baked-male', desiredPortrait === 'assets/wizard/wizard-portrait-m.webp');
+      portraitEl.classList.toggle('is-cutout-backdrop', Boolean(cutoutSrc));
 
       const popoutEl = document.getElementById('hero-portrait-popout-img');
       if (popoutEl) {
-        const popSrc = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getHeroPortraitPopoutForBp)
-          ? window.HQ_HERO_ROSTER.getHeroPortraitPopoutForBp(HERO_CONFIG.id, g, syncedBp, maxBp)
-          : null;
-        if (popSrc) {
-          if (popoutEl.getAttribute('src') !== popSrc) popoutEl.src = popSrc;
+        if (cutoutSrc) {
+          if (popoutEl.getAttribute('src') !== cutoutSrc) popoutEl.src = cutoutSrc;
           popoutEl.classList.remove('hidden');
         } else {
           popoutEl.classList.add('hidden');
@@ -3782,10 +3787,24 @@
     }
 
     function renderCompanionCardHtml(c) {
+      const backdropSrc = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.PORTRAIT_BACKDROP)
+        ? window.HQ_HERO_ROSTER.PORTRAIT_BACKDROP
+        : 'assets/heroes/portrait-backdrop.webp?v=4';
+      const innerSrc = c.cutout ? backdropSrc : c.portrait;
+      const bannerText = c.bannerLabel || String(c.role || c.id || '').toUpperCase();
+      const bannerSizeCls = bannerText.length >= 13 ? 'is-long' : (bannerText.length >= 9 ? 'is-med' : '');
       return `
         <article class="wiz-party-card ${c.curBp <= 0 ? 'is-fallen' : ''}">
           <div class="wiz-party-portrait">
-            <img src="${c.portrait}" alt="${escapeHtml(c.displayName)}" />
+            <div class="wiz-party-frame-stage" aria-label="${escapeHtml(c.displayName)} Portrait">
+              <div class="wiz-party-frame-inner">
+                <img src="${innerSrc}" alt="${escapeHtml(c.displayName)}" class="${c.cutout ? 'is-backdrop' : ''}" />
+              </div>
+              <img src="assets/heroes/hero-portrait-frame-companion.webp?v=4" alt="" class="wiz-party-frame-border" aria-hidden="true" />
+              ${c.cutout ? `<img src="${c.cutout}" alt="${escapeHtml(c.displayName)}" class="wiz-party-frame-cutout" />` : ''}
+              <img src="assets/heroes/hero-portrait-ribbon-companion.webp?v=4" alt="" class="wiz-party-frame-ribbon" aria-hidden="true" />
+              <div class="wiz-party-frame-label ${bannerSizeCls}">${escapeHtml(bannerText)}</div>
+            </div>
           </div>
           <div class="wiz-party-body">
             <div class="wiz-party-name">${escapeHtml(c.displayName)}</div>
@@ -3823,12 +3842,18 @@
         const h = roster.find((x) => x.id === id);
         if (!h) return null;
         const curBp = (data && data.heroBp && typeof data.heroBp[id] === 'number') ? data.heroBp[id] : h.maxBp;
-        const portrait = window.HQ_HERO_ROSTER.getHeroPortraitForBp(id, 'M', curBp, h.maxBp);
+        const g = (data && data.heroGender && data.heroGender[id]) ? data.heroGender[id] : 'M';
+        const portrait = window.HQ_HERO_ROSTER.getHeroPortraitForBp(id, g, curBp, h.maxBp);
+        const cutout = window.HQ_HERO_ROSTER.getHeroPortraitCutoutForBp
+          ? window.HQ_HERO_ROSTER.getHeroPortraitCutoutForBp(id, g, curBp, h.maxBp)
+          : null;
         return {
           id: h.id,
           role: h.name,
+          bannerLabel: h.bannerLabel || h.name.toUpperCase(),
           defaultName: h.defaultName,
           portrait,
+          cutout,
           baseBp: h.maxBp,
           baseMp: h.mp,
           baseAtk: h.atk,
@@ -5604,48 +5629,12 @@
     }
 
     function showHeroFallenCinematic(ev, allowSound = true) {
+      // Hero death cinematic animation displays ONLY on the shared Players Dashboard (player.html),
+      // never popping up on individual Hero Dashboards. Individual hero pages show the 0 BP skeleton
+      // portrait, FALLEN badge, and activity log entry instead.
       if (!ev || !ev.heroId) return;
-      const heroId = ev.heroId;
-      const profile = HERO_FALLEN_PROFILES[heroId];
-      if (!profile) return;
-
-      // Deduplicate by event ID or recent trigger for the same hero (prevents double-play on local+remote echo)
-      if (ev.id && heroPageState.lastFallenEventId === ev.id) return;
-      const now = Date.now();
-      if (!ev.forceReplay && recentFallenTimestamps[heroId] && (now - recentFallenTimestamps[heroId] < 5000)) return;
-      if (!allowSound && ev.ts && (now - ev.ts > 20000)) return;
-
       if (ev.id) heroPageState.lastFallenEventId = ev.id;
-      recentFallenTimestamps[heroId] = now;
-
-      let displayName = ev.heroName || profile.defaultName;
-      
-      // Use the player's own edited name if this is their Hero page
-      if (typeof HERO_CONFIG !== 'undefined' && heroId === HERO_CONFIG.id && typeof heroPageState !== 'undefined' && heroPageState.customCharName) {
-        displayName = heroPageState.customCharName;
-      }
-
-      const ov = document.getElementById('hero-fallen-overlay');
-      const stage = document.getElementById('hero-fallen-stage');
-      if (!ov || !stage) return;
-
-      stage.className = `fallen-stage hero-${heroId}`;
-      document.getElementById('fallen-kicker').textContent = profile.kicker;
-      document.getElementById('fallen-theater').innerHTML = profile.buildScene();
-      document.getElementById('fallen-title').textContent = `${displayName} ${profile.titleSuffix}`;
-      document.getElementById('fallen-class-pill').textContent = `${profile.className} • 0 Body Points`;
-      document.getElementById('fallen-epitaph').textContent = profile.epitaph;
-
-      ov.classList.remove('hidden');
-      fallenOpenedAt = now;
-
-      if (allowSound) {
-        playFallenSfx(profile.sfx1, 0.9);
-        setTimeout(() => playFallenSfx(profile.sfx2, 0.8), 280);
-      }
-
-      clearTimeout(fallenAutoCloseTimer);
-      fallenAutoCloseTimer = setTimeout(closeHeroFallenOverlay, 9500);
+      recentFallenTimestamps[ev.heroId] = Date.now();
     }
 
     function checkHeroFallenTransitions(payload, allowSound = true) {
