@@ -22050,6 +22050,9 @@
           type: mon.type,
           label: getMonsterDisplayName(m, mon, ordinalMap),
           num,
+          x: mon.x,
+          y: mon.y,
+          roomName: getZoneName(getZoneId(mon.x, mon.y)),
           bp: curBp,
           maxBp,
           atk: stats.atk,
@@ -22063,6 +22066,32 @@
           isBoss
         };
       });
+
+      const cloneCoordsMap = (src) => {
+        const out = {};
+        if (src && typeof src === 'object') {
+          Object.entries(src).forEach(([k, v]) => {
+            if (v && typeof v.x === 'number' && typeof v.y === 'number') {
+              out[k] = { x: v.x, y: v.y };
+            }
+          });
+        }
+        return out;
+      };
+      const mapState = {
+        missionId: m.id,
+        revealedZones: Array.from(revealed),
+        openedDoors: Array.from(state.openedDoors[m.id] || []),
+        openedChests: Array.from(state.openedChests[m.id] || []),
+        defeatedMonsters: Array.from(defeated),
+        trapStates: state.trapStates[m.id] ? { ...state.trapStates[m.id] } : {},
+        monsterBp: state.monsterBp[m.id] ? { ...state.monsterBp[m.id] } : {},
+        monsterPositions: cloneCoordsMap(state.monsterPositions[m.id]),
+        spawnedMonsters: Array.isArray(state.spawnedMonsters[m.id])
+          ? state.spawnedMonsters[m.id].map(sm => ({ ...sm }))
+          : [],
+        heroPositions: cloneCoordsMap(state.heroPositions[m.id])
+      };
 
       const customCardUrls = {};
       Object.entries(state.customMonsterCards || {}).forEach(([k, v]) => {
@@ -22094,6 +22123,7 @@
         completedQuests: state.activeCampaign && Array.isArray(state.activeCampaign.completedQuests) ? [...state.activeCampaign.completedQuests] : [],
         questId: m.id,
         questName: m.name,
+        mapState,
         forceLogo: playerSyncState.forceLogo,
         monsters: grouped,
         heroBp: { ...state.heroBp },
@@ -22234,7 +22264,9 @@
       const remotePayload = buildPlayerDisplayPayload(false);
       const localPayload = buildPlayerDisplayPayload(true);
       const compareKey = JSON.stringify({
+        questId: remotePayload.questId,
         questName: remotePayload.questName,
+        mapState: remotePayload.mapState,
         forceLogo: remotePayload.forceLogo,
         monsters: remotePayload.monsters,
         heroBp: remotePayload.heroBp,

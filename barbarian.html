@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/hero-dashboard.css?v=5" />
-  <link rel="stylesheet" href="assets/hero-map.css?v=1" />
+  <link rel="stylesheet" href="assets/hero-map.css?v=2" />
 </head>
 <body class="wiz-refreshed hero-generic-panel hero-id-barbarian">
   <div class="dungeon-bg"></div>
@@ -157,7 +157,12 @@
               <!-- Clippable Open Book Body (shell + pages + bottom corner arrows) -->
               <div class="wiz-ob-body-layer" id="wiz-ob-body-layer">
                 <!-- High-Resolution Transparent Open Book Shell -->
-                <img src="assets/wizard/openbook-base.webp?v=3" alt="" class="wiz-ob-shell" aria-hidden="true" />
+                <img src="assets/wizard/openbook-base.webp?v=4" alt="" class="wiz-ob-shell" aria-hidden="true" />
+                <!-- Separate Antique Brass Corner Clasp Overlays (mathematically symmetric on all 4 corners) -->
+                <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="wiz-ob-brass-corner tl" aria-hidden="true" />
+                <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="wiz-ob-brass-corner tr" aria-hidden="true" />
+                <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="wiz-ob-brass-corner bl" aria-hidden="true" />
+                <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="wiz-ob-brass-corner br" aria-hidden="true" />
 
                 <!-- Dynamic Two-Page Spread Content -->
                 <div class="wiz-ob-spread" id="wiz-ob-spread">
@@ -531,7 +536,7 @@
   <script src="heroes/roster.js?v=5"></script>
   <script>window.HERO_PAGE_ID = "barbarian";</script>
   <script src="assets/hero-map-quests.js?v=1"></script>
-  <script src="assets/hero-map.js?v=1"></script>
-  <script src="assets/hero-dashboard.js?v=6"></script>
+  <script src="assets/hero-map.js?v=2"></script>
+  <script src="assets/hero-dashboard.js?v=7"></script>
 </body>
 </html>

@@ -3265,6 +3265,7 @@
     }
 
     function getBookActiveMonstersList() {
+      if (typeof ensureHeroMapConfigured === 'function') ensureHeroMapConfigured();
       const data = getActiveBookDataSource();
       const allLive = Array.isArray(data.monsters) ? data.monsters : [];
       const visible = allLive.filter((m) => isMonsterVisibleToHero(m, data));
@@ -3276,10 +3277,17 @@
           const st = MONSTER_STATS[m.type] || { bp: 1, atk: 2, def: 2, move: 6, mp: 1, sfx: 'sfx_orc', desc: 'Lurking dungeon foe.' };
           const maxBp = typeof m.maxBp === 'number' ? m.maxBp : (st.bp || 1);
           const curBp = typeof m.bp === 'number' ? m.bp : maxBp;
+          const resolvedRoom = (m.roomName && String(m.roomName).trim())
+            || (window.HeroDungeonMap && typeof window.HeroDungeonMap.getMonsterLocationName === 'function'
+              ? window.HeroDungeonMap.getMonsterLocationName(m)
+              : '');
           return {
             key: m.id || `active-${idx}`,
+            id: m.id || null,
+            num: m.num || null,
             type: m.type || m.name || 'Monster',
             displayName: (m.label || m.name || m.type || 'Monster').toUpperCase(),
+            roomName: resolvedRoom,
             count: m.count || 1,
             bp: curBp,
             maxBp,
@@ -3647,6 +3655,7 @@
           const art = getMonsterArtUrl(m.type);
           const portraitHtml = renderFramedMonsterPortrait(art.url, m.displayName, 'active');
           const qtyTag = m.count > 1 ? `<span class="wiz-mon-badge">×${m.count}</span>` : '';
+          const roomTag = m.roomName ? `<div class="wiz-mon-room" title="Current Location">${escapeHtml(m.roomName)}</div>` : '';
           return `
             <article class="wiz-mon-card" data-monster-card-key="${cardKey}" title="Click to open ${escapeHtml(m.displayName)} Monster Card">
               <div class="wiz-mon-portrait">${portraitHtml}</div>
@@ -3655,6 +3664,7 @@
                   <span class="wiz-mon-name">${escapeHtml(m.displayName)}</span>
                   ${qtyTag}
                 </div>
+                ${roomTag}
                 <div class="wiz-mon-pips-row">
                   <span>BP:</span>${renderGemPips(m.bp, 6, 'is-bp')}
                   <span style="opacity:0.55;">|</span>
@@ -4203,9 +4213,8 @@
       if (zOut) zOut.disabled = z <= 1.0;
     }
 
-    function wireMapInteractions(leftEl) {
-      if (!window.HeroDungeonMap || typeof window.HeroDungeonMap.mount !== 'function') return;
-      window.HeroDungeonMap.mount(leftEl, {
+    function getHeroMapCallbacks() {
+      return {
         getLiveState: () => getActiveBookDataSource(),
         getActiveHeroId: () => HERO_CONFIG.id,
         getHeroGender: (hid) => {
@@ -4218,7 +4227,8 @@
         getMonsterArtUrl: (type) => getMonsterArtUrl(type),
         getMonsterStats: (type) => (typeof MONSTER_STATS !== 'undefined' && MONSTER_STATS[type]) || null,
         onStateRefresh: () => {
-          if (wizardSpellbookState.isOpen && wizardSpellbookState.activeTab === 'map') {
+          if (!wizardSpellbookState.isOpen) return;
+          if (wizardSpellbookState.activeTab === 'map') {
             // Refresh right-page chamber title & Points of Interest without interrupting active map drag/zoom
             const sum = window.HeroDungeonMap.getLiveMapSummary ? window.HeroDungeonMap.getLiveMapSummary() : null;
             if (!sum) return;
@@ -4230,9 +4240,24 @@
             if (poiList && Array.isArray(sum.pointsOfInterest) && sum.pointsOfInterest.length) {
               poiList.innerHTML = sum.pointsOfInterest.map((it) => `<li>${escapeHtml(it)}</li>`).join('');
             }
+          } else if (wizardSpellbookState.activeTab === 'monsters') {
+            renderOpenBookContent();
           }
         }
-      });
+      };
+    }
+
+    let _heroMapConfigured = false;
+    function ensureHeroMapConfigured() {
+      if (_heroMapConfigured || !window.HeroDungeonMap || typeof window.HeroDungeonMap.configure !== 'function') return;
+      _heroMapConfigured = true;
+      window.HeroDungeonMap.configure(getHeroMapCallbacks());
+    }
+
+    function wireMapInteractions(leftEl) {
+      if (!window.HeroDungeonMap || typeof window.HeroDungeonMap.mount !== 'function') return;
+      _heroMapConfigured = true;
+      window.HeroDungeonMap.mount(leftEl, getHeroMapCallbacks());
     }
 
     function renderAuxTabPages(tabKey) {
@@ -4423,6 +4448,7 @@
       });
 
       const tab = wizardSpellbookState.activeTab;
+      let keepMountedMap = false;
       if (tab === 'spellbook' && IS_ELEMENTAL_CASTER) {
         const spread = WIZARD_SPELL_SPREADS[wizardSpellbookState.spreadIdx] || WIZARD_SPELL_SPREADS[0];
         leftEl.classList.toggle('is-school-unavailable', !!(spread.left && !isSpellSchoolAvailable(spread.left.school)));
@@ -4439,8 +4465,25 @@
         leftEl.classList.remove('is-school-unavailable');
         rightEl.classList.remove('is-school-unavailable');
         const aux = renderAuxTabPages(tab);
-        leftEl.innerHTML = aux.left;
-        rightEl.innerHTML = aux.right;
+        if (
+          tab === 'map' &&
+          leftEl.querySelector('#wiz-map-canvas-el') &&
+          window.HeroDungeonMap &&
+          typeof window.HeroDungeonMap.isMounted === 'function' &&
+          window.HeroDungeonMap.isMounted()
+        ) {
+          keepMountedMap = true;
+          const sum = window.HeroDungeonMap.getLiveMapSummary ? window.HeroDungeonMap.getLiveMapSummary() : null;
+          const subEl = leftEl.querySelector('.wiz-map-subtitle');
+          if (subEl && sum && sum.questName) {
+            subEl.textContent = `${sum.questName.toUpperCase()} — EXPLORED AREA`;
+          }
+          rightEl.innerHTML = aux.right;
+          window.HeroDungeonMap.refresh();
+        } else {
+          leftEl.innerHTML = aux.left;
+          rightEl.innerHTML = aux.right;
+        }
       }
 
       // Continuous turn-page arrows across bookmarks; remove arrow completely when movement is unavailable
@@ -4484,7 +4527,7 @@
 
       // Wire Map Zoom & Pan interactions
       if (tab === 'map') {
-        wireMapInteractions(leftEl);
+        if (!keepMountedMap) wireMapInteractions(leftEl);
       } else if (window.HeroDungeonMap && typeof window.HeroDungeonMap.unmount === 'function') {
         window.HeroDungeonMap.unmount();
       }

@@ -122,3 +122,73 @@
   pointer-events: none;
   z-index: 5;
 }
+
+/* ==================== OPEN BOOK SEPARATE BRASS CORNER OVERLAYS ==================== */
+/* Layered separately over the clean stitched leather shell so corners stay pixel-flush on all 12 hero pages */
+.wiz-ob-brass-corner {
+  position: absolute;
+  width: 7.72%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.52));
+}
+.wiz-ob-brass-corner.tl {
+  top: 0.56%;
+  left: 2.02%;
+}
+.wiz-ob-brass-corner.tr {
+  top: 0.56%;
+  right: 2.02%;
+  transform: scaleX(-1);
+}
+.wiz-ob-brass-corner.bl {
+  bottom: 0.56%;
+  left: 2.02%;
+  transform: scaleY(-1);
+}
+.wiz-ob-brass-corner.br {
+  bottom: 0.56%;
+  right: 2.02%;
+  transform: scale(-1);
+}
+
+/* ==================== ACTIVE MONSTERS PAGE REFINEMENTS ==================== */
+/* Generous breathing room between the start of the left page and each active monster portrait */
+#wiz-ob-page-left .wiz-mon-col {
+  padding: 0.4% 1.2% 0.8% 3.4%;
+}
+.wiz-mon-card:not(.is-bestiary) {
+  grid-template-columns: 35% 1fr;
+  gap: 3.2%;
+  padding: 2.2% 3.4% 2.6% 5.4%;
+}
+.wiz-mon-card:not(.is-bestiary) .wiz-mon-body {
+  gap: 0.22cqw;
+}
+.wiz-mon-room {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28cqw;
+  max-width: 100%;
+  margin-top: -0.08cqw;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.94cqw;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: #6b3914;
+  line-height: 1.12;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wiz-mon-room::before {
+  content: '◈';
+  font-size: 0.76cqw;
+  color: #9e5c1e;
+  flex-shrink: 0;
+}
+

@@ -164,6 +164,74 @@
     return boardImgLoaded ? boardImg : null;
   }
 
+  // Hand-painted orthographic top-down tabletop miniature sprites (matched to 4K board art style)
+  const PROP_SPRITES = {
+    'Table':            'assets/wizard/map/props/table.webp?v=1',
+    'Alchemist':        'assets/wizard/map/props/alchemist.webp?v=1',
+    "Sorcerer's Table": 'assets/wizard/map/props/sorcerer_table.webp?v=1',
+    'Tomb':             'assets/wizard/map/props/tomb.webp?v=1',
+    'Rack':             'assets/wizard/map/props/rack.webp?v=1',
+    'Bookcase':         'assets/wizard/map/props/bookcase.webp?v=1',
+    'Cupboard':         'assets/wizard/map/props/cupboard.webp?v=1',
+    'Weapons Rack':     'assets/wizard/map/props/weapons_rack.webp?v=1',
+    'Fireplace':        'assets/wizard/map/props/fireplace.webp?v=1',
+    'Throne':           'assets/wizard/map/props/throne.webp?v=1',
+    'ChestClosed':      'assets/wizard/map/props/chest_closed.webp?v=1',
+    'ChestOpen':        'assets/wizard/map/props/chest_open.webp?v=1',
+    'Stairs':           'assets/wizard/map/props/stairs.webp?v=1',
+    'RockBlock':        'assets/wizard/map/props/rock_block.webp?v=1',
+    'PitTrap':          'assets/wizard/map/props/pit_trap.webp?v=1',
+    'DoorClosed':       'assets/wizard/map/props/door_closed.webp?v=1',
+    'DoorOpen':         'assets/wizard/map/props/door_open.webp?v=1',
+    'DoorSecret':       'assets/wizard/map/props/door_secret.webp?v=1'
+  };
+
+  let propsPreloaded = false;
+  function preloadPropSprites() {
+    if (propsPreloaded) return;
+    propsPreloaded = true;
+    Object.values(PROP_SPRITES).forEach(url => requestImage(url, scheduleRedraw));
+  }
+
+  function getPropSprite(key) {
+    const url = PROP_SPRITES[key];
+    return url ? requestImage(url, scheduleRedraw) : null;
+  }
+
+  // Draws a horizontal-authored prop sprite cleanly inside (x, y, w, h), rotating 90deg when slot is taller than wide
+  function drawPropSprite(ctx, img, x, y, w, h, padFrac = 0.04, allowRotate = true) {
+    if (!img || !img.naturalWidth) return false;
+    const padX = w * padFrac;
+    const padY = h * padFrac;
+    const rw = Math.max(2, w - padX * 2);
+    const rh = Math.max(2, h - padY * 2);
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const imgIsHoriz = img.naturalWidth > img.naturalHeight * 1.15;
+    const slotIsVert = rh > rw * 1.15;
+    const rotate = allowRotate && imgIsHoriz && slotIsVert;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rotate) ctx.rotate(Math.PI / 2);
+    const boxW = rotate ? rh : rw;
+    const boxH = rotate ? rw : rh;
+    // Slight contain-to-fill fit preserving visual proportions while filling the furniture footprint nicely
+    const imgAspect = img.naturalWidth / img.naturalHeight;
+    const boxAspect = boxW / boxH;
+    let dw = boxW, dh = boxH;
+    if (Math.abs(imgAspect - boxAspect) > 0.35) {
+      if (imgAspect > boxAspect) {
+        dh = boxW / imgAspect;
+      } else {
+        dw = boxH * imgAspect;
+      }
+    }
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+    return true;
+  }
+
   // Pre-warm parchment fog noise tile (subtle dark-aged cartographic parchment grain)
   let fogPatternCanvas = null;
   function getFogPatternCanvas() {
@@ -530,6 +598,10 @@
     if (!mission) return null;
 
     const mid = mission.id;
+    const liveMap = (liveState && liveState.mapState && liveState.mapState.missionId === mid)
+      ? liveState.mapState
+      : null;
+
     const activeHeroIds = (Array.isArray(liveState.activeHeroes) && liveState.activeHeroes.length)
       ? liveState.activeHeroes
       : ((rec && Array.isArray(rec.activeHeroes) && rec.activeHeroes.length)
@@ -537,14 +609,20 @@
         : ['barbarian', 'dwarf', 'elf', 'wizard']);
     const heroIdsToShow = activeHeroIds.includes(myHeroId) ? activeHeroIds : [...activeHeroIds, myHeroId];
 
-    // Hydrate DM runtime state for this mission
-    const rawRev = payload && payload.revealedZones && payload.revealedZones[mid];
+    // Hydrate DM runtime state for this mission (preferring real-time liveState.mapState when available!)
+    const rawRev = (liveMap && Array.isArray(liveMap.revealedZones))
+      ? liveMap.revealedZones
+      : (payload && payload.revealedZones && payload.revealedZones[mid]);
     const revealedZones = new Set(Array.isArray(rawRev) ? rawRev : (mission.initialRevealed || ['R14']));
 
-    const rawDefeated = payload && payload.defeatedMonsters && payload.defeatedMonsters[mid];
+    const rawDefeated = (liveMap && Array.isArray(liveMap.defeatedMonsters))
+      ? liveMap.defeatedMonsters
+      : (payload && payload.defeatedMonsters && payload.defeatedMonsters[mid]);
     const defeatedMonsters = new Set(Array.isArray(rawDefeated) ? rawDefeated : []);
 
-    const rawOpenedDoors = payload && payload.openedDoors && payload.openedDoors[mid];
+    const rawOpenedDoors = (liveMap && Array.isArray(liveMap.openedDoors))
+      ? liveMap.openedDoors
+      : (payload && payload.openedDoors && payload.openedDoors[mid]);
     const openedDoors = new Set();
     if (Array.isArray(rawOpenedDoors)) {
       rawOpenedDoors.forEach(idx => openedDoors.add(idx));
@@ -552,15 +630,19 @@
       (mission.doors || []).forEach((d, idx) => { if (d && d.open) openedDoors.add(idx); });
     }
 
-    const rawOpenedChests = payload && payload.openedChests && payload.openedChests[mid];
+    const rawOpenedChests = (liveMap && Array.isArray(liveMap.openedChests))
+      ? liveMap.openedChests
+      : (payload && payload.openedChests && payload.openedChests[mid]);
     const openedChests = new Set(Array.isArray(rawOpenedChests) ? rawOpenedChests : []);
 
-    const trapStates = (payload && payload.trapStates && payload.trapStates[mid]) || {};
-    const monsterBp = (payload && payload.monsterBp && payload.monsterBp[mid]) || {};
-    const monsterPositions = (payload && payload.monsterPositions && payload.monsterPositions[mid]) || {};
-    const spawnedList = (payload && payload.spawnedMonsters && Array.isArray(payload.spawnedMonsters[mid]))
-      ? payload.spawnedMonsters[mid]
-      : [];
+    const trapStates = (liveMap && liveMap.trapStates) || (payload && payload.trapStates && payload.trapStates[mid]) || {};
+    const monsterBp = (liveMap && liveMap.monsterBp) || (payload && payload.monsterBp && payload.monsterBp[mid]) || {};
+    const monsterPositions = (liveMap && liveMap.monsterPositions) || (payload && payload.monsterPositions && payload.monsterPositions[mid]) || {};
+    const spawnedList = (liveMap && Array.isArray(liveMap.spawnedMonsters))
+      ? liveMap.spawnedMonsters
+      : ((payload && payload.spawnedMonsters && Array.isArray(payload.spawnedMonsters[mid]))
+        ? payload.spawnedMonsters[mid]
+        : []);
 
     // Combine base mission monsters + DM-spawned monsters + live DM monster positions
     const monsters = [];
@@ -587,9 +669,9 @@
       });
     });
 
-    // Hero positions from DM snapshot (with graceful fallback to Quest starting positions)
+    // Hero positions from DM liveMap / snapshot (with graceful fallback to Quest starting positions)
     const fallbackHeroPos = computeDefaultHeroPositions(mission, heroIdsToShow);
-    const savedHeroPos = (payload && payload.heroPositions && payload.heroPositions[mid]) || null;
+    const savedHeroPos = (liveMap && liveMap.heroPositions) || (payload && payload.heroPositions && payload.heroPositions[mid]) || null;
     const heroPositions = {};
     heroIdsToShow.forEach(hid => {
       const p = (savedHeroPos && savedHeroPos[hid] && typeof savedHeroPos[hid].x === 'number')
@@ -618,7 +700,7 @@
 
     return {
       code,
-      hasDmSnapshot: Boolean(payload),
+      hasDmSnapshot: Boolean(payload || liveMap),
       mission,
       myHeroId,
       activeHeroIds: heroIdsToShow,
@@ -637,6 +719,44 @@
         heroPositions
       }
     };
+  }
+
+  function getMonsterLocationName(mon) {
+    if (!mon) return '';
+    if (mon.roomName && String(mon.roomName).trim()) return String(mon.roomName).trim();
+    if (typeof mon.x === 'number' && typeof mon.y === 'number') {
+      return getZoneName(getZoneId(mon.x, mon.y));
+    }
+    const ctx = buildMapContext();
+    if (!ctx || !ctx.runtime) return '';
+    const { mission, runtime } = ctx;
+    const idTarget = mon.id || mon.key;
+    if (idTarget) {
+      const byId = runtime.monsters.find(m => m.id === idTarget);
+      if (byId && typeof byId.x === 'number' && typeof byId.y === 'number') {
+        return getZoneName(getZoneId(byId.x, byId.y));
+      }
+    }
+    const typeLower = String(mon.type || '').trim().toLowerCase();
+    if (!typeLower) return '';
+    const candidates = runtime.monsters.filter(m =>
+      !runtime.defeatedMonsters.has(m.id) &&
+      isMonsterExplored(mission, runtime, m) &&
+      String(m.type || '').trim().toLowerCase() === typeLower
+    );
+    if (!candidates.length) return '';
+    if (typeof mon.num === 'number' && mon.num >= 1) {
+      const byOrd = candidates.find(m => runtime.monsterOrdinals.get(m.id) === mon.num) || candidates[mon.num - 1];
+      if (byOrd) return getZoneName(getZoneId(byOrd.x, byOrd.y));
+    }
+    const labelMatch = String(mon.displayName || mon.label || '').match(/#(\d+)/);
+    if (labelMatch) {
+      const ordNum = parseInt(labelMatch[1], 10);
+      const byOrd = candidates.find(m => runtime.monsterOrdinals.get(m.id) === ordNum) || candidates[ordNum - 1];
+      if (byOrd) return getZoneName(getZoneId(byOrd.x, byOrd.y));
+    }
+    const first = candidates[0];
+    return first ? getZoneName(getZoneId(first.x, first.y)) : '';
   }
 
   function isMonsterExplored(mission, runtime, mon) {
@@ -783,6 +903,11 @@
     userNavigated: false,
     lastAutoZoneKey: '',
     initializedCamera: false,
+    // Last rendered frame projection metrics (for room hover hit-testing)
+    lastOx: 0,
+    lastOy: 0,
+    lastTilePx: 54,
+    lastMapCtx: null,
     // Hover hitboxes built each frame in CSS px relative to canvas
     hitTargets: [],
     hoveredTarget: null,
@@ -958,6 +1083,25 @@
   // ==================== TOP-DOWN HEROQUEST ART RENDERERS ====================
   function drawSolidRockBlock(ctx, x, y, w, h, isMasonryBlock) {
     ctx.save();
+    if (isMasonryBlock) {
+      const rockImg = getPropSprite('RockBlock');
+      if (rockImg && rockImg.naturalWidth > 0) {
+        const tileSide = Math.min(w, h);
+        const cols = Math.max(1, Math.round(w / tileSide));
+        const rows = Math.max(1, Math.round(h / tileSide));
+        const cw = w / cols, ch = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.drawImage(rockImg, x + c * cw, y + r * ch, cw, ch);
+          }
+        }
+        ctx.strokeStyle = 'rgba(18, 12, 8, 0.85)';
+        ctx.lineWidth = Math.max(1.2, Math.min(w, h) * 0.04);
+        ctx.strokeRect(x + 0.6, y + 0.6, w - 1.2, h - 1.2);
+        ctx.restore();
+        return;
+      }
+    }
     ctx.fillStyle = isMasonryBlock ? '#3d3732' : '#231f1e';
     ctx.fillRect(x, y, w, h);
 
@@ -974,7 +1118,6 @@
       ctx.moveTo(x + w * 0.65, midY);
       ctx.lineTo(x + w * 0.65, y + h - 1);
       ctx.stroke();
-      // Bevel highlight & border
       ctx.strokeStyle = 'rgba(255, 244, 224, 0.22)';
       ctx.lineWidth = Math.max(1, w * 0.025);
       ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
@@ -982,7 +1125,6 @@
       ctx.lineWidth = Math.max(1.2, Math.min(w, h) * 0.045);
       ctx.strokeRect(x + 0.8, y + 0.8, w - 1.6, h - 1.6);
     } else {
-      // Diagonal bedrock hatch
       ctx.beginPath();
       ctx.moveTo(x + 2, y + h - 2); ctx.lineTo(x + w - 2, y + 2);
       ctx.moveTo(x + 2, y + h * 0.5); ctx.lineTo(x + w * 0.5, y + 2);
@@ -997,7 +1139,31 @@
   function drawSpiralStairs(ctx, sx, sy, sw, sh, corner, isExit) {
     const c = corner || 'NW';
     ctx.save();
-    // Recessed stone frame with soft shadow
+    const stairsImg = getPropSprite('Stairs');
+    if (stairsImg && stairsImg.naturalWidth > 0) {
+      const rot = c === 'NE' ? Math.PI * 0.5 : (c === 'SE' ? Math.PI : (c === 'SW' ? Math.PI * 1.5 : 0));
+      ctx.translate(sx + sw / 2, sy + sh / 2);
+      if (rot) ctx.rotate(rot);
+      ctx.drawImage(stairsImg, -sw / 2 + 1, -sh / 2 + 1, sw - 2, sh - 2);
+      ctx.rotate(-rot);
+      ctx.strokeStyle = isExit ? '#f2cc70' : 'rgba(20, 12, 6, 0.85)';
+      ctx.lineWidth = Math.max(1.5, sw * 0.024);
+      ctx.strokeRect(-sw / 2 + 1, -sh / 2 + 1, sw - 2, sh - 2);
+      if (isExit && sw >= 36) {
+        ctx.font = `800 ${Math.max(8, Math.round(sw * 0.14))}px Cinzel, Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(12, 8, 4, 0.92)';
+        ctx.strokeText('EXIT', 0, sh / 2 - 4);
+        ctx.fillStyle = '#ffe59c';
+        ctx.fillText('EXIT', 0, sh / 2 - 4);
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Vector fallback while sprite decodes
     ctx.fillStyle = '#3c3026';
     ctx.fillRect(sx + 1, sy + 1, sw - 2, sh - 2);
     ctx.strokeStyle = isExit ? '#f2cc70' : '#18100a';
@@ -1025,7 +1191,6 @@
       ctx.stroke();
     }
 
-    // Inner dark stone stairwell core
     ctx.fillStyle = '#1b120b';
     ctx.beginPath();
     ctx.moveTo(pivX, pivY);
@@ -1054,11 +1219,24 @@
     const cy = fy + fh / 2;
     const pad = Math.max(2, T * 0.08);
     ctx.save();
-    // Subtle tabletop drop shadow
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
-    ctx.shadowBlur = Math.max(3, T * 0.12);
-    ctx.shadowOffsetX = Math.max(1, T * 0.04);
-    ctx.shadowOffsetY = Math.max(1.5, T * 0.06);
+    // Subtle tabletop drop shadow cast directly onto the 4K stone tiles
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+    ctx.shadowBlur = Math.max(3, T * 0.14);
+    ctx.shadowOffsetX = Math.max(1.2, T * 0.045);
+    ctx.shadowOffsetY = Math.max(1.8, T * 0.065);
+
+    // Hand-painted 4K-style orthographic top-down miniature sprite path
+    const spriteKey = p.kind === 'Chest'
+      ? (isOpenedChest ? 'ChestOpen' : 'ChestClosed')
+      : p.kind;
+    const spriteImg = getPropSprite(spriteKey);
+    if (spriteImg && spriteImg.naturalWidth > 0) {
+      if (isOpenedChest) ctx.globalAlpha = 0.86;
+      const padFrac = (p.kind === 'Chest' || p.kind === 'Throne') ? 0.08 : 0.035;
+      drawPropSprite(ctx, spriteImg, fx, fy, fw, fh, padFrac, p.kind !== 'Chest' && p.kind !== 'Throne');
+      ctx.restore();
+      return;
+    }
 
     if (p.kind === 'Chest') {
       const cw = fw - pad * 2.2;
@@ -1465,7 +1643,65 @@
     ctx.translate(wallX, wallY);
     if (!isHoriz) ctx.rotate(Math.PI / 2);
 
-    // Door frame / stone jambs on both sides
+    // Hand-painted top-down door sprite path
+    const doorSpriteKey = door.secret ? 'DoorSecret' : (isOpen ? 'DoorOpen' : 'DoorClosed');
+    const doorImg = getPropSprite(doorSpriteKey);
+    if (doorImg && doorImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+      ctx.shadowBlur = Math.max(2.5, T * 0.10);
+      ctx.shadowOffsetY = Math.max(1, T * 0.035);
+      const dw = T * (door.secret ? 1.06 : 1.04);
+      const dh = dw * (doorImg.naturalHeight / doorImg.naturalWidth);
+      if (door.secret) {
+        ctx.drawImage(doorImg, -dw / 2, -dh * 0.62, dw, dh);
+      } else if (isOpen) {
+        ctx.drawImage(doorImg, -dw / 2, -dh * 0.76, dw, dh);
+      } else {
+        ctx.drawImage(doorImg, -dw / 2, -dh / 2, dw, dh);
+      }
+      ctx.restore();
+
+      const badgeColor = door.ironEntrance ? '#4b7396'
+        : (door.woodenExit ? '#c97828'
+          : (door.portcullis ? '#4c5768'
+            : (door.stoneDoor ? '#737f8c'
+              : (door.locked ? '#2487b5'
+                : (door.magical ? '#8045c4'
+                  : (door.barricaded ? '#7a4520' : null))))));
+      const glyph = door.secret ? 'S'
+        : (door.portcullis ? 'PC'
+          : (door.stoneDoor ? 'ST'
+            : (door.locked === 'x_door' ? 'X'
+              : (door.locked === 'amulet' ? '★'
+                : (door.barricaded ? 'B'
+                  : (door.locked ? 'K'
+                    : (door.magical ? '✦'
+                      : (door.ironEntrance ? 'IN'
+                        : (door.woodenExit ? 'EX' : '')))))))));
+      if (glyph && T >= 22 && (!isOpen || door.secret)) {
+        const br = Math.max(6, T * 0.17);
+        ctx.save();
+        if (!isHoriz) ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = badgeColor || '#6e4e18';
+        ctx.strokeStyle = '#ffe9a8';
+        ctx.lineWidth = Math.max(1.1, T * 0.028);
+        ctx.beginPath();
+        ctx.arc(0, 0, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.max(7, Math.round(br * 1.18))}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(glyph, 0, 0.5);
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Door frame / stone jambs on both sides (vector fallback while sprites decode)
     const jambW = Math.max(2.5, T * 0.085);
     const jambH = doorThick * 1.15;
 
@@ -1569,28 +1805,43 @@
     if (st === 'triggered' && tr.kind === 'Falling Block') {
       // Heavy collapsed granite rubble blocking the square
       drawSolidRockBlock(ctx, x0 + 1, y0 + 1, T - 2, T - 2, true);
-      ctx.fillStyle = '#73685e';
-      ctx.strokeStyle = '#1a1410';
-      ctx.lineWidth = Math.max(1, T * 0.03);
-      ctx.beginPath(); ctx.roundRect(x0 + T * 0.12, y0 + T * 0.14, T * 0.42, T * 0.34, 3); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(x0 + T * 0.46, y0 + T * 0.24, T * 0.40, T * 0.38, 3); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(x0 + T * 0.18, y0 + T * 0.52, T * 0.50, T * 0.34, 3); ctx.fill(); ctx.stroke();
+      const rockImg = getPropSprite('RockBlock');
+      if (!rockImg || !rockImg.naturalWidth) {
+        ctx.fillStyle = '#73685e';
+        ctx.strokeStyle = '#1a1410';
+        ctx.lineWidth = Math.max(1, T * 0.03);
+        ctx.beginPath(); ctx.roundRect(x0 + T * 0.12, y0 + T * 0.14, T * 0.42, T * 0.34, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(x0 + T * 0.46, y0 + T * 0.24, T * 0.40, T * 0.38, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(x0 + T * 0.18, y0 + T * 0.52, T * 0.50, T * 0.34, 3); ctx.fill(); ctx.stroke();
+      }
     } else if (st === 'triggered' && (tr.kind === 'Pit Trap' || tr.kind === 'Pit of Darkness')) {
       const isDark = tr.kind === 'Pit of Darkness';
-      ctx.fillStyle = isDark ? '#08030b' : '#120d0a';
-      ctx.fillRect(x0 + T * 0.08, y0 + T * 0.08, T * 0.84, T * 0.84);
-      ctx.strokeStyle = isDark ? '#e04872' : '#d4873c';
-      ctx.lineWidth = Math.max(1.5, T * 0.045);
-      ctx.strokeRect(x0 + T * 0.08, y0 + T * 0.08, T * 0.84, T * 0.84);
-      ctx.strokeStyle = isDark ? 'rgba(240, 108, 152, 0.35)' : 'rgba(255, 224, 175, 0.28)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x0 + T * 0.18, y0 + T * 0.18, T * 0.64, T * 0.64);
-      if (T >= 22) {
-        ctx.fillStyle = isDark ? '#ff9cb8' : '#f2be72';
-        ctx.font = `800 ${Math.max(7, Math.round(T * 0.22))}px Inter, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(isDark ? 'POD' : 'PIT', cx, cy + 0.5);
+      const pitImg = getPropSprite('PitTrap');
+      if (pitImg && pitImg.naturalWidth > 0) {
+        ctx.drawImage(pitImg, x0 + T * 0.03, y0 + T * 0.03, T * 0.94, T * 0.94);
+        if (isDark) {
+          ctx.fillStyle = 'rgba(72, 10, 56, 0.42)';
+          ctx.fillRect(x0 + T * 0.06, y0 + T * 0.06, T * 0.88, T * 0.88);
+          ctx.strokeStyle = '#e04872';
+          ctx.lineWidth = Math.max(1.5, T * 0.045);
+          ctx.strokeRect(x0 + T * 0.06, y0 + T * 0.06, T * 0.88, T * 0.88);
+        }
+      } else {
+        ctx.fillStyle = isDark ? '#08030b' : '#120d0a';
+        ctx.fillRect(x0 + T * 0.08, y0 + T * 0.08, T * 0.84, T * 0.84);
+        ctx.strokeStyle = isDark ? '#e04872' : '#d4873c';
+        ctx.lineWidth = Math.max(1.5, T * 0.045);
+        ctx.strokeRect(x0 + T * 0.08, y0 + T * 0.08, T * 0.84, T * 0.84);
+        ctx.strokeStyle = isDark ? 'rgba(240, 108, 152, 0.35)' : 'rgba(255, 224, 175, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x0 + T * 0.18, y0 + T * 0.18, T * 0.64, T * 0.64);
+        if (T >= 22) {
+          ctx.fillStyle = isDark ? '#ff9cb8' : '#f2be72';
+          ctx.font = `800 ${Math.max(7, Math.round(T * 0.22))}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isDark ? 'POD' : 'PIT', cx, cy + 0.5);
+        }
       }
     } else if (st === 'triggered' && tr.kind === 'Swinging Axe Trap') {
       ctx.fillStyle = 'rgba(154, 24, 24, 0.90)';
@@ -1739,11 +1990,23 @@
       ctx.restore();
       return;
     } else if (kind === 'long_pit') {
-      ctx.fillStyle = '#140e0a';
-      ctx.fillRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
-      ctx.strokeStyle = '#e08a38';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+      const pitImg = getPropSprite('PitTrap');
+      if (pitImg && pitImg.naturalWidth > 0) {
+        const cols = Math.max(1, tile.w || Math.round(tw / T));
+        const rows = Math.max(1, tile.h || Math.round(th / T));
+        const cw = tw / cols, ch = th / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.drawImage(pitImg, tx + c * cw + 1, ty + r * ch + 1, cw - 2, ch - 2);
+          }
+        }
+      } else {
+        ctx.fillStyle = '#140e0a';
+        ctx.fillRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+        ctx.strokeStyle = '#e08a38';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(tx + 2.5, ty + 2.5, tw - 5, th - 5);
+      }
     } else if (kind === 'quicksand') {
       ctx.fillStyle = 'rgba(140, 107, 50, 0.82)';
       ctx.fillRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
@@ -1958,6 +2221,10 @@
     const oy = vh / 2 - view.cy * T; // screen Y of board tile (0,0) top-left
     const boardPxW = BOARD_COLS * T;
     const boardPxH = BOARD_ROWS * T;
+    view.lastOx = ox;
+    view.lastOy = oy;
+    view.lastTilePx = T;
+    view.lastMapCtx = mapCtx;
 
     // 0. Dark parchment/void backdrop behind board
     ctx.fillStyle = '#120d08';
@@ -2039,7 +2306,8 @@
       const sw = (mission.stairs.w || 2) * T;
       const sh = (mission.stairs.h || 2) * T;
       drawSpiralStairs(ctx, sx, sy, sw, sh, mission.stairs.corner || 'NW', false);
-      view.hitTargets.push({ kind: 'rect', x: sx, y: sy, w: sw, h: sh, title: 'Spiral Stairway', sub: 'Dungeon Entrance / Exit' });
+      const sRoom = getZoneName(getZoneId(mission.stairs.x, mission.stairs.y));
+      view.hitTargets.push({ kind: 'rect', x: sx, y: sy, w: sw, h: sh, title: 'Spiral Stairway', sub: `Dungeon Entrance · ${sRoom}` });
     }
 
     // 5. Furniture, Chests, Prisoners & Quest Markers (ONLY in explored cells!)
@@ -2051,8 +2319,9 @@
       const fh = (p.h || 1) * T;
       const isOpenedChest = p.kind === 'Chest' && runtime.openedChests.has(`${p.x},${p.y}`);
       drawProp(ctx, p, fx, fy, fw, fh, T, isOpenedChest);
-      const sub = p.kind === 'Chest' ? (isOpenedChest ? 'Already Looted' : 'Unopened Treasure') : (p.kind === 'Prisoner' ? 'Rescue Target' : 'Dungeon Furniture');
-      view.hitTargets.push({ kind: 'rect', x: fx, y: fy, w: fw, h: fh, title: p.kind === 'Chest' ? 'Treasure Chest' : p.kind, sub });
+      const pRoom = getZoneName(getZoneId(p.x, p.y));
+      const baseSub = p.kind === 'Chest' ? (isOpenedChest ? 'Already Looted' : 'Unopened Treasure') : (p.kind === 'Prisoner' ? 'Rescue Target' : 'Dungeon Furniture');
+      view.hitTargets.push({ kind: 'rect', x: fx, y: fy, w: fw, h: fh, title: p.kind === 'Chest' ? 'Treasure Chest' : p.kind, sub: `${baseSub} · ${pRoom}` });
     });
 
     // 6. Triggered / Disarmed Traps (NEVER hidden traps!)
@@ -2177,7 +2446,7 @@
         view.hitTargets.push({
           kind: 'circle', cx, cy, r: Math.max(rad + 4, 12),
           title: ord ? `${mon.type} #${ord}` : mon.type,
-          sub: `${curBp}/${maxBp} BP${isBoss ? ' · Boss' : ''}`
+          sub: `${curBp}/${maxBp} BP${isBoss ? ' · Boss' : ''} · ${getZoneName(getZoneId(mon.x, mon.y))}`
         });
       });
     });
@@ -2267,6 +2536,22 @@
         if (cssX >= t.x && cssX <= t.x + t.w && cssY >= t.y && cssY <= t.y + t.h) return t;
       }
     }
+    // Fallback: hovering over any explored room or corridor shows its name (never leaks fog-of-war cells!)
+    if (view.lastMapCtx && view.lastTilePx > 0) {
+      const col = Math.floor((cssX - view.lastOx) / view.lastTilePx);
+      const row = Math.floor((cssY - view.lastOy) / view.lastTilePx);
+      if (col >= 0 && col < BOARD_COLS && row >= 0 && row < BOARD_ROWS) {
+        const { mission, runtime } = view.lastMapCtx;
+        if (isCellRevealed(mission, runtime, col, row)) {
+          const zoneId = getZoneId(col, row);
+          const room = getRoomAt(col, row);
+          return {
+            title: getZoneName(zoneId),
+            sub: room ? 'Explored Room' : 'Explored Corridor'
+          };
+        }
+      }
+    }
     return null;
   }
 
@@ -2330,6 +2615,7 @@
     view.btnFull = leftPageEl.querySelector('#btn-ob-map-full');
 
     ensureBoardImage(scheduleRedraw);
+    preloadPropSprites();
 
     const addL = (el, ev, fn, opts) => {
       if (!el) return;
@@ -2570,6 +2856,8 @@
       code,
       q: (liveState && liveState.questId) || (p && p.currentMissionId) || '',
       upd: rec ? (rec.updatedAt || (rec.snapshot && rec.snapshot.savedAt)) : '',
+      ms: liveState && liveState.mapState,
+      mons: liveState && liveState.monsters,
       rev: p && p.revealedZones,
       hp: p && p.heroPositions,
       mp: p && p.monsterPositions,
@@ -2633,9 +2921,13 @@
       syncStore.callbacks = { ...(syncStore.callbacks || {}), ...(callbacks || {}) };
       ensureSyncListeners();
       ensureBoardImage();
+      preloadPropSprites();
     },
     mount,
     unmount,
+    isMounted() {
+      return Boolean(view.canvas && view.canvas.isConnected);
+    },
     refresh() {
       scheduleRedraw();
     },
@@ -2649,6 +2941,9 @@
       fitFullBoard(false);
     },
     getLiveMapSummary,
+    getMonsterLocationName,
+    getZoneId,
+    getZoneName,
     getBoardRooms() {
       return BOARD_ROOMS;
     }
