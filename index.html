@@ -807,7 +807,7 @@
 
     <div class="hq-splash-loader-panel">
       <div class="hq-splash-msg-row">
-        <span class="hq-splash-msg" id="hq-splash-msg">Dusting off the Dungeon...</span>
+        <span class="hq-splash-msg" id="hq-splash-msg">&nbsp;</span>
         <span class="hq-splash-pct" id="hq-splash-pct">0%</span>
       </div>
       <div class="hq-splash-track">
@@ -2070,19 +2070,51 @@
         'Sharpening the Pit Trap spikes...',
         'Refilling the Potions of Healing...',
         'Arguing with Zargon over line of sight...',
-        'Opening the Dungeon Gates...'
+        'Convincing the Dwarf not to disarm every wall...',
+        'Teaching the Orcs how to form a single-file line...',
+        'Counting gold coins twice just to be sure...',
+        'Untangling the Wizard\'s spell scrolls...',
+        'Checking behind the bookcase for wandering monsters...',
+        'Replacing burnt-out dungeon torches...',
+        'Reminding the Fimirs to look menacing...',
+        'Sweeping skeleton bones off the spiral stairway...',
+        'Double-checking that the treasure chest isn\'t a trap...',
+        'Rolling combat dice behind the Dungeon Master\'s screen...'
       ];
 
+      // Fisher-Yates shuffle so every page load displays a fresh randomized sequence
+      const shuffledMessages = funnyMessages.slice();
+      for (let i = shuffledMessages.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = shuffledMessages[i];
+        shuffledMessages[i] = shuffledMessages[j];
+        shuffledMessages[j] = tmp;
+      }
+      // Avoid repeating the exact same opening message on back-to-back reloads
+      try {
+        const prevFirst = sessionStorage.getItem('hq_splash_last_first');
+        if (prevFirst && shuffledMessages[0] === prevFirst && shuffledMessages.length > 1) {
+          const swapIdx = 1 + Math.floor(Math.random() * (shuffledMessages.length - 1));
+          const tmp = shuffledMessages[0];
+          shuffledMessages[0] = shuffledMessages[swapIdx];
+          shuffledMessages[swapIdx] = tmp;
+        }
+        sessionStorage.setItem('hq_splash_last_first', shuffledMessages[0]);
+      } catch (_) {}
+
       const DURATION_MS = 10000;
+      const MSG_INTERVAL_MS = 3000; // 3 full seconds per funny message (3 messages across the 10s load)
+      const MAX_MSG_IDX = Math.min(shuffledMessages.length - 1, Math.max(0, Math.floor((DURATION_MS - 1500) / MSG_INTERVAL_MS)));
       const startMs = performance.now();
       let lastMsgIdx = 0;
+      msgEl.textContent = shuffledMessages[0];
 
       function setMessage(idx) {
-        if (idx === lastMsgIdx || idx < 0 || idx >= funnyMessages.length) return;
+        if (idx === lastMsgIdx || idx < 0 || idx >= shuffledMessages.length) return;
         lastMsgIdx = idx;
         msgEl.classList.add('is-fading');
         setTimeout(() => {
-          msgEl.textContent = funnyMessages[idx];
+          msgEl.textContent = shuffledMessages[idx];
           msgEl.classList.remove('is-fading');
         }, 200);
       }
@@ -2097,7 +2129,7 @@
         fillEl.style.width = (eased * 100).toFixed(2) + '%';
         pctEl.textContent = pct + '%';
 
-        const msgIdx = Math.min(funnyMessages.length - 1, Math.floor(linear * funnyMessages.length));
+        const msgIdx = Math.min(MAX_MSG_IDX, Math.floor(elapsed / MSG_INTERVAL_MS));
         if (msgIdx !== lastMsgIdx) setMessage(msgIdx);
 
         if (elapsed < DURATION_MS) {
