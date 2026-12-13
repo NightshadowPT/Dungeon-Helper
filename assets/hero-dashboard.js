@@ -1169,7 +1169,7 @@
     function appendHeroLog(htmlMsg) {
       const entry = { time: formatLogTimestamp(), html: htmlMsg };
       heroPageState.heroLog.push(entry);
-      if (heroPageState.heroLog.length > 35) heroPageState.heroLog = heroPageState.heroLog.slice(-35);
+      if (heroPageState.heroLog.length > 100) heroPageState.heroLog = heroPageState.heroLog.slice(-100);
       try {
         sessionStorage.setItem('nightshadow_hero_log_' + HERO_CONFIG.id, JSON.stringify(heroPageState.heroLog));
       } catch (e) {}
@@ -1185,13 +1185,13 @@
       const scroller = document.getElementById('hero-log-scroll');
       if (!list) return;
       list.innerHTML = '';
-      heroPageState.heroLog.slice(-3).forEach(item => {
+      heroPageState.heroLog.slice(-3).reverse().forEach(item => {
         const li = document.createElement('li');
         li.className = 'wiz-log-item';
         li.innerHTML = `<span class="wiz-log-time">[${escapeHtml(item.time)}]</span><span class="wiz-log-msg">${item.html}</span>`;
         list.appendChild(li);
       });
-      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      if (scroller) scroller.scrollTop = 0;
     }
 
     function setActiveDockRollMode(mode) {

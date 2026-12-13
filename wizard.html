@@ -6711,7 +6711,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="assets/hero-map.css?v=8" />
+  <link rel="stylesheet" href="assets/hero-map.css?v=9" />
   <link rel="stylesheet" href="assets/stone-topbar.css?v=2" />
 </head>
 <body class="wiz-refreshed">
@@ -6953,7 +6953,7 @@
     </div>
 
     <div class="wiz-log-canvas">
-      <img src="assets/wizard/hero-log-base.webp" alt="" class="wiz-dock-art" aria-hidden="true" />
+      <img src="assets/wizard/hero-log-base.webp?v=3" alt="" class="wiz-dock-art" aria-hidden="true" />
       <div class="wiz-parchment-scroll" id="hero-log-scroll">
         <ul id="hero-log-list" class="wiz-log-list" aria-live="polite"></ul>
       </div>
@@ -7237,7 +7237,7 @@
   <script src="assets/hero-npcs.js?v=1"></script>
   <script src="assets/stone-topbar.js?v=2"></script>
   <script src="assets/hero-map.js?v=5"></script>
-  <script src="assets/hero-dice-3d.js?v=3"></script>
+  <script src="assets/hero-dice-3d.js?v=4"></script>
   <script id="hero-main-script">
     const HERO_CONFIG = {"id": "wizard", "name": "Wizard", "atk": 1, "def": 2, "bp": 4, "mp": 6};
     const DEFAULT_CHAR_NAME = "Raistlin";
@@ -8332,7 +8332,7 @@
     function appendHeroLog(htmlMsg) {
       const entry = { time: formatLogTimestamp(), html: htmlMsg };
       heroPageState.heroLog.push(entry);
-      if (heroPageState.heroLog.length > 35) heroPageState.heroLog = heroPageState.heroLog.slice(-35);
+      if (heroPageState.heroLog.length > 100) heroPageState.heroLog = heroPageState.heroLog.slice(-100);
       try {
         sessionStorage.setItem('nightshadow_hero_log_' + HERO_CONFIG.id, JSON.stringify(heroPageState.heroLog));
       } catch (e) {}
@@ -8348,13 +8348,13 @@
       const scroller = document.getElementById('hero-log-scroll');
       if (!list) return;
       list.innerHTML = '';
-      heroPageState.heroLog.slice(-3).forEach(item => {
+      heroPageState.heroLog.slice(-3).reverse().forEach(item => {
         const li = document.createElement('li');
         li.className = 'wiz-log-item';
         li.innerHTML = `<span class="wiz-log-time">[${escapeHtml(item.time)}]</span><span class="wiz-log-msg">${item.html}</span>`;
         list.appendChild(li);
       });
-      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      if (scroller) scroller.scrollTop = 0;
     }
 
     function setActiveDockRollMode(mode) {
