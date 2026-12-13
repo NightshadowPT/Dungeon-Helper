@@ -9,23 +9,25 @@
   <meta name="apple-mobile-web-app-title" content="NightShadow's Dungeon Helper" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>NightShadow's Dungeon Helper — Campaign Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/stone-topbar.css?v=4" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg-deep: #090604;
+      --bg-deep: #140d08;
       --gold: #d9a94e;
       --gold-bright: #ffe8ad;
-      --gold-dim: rgba(201, 155, 66, 0.28);
-      --crimson-top: #9b2622;
-      --crimson-bot: #601412;
-      --text-main: #f3e6cc;
-      --text-muted: #baa98e;
-      --text-dim: #8f7f69;
+      --parchment-ink: #382312;
+      --parchment-ink-soft: #5c4028;
+      --text-main: #f4e6ca;
+      --text-muted: #cbb89a;
+      --text-dim: #9d8a6e;
     }
     html, body {
       min-height: 100%;
-      background: var(--bg-deep);
+      background: #140d08;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -38,42 +40,130 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    /* ==================== LIVING PAINTED COVER BACKDROP ==================== */
-    .living-backdrop {
+    /* ==================== OAK WOOD TABLETOP & CANDLELIT PROPS ==================== */
+    .table-wood-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      overflow: hidden;
+      background:
+        radial-gradient(ellipse 36% 42% at 6% 18%, rgba(255, 196, 98, 0.24) 0%, rgba(212, 118, 34, 0.08) 46%, transparent 74%),
+        radial-gradient(ellipse 36% 42% at 94% 18%, rgba(255, 196, 98, 0.24) 0%, rgba(212, 118, 34, 0.08) 46%, transparent 74%),
+        radial-gradient(ellipse 92% 84% at 50% 52%, rgba(22, 13, 7, 0.14) 0%, rgba(12, 7, 4, 0.56) 74%, rgba(6, 4, 2, 0.86) 100%),
+        url("assets/wizard/wood-table-bg.webp") center center / cover no-repeat;
     }
-    .living-backdrop img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 35%;
-      opacity: 0.44;
-      filter: saturate(1.04) contrast(1.05);
-      transform: scale(1.02);
-      animation: hqCoverBreathe 24s ease-in-out infinite alternate;
-      transition: opacity 0.45s ease, filter 0.45s ease;
-    }
-    body.is-subview .living-backdrop img {
-      opacity: 0.20;
-      filter: blur(3px) saturate(0.88);
-    }
-    @keyframes hqCoverBreathe {
-      0%   { transform: scale(1.02); }
-      100% { transform: scale(1.075); }
-    }
-    .living-vignette {
+
+    /* Fixed Atmospheric Tabletop Props Layer (strictly beneath UI panels) */
+    .portal-table-props {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background:
-        radial-gradient(ellipse 78% 66% at 50% 38%, rgba(18, 12, 8, 0.20) 0%, rgba(10, 7, 5, 0.80) 72%, rgba(7, 5, 4, 0.96) 100%),
-        linear-gradient(180deg, rgba(8, 5, 4, 0.80) 0%, rgba(10, 7, 5, 0.34) 26%, rgba(10, 7, 5, 0.66) 76%, rgba(7, 5, 4, 0.97) 100%);
+      overflow: hidden;
+      user-select: none;
     }
+
+    /* Left & Right Overhead Melting Wax Candles in Brass Saucers */
+    .prop-candles {
+      position: absolute;
+      top: clamp(32px, 4.4vh, 52px);
+      width: clamp(150px, 19vw, 275px);
+      aspect-ratio: 760 / 400;
+    }
+    .prop-candles-left {
+      left: clamp(-28px, -1.2vw, 8px);
+      transform: scaleX(-1) rotate(-4deg);
+    }
+    .prop-candles-right {
+      right: clamp(-28px, -1.2vw, 8px);
+      transform: rotate(-3deg);
+    }
+    .prop-candles-glow {
+      position: absolute;
+      inset: -38% -24%;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at 54% 46%,
+        rgba(255, 212, 122, 0.44) 0%,
+        rgba(242, 152, 48, 0.20) 40%,
+        rgba(186, 86, 16, 0.06) 66%,
+        transparent 82%
+      );
+      mix-blend-mode: screen;
+      animation: portalCandleFlicker 3.8s ease-in-out infinite alternate;
+    }
+    .prop-candles-right .prop-candles-glow {
+      animation-delay: -1.4s;
+    }
+    @keyframes portalCandleFlicker {
+      0%   { opacity: 0.80; transform: scale(0.97); }
+      40%  { opacity: 1.00; transform: scale(1.03); }
+      72%  { opacity: 0.88; transform: scale(0.99); }
+      100% { opacity: 0.98; transform: scale(1.02); }
+    }
+    .prop-candles img {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.82));
+    }
+
+    /* Antique Coins (Left) & Coin + Bone Die (Right) */
+    .prop-coins-left {
+      position: absolute;
+      left: clamp(8px, 1.8vw, 34px);
+      top: clamp(220px, 34vh, 330px);
+      width: clamp(64px, 7.6vw, 108px);
+      height: auto;
+      filter: drop-shadow(0 7px 11px rgba(0, 0, 0, 0.82));
+      opacity: 0.96;
+      transition: opacity 0.3s ease;
+    }
+    .prop-coin-die-right {
+      position: absolute;
+      right: clamp(8px, 1.6vw, 32px);
+      top: clamp(224px, 34.5vh, 334px);
+      width: clamp(68px, 7.8vw, 112px);
+      height: auto;
+      filter: drop-shadow(0 7px 11px rgba(0, 0, 0, 0.82));
+      opacity: 0.96;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Dungeon Map Parchments Peeking Behind Left & Right Edges */
+    .prop-map-left {
+      position: absolute;
+      left: clamp(-90px, -4.5vw, -22px);
+      bottom: clamp(-70px, -6vh, -18px);
+      width: clamp(210px, 24vw, 360px);
+      height: auto;
+      transform: rotate(-12deg);
+      filter: drop-shadow(8px 14px 20px rgba(0, 0, 0, 0.86));
+      opacity: 0.96;
+    }
+    .prop-map-right {
+      position: absolute;
+      right: clamp(-92px, -4.6vw, -22px);
+      bottom: clamp(-68px, -5.8vh, -16px);
+      width: clamp(210px, 24vw, 360px);
+      height: auto;
+      transform: scaleX(-1) rotate(-11deg);
+      filter: drop-shadow(-8px 14px 20px rgba(0, 0, 0, 0.86));
+      opacity: 0.96;
+    }
+
+    body.is-subview .prop-coins-left,
+    body.is-subview .prop-coin-die-right {
+      opacity: 0.55;
+    }
+    @media (max-width: 900px) {
+      .prop-candles { width: 145px; top: 44px; opacity: 0.72; }
+      .prop-coins-left, .prop-coin-die-right { display: none; }
+      .prop-map-left, .prop-map-right { width: 185px; opacity: 0.6; }
+    }
+
     .embers-layer {
       position: fixed;
       inset: 0;
@@ -86,14 +176,14 @@
       bottom: -12px;
       border-radius: 50%;
       background: radial-gradient(circle, #ffe49c 0%, #df6b1d 68%, transparent 100%);
-      box-shadow: 0 0 8px rgba(240, 146, 46, 0.7);
+      box-shadow: 0 0 7px rgba(240, 146, 46, 0.65);
       animation: emberRise linear infinite;
       opacity: 0;
     }
     @keyframes emberRise {
       0%   { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
-      15%  { opacity: 0.72; }
-      80%  { opacity: 0.30; }
+      15%  { opacity: 0.58; }
+      80%  { opacity: 0.24; }
       100% { transform: translateY(-102vh) translateX(var(--drift, 28px)) scale(0.25); opacity: 0; }
     }
 
@@ -187,101 +277,478 @@
       letter-spacing: 0.04em;
     }
 
-    /* ==================== MAIN PORTAL LAYOUT ==================== */
+    /* ==================== MAIN PORTAL SHELL ==================== */
     .portal-shell {
       position: relative;
       z-index: 10;
       max-width: 1020px;
       margin: 0 auto;
-      padding: 40px 18px 48px;
+      padding: clamp(22px, 3.6vh, 38px) 22px 42px;
       min-height: calc(100vh - 76px);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 20px;
+      gap: 18px;
     }
-    @media (max-width: 600px) {
-      .portal-shell { padding: 30px 12px 36px; gap: 16px; }
+    @media (max-width: 640px) {
+      .portal-shell { padding: 24px 12px 34px; gap: 14px; }
     }
 
-    /* Ornate Carved Dark-Wood & Brass Panel */
-    .fantasy-panel {
+    /* ==================== SUBTITLE CARVED WOOD & FILIGREE PLAQUE ==================== */
+    .subtitle-plaque {
       position: relative;
-      background: linear-gradient(180deg, rgba(31, 22, 16, 0.92) 0%, rgba(16, 11, 8, 0.96) 100%);
-      border: 1.5px solid rgba(217, 169, 78, 0.42);
-      border-radius: 16px;
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.82),
-        inset 0 1px 0 rgba(255, 228, 166, 0.12),
-        inset 0 0 0 1px rgba(10, 6, 4, 0.85);
-      backdrop-filter: blur(8px);
-      padding: 22px 24px;
+      width: min(640px, 94vw);
+      min-height: 46px;
+      margin: 4px auto 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 86px;
+      background: url("assets/portal/subtitle-plaque.webp?v=1") center center / 100% 100% no-repeat;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.82));
     }
-    .fantasy-panel::before,
-    .fantasy-panel::after {
+    .subtitle-plaque-text {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(0.68rem, 1.35vw, 0.94rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f3d58d;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(235, 178, 66, 0.25);
+      white-space: nowrap;
+      text-align: center;
+    }
+    @media (max-width: 580px) {
+      .subtitle-plaque { padding: 8px 46px; min-height: 38px; }
+      .subtitle-plaque-text { letter-spacing: 0.08em; font-size: 0.64rem; }
+    }
+
+    /* ==================== CONTINUE LAST SESSION STITCHED LEATHER BAR ==================== */
+    .resume-bar-wrap {
+      position: relative;
+      width: min(940px, 100%);
+      margin: 8px auto 2px;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.84));
+    }
+    .resume-scroll-tab {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      min-width: min(370px, 86vw);
+      padding: 6px 46px 7px;
+      background: url("assets/portal/scroll-ribbon.webp?v=2") center center / 100% 100% no-repeat;
+      text-align: center;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+    }
+    .resume-scroll-tab-text {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(0.64rem, 1.05vw, 0.76rem);
+      font-weight: 900;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #3a2310;
+      text-shadow: 0 1px 0 rgba(255, 245, 218, 0.65);
+      white-space: nowrap;
+    }
+    .resume-bar-inner {
+      position: relative;
+      z-index: 2;
+      min-height: 112px;
+      padding: 28px 34px 20px;
+      background: url("assets/portal/resume-leather-bar.webp?v=1") center center / 100% 100% no-repeat;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .resume-bar-inner {
+        padding: 26px 20px 18px;
+        background-size: cover;
+        border-radius: 10px;
+        border: 2px solid #9e7535;
+      }
+    }
+    .resume-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1;
+    }
+    .medallion-stack {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .medallion {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(160deg, #ffe7a1 0%, #a9762a 48%, #4b3110 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 248, 220, 0.6);
+      margin-left: -7px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .medallion:first-child { margin-left: 0; }
+    .medallion img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      background: #1a110b;
+    }
+    .medallion.is-single {
+      width: 54px;
+      height: 54px;
+      margin-left: 0;
+    }
+    .resume-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.38rem);
+      font-weight: 800;
+      color: #f8dfa2;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
+      line-height: 1.15;
+    }
+    .resume-sub {
+      font-size: 0.8rem;
+      color: #d6c3a4;
+      margin-top: 3px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    /* ==================== PAINTED RIVETED FANTASY BUTTONS ==================== */
+    .hq-plate-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 26px;
+      border: none;
+      background-color: transparent;
+      background-position: center center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      color: #fff6e0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
+      text-decoration: none;
+      cursor: pointer;
+      filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.65));
+      transition: filter 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+    .hq-plate-btn:hover {
+      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.78)) brightness(1.13);
+      transform: translateY(-1px);
+    }
+    .hq-plate-btn:active { transform: scale(0.985); }
+    .hq-plate-btn.is-block { width: 100%; }
+    .hq-plate-btn.is-sm { min-height: 36px; padding: 7px 16px; font-size: 0.78rem; }
+
+    .hq-plate-crimson { background-image: url("assets/portal/btn-crimson.webp?v=1"); }
+    .hq-plate-amber   { background-image: url("assets/portal/btn-amber.webp?v=1"); }
+    .hq-plate-brass   { background-image: url("assets/portal/btn-brass.webp?v=1"); color: #fff8e8; }
+    .hq-plate-bronze  { background-image: url("assets/portal/btn-bronze.webp?v=1"); color: #f2e5cb; }
+
+    /* ==================== TWO SIDE-BY-SIDE RUNE-CARVED PARCHMENT CARDS ==================== */
+    .title-grid {
+      width: min(940px, 100%);
+      margin: 6px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .title-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+
+    .parchment-card {
+      position: relative;
+      min-height: 332px;
+      padding: 40px 38px 30px;
+      background: url("assets/portal/card-parchment-frame.webp?v=1") center center / 100% 100% no-repeat;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.85));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    @media (max-width: 520px) {
+      .parchment-card { padding: 38px 24px 28px; min-height: 310px; }
+    }
+
+    /* Top-Center Overlapping 6-Sided Brass-Beveled Enamel Ribbon Plaque */
+    .enamel-ribbon-wrap {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      padding: 2.5px;
+      background: linear-gradient(180deg, #f3d485 0%, #b58536 52%, #6d4916 100%);
+      clip-path: polygon(11px 0%, calc(100% - 11px) 0%, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0% 50%);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.82));
+    }
+    .enamel-ribbon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 5px 22px;
+      min-width: 194px;
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f8ebd0;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      clip-path: polygon(9.5px 0%, calc(100% - 9.5px) 0%, 100% 50%, calc(100% - 9.5px) 100%, 9.5px 100%, 0% 50%);
+      white-space: nowrap;
+    }
+    .enamel-ribbon::before,
+    .enamel-ribbon::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff0bb 0%, #b37e2e 70%, #4d2e0b 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+    }
+    .enamel-ribbon.is-navy {
+      background: linear-gradient(180deg, #2d4c6e 0%, #1c324a 55%, #132234 100%);
+    }
+    .enamel-ribbon.is-crimson {
+      background: linear-gradient(180deg, #862422 0%, #5b1514 55%, #3d0c0b 100%);
+    }
+
+    /* Sculpted Embossed Gold-on-Parchment Headings */
+    .parchment-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(1.38rem, 2.5vw, 1.72rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #dca646;
+      -webkit-text-stroke: 0.7px #3c220c;
+      text-shadow: 0 2px 0 #3f240e, 0 3px 6px rgba(48, 26, 8, 0.42);
+      line-height: 1.15;
+    }
+    .parchment-copy {
+      font-size: 0.82rem;
+      line-height: 1.44;
+      color: var(--parchment-ink);
+      font-weight: 500;
+      max-width: 340px;
+    }
+    .parchment-hint {
+      font-size: 0.73rem;
+      color: var(--parchment-ink-soft);
+      font-weight: 600;
+    }
+
+    /* Dark Recessed Oak/Leather Code Tray Inside Parchment Card */
+    .hq-code-tray {
+      width: 100%;
+      max-width: 348px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #3c2a1e 0%, #2a1d14 55%, #1f140d 100%);
+      border: 2px solid #8a6430;
+      outline: 1.5px solid #2b1a0e;
+      box-shadow:
+        inset 0 4px 12px rgba(0, 0, 0, 0.78),
+        0 2px 6px rgba(34, 18, 6, 0.35);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hq-code-tray:focus-within {
+      border-color: #d9aa52;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.78), 0 0 14px rgba(217, 169, 78, 0.38);
+    }
+    .hq-code-prefix {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #f3dfba;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
+      user-select: none;
+      padding-right: 2px;
+    }
+    .hq-code-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1.5px solid #9f793f;
+      outline: 1px solid #1b110a;
+      background: linear-gradient(180deg, #4b392b 0%, #34251a 100%);
+      color: #fff6dd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.32rem;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      caret-color: #ffe299;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 224, 156, 0.16);
+      transition: border-color 0.14s ease, transform 0.12s ease, background 0.14s ease;
+    }
+    .hq-code-slot::placeholder {
+      color: #d4be96;
+      opacity: 0.85;
+    }
+    .hq-code-slot:focus {
+      border-color: #ffe299;
+      background: linear-gradient(180deg, #5d4633 0%, #3d2c1e 100%);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Bottom Unfurling Parchment Scroll Footer Inside Cards */
+    .card-scroll-foot {
+      width: calc(100% + 14px);
+      max-width: 396px;
+      min-height: 38px;
+      padding: 7px 38px;
+      margin-bottom: -15px;
+      background: url("assets/portal/scroll-ribbon.webp?v=2") center center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.69rem;
+      line-height: 1.2;
+      color: #3d2614;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      border: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    @media (max-width: 460px) {
+      .card-scroll-foot { white-space: normal; font-size: 0.68rem; padding: 8px 30px; }
+    }
+    .card-scroll-foot:hover {
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .card-scroll-foot strong {
+      color: #241306;
+      font-weight: 800;
+    }
+    .card-scroll-foot.is-static { cursor: default; }
+    .card-scroll-foot.is-static:hover { transform: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
+
+    /* ==================== COHESIVE DARK-WOOD & BRASS SUBVIEW PANELS ==================== */
+    .wood-panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(42, 28, 19, 0.95) 0%, rgba(22, 14, 9, 0.97) 100%);
+      border: 2px solid #9d7436;
+      outline: 2px solid #140c07;
+      border-radius: 12px;
+      box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.86),
+        inset 0 1px 0 rgba(255, 228, 166, 0.18),
+        inset 0 0 0 1px rgba(12, 7, 4, 0.85);
+      padding: 24px;
+    }
+    .wood-panel::before,
+    .wood-panel::after {
       content: '';
       position: absolute;
       top: 9px;
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffe8a8 0%, #b57e32 70%, #4d2f0e 100%);
+      background: radial-gradient(circle at 35% 30%, #ffeaa8 0%, #b57e32 70%, #4d2f0e 100%);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
       pointer-events: none;
     }
-    .fantasy-panel::before { left: 10px; }
-    .fantasy-panel::after  { right: 10px; }
-    @media (max-width: 600px) {
-      .fantasy-panel { padding: 18px 15px; }
-    }
+    .wood-panel::before { left: 10px; }
+    .wood-panel::after  { right: 10px; }
+    @media (max-width: 600px) { .wood-panel { padding: 18px 14px; } }
 
-    .tagline {
-      text-align: center;
-      font-size: 0.78rem;
-      letter-spacing: 0.22em;
+    .eyebrow {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
-      color: #e7cf9d;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      margin-top: 2px;
+      letter-spacing: 0.12em;
+      color: #e4b75c;
+    }
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #2c1d10;
+      border: 1.5px solid #b88a3e;
+      color: var(--gold-bright);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
     }
 
-    /* ==================== BUTTONS & INPUTS ==================== */
+    .field-input, .field-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(186, 140, 62, 0.45);
+      background: #140d08;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus, .field-select:focus { border-color: #f0ca6e; }
+
+    /* Secondary Small Carved Stone/Bronze Utility Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      border: 1px solid rgba(201, 155, 66, 0.36);
-      background: linear-gradient(180deg, #2a2018 0%, #19120d 100%);
-      color: var(--text-main);
-      transition: filter 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      border: 1.5px solid rgba(186, 140, 62, 0.52);
+      background: linear-gradient(180deg, #35251a 0%, #1d130c 100%);
+      color: #f3e4c5;
       text-decoration: none;
       white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 228, 166, 0.14);
+      transition: filter 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
     }
-    .btn:hover { filter: brightness(1.13); border-color: rgba(242, 204, 114, 0.75); }
+    .btn:hover { filter: brightness(1.14); border-color: #f0ca6e; }
     .btn:active { transform: scale(0.98); }
-    .btn-crimson {
-      background: linear-gradient(180deg, var(--crimson-top) 0%, var(--crimson-bot) 100%);
-      border: 1.5px solid rgba(242, 195, 114, 0.74);
-      color: #fff7e2;
-      font-weight: 800;
-      box-shadow: 0 8px 22px rgba(110, 20, 18, 0.5), inset 0 1px 0 rgba(255, 226, 175, 0.24);
-    }
-    .btn-gold {
-      background: linear-gradient(180deg, #b27b22 0%, #704910 100%);
-      border: 1.5px solid rgba(255, 224, 140, 0.78);
-      color: #fff9e8;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(102, 66, 12, 0.44), inset 0 1px 0 rgba(255, 240, 192, 0.24);
-    }
-    .btn-sm { padding: 7px 12px; font-size: 0.76rem; border-radius: 8px; }
-    .btn-lg { padding: 12px 22px; font-size: 0.88rem; }
-    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 11px; font-size: 0.74rem; }
     .btn-link {
       background: none;
       border: none;
@@ -290,206 +757,8 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      text-decoration: underline;
-      text-decoration-color: rgba(242, 203, 114, 0.45);
-      text-underline-offset: 3px;
     }
     .btn-link:hover { color: #fff2c6; }
-
-    .field-input, .field-select {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(201, 155, 66, 0.36);
-      background: #140e0a;
-      color: var(--text-main);
-      font-size: 0.84rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    .field-input:focus, .field-select:focus { border-color: #f0ca6e; }
-
-    /* ==================== RESUME LAST SESSION BANNER ==================== */
-    .resume-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      border-color: rgba(240, 202, 110, 0.65);
-      padding: 16px 20px;
-    }
-    .resume-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-      flex: 1;
-    }
-    .avatar-stack {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    .avatar-stack img {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: center 15%;
-      border: 2px solid #e3b85e;
-      margin-left: -9px;
-      background: #1a120c;
-    }
-    .avatar-stack img:first-child { margin-left: 0; }
-    .resume-hero-avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 11px;
-      object-fit: cover;
-      object-position: center 15%;
-      border: 2px solid #f0ca6e;
-      flex-shrink: 0;
-      background: #1a120c;
-    }
-    .eyebrow {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--gold);
-    }
-    .code-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #2b1d10;
-      border: 1px solid rgba(240, 202, 110, 0.55);
-      color: var(--gold-bright);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-    }
-
-    /* ==================== TITLE TWO-CARD GRID ==================== */
-    .title-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-    @media (max-width: 740px) {
-      .title-grid { grid-template-columns: 1fr; }
-    }
-    .title-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 24px;
-    }
-    .role-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    .role-badge.is-player {
-      background: rgba(29, 53, 80, 0.72);
-      border: 1px solid rgba(114, 181, 232, 0.48);
-      color: #bfe3ff;
-    }
-    .role-badge.is-dm {
-      background: rgba(105, 28, 25, 0.78);
-      border: 1px solid rgba(232, 138, 114, 0.48);
-      color: #ffd2c4;
-    }
-    .title-card-head {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .title-card-h2 {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--gold-bright);
-      letter-spacing: 0.04em;
-    }
-    .title-card-desc {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.48;
-      max-width: 340px;
-    }
-    .card-foot-bar {
-      padding-top: 12px;
-      border-top: 1px solid rgba(201, 155, 66, 0.2);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-
-    /* Segmented 4-char HQ-____ Code Input */
-    .hq-code-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      background: rgba(12, 8, 6, 0.88);
-      border: 1.5px solid rgba(217, 169, 78, 0.48);
-      border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.82);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .hq-code-box:focus-within {
-      border-color: #f5ce74;
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.82), 0 0 18px rgba(217, 169, 78, 0.28);
-    }
-    .hq-code-prefix {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 1.2rem;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: #c99b42;
-      user-select: none;
-      padding-right: 3px;
-    }
-    .hq-code-slot {
-      width: 42px;
-      height: 46px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(201, 155, 66, 0.34);
-      background: #1a130e;
-      color: #fff3c7;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 1.3rem;
-      font-weight: 900;
-      text-align: center;
-      text-transform: uppercase;
-      outline: none;
-      caret-color: #f5ce74;
-      transition: all 0.14s ease;
-    }
-    .hq-code-slot:focus {
-      border-color: #ffe299;
-      background: #271c13;
-      transform: translateY(-1px);
-      box-shadow: 0 0 12px rgba(240, 185, 72, 0.32);
-    }
 
     /* ==================== SCREEN 2A: PLAYER HERO SELECT STAGE ==================== */
     .hero-stage-grid {
@@ -500,9 +769,9 @@
     @media (max-width: 780px) { .hero-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .hero-stage-card {
       position: relative;
-      border-radius: 13px;
+      border-radius: 10px;
       overflow: hidden;
-      border: 2px solid rgba(201, 155, 66, 0.34);
+      border: 2px solid #8a6430;
       background: #140e0a;
       cursor: pointer;
       transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -510,15 +779,13 @@
       color: inherit;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7);
     }
-    .hero-stage-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(242, 204, 114, 0.78);
-    }
+    .hero-stage-card:hover { transform: translateY(-3px); border-color: #e6ba5a; }
     .hero-stage-card.selected {
       transform: translateY(-4px);
       border-color: #ffe299;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.8), 0 0 26px rgba(235, 178, 66, 0.34);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.85), 0 0 24px rgba(235, 178, 66, 0.4);
     }
     .hero-stage-art {
       position: relative;
@@ -542,40 +809,34 @@
       inset: 0;
       background: linear-gradient(180deg, rgba(10, 7, 5, 0.04) 36%, rgba(14, 9, 6, 0.88) 88%, #140e0a 100%);
     }
-    .hero-stage-overlay {
-      position: absolute;
-      left: 11px;
-      right: 11px;
-      bottom: 9px;
-    }
+    .hero-stage-overlay { position: absolute; left: 11px; right: 11px; bottom: 9px; }
     .hero-stage-sel-pill {
       position: absolute;
       top: 9px;
       right: 9px;
       padding: 2px 8px;
-      border-radius: 999px;
+      border-radius: 4px;
       font-size: 0.68rem;
       font-weight: 800;
-      background: #8f2222;
+      background: linear-gradient(180deg, #982622, #5e1312);
       border: 1px solid #ffe299;
       color: #fff6df;
     }
     .hero-stage-stats {
       padding: 9px 11px;
-      background: #16100c;
-      border-top: 1px solid rgba(201, 155, 66, 0.2);
+      background: #1a120c;
+      border-top: 1px solid rgba(186, 140, 62, 0.3);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 0.74rem;
       color: #d6c3a1;
     }
-
     .hero-launch-bar {
-      border-radius: 12px;
-      background: rgba(16, 11, 8, 0.96);
-      border: 1.5px solid rgba(240, 202, 110, 0.52);
-      padding: 14px 16px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #271a12 0%, #170f0a 100%);
+      border: 1.5px solid #b5883e;
+      padding: 13px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -586,9 +847,9 @@
       display: inline-flex;
       gap: 4px;
       padding: 3px;
-      border-radius: 8px;
-      background: #1c140e;
-      border: 1px solid rgba(201, 155, 66, 0.34);
+      border-radius: 7px;
+      background: #140d08;
+      border: 1px solid rgba(186, 140, 62, 0.42);
     }
     .gender-seg button {
       border: none;
@@ -597,35 +858,33 @@
       font-size: 0.76rem;
       font-weight: 700;
       padding: 5px 10px;
-      border-radius: 6px;
+      border-radius: 5px;
       cursor: pointer;
     }
-    .gender-seg button.active {
-      background: #8f2222;
-      color: #fff6df;
-    }
+    .gender-seg button.active { background: #8f2222; color: #fff6df; }
 
     /* ==================== SCREEN 2B: DM CAMPAIGN HALL ==================== */
     .campaign-card {
-      border-radius: 12px;
-      border: 1px solid rgba(201, 155, 66, 0.28);
-      background: #15100c;
+      border-radius: 10px;
+      border: 1.5px solid rgba(176, 132, 60, 0.42);
+      background: linear-gradient(180deg, #241811 0%, #170f0a 100%);
       padding: 14px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 156, 0.08);
       transition: border-color 0.16s ease;
     }
-    .campaign-card:hover { border-color: rgba(240, 202, 110, 0.65); }
+    .campaign-card:hover { border-color: #e6ba5a; }
     .prog-track {
       flex: 1;
       max-width: 210px;
       height: 7px;
       border-radius: 999px;
-      background: #0d0907;
-      border: 1px solid rgba(201, 155, 66, 0.25);
+      background: #0d0805;
+      border: 1px solid rgba(186, 140, 62, 0.35);
       overflow: hidden;
     }
     .prog-fill { height: 100%; border-radius: 999px; }
@@ -633,12 +892,12 @@
     /* ==================== SCREEN 2C: FORGE NEW CAMPAIGN ==================== */
     .forge-name-inline {
       font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
-      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+      font-size: clamp(1.05rem, 2.5vw, 1.32rem);
       font-weight: 800;
       color: var(--gold-bright);
       background: transparent;
       border: none;
-      border-bottom: 1.5px dashed rgba(201, 155, 66, 0.45);
+      border-bottom: 1.5px dashed rgba(217, 169, 78, 0.5);
       outline: none;
       padding: 2px 0 3px;
       width: 100%;
@@ -655,39 +914,32 @@
     .book-card {
       position: relative;
       padding: 11px 12px 11px 15px;
-      border-radius: 11px;
-      border: 1.5px solid rgba(201, 155, 66, 0.26);
-      background: linear-gradient(180deg, #1d1510 0%, #120d0a 100%);
+      border-radius: 9px;
+      border: 1.5px solid rgba(176, 132, 60, 0.35);
+      background: linear-gradient(180deg, #251911 0%, #160f0a 100%);
       text-align: left;
       cursor: pointer;
       color: inherit;
       overflow: hidden;
       transition: all 0.15s ease;
     }
-    .book-card:hover:not(.disabled) {
-      border-color: rgba(242, 204, 114, 0.65);
-      transform: translateY(-1px);
-    }
+    .book-card:hover:not(.disabled) { border-color: rgba(242, 204, 114, 0.75); transform: translateY(-1px); }
     .book-card.selected {
       border-color: var(--book-accent, #f0ca6e);
-      background: linear-gradient(180deg, rgba(46, 32, 20, 0.96) 0%, #17100b 100%);
-      box-shadow: 0 0 18px rgba(217, 155, 58, 0.22);
+      background: linear-gradient(180deg, #362417 0%, #1c120b 100%);
+      box-shadow: 0 0 18px rgba(217, 155, 58, 0.25);
     }
     .book-card.disabled { opacity: 0.4; cursor: not-allowed; }
-    .book-stripe {
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 4px;
-    }
+    .book-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
 
     .active-party-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
       padding: 10px;
-      border-radius: 11px;
-      background: rgba(14, 10, 7, 0.92);
-      border: 1px solid rgba(201, 155, 66, 0.28);
+      border-radius: 10px;
+      background: rgba(14, 9, 6, 0.92);
+      border: 1.5px solid rgba(176, 132, 60, 0.35);
     }
     @media (max-width: 680px) { .active-party-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .party-slot {
@@ -696,14 +948,14 @@
       justify-content: space-between;
       gap: 8px;
       padding: 7px 9px;
-      border-radius: 9px;
-      background: #231912;
-      border: 1px solid rgba(240, 202, 110, 0.6);
+      border-radius: 8px;
+      background: #271b13;
+      border: 1px solid rgba(240, 202, 110, 0.65);
     }
     .party-slot.empty {
       justify-content: center;
       background: transparent;
-      border: 1px dashed rgba(201, 155, 66, 0.3);
+      border: 1px dashed rgba(201, 155, 66, 0.34);
       color: var(--text-dim);
       font-size: 0.74rem;
       min-height: 50px;
@@ -716,9 +968,9 @@
     }
     @media (max-width: 820px) { .roster-compact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .roster-tile {
-      border-radius: 10px;
-      border: 1.5px solid rgba(201, 155, 66, 0.24);
-      background: #15100c;
+      border-radius: 9px;
+      border: 1.5px solid rgba(176, 132, 60, 0.32);
+      background: #1a120c;
       padding: 8px;
       display: flex;
       align-items: center;
@@ -728,27 +980,20 @@
       color: inherit;
       transition: all 0.14s ease;
     }
-    .roster-tile:hover:not(.locked) {
-      border-color: rgba(242, 204, 114, 0.72);
-      background: #201711;
-    }
+    .roster-tile:hover:not(.locked) { border-color: rgba(242, 204, 114, 0.75); background: #261b12; }
     .roster-tile.active {
       border-color: #f0ca6e;
-      background: linear-gradient(180deg, #2d2014 0%, #1a120c 100%);
-      box-shadow: 0 0 14px rgba(217, 155, 58, 0.2);
+      background: linear-gradient(180deg, #332316 0%, #1d140d 100%);
+      box-shadow: 0 0 14px rgba(217, 155, 58, 0.22);
     }
-    .roster-tile.locked {
-      opacity: 0.36;
-      filter: grayscale(0.75);
-      cursor: not-allowed;
-    }
+    .roster-tile.locked { opacity: 0.36; filter: grayscale(0.75); cursor: not-allowed; }
     .roster-thumb {
       width: 40px;
       height: 40px;
-      border-radius: 8px;
+      border-radius: 7px;
       object-fit: cover;
       object-position: center 15%;
-      border: 1px solid rgba(227, 184, 94, 0.6);
+      border: 1.5px solid rgba(227, 184, 94, 0.65);
       flex-shrink: 0;
       background: #0d0907;
     }
@@ -767,32 +1012,26 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 396px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 14px;
-      border: 2px solid rgba(240, 202, 110, 0.72);
     }
     .qr-viewfinder {
       position: relative;
       width: 240px;
       height: 240px;
-      border-radius: 14px;
+      border-radius: 12px;
       background: #0d0907;
-      border: 1.5px solid rgba(217, 169, 78, 0.45);
+      border: 2px solid #9f793f;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .qr-viewfinder video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .qr-viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .qr-corner {
       position: absolute;
       width: 22px;
@@ -821,48 +1060,50 @@
     }
     .qr-white-frame {
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: #fff8ea;
+      border: 2px solid #b5883e;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-      width: 196px;
-      height: 196px;
+      width: 198px;
+      height: 198px;
     }
 
     /* Status & Utilities */
     .status-banner {
-      border-radius: 10px;
+      border-radius: 9px;
       padding: 10px 13px;
       font-size: 0.8rem;
       line-height: 1.45;
-      border: 1px solid rgba(201, 155, 66, 0.34);
-      background: rgba(24, 18, 13, 0.9);
+      border: 1px solid rgba(186, 140, 62, 0.42);
+      background: rgba(24, 16, 11, 0.92);
       color: var(--text-main);
     }
-    .status-banner.ok   { border-color: rgba(123, 196, 127, 0.55); background: rgba(22, 42, 24, 0.78); color: #d7f5d8; }
-    .status-banner.warn { border-color: rgba(235, 168, 72, 0.55); background: rgba(54, 34, 14, 0.78); color: #ffe3b0; }
-    .status-banner.err  { border-color: rgba(224, 86, 78, 0.6);  background: rgba(58, 16, 16, 0.78); color: #ffd0cc; }
-    .status-banner.info { border-color: rgba(114, 181, 232, 0.5); background: rgba(18, 34, 48, 0.82); color: #c7ecff; }
+    .status-banner.ok   { border-color: rgba(123, 196, 127, 0.55); background: rgba(22, 42, 24, 0.82); color: #d7f5d8; }
+    .status-banner.warn { border-color: rgba(235, 168, 72, 0.55); background: rgba(54, 34, 14, 0.82); color: #ffe3b0; }
+    .status-banner.err  { border-color: rgba(224, 86, 78, 0.6);  background: rgba(58, 16, 16, 0.82); color: #ffd0cc; }
+    .status-banner.info { border-color: rgba(114, 181, 232, 0.5); background: rgba(18, 34, 48, 0.85); color: #c7ecff; }
 
-    .hidden { display: none !important; }
+    .hidden,
+    .hq-stone-topbar .hq-stone-btn.hidden { display: none !important; }
     .stack { display: flex; flex-direction: column; gap: 15px; }
     .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .divider-top { padding-top: 12px; border-top: 1px solid rgba(201, 155, 66, 0.2); }
-    .divider-bot { padding-bottom: 14px; border-bottom: 1px solid rgba(201, 155, 66, 0.22); }
+    .divider-top { padding-top: 12px; border-top: 1px solid rgba(186, 140, 62, 0.28); }
+    .divider-bot { padding-bottom: 14px; border-bottom: 1px solid rgba(186, 140, 62, 0.28); }
 
     .toast {
       position: fixed;
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1d140f;
+      background: #241810;
       border: 1.5px solid #e3b85e;
       color: #fff3d6;
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
       z-index: 150;
       opacity: 0;
       pointer-events: none;
@@ -886,14 +1127,25 @@
     </div>
   </div>
 
-  <!-- LIVING ATMOSPHERIC COVER BACKDROP -->
-  <div class="living-backdrop" aria-hidden="true">
-    <img src="assets/splash-cover-hero.webp?v=1" alt="" />
+  <!-- CANDLELIT OAK TABLETOP & LAYERED GAME PROPS -->
+  <div class="table-wood-bg" aria-hidden="true"></div>
+  <div class="portal-table-props" aria-hidden="true">
+    <div class="prop-candles prop-candles-left">
+      <div class="prop-candles-glow"></div>
+      <img src="assets/wizard/table-candles.webp?v=2" alt="" />
+    </div>
+    <div class="prop-candles prop-candles-right">
+      <div class="prop-candles-glow"></div>
+      <img src="assets/wizard/table-candles.webp?v=2" alt="" />
+    </div>
+    <img src="assets/portal/coins-left.webp?v=2" alt="" class="prop-coins-left" />
+    <img src="assets/portal/coin-die-right.webp?v=2" alt="" class="prop-coin-die-right" />
+    <img src="assets/wizard/table-left-parchments.webp?v=1" alt="" class="prop-map-left" />
+    <img src="assets/wizard/table-left-parchments.webp?v=1" alt="" class="prop-map-right" />
   </div>
-  <div class="living-vignette" aria-hidden="true"></div>
   <div class="embers-layer" id="embers-layer" aria-hidden="true"></div>
 
-  <!-- CLEANED CARVED STONE & TWIN-DRAGON TOP BANNER -->
+  <!-- UNIFIED CARVED STONE & TWIN-DRAGON TOP BANNER (Aligned across all pages) -->
   <header class="hq-stone-topbar" aria-label="Dungeon Helper Top Bar">
     <img src="assets/wizard/topbar-stone-beam.webp?v=1" alt="" class="hq-stone-beam" aria-hidden="true" />
     <img src="assets/wizard/topbar-dragon-crest.webp?v=2" alt="Dungeon Helper" class="hq-stone-crest" />
@@ -913,78 +1165,78 @@
   </header>
 
   <main class="portal-shell">
-    <!-- ==================== SCREEN 1: UNIFIED TITLE SCREEN ==================== -->
-    <section id="view-title" class="stack">
-      <p class="font-serif-hq tagline">HeroQuest Live Tabletop Companion</p>
+    <!-- ==================== SCREEN 1: FAITHFUL TABLETOP TITLE SCREEN ==================== -->
+    <section id="view-title" class="stack" style="gap:16px;">
+      <!-- Ornate Carved Wood & Filigree Subtitle Plaque -->
+      <div class="subtitle-plaque">
+        <span class="subtitle-plaque-text">HeroQuest Live Tabletop Companion</span>
+      </div>
 
-      <!-- Context-Aware 1-Tap Continue Banner (Auto-populated from per-device localStorage) -->
-      <div id="resume-banner" class="fantasy-panel resume-banner hidden"></div>
+      <!-- Context-Aware 1-Tap Continue Stitched-Leather Bar (Shown for Returning DM / Hero / Table TV) -->
+      <div id="resume-banner" class="resume-bar-wrap hidden"></div>
 
-      <!-- Two-Path Primary Split -->
+      <!-- Two Side-by-Side Rune-Carved Wood & Aged Parchment Cards -->
       <div class="title-grid">
-        <!-- LEFT CARD: JOIN A TABLE (Hero OR Table TV — Inline 4-char code + QR Scan) -->
-        <div class="fantasy-panel title-card">
-          <div class="title-card-head">
-            <span class="role-badge is-player">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
-              Hero or Table TV
-            </span>
-            <h2 class="font-serif-hq title-card-h2">Join a Table</h2>
-            <p class="title-card-desc">Enter the 4-character Game Code from Zargon—or scan their QR code—to pick your Hero or open the Shared Table Display.</p>
+        <!-- LEFT CARD: JOIN A TABLE (Hero OR Table TV) -->
+        <div class="parchment-card">
+          <div class="enamel-ribbon-wrap"><div class="enamel-ribbon is-navy">Hero or Table TV</div></div>
+
+          <div class="stack" style="gap:7px;align-items:center;">
+            <h2 class="parchment-title">Join a Table</h2>
+            <p class="parchment-copy">Enter the 4-character Game Code from Zargon—or scan their QR code—to pick your Hero or open the Shared Table Display</p>
           </div>
 
-          <div class="stack" style="gap:10px;">
-            <div class="hq-code-box" id="title-code-box">
-              <span class="hq-code-prefix">HQ-</span>
+          <div class="stack" style="gap:9px;width:100%;align-items:center;">
+            <div class="hq-code-tray" id="title-code-box">
+              <span class="hq-code-prefix">HQ -</span>
               <input type="text" maxlength="1" class="hq-code-slot" data-idx="0" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Game code character 1" placeholder="•" />
               <input type="text" maxlength="1" class="hq-code-slot" data-idx="1" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Game code character 2" placeholder="•" />
               <input type="text" maxlength="1" class="hq-code-slot" data-idx="2" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Game code character 3" placeholder="•" />
               <input type="text" maxlength="1" class="hq-code-slot" data-idx="3" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Game code character 4" placeholder="•" />
             </div>
-            <div style="text-align:center;font-size:0.74rem;color:var(--text-dim);">Auto-connects on 4th character (or paste full code / link)</div>
-            <button type="button" id="btn-open-qr-scanner" class="btn btn-gold btn-block">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-1"/><path d="M14 20h7"/></svg>
+            <div class="parchment-hint">Auto-connects on 4th character (or paste full code / link)</div>
+            <button type="button" id="btn-open-qr-scanner" class="hq-plate-btn hq-plate-brass is-block" style="max-width:348px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-1"/><path d="M14 20h7"/></svg>
               <span>Scan Zargon's QR Code</span>
             </button>
           </div>
 
-          <div id="local-table-shortcut" class="card-foot-bar hidden"></div>
+          <button type="button" id="local-table-shortcut" class="card-scroll-foot is-static">
+            <span>Have an invite link? Paste it into the code slots above</span>
+          </button>
         </div>
 
         <!-- RIGHT CARD: DUNGEON MASTER -->
-        <div class="fantasy-panel title-card">
-          <div class="title-card-head">
-            <span class="role-badge is-dm">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
-              Zargon Console
-            </span>
-            <h2 class="font-serif-hq title-card-h2">Dungeon Master</h2>
-            <p class="title-card-desc">Command the dungeon board, reveal rooms &amp; monsters, manage quests across 7 official packs, and sync every player live.</p>
+        <div class="parchment-card">
+          <div class="enamel-ribbon-wrap"><div class="enamel-ribbon is-crimson">Zargon Console</div></div>
+
+          <div class="stack" style="gap:7px;align-items:center;">
+            <h2 class="parchment-title">Dungeon Master</h2>
+            <p class="parchment-copy">Command the dungeon board, reveal rooms &amp; monsters, manage quests across 7 official packs, and sync every player live.</p>
           </div>
 
-          <div id="dm-card-actions" class="stack" style="gap:10px;">
-            <button type="button" id="btn-title-dm-new" class="btn btn-crimson btn-lg btn-block">+ Forge New Campaign →</button>
-            <button type="button" id="btn-title-dm-continue" class="btn btn-block">Continue Saved Campaign</button>
+          <div id="dm-card-actions" class="stack" style="gap:11px;width:100%;max-width:348px;">
+            <button type="button" id="btn-title-dm-new" class="hq-plate-btn hq-plate-amber is-block">+ Forge New Campaign →</button>
+            <button type="button" id="btn-title-dm-continue" class="hq-plate-btn hq-plate-bronze is-block">Continue Saved Campaign</button>
           </div>
 
-          <div class="card-foot-bar">
-            <span>Moving from another device?</span>
-            <button type="button" id="btn-title-dm-import" class="btn-link">Enter DM Code / Import .json</button>
-          </div>
+          <button type="button" id="btn-title-dm-import" class="card-scroll-foot">
+            <span>Moving from another device? <strong>Enter DM Code / Import .json</strong></span>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ==================== SCREEN 2A: PLAYER HERO SELECT STAGE (+ TABLE TV) ==================== -->
-    <section id="view-player" class="fantasy-panel stack hidden">
+    <section id="view-player" class="wood-panel stack hidden">
       <div class="row-between divider-bot">
         <div>
           <div class="row-wrap" style="gap:7px;">
             <span id="player-code-pill" class="code-pill">HQ-0000</span>
-            <span id="player-conn-pill" style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(29,46,31,0.8);border:1px solid rgba(107,196,120,0.5);color:#c9f4ce;">● Ready</span>
+            <span id="player-conn-pill" style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(29,46,31,0.85);border:1px solid rgba(107,196,120,0.5);color:#c9f4ce;">● Ready</span>
             <span id="player-set-label" style="font-size:0.76rem;color:var(--text-muted);"></span>
           </div>
-          <h2 id="player-camp-title" class="font-serif-hq" style="font-size:1.35rem;font-weight:800;color:var(--gold-bright);margin-top:5px;">HeroQuest Campaign</h2>
+          <h2 id="player-camp-title" class="font-serif-hq" style="font-size:1.38rem;font-weight:800;color:var(--gold-bright);margin-top:5px;">HeroQuest Campaign</h2>
           <div id="player-quest-badge" style="font-size:0.78rem;color:#cbb899;margin-top:2px;"></div>
         </div>
         <button type="button" id="btn-player-switch-code" class="btn btn-sm">Switch Code</button>
@@ -1014,45 +1266,45 @@
             </div>
             <input id="player-hero-name" type="text" maxlength="24" class="field-input" style="width:165px;padding:7px 10px;font-size:0.8rem;" placeholder="Hero name..." aria-label="Hero Name" />
           </div>
-          <button type="button" id="btn-enter-hero-dash" class="btn btn-crimson btn-lg">Enter Hero Dashboard →</button>
+          <button type="button" id="btn-enter-hero-dash" class="hq-plate-btn hq-plate-crimson">Enter Hero Dashboard →</button>
         </div>
 
         <!-- Merged Shared Table TV Strip -->
         <div class="row-between divider-top">
           <div class="row-wrap" style="gap:10px;font-size:0.78rem;color:var(--text-muted);">
-            <span style="width:32px;height:32px;border-radius:8px;background:#201812;border:1px solid rgba(201,155,66,0.35);display:inline-flex;align-items:center;justify-content:center;color:#f0ca6e;flex-shrink:0;">
+            <span style="width:32px;height:32px;border-radius:7px;background:#20160f;border:1px solid rgba(186,140,62,0.45);display:inline-flex;align-items:center;justify-content:center;color:#f0ca6e;flex-shrink:0;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
             </span>
             <span>Setting up a shared TV or tabletop monitor for <strong id="tv-code-label" style="color:var(--gold-bright);">this campaign</strong>?</span>
           </div>
-          <a id="btn-player-open-table" href="player.html" class="btn btn-sm">Launch Shared Table Display →</a>
+          <a id="btn-player-open-table" href="player.html" class="hq-plate-btn hq-plate-bronze is-sm">Launch Shared Table Display →</a>
         </div>
       </div>
     </section>
 
     <!-- ==================== SCREEN 2B: DM CAMPAIGN HALL (SAVED CAMPAIGNS DEFAULT) ==================== -->
-    <section id="view-dm-hall" class="fantasy-panel stack hidden">
+    <section id="view-dm-hall" class="wood-panel stack hidden">
       <div class="row-between divider-bot">
         <div>
           <span class="eyebrow">Dungeon Master Hall</span>
-          <h2 class="font-serif-hq" style="font-size:1.35rem;font-weight:800;color:var(--gold-bright);margin-top:2px;">Your Campaigns</h2>
+          <h2 class="font-serif-hq" style="font-size:1.38rem;font-weight:800;color:var(--gold-bright);margin-top:2px;">Your Campaigns</h2>
         </div>
-        <button type="button" id="btn-open-forge" class="btn btn-crimson">+ Forge New Campaign</button>
+        <button type="button" id="btn-open-forge" class="hq-plate-btn hq-plate-crimson is-sm">+ Forge New Campaign</button>
       </div>
 
       <div id="saved-campaigns-list" class="stack" style="gap:10px;"></div>
 
       <!-- Collapsible Cross-Device Resume / Backup Import Drawer -->
       <div class="divider-top">
-        <button type="button" id="btn-toggle-dm-drawer" class="btn-link" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+        <button type="button" id="btn-toggle-dm-drawer" class="btn-link" style="display:inline-flex;align-items:center;gap:6px;">
           <span id="dm-drawer-chevron">▸</span>
           <span>Resume by Game Code from another device or import .json backup</span>
         </button>
-        <div id="dm-extra-drawer" class="hidden" style="margin-top:12px;padding:13px;border-radius:11px;background:#120d0a;border:1px solid rgba(201,155,66,0.28);">
+        <div id="dm-extra-drawer" class="hidden" style="margin-top:12px;padding:13px;border-radius:9px;background:#140d08;border:1px solid rgba(186,140,62,0.35);">
           <div class="row-between">
             <div class="row-wrap" style="flex:1;min-width:220px;">
               <input id="dm-continue-code" type="text" maxlength="12" class="field-input font-mono-code" style="width:155px;text-transform:uppercase;letter-spacing:0.14em;font-weight:800;color:var(--gold-bright);" placeholder="HQ-7K4M" autocomplete="off" />
-              <button id="btn-dm-continue-go" type="button" class="btn btn-gold btn-sm">Fetch Cloud Save</button>
+              <button id="btn-dm-continue-go" type="button" class="hq-plate-btn hq-plate-amber is-sm">Fetch Cloud Save</button>
             </div>
             <div>
               <button id="btn-portal-import-backup" type="button" class="btn btn-sm">Import Backup (.json)</button>
@@ -1065,11 +1317,11 @@
     </section>
 
     <!-- ==================== SCREEN 2C: STREAMLINED FORGE NEW CAMPAIGN ==================== -->
-    <section id="view-dm-forge" class="fantasy-panel stack hidden">
+    <section id="view-dm-forge" class="wood-panel stack hidden">
       <div class="row-between divider-bot">
         <div style="min-width:0;flex:1;">
           <div class="row-wrap" style="gap:7px;">
-            <button type="button" id="btn-forge-back" class="btn-link" style="text-decoration:none;color:var(--text-muted);">← Campaigns</button>
+            <button type="button" id="btn-forge-back" class="btn-link" style="color:var(--text-muted);">← Campaigns</button>
             <span style="color:#665644;">•</span>
             <span class="eyebrow">New Campaign</span>
           </div>
@@ -1078,7 +1330,7 @@
             <span style="font-size:0.72rem;color:var(--text-dim);">(click to rename)</span>
           </div>
         </div>
-        <button id="btn-create-campaign-top" type="button" class="btn btn-crimson">Launch Campaign →</button>
+        <button id="btn-create-campaign-top" type="button" class="hq-plate-btn hq-plate-crimson is-sm">Launch Campaign →</button>
       </div>
 
       <!-- STEP 1: QUEST BOOK + COLLAPSIBLE STARTING QUEST -->
@@ -1087,14 +1339,14 @@
           <span class="eyebrow">1. Choose Quest Book</span>
           <div class="row-wrap" style="font-size:0.76rem;color:var(--text-muted);">
             <span>Starts at:</span>
-            <button type="button" id="btn-toggle-quest-picker" class="btn btn-sm" style="border-color:rgba(201,155,66,0.48);color:var(--gold-bright);">
+            <button type="button" id="btn-toggle-quest-picker" class="btn btn-sm" style="border-color:rgba(217,169,78,0.55);color:var(--gold-bright);">
               <span id="forge-quest-label">Quest 1: The Trial</span>
               <span style="color:var(--gold);">▾</span>
             </button>
           </div>
         </div>
 
-        <div id="forge-quest-drawer" class="hidden" style="padding:11px 13px;border-radius:10px;background:#120d0a;border:1px solid rgba(201,155,66,0.35);">
+        <div id="forge-quest-drawer" class="hidden" style="padding:11px 13px;border-radius:9px;background:#140d08;border:1px solid rgba(186,140,62,0.38);">
           <div class="row-between">
             <label for="new-camp-quest" style="font-size:0.76rem;font-weight:700;color:#d6c3a1;">Jump to a specific starting quest:</label>
             <select id="new-camp-quest" class="field-select" style="flex:1;min-width:220px;max-width:440px;"></select>
@@ -1105,7 +1357,7 @@
         <div id="new-camp-quest-hint" class="status-banner info hidden"></div>
       </div>
 
-      <!-- STEP 2: ASSEMBLE PARTY (Pinned 4 Slots + Compact 12-Hero Grid, Zero Inline Name Clutter) -->
+      <!-- STEP 2: ASSEMBLE PARTY -->
       <div class="stack divider-top" style="gap:10px;">
         <div class="row-between">
           <div class="row-wrap">
@@ -1122,16 +1374,16 @@
 
       <div class="row-between divider-top">
         <span style="font-size:0.76rem;color:var(--text-muted);">Launches straight into the DM Console with a scannable QR Code &amp; Game Code for your table.</span>
-        <button id="btn-create-campaign" type="button" class="btn btn-crimson btn-lg">Launch Campaign &amp; Open DM Console →</button>
+        <button id="btn-create-campaign" type="button" class="hq-plate-btn hq-plate-crimson">Launch Campaign &amp; Open DM Console →</button>
       </div>
     </section>
   </main>
 
   <!-- ==================== IN-APP QR CAMERA SCANNER MODAL ==================== -->
   <div id="qr-scanner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Scan Zargon QR Code">
-    <div class="fantasy-panel modal-card">
+    <div class="wood-panel modal-card">
       <div class="row-between" style="width:100%;">
-        <span class="font-serif-hq" style="font-size:0.95rem;font-weight:800;color:var(--gold-bright);">Scan Campaign QR</span>
+        <span class="font-serif-hq" style="font-size:0.98rem;font-weight:800;color:var(--gold-bright);">Scan Campaign QR</span>
         <button type="button" id="btn-close-scanner" class="btn btn-sm" aria-label="Close scanner">✕</button>
       </div>
       <div class="qr-viewfinder" id="qr-viewfinder">
@@ -1145,26 +1397,26 @@
       </div>
       <div id="qr-scan-status" style="font-size:0.78rem;font-weight:700;color:var(--gold-bright);">Point your camera at Zargon's screen…</div>
       <div style="font-size:0.74rem;color:var(--text-dim);line-height:1.45;">Tip: Your phone's built-in Camera app also works—scanning any Dungeon Helper QR opens Hero Select directly.</div>
-      <button type="button" id="btn-scanner-manual" class="btn btn-sm btn-block">Enter 4-Character Code Instead</button>
+      <button type="button" id="btn-scanner-manual" class="hq-plate-btn hq-plate-bronze is-sm is-block">Enter 4-Character Code Instead</button>
     </div>
   </div>
 
   <!-- ==================== DM QUICK-SHARE QR MODAL ==================== -->
   <div id="dm-share-qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Share Campaign QR">
-    <div class="fantasy-panel modal-card">
+    <div class="wood-panel modal-card">
       <div class="row-between" style="width:100%;">
         <span class="eyebrow">Player Table Invite</span>
         <button type="button" id="btn-close-share-qr" class="btn btn-sm" aria-label="Close QR modal">✕</button>
       </div>
       <div>
-        <h3 id="share-qr-name" class="font-serif-hq" style="font-size:1.2rem;font-weight:800;color:var(--gold-bright);">Campaign</h3>
+        <h3 id="share-qr-name" class="font-serif-hq" style="font-size:1.22rem;font-weight:800;color:var(--gold-bright);">Campaign</h3>
         <div id="share-qr-quest" style="font-size:0.76rem;color:#cbb899;margin-top:3px;"></div>
       </div>
       <div class="qr-white-frame" id="share-qr-svg"></div>
       <div id="share-qr-code" class="font-mono-code" style="font-size:1.75rem;font-weight:900;letter-spacing:0.18em;color:#fff4c8;">HQ-0000</div>
       <div class="row-wrap" style="width:100%;justify-content:center;">
-        <button type="button" id="btn-share-copy-code" class="btn btn-gold" style="flex:1;">Copy Code</button>
-        <button type="button" id="btn-share-copy-link" class="btn" style="flex:1;">Copy Invite Link</button>
+        <button type="button" id="btn-share-copy-code" class="hq-plate-btn hq-plate-amber is-sm" style="flex:1;">Copy Code</button>
+        <button type="button" id="btn-share-copy-link" class="hq-plate-btn hq-plate-bronze is-sm" style="flex:1;">Copy Invite Link</button>
       </div>
     </div>
   </div>
@@ -1366,15 +1618,15 @@
     function spawnEmbers() {
       const wrap = document.getElementById('embers-layer');
       if (!wrap) return;
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 14; i++) {
         const e = document.createElement('span');
         e.className = 'ember';
-        const sz = 2.4 + Math.random() * 3.8;
+        const sz = 2.2 + Math.random() * 3.2;
         e.style.width = sz + 'px';
         e.style.height = sz + 'px';
         e.style.left = (Math.random() * 100) + '%';
-        e.style.setProperty('--drift', ((Math.random() - 0.5) * 84).toFixed(0) + 'px');
-        e.style.animationDuration = (7 + Math.random() * 9).toFixed(2) + 's';
+        e.style.setProperty('--drift', ((Math.random() - 0.5) * 70).toFixed(0) + 'px');
+        e.style.animationDuration = (8 + Math.random() * 9).toFixed(2) + 's';
         e.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
         wrap.appendChild(e);
       }
@@ -1488,44 +1740,41 @@
       }
     }
 
-    // ==================== SCREEN 1: DYNAMIC TITLE & RESUME BANNER ====================
+    // ==================== SCREEN 1: DYNAMIC TITLE & RESUME BAR ====================
     async function refreshTitleContextUI() {
       const campaigns = await getAllLocalCampaigns();
       const resumeEl = document.getElementById('resume-banner');
       const dmActions = document.getElementById('dm-card-actions');
       const localShortcut = document.getElementById('local-table-shortcut');
 
-      // 1. Adapt Dungeon Master card CTA hierarchy (Continue is primary when campaigns exist!)
+      // 1. Adapt Dungeon Master riveted button hierarchy
       if (campaigns.length > 0) {
         dmActions.innerHTML = `
-          <button type="button" id="btn-title-dm-continue" class="btn btn-gold btn-lg btn-block">Continue Campaign (${campaigns.length}) →</button>
-          <button type="button" id="btn-title-dm-new" class="btn btn-block">+ Forge New Campaign</button>
+          <button type="button" id="btn-title-dm-continue" class="hq-plate-btn hq-plate-amber is-block">Continue Campaign (${campaigns.length}) →</button>
+          <button type="button" id="btn-title-dm-new" class="hq-plate-btn hq-plate-bronze is-block">+ Forge New Campaign</button>
         `;
       } else {
         dmActions.innerHTML = `
-          <button type="button" id="btn-title-dm-new" class="btn btn-crimson btn-lg btn-block">+ Forge New Campaign →</button>
-          <button type="button" id="btn-title-dm-continue" class="btn btn-block">Continue Existing Campaign</button>
+          <button type="button" id="btn-title-dm-new" class="hq-plate-btn hq-plate-amber is-block">+ Forge New Campaign →</button>
+          <button type="button" id="btn-title-dm-continue" class="hq-plate-btn hq-plate-bronze is-block">Continue Existing Campaign</button>
         `;
       }
       document.getElementById('btn-title-dm-continue').addEventListener('click', () => showView('view-dm-hall'));
-      document.getElementById('btn-title-dm-new').addEventListener('click', () => {
-        showView('view-dm-forge');
-      });
+      document.getElementById('btn-title-dm-new').addEventListener('click', () => showView('view-dm-forge'));
 
-      // 2. Local active campaign shortcut on Join card (great for solo / same-device testing)
+      // 2. Left card bottom scroll strip: local campaign quick-join or helpful tip
       if (campaigns.length > 0) {
         const latest = campaigns[0];
-        localShortcut.innerHTML = `
-          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">On this device: <strong style="color:var(--gold-bright);">${escapeHtml(latest.name)}</strong></span>
-          <button type="button" class="btn btn-sm" id="btn-join-local-camp">Join ${escapeHtml(latest.displayCode)}</button>
-        `;
-        localShortcut.classList.remove('hidden');
-        document.getElementById('btn-join-local-camp').addEventListener('click', () => openPlayerLookupForCode(latest.code));
+        localShortcut.classList.remove('is-static');
+        localShortcut.innerHTML = `<span>On this device: <strong>${escapeHtml(latest.name)}</strong> • <strong>Join ${escapeHtml(latest.displayCode)}</strong></span>`;
+        localShortcut.onclick = () => openPlayerLookupForCode(latest.code);
       } else {
-        localShortcut.classList.add('hidden');
+        localShortcut.classList.add('is-static');
+        localShortcut.innerHTML = `<span>Have an invite link? <strong>Paste it into the code slots above</strong></span>`;
+        localShortcut.onclick = null;
       }
 
-      // 3. Determine per-device last session (with graceful migration from legacy keys)
+      // 3. Determine per-device last session (with graceful fallback to legacy keys)
       let session = window.HQ_QR ? window.HQ_QR.getLastSession() : null;
       if (!session) {
         let legacyDm = '';
@@ -1557,24 +1806,27 @@
         const camp = campaigns.find(c => c.code === code) || null;
         const campName = (camp && camp.name) || session.campaignName || 'HeroQuest Campaign';
         const questName = (camp && camp.currentQuestName) || session.questName || 'Active Quest';
-        const heroes = (camp && Array.isArray(camp.activeHeroes) && camp.activeHeroes.length) ? camp.activeHeroes : ['barbarian', 'dwarf', 'elf', 'wizard'];
+        const heroes = (camp && Array.isArray(camp.activeHeroes) && camp.activeHeroes.length) ? camp.activeHeroes : ['barbarian', 'elf', 'dwarf', 'wizard'];
         const setQuests = getQuestsForGameSet((camp && camp.gameSet) || 'base_game');
         const done = (camp && Array.isArray(camp.completedQuests)) ? camp.completedQuests.length : 0;
-        const avatars = heroes.slice(0, 4).map(hid => `<img src="${escapeHtml(getPortrait(hid, 'M'))}" alt="${escapeHtml(hid)}" />`).join('');
+        const medallions = heroes.slice(0, 4).map(hid =>
+          `<div class="medallion"><img src="${escapeHtml(getPortrait(hid, 'M'))}" alt="${escapeHtml(hid)}" /></div>`
+        ).join('');
 
         resumeEl.innerHTML = `
-          <div class="resume-left">
-            <div class="avatar-stack">${avatars}</div>
-            <div style="min-width:0;">
-              <div class="row-wrap" style="gap:7px;">
-                <span class="eyebrow">Continue Last Session</span>
-                <span class="code-pill">${escapeHtml(disp)}</span>
-              </div>
-              <div class="font-serif-hq" style="font-size:1.05rem;font-weight:800;color:#fff4d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(campName)}</div>
-              <div style="font-size:0.76rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(questName)} • ${done}/${setQuests.length || 14} Complete • Dungeon Master</div>
-            </div>
+          <div class="resume-scroll-tab">
+            <span class="resume-scroll-tab-text">Continue Last Session • ${escapeHtml(disp)}</span>
           </div>
-          <a href="dm.html?campaign=${encodeURIComponent(code)}" class="btn btn-crimson">Resume as Zargon →</a>
+          <div class="resume-bar-inner">
+            <div class="resume-left">
+              <div class="medallion-stack">${medallions}</div>
+              <div style="min-width:0;">
+                <div class="resume-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(campName)}</div>
+                <div class="resume-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(questName)} • ${done}/${setQuests.length || 14} Complete • Dungeon Master</div>
+              </div>
+            </div>
+            <a href="dm.html?campaign=${encodeURIComponent(code)}" class="hq-plate-btn hq-plate-crimson">Resume as Zargon →</a>
+          </div>
         `;
         resumeEl.classList.remove('hidden');
       } else if (session.role === 'hero' && session.heroId) {
@@ -1588,41 +1840,44 @@
         } catch (e) {}
         const campName = session.campaignName || `Campaign ${disp}`;
         resumeEl.innerHTML = `
-          <div class="resume-left">
-            <img src="${escapeHtml(getPortrait(h.id, g))}" alt="${escapeHtml(h.name)}" class="resume-hero-avatar" />
-            <div style="min-width:0;">
-              <div class="row-wrap" style="gap:7px;">
-                <span class="eyebrow">Continue as Hero</span>
-                <span class="code-pill">${escapeHtml(disp)}</span>
-              </div>
-              <div class="font-serif-hq" style="font-size:1.05rem;font-weight:800;color:#fff4d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(customName)} — ${escapeHtml(h.name)}</div>
-              <div style="font-size:0.76rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(campName)}</div>
-            </div>
+          <div class="resume-scroll-tab">
+            <span class="resume-scroll-tab-text">Continue as Hero • ${escapeHtml(disp)}</span>
           </div>
-          <div class="row-wrap">
-            <button type="button" id="btn-resume-switch-hero" class="btn btn-sm">Switch Hero</button>
-            <a href="${escapeHtml(h.page)}?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}" class="btn btn-gold">Resume ${escapeHtml(h.name)} →</a>
+          <div class="resume-bar-inner">
+            <div class="resume-left">
+              <div class="medallion is-single"><img src="${escapeHtml(getPortrait(h.id, g))}" alt="${escapeHtml(h.name)}" /></div>
+              <div style="min-width:0;">
+                <div class="resume-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(customName)} — ${escapeHtml(h.name)}</div>
+                <div class="resume-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(campName)}</div>
+              </div>
+            </div>
+            <div class="row-wrap">
+              <button type="button" id="btn-resume-switch-hero" class="hq-plate-btn hq-plate-bronze is-sm">Switch Hero</button>
+              <a href="${escapeHtml(h.page)}?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}" class="hq-plate-btn hq-plate-amber">Resume ${escapeHtml(h.name)} →</a>
+            </div>
           </div>
         `;
         resumeEl.classList.remove('hidden');
         document.getElementById('btn-resume-switch-hero').addEventListener('click', () => openPlayerLookupForCode(code));
       } else {
         resumeEl.innerHTML = `
-          <div class="resume-left">
-            <div style="width:46px;height:46px;border-radius:10px;background:#201812;border:1.5px solid #f0ca6e;display:flex;align-items:center;justify-content:center;color:#ffe6a3;flex-shrink:0;">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-            </div>
-            <div style="min-width:0;">
-              <div class="row-wrap" style="gap:7px;">
-                <span class="eyebrow">Recent Shared Table</span>
-                <span class="code-pill">${escapeHtml(disp)}</span>
-              </div>
-              <div class="font-serif-hq" style="font-size:1.02rem;font-weight:800;color:#fff4d6;margin-top:2px;">${escapeHtml(session.campaignName || 'Shared Table Display')}</div>
-            </div>
+          <div class="resume-scroll-tab">
+            <span class="resume-scroll-tab-text">Recent Shared Table • ${escapeHtml(disp)}</span>
           </div>
-          <div class="row-wrap">
-            <button type="button" id="btn-resume-pick-hero" class="btn btn-sm">Pick a Hero</button>
-            <a href="player.html?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}" class="btn btn-gold">Resume Table TV →</a>
+          <div class="resume-bar-inner">
+            <div class="resume-left">
+              <div style="width:48px;height:48px;border-radius:50%;background:#261a11;border:2px solid #d4a44e;display:flex;align-items:center;justify-content:center;color:#ffe6a3;flex-shrink:0;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+              </div>
+              <div style="min-width:0;">
+                <div class="resume-title">${escapeHtml(session.campaignName || 'Shared Table Display')}</div>
+                <div class="resume-sub">Live monster cards, alarms &amp; treasure display</div>
+              </div>
+            </div>
+            <div class="row-wrap">
+              <button type="button" id="btn-resume-pick-hero" class="hq-plate-btn hq-plate-bronze is-sm">Pick a Hero</button>
+              <a href="player.html?campaign=${encodeURIComponent(code)}&room=${encodeURIComponent(code)}" class="hq-plate-btn hq-plate-amber">Resume Table TV →</a>
+            </div>
           </div>
         `;
         resumeEl.classList.remove('hidden');
@@ -1751,7 +2006,6 @@
         statusEl.classList.remove('hidden');
       }
 
-      // Pre-select the player's last-used Hero if part of this party, else first Hero
       const prevSess = window.HQ_QR ? window.HQ_QR.getLastSession() : null;
       if (prevSess && prevSess.heroId && activePlayerHeroes.some(h => h.id === prevSess.heroId)) {
         selectedPlayerHeroId = prevSess.heroId;
@@ -1814,7 +2068,7 @@
             <div class="hero-stage-grad"></div>
             ${isSel ? `<span class="hero-stage-sel-pill">Selected</span>` : ''}
             <div class="hero-stage-overlay">
-              <div style="font-size:0.66rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#d9a94e;">${escapeHtml(h.origin || 'Hero')}</div>
+              <div style="font-size:0.66rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#e4b75c;">${escapeHtml(h.origin || 'Hero')}</div>
               <div class="font-serif-hq" style="font-size:1.05rem;font-weight:800;color:#fff4d6;line-height:1.15;">${escapeHtml(displayName || h.name)}</div>
               <div style="font-size:0.72rem;color:#cbb899;">${escapeHtml(h.name)}</div>
             </div>
@@ -1832,7 +2086,6 @@
         grid.appendChild(card);
       });
 
-      // Update personalization & launch bar
       const selHero = activePlayerHeroes.find(h => h.id === selectedPlayerHeroId) || activePlayerHeroes[0];
       if (!selHero) return;
       const g = getPlayerHeroGender(selHero.id);
@@ -1917,14 +2170,16 @@
         const setLabel = getGameSetLabel(setId);
         const dt = c.updatedAt ? new Date(c.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
         const heroes = (Array.isArray(c.activeHeroes) && c.activeHeroes.length) ? c.activeHeroes : ['barbarian', 'dwarf', 'elf', 'wizard'];
-        const portraits = heroes.slice(0, 4).map(hid => `<img src="${escapeHtml(getPortrait(hid, 'M'))}" alt="${escapeHtml(hid)}" />`).join('');
+        const medallions = heroes.slice(0, 4).map(hid =>
+          `<div class="medallion" style="width:36px;height:36px;"><img src="${escapeHtml(getPortrait(hid, 'M'))}" alt="${escapeHtml(hid)}" /></div>`
+        ).join('');
 
         const row = document.createElement('div');
         row.className = 'campaign-card';
         row.innerHTML = `
           <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:6px;">
             <div class="row-wrap" style="gap:7px;">
-              <span class="font-serif-hq" style="font-size:1rem;font-weight:800;color:var(--gold-bright);">${escapeHtml(c.name || 'HeroQuest Campaign')}</span>
+              <span class="font-serif-hq" style="font-size:1.02rem;font-weight:800;color:var(--gold-bright);">${escapeHtml(c.name || 'HeroQuest Campaign')}</span>
               <span class="code-pill">${escapeHtml(c.displayCode || formatCampaignCode(c.code))}</span>
               <span style="font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid ${accent}66;color:${accent};background:${accent}18;">${escapeHtml(setLabel)}</span>
             </div>
@@ -1937,12 +2192,12 @@
             </div>
           </div>
           <div class="row-wrap" style="gap:9px;">
-            <div class="avatar-stack" style="margin-right:4px;">${portraits}</div>
+            <div class="medallion-stack" style="margin-right:4px;">${medallions}</div>
             <button type="button" class="btn btn-sm js-qr-camp" title="Show Scannable QR Code for Players">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M14 20h7"/></svg>
               <span>QR</span>
             </button>
-            <a href="dm.html?campaign=${encodeURIComponent(c.code)}" class="btn btn-sm btn-crimson js-resume-camp">Resume →</a>
+            <a href="dm.html?campaign=${encodeURIComponent(c.code)}" class="hq-plate-btn hq-plate-crimson is-sm js-resume-camp">Resume →</a>
             <button type="button" class="btn btn-sm js-del-camp" title="Delete campaign from this device" aria-label="Delete campaign">✕</button>
           </div>
         `;
@@ -2141,7 +2396,7 @@
         }
       }
 
-      // 2. Compact 12-Hero Portrait Toggle Grid (Zero cluttered inline inputs!)
+      // 2. Compact 12-Hero Portrait Toggle Grid
       const grid = document.getElementById('new-camp-heroes-grid');
       grid.innerHTML = '';
       HERO_ROSTER.forEach(h => {
@@ -2322,7 +2577,6 @@
           snapshot: null
         };
 
-        // Persist synchronously to localStorage first
         try {
           localStorage.setItem('nightshadow_campaign_data_' + code, JSON.stringify(record));
           localStorage.setItem('nightshadow_last_active_campaign', code);
@@ -2337,7 +2591,6 @@
           });
         }
 
-        // Persist to IndexedDB & cloud sync
         const heroBpInit = {};
         const heroMpInit = {};
         const heroInvInit = {};
@@ -2378,7 +2631,6 @@
           } catch (e) {}
         }
 
-        // Direct handoff straight into DM Console with ?welcome=1 QR Invite Popover!
         window.location.href = `dm.html?campaign=${encodeURIComponent(code)}&welcome=1`;
       } catch (err) {
         console.error('createAndLaunchCampaign failed:', err);
