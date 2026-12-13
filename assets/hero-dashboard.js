@@ -2484,7 +2484,21 @@
       heroPageState.isAutoSiteRoom = Boolean(isAuto);
       heroPageState.roomLabel = isAuto ? 'Live Sync (Auto)' : `Room ${clean}`;
       if (!isAuto) {
-        try { localStorage.setItem('nightshadow_player_room', clean); } catch (e) {}
+        try {
+          localStorage.setItem('nightshadow_player_room', clean);
+          const hid = (typeof HERO_CONFIG !== 'undefined' && HERO_CONFIG.id) ? HERO_CONFIG.id : '';
+          const hName = (hid && localStorage.getItem('nightshadow_hero_charname_' + hid)) || (typeof HERO_CONFIG !== 'undefined' ? HERO_CONFIG.name : '');
+          if (hid) {
+            localStorage.setItem('nightshadow_last_session_v1', JSON.stringify({
+              role: 'hero',
+              heroId: hid,
+              heroName: hName,
+              campaignCode: clean,
+              campaignName: (heroPageState.liveState && heroPageState.liveState.campaignName) || '',
+              updatedAt: Date.now()
+            }));
+          }
+        } catch (e) {}
       }
 
       const topic = 'nightshadow-hq-' + clean.toLowerCase();

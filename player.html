@@ -3216,7 +3216,15 @@
       playerState.isAutoSiteRoom = Boolean(isAutoSite);
       playerState.roomLabel = isAutoSite ? 'Live Sync (Auto)' : `Live Room ${clean}`;
       if (!isAutoSite) {
-        try { localStorage.setItem('nightshadow_player_room', clean); } catch (e) {}
+        try {
+          localStorage.setItem('nightshadow_player_room', clean);
+          localStorage.setItem('nightshadow_last_session_v1', JSON.stringify({
+            role: 'table',
+            campaignCode: clean,
+            campaignName: (playerState.liveState && playerState.liveState.campaignName) || '',
+            updatedAt: Date.now()
+          }));
+        } catch (e) {}
       }
       setConnectionStatus(false, isAutoSite ? 'Connecting Live Sync…' : `Connecting Room ${clean}…`);
 

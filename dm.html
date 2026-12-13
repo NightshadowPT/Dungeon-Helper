@@ -2699,10 +2699,14 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs text-[#e3d5be]">
         <!-- Game Code & Invite Banner -->
         <div class="rounded-xl bg-[#16110d] border border-[#e3b85e]/45 p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-[#c99b42] font-bold">Campaign Game Code / Password</div>
-              <div id="cm-big-code" class="font-mono text-2xl font-bold tracking-widest text-[#ffe8ad] mt-0.5">HQ-0000</div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="cm-qr-svg" class="w-20 h-20 p-1.5 rounded-lg bg-[#fff8ea] shrink-0 shadow" title="Players scan with phone camera to join"></div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-[#c99b42] font-bold">Campaign Game Code / QR</div>
+                <div id="cm-big-code" class="font-mono text-2xl font-bold tracking-widest text-[#ffe8ad] mt-0.5">HQ-0000</div>
+                <div class="text-[10px] text-[#9b8c76] mt-0.5">Scan QR with any phone camera to join</div>
+              </div>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button id="cm-copy-code-btn" type="button" class="hq-btn hq-btn-active rounded-lg px-3 text-xs font-bold">📋 Copy Code</button>
@@ -2750,6 +2754,35 @@
     </div>
   </div>
 
+  <!-- Gather Your Party — Dismissible Welcome QR Invite Overlay (?welcome=1) -->
+  <div id="dm-welcome-qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="stone-panel rounded-2xl w-full max-w-lg overflow-hidden border-2 border-[#f0ca6e]/75 shadow-2xl p-5 sm:p-6 flex flex-col items-center text-center gap-4">
+      <div class="w-full flex items-center justify-between">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#263f27] border border-[#7bc47f]/55 text-[#d7f5d8]">Campaign Ready</span>
+        <button id="dm-welcome-close-x" type="button" class="hq-btn rounded-lg w-8 h-8 text-sm">✕</button>
+      </div>
+      <div>
+        <h3 class="font-serif-hq text-xl sm:text-2xl font-extrabold text-[#ffe8ad]">Gather Your Party</h3>
+        <p id="dm-welcome-subtitle" class="text-xs text-[#cbb899] mt-1">Base Game • Quest 1: The Trial</p>
+      </div>
+      <div class="w-full rounded-xl bg-[#120c09]/95 border border-[#c99b42]/45 p-4 flex flex-col sm:flex-row items-center justify-center gap-5">
+        <div class="p-2.5 rounded-xl bg-[#fff8ea] shadow-lg shrink-0" title="Scan with phone camera to open Hero Select">
+          <div id="dm-welcome-qr-svg" class="w-36 h-36"></div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start gap-2">
+          <span class="text-[11px] uppercase tracking-widest text-[#d9a94e] font-bold">Scan QR or Enter Code</span>
+          <div id="dm-welcome-code" class="font-mono text-3xl sm:text-4xl font-black tracking-[0.18em] text-[#fff4c8]">HQ-0000</div>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <button id="dm-welcome-copy-code" type="button" class="hq-btn hq-btn-active rounded-lg px-3 py-1.5 text-xs font-bold">📋 Copy Code</button>
+            <button id="dm-welcome-copy-link" type="button" class="hq-btn rounded-lg px-3 py-1.5 text-xs font-semibold">🔗 Copy Link</button>
+          </div>
+        </div>
+      </div>
+      <div id="dm-welcome-party" class="flex flex-wrap items-center justify-center gap-2"></div>
+      <button id="dm-welcome-start-btn" type="button" class="hq-btn hq-btn-active rounded-xl px-7 py-2.5 text-sm font-extrabold border-[#f2c372]/80" style="background:linear-gradient(180deg,#9b2622 0%,#631412 100%);">Start Quest on DM Board →</button>
+    </div>
+  </div>
+
   <div id="toast" class="pointer-events-none fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-[#231b15] border border-[#e3b85e]/70 text-xs font-medium text-[#fff2d4] shadow-xl opacity-0 transition-opacity duration-200 max-w-[90vw] text-center"></div>
 
   <script src="expansions/registry.js?v=3"></script>
@@ -2761,6 +2794,7 @@
   <script src="expansions/kellars-keep.js?v=1"></script>
   <script src="heroes/roster.js?v=5"></script>
   <script src="assets/hero-npcs.js?v=1"></script>
+  <script src="assets/hq-qr.js?v=1"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -24157,6 +24191,14 @@
         filtered.unshift(entry);
         localStorage.setItem(CAMPAIGNS_INDEX_KEY, JSON.stringify(filtered.slice(0, 40)));
         localStorage.setItem('nightshadow_last_active_campaign', camp.code);
+        if (window.HQ_QR && window.HQ_QR.saveLastSession) {
+          window.HQ_QR.saveLastSession({
+            role: 'dm',
+            campaignCode: camp.code,
+            campaignName: entry.name,
+            questName: entry.currentQuestName || ''
+          });
+        }
       } catch (e) {}
     }
 
@@ -24232,11 +24274,33 @@
       if (pillCode) pillCode.textContent = disp;
       const bigCode = document.getElementById('cm-big-code');
       if (bigCode) bigCode.textContent = disp;
+      const inviteUrl = (window.HQ_QR && window.HQ_QR.getInviteUrl)
+        ? window.HQ_QR.getInviteUrl(disp)
+        : `index.html?join=${encodeURIComponent(disp)}`;
+      const qrSvgHtml = (window.HQ_QR && window.HQ_QR.toSvg) ? window.HQ_QR.toSvg(inviteUrl) : '';
+      const cmQr = document.getElementById('cm-qr-svg');
+      if (cmQr && qrSvgHtml) cmQr.innerHTML = qrSvgHtml;
+      const wQr = document.getElementById('dm-welcome-qr-svg');
+      if (wQr && qrSvgHtml) wQr.innerHTML = qrSvgHtml;
+      const wCode = document.getElementById('dm-welcome-code');
+      if (wCode) wCode.textContent = disp;
       const nameInput = document.getElementById('cm-campaign-name-input');
       if (nameInput && document.activeElement !== nameInput) nameInput.value = camp.name || 'HeroQuest Campaign';
       const completedCount = Array.isArray(camp.completedQuests) ? camp.completedQuests.length : 0;
       const setId = camp.gameSet || 'base_game';
       const setLabel = (window.HQ_EXPANSIONS && window.HQ_EXPANSIONS.getSetLabel) ? window.HQ_EXPANSIONS.getSetLabel(setId) : 'Base Game';
+      const curMission = getCurrentMission();
+      const wSub = document.getElementById('dm-welcome-subtitle');
+      if (wSub) wSub.textContent = `${camp.name || 'HeroQuest Campaign'} • ${setLabel} • ${(curMission && curMission.name) || camp.currentQuestName || 'Quest 1'}`;
+      const wParty = document.getElementById('dm-welcome-party');
+      if (wParty) {
+        wParty.innerHTML = getActiveCampaignHeroes().map(h => {
+          const thumb = (window.HQ_HERO_ROSTER && window.HQ_HERO_ROSTER.getHeroPortraitForBp)
+            ? window.HQ_HERO_ROSTER.getHeroPortraitForBp(h.id, 'M', h.maxBp, h.maxBp)
+            : `assets/heroes/${h.id}/m_0.webp`;
+          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#221811] border border-[#c99b42]/45 text-xs font-bold text-[#f3dfb8]"><img src="${thumb}" alt="" class="w-5 h-5 rounded-full object-cover object-top" />${h.name}</span>`;
+        }).join('');
+      }
       const setQuests = setId === 'base_game'
         ? state.missions.filter(x => !x.expansionId && !(x.id && x.id.startsWith('custom-')))
         : state.missions.filter(x => x.expansionId === setId);
@@ -24311,25 +24375,37 @@
       if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
       if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
 
-      const copyCodeBtn = document.getElementById('cm-copy-code-btn');
-      if (copyCodeBtn) copyCodeBtn.addEventListener('click', () => {
+      const welcomeModal = document.getElementById('dm-welcome-qr-modal');
+      const closeWelcome = () => { if (welcomeModal) welcomeModal.classList.add('hidden'); };
+      const wCloseX = document.getElementById('dm-welcome-close-x');
+      const wStartBtn = document.getElementById('dm-welcome-start-btn');
+      if (wCloseX) wCloseX.addEventListener('click', closeWelcome);
+      if (wStartBtn) wStartBtn.addEventListener('click', closeWelcome);
+      if (welcomeModal) welcomeModal.addEventListener('click', (e) => { if (e.target === welcomeModal) closeWelcome(); });
+
+      const copyCodeAction = () => {
         if (!state.activeCampaign) return;
         const txt = state.activeCampaign.displayCode || formatCampaignCode(state.activeCampaign.code);
         navigator.clipboard.writeText(txt).then(() => showToast(`📋 Copied Game Code: ${txt}`)).catch(() => showToast(`Game Code: ${txt}`));
-      });
-
-      const copyInviteBtn = document.getElementById('cm-copy-invite-btn');
-      if (copyInviteBtn) copyInviteBtn.addEventListener('click', () => {
+      };
+      const copyInviteAction = () => {
         if (!state.activeCampaign) return;
         const disp = state.activeCampaign.displayCode || formatCampaignCode(state.activeCampaign.code);
-        let url = `index.html?join=${encodeURIComponent(disp)}`;
-        try {
-          if (window.location.protocol.startsWith('http')) {
-            url = new URL(`index.html?join=${encodeURIComponent(disp)}`, window.location.href).href;
-          }
-        } catch (e) {}
+        const url = (window.HQ_QR && window.HQ_QR.getInviteUrl)
+          ? window.HQ_QR.getInviteUrl(disp)
+          : `index.html?join=${encodeURIComponent(disp)}`;
         navigator.clipboard.writeText(url).then(() => showToast('🔗 Player Invite Link copied!')).catch(() => showToast(url));
-      });
+      };
+
+      const copyCodeBtn = document.getElementById('cm-copy-code-btn');
+      if (copyCodeBtn) copyCodeBtn.addEventListener('click', copyCodeAction);
+      const wCopyCodeBtn = document.getElementById('dm-welcome-copy-code');
+      if (wCopyCodeBtn) wCopyCodeBtn.addEventListener('click', copyCodeAction);
+
+      const copyInviteBtn = document.getElementById('cm-copy-invite-btn');
+      if (copyInviteBtn) copyInviteBtn.addEventListener('click', copyInviteAction);
+      const wCopyInviteBtn = document.getElementById('dm-welcome-copy-link');
+      if (wCopyInviteBtn) wCopyInviteBtn.addEventListener('click', copyInviteAction);
 
       const nameInput = document.getElementById('cm-campaign-name-input');
       if (nameInput) nameInput.addEventListener('change', () => {
@@ -24571,8 +24647,19 @@
       (async () => {
         try {
           const urlParams = new URLSearchParams(window.location.search);
+          const showWelcomeQr = urlParams.get('welcome') === '1';
           const bootCode = urlParams.get('campaign') || urlParams.get('room') || localStorage.getItem('nightshadow_last_active_campaign') || generateCampaignCode();
           await activateCampaignByCode(bootCode);
+          if (showWelcomeQr) {
+            updateCampaignHeaderAndModalUI();
+            const wm = document.getElementById('dm-welcome-qr-modal');
+            if (wm) wm.classList.remove('hidden');
+            try {
+              const cleanUrl = new URL(window.location.href);
+              cleanUrl.searchParams.delete('welcome');
+              window.history.replaceState(null, '', cleanUrl.toString());
+            } catch (e) {}
+          }
         } catch (e) {
           console.error('Campaign activation failed:', e);
         }
