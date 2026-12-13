@@ -3825,6 +3825,7 @@
       width: 100% !important;
       max-width: none !important;
       margin: 0 auto !important;
+      overflow: visible !important;
     }
 
     /* ----- EXACT 4K LEFT HERO PANEL (hero-panel-base.webp: 864x1152 = 3:4) ----- */
@@ -4359,6 +4360,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      overflow: visible !important;
     }
     .wiz-stage #logo-view {
       width: 100%;
@@ -4512,7 +4514,7 @@
 
     .wiz-openbook-wrap {
       position: relative;
-      width: min(98.5%, calc(68.0vh * 1191 / 702));
+      width: min(94%, calc(68.0vh * 1191 / 702));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -4522,6 +4524,10 @@
     .wiz-openbook-wrap.is-animating {
       pointer-events: none;
       will-change: transform;
+    }
+    .wiz-openbook-wrap.is-animating .wiz-ob-shell,
+    .wiz-3d-back-stage .wiz-ob-shell {
+      filter: none !important;
     }
 
     .wiz-openbook-frame {
@@ -4657,7 +4663,8 @@
       object-fit: contain;
       user-select: none;
       pointer-events: none;
-      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.86)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.68));
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.74)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.52));
+      transition: filter 0.24s ease;
     }
 
     /* Left & Right Open Parchment Content Regions */
@@ -6591,7 +6598,7 @@
         height: min(56vh, 420px);
       }
       .wiz-openbook-wrap {
-        width: min(98vw, 760px);
+        width: min(94vw, 760px);
         margin-top: 24px;
       }
       .wiz-bottom-dock {

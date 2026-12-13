@@ -4948,8 +4948,8 @@
       syncCoverLeafFaces();
       playBookParchmentSfx(true);
 
-      // Generous -80px clip on top/right/bottom keeps the full soft drop-shadow 100% unclipped!
-      const rightClip = 'inset(-80px -80px -80px 49.9%)';
+      // Exact 0px outer clip (with drop-shadow disabled during .is-animating) prevents any vertical line below the spine!
+      const rightClip = 'inset(0px 0px 0px 49.9%)';
       if (bodyLayer) {
         bodyLayer.style.clipPath = rightClip;
         bodyLayer.style.opacity = '0';
@@ -5068,8 +5068,8 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Keep full soft shadow unclipped on top/right/bottom while clipping cleanly at center spine!
-      const rightClip = 'inset(-80px -80px -80px 49.9%)';
+      // Exact 0px outer clip (with drop-shadow disabled during .is-animating) prevents any vertical line below the spine!
+      const rightClip = 'inset(0px 0px 0px 49.9%)';
       if (bodyLayer) {
         bodyLayer.style.clipPath = rightClip;
         bodyLayer.style.opacity = '1';
