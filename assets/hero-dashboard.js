@@ -934,7 +934,7 @@
       const dollId = (HERO_CONFIG && HERO_CONFIG.id) ? HERO_CONFIG.id : 'wizard';
       const dollImg = document.createElement('img');
       dollImg.className = 'wiz-hero-doll-art';
-      dollImg.src = `assets/heroes/dolls/${dollId}.webp?v=1`;
+      dollImg.src = `assets/heroes/dolls/${dollId}.webp?v=2`;
       dollImg.alt = `${HERO_CONFIG.name || 'Hero'} Paper Doll`;
       dollImg.setAttribute('aria-hidden', 'true');
       grid.appendChild(dollImg);
@@ -1144,7 +1144,7 @@
     // =========================================================================
     function formatLogTimestamp(d = new Date()) {
       const p = (n) => String(n).padStart(2, '0');
-      return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
     }
 
     function loadHeroLog() {
@@ -2682,11 +2682,9 @@
       });
     }
 
-    const _coinBagBtn = document.getElementById('hero-coin-bag');
     const _openPackBtn = document.getElementById('btn-open-pack');
     const _closePackBtn = document.getElementById('btn-close-pack-modal');
     const _packModal = document.getElementById('pack-drawer-modal');
-    if (_coinBagBtn) _coinBagBtn.addEventListener('click', openPackModal);
     if (_openPackBtn) _openPackBtn.addEventListener('click', openPackModal);
     if (_closePackBtn) _closePackBtn.addEventListener('click', closePackModal);
     if (_packModal) _packModal.addEventListener('click', (e) => {
@@ -4817,13 +4815,51 @@
       const dstInsc = document.getElementById('wiz-3d-cover-inscription');
       if (srcInsc && dstInsc) dstInsc.innerHTML = srcInsc.innerHTML;
 
+      // Ensure left-page antique brass corners (tl & bl) exist on the swinging cover back so they NEVER pop in at animation end!
+      const backStage = document.querySelector('#wiz-3d-cover-leaf .wiz-3d-back-stage');
+      if (backStage) {
+        if (!backStage.querySelector('.wiz-ob-brass-corner.tl')) {
+          const tl = document.createElement('img');
+          tl.src = 'assets/wizard/openbook-corner-brass.webp?v=1';
+          tl.alt = '';
+          tl.className = 'wiz-ob-brass-corner tl';
+          tl.setAttribute('aria-hidden', 'true');
+          backStage.appendChild(tl);
+        }
+        if (!backStage.querySelector('.wiz-ob-brass-corner.bl')) {
+          const bl = document.createElement('img');
+          bl.src = 'assets/wizard/openbook-corner-brass.webp?v=1';
+          bl.alt = '';
+          bl.className = 'wiz-ob-brass-corner bl';
+          bl.setAttribute('aria-hidden', 'true');
+          backStage.appendChild(bl);
+        }
+      }
+
       const srcLeft = document.getElementById('wiz-ob-page-left');
       const dstLeft = document.getElementById('wiz-3d-left-page-clone');
       if (srcLeft && dstLeft) {
         dstLeft.className = srcLeft.className;
         dstLeft.innerHTML = srcLeft.innerHTML;
+        dstLeft.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        const srcCanvases = srcLeft.querySelectorAll('canvas');
+        const dstCanvases = dstLeft.querySelectorAll('canvas');
+        srcCanvases.forEach((sc, idx) => {
+          const dc = dstCanvases[idx];
+          if (!dc || !sc.width || !sc.height) return;
+          dc.width = sc.width;
+          dc.height = sc.height;
+          const dctx = dc.getContext('2d');
+          if (dctx) {
+            try { dctx.drawImage(sc, 0, 0); } catch (_) {}
+          }
+        });
       }
     }
+
+    window.addEventListener('resize', () => {
+      wizardSpellbookState.lastClosedRect = null;
+    });
 
     function computeClosedBookTransform(closedRect, openWrap, coverLeaf) {
       const wrapRect = openWrap.getBoundingClientRect();
@@ -4867,17 +4903,19 @@
       const coverLeaf = document.getElementById('wiz-3d-cover-leaf');
       if (!openWrap) return;
 
-      // Capture exact live screen bounds of the closed book BEFORE swapping!
+      // Capture exact live screen bounds of the resting closed book BEFORE swapping!
       const closedRect = bookBtn ? bookBtn.getBoundingClientRect() : null;
+      if (closedRect && closedRect.width > 0) {
+        wizardSpellbookState.lastClosedRect = {
+          left: closedRect.left, top: closedRect.top,
+          width: closedRect.width, height: closedRect.height
+        };
+      }
 
       wizardSpellbookState.isAnimating = true;
       wizardSpellbookState.isOpen = true;
       wizardSpellbookState.activeTab = initialTab || DEFAULT_OPEN_BOOK_TAB;
       wizardSpellbookState.spreadIdx = 0;
-
-      renderOpenBookContent();
-      syncCoverLeafFaces();
-      playBookParchmentSfx(true);
 
       if (tabsEl) tabsEl.classList.add('is-tucked');
       if (closeXEl) closeXEl.classList.add('is-tucked');
@@ -4887,20 +4925,26 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Keep bodyLayer clipped tightly at the spine hinge (50% -> 49.4%) and fully opaque so left & right halves NEVER disconnect!
-      if (bodyLayer) {
-        bodyLayer.style.clipPath = 'inset(0% 0% 0% 50%)';
-        bodyLayer.style.opacity = '1';
-      }
+      // Render open book content AFTER unhiding so Map canvas measures real dimensions before cloning!
+      renderOpenBookContent();
       const backShellImg = document.querySelector('#wiz-3d-cover-leaf .wiz-3d-back-stage .wiz-ob-shell');
       if (backShellImg && backShellImg.getAttribute('src') !== 'assets/wizard/openbook-base.webp?v=4') {
         backShellImg.setAttribute('src', 'assets/wizard/openbook-base.webp?v=4');
       }
+      syncCoverLeafFaces();
+      playBookParchmentSfx(true);
+
+      // Generous -80px clip on top/right/bottom keeps the full soft drop-shadow 100% unclipped!
+      const rightClip = 'inset(-80px -80px -80px 49.9%)';
+      if (bodyLayer) {
+        bodyLayer.style.clipPath = rightClip;
+        bodyLayer.style.opacity = '0';
+      }
 
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
       const startTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
-      const dur = 780;
-      const ease = 'cubic-bezier(0.24, 0.84, 0.28, 1)';
+      const dur = 740;
+      const ease = 'cubic-bezier(0.22, 0.82, 0.28, 1)';
 
       const anims = [];
       if (typeof openWrap.animate === 'function') {
@@ -4912,9 +4956,10 @@
 
       if (bodyLayer && typeof bodyLayer.animate === 'function') {
         anims.push(bodyLayer.animate([
-          { opacity: 1, clipPath: 'inset(0% 0% 0% 50%)', offset: 0 },
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 0.06 },
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 1 }
+          { opacity: 0, clipPath: rightClip, offset: 0 },
+          { opacity: 0, clipPath: rightClip, offset: 0.03 },
+          { opacity: 1, clipPath: rightClip, offset: 0.12 },
+          { opacity: 1, clipPath: rightClip, offset: 1 }
         ], { duration: dur, easing: 'linear', fill: 'both' }));
       }
 
@@ -4926,13 +4971,17 @@
         ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
-      // Smoothly raise the 6 top bookmark tabs & crimson Close X as the book finishes settling open
+      // Smoothly raise top bookmark tabs & crimson Close X as the book finishes settling open
       setTimeout(() => {
+        if (!wizardSpellbookState.isOpen) return;
         if (tabsEl) tabsEl.classList.remove('is-tucked');
         if (closeXEl) closeXEl.classList.remove('is-tucked');
-      }, Math.round(dur * 0.68));
+      }, Math.round(dur * 0.66));
 
-      setTimeout(() => {
+      let finished = false;
+      const finishOpen = () => {
+        if (finished) return;
+        finished = true;
         if (bodyLayer) {
           bodyLayer.style.clipPath = '';
           bodyLayer.style.opacity = '';
@@ -4945,7 +4994,11 @@
           coverLeaf.style.transform = '';
         }
         wizardSpellbookState.isAnimating = false;
-      }, dur + 20);
+      };
+      if (anims.length) {
+        Promise.all(anims.map(a => a.finished.catch(() => {}))).then(finishOpen);
+      }
+      setTimeout(finishOpen, dur + 80);
     }
 
     function closeSpellbook(instant = false) {
@@ -4977,20 +5030,23 @@
       syncCoverLeafFaces();
       playBookParchmentSfx(true);
 
-      // Measure exact resting screen bounds of the closed book without visual flicker!
-      let closedRect = null;
-      if (bookBtn) {
-        bookBtn.style.position = 'absolute';
+      // Measure exact centered resting screen bounds of the closed book (reuse cached rect or measure synchronously in normal flex flow!)
+      let closedRect = wizardSpellbookState.lastClosedRect || null;
+      if (!closedRect && bookBtn) {
+        const prevOpenDisp = openWrap.style.display;
+        openWrap.style.display = 'none';
         bookBtn.style.visibility = 'hidden';
-        bookBtn.style.pointerEvents = 'none';
         bookBtn.style.transform = 'none';
         bookBtn.classList.remove('hidden');
-        closedRect = bookBtn.getBoundingClientRect();
+        const r = bookBtn.getBoundingClientRect();
+        if (r && r.width > 0) {
+          closedRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+          wizardSpellbookState.lastClosedRect = closedRect;
+        }
         bookBtn.classList.add('hidden');
-        bookBtn.style.position = '';
         bookBtn.style.visibility = '';
-        bookBtn.style.pointerEvents = '';
         bookBtn.style.transform = '';
+        openWrap.style.display = prevOpenDisp;
       }
 
       if (tabsEl) tabsEl.classList.add('is-tucked');
@@ -4998,16 +5054,17 @@
       openWrap.classList.add('is-animating');
       openWrap.style.transform = 'none';
 
-      // Keep bodyLayer welded to the spine center (49.4%) until cover settles closed!
+      // Keep full soft shadow unclipped on top/right/bottom while clipping cleanly at center spine!
+      const rightClip = 'inset(-80px -80px -80px 49.9%)';
       if (bodyLayer) {
-        bodyLayer.style.clipPath = 'inset(-2% -2% -2% 49.4%)';
+        bodyLayer.style.clipPath = rightClip;
         bodyLayer.style.opacity = '1';
       }
 
       const geom = computeClosedBookTransform(closedRect, openWrap, coverLeaf);
       const endTransform = `translate(${geom.dx.toFixed(2)}px, ${geom.dy.toFixed(2)}px) scale(${geom.sx.toFixed(4)}, ${geom.sy.toFixed(4)})`;
-      const dur = 680;
-      const ease = 'cubic-bezier(0.34, 0.08, 0.24, 1)';
+      const dur = 660;
+      const ease = 'cubic-bezier(0.32, 0.08, 0.24, 1)';
 
       const anims = [];
       if (typeof openWrap.animate === 'function') {
@@ -5019,10 +5076,10 @@
 
       if (bodyLayer && typeof bodyLayer.animate === 'function') {
         anims.push(bodyLayer.animate([
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 0 },
-          { opacity: 1, clipPath: 'inset(-2% -2% -2% 49.4%)', offset: 0.72 },
-          { opacity: 0, clipPath: 'inset(1% 2% 1% 49.4%)', offset: 0.90 },
-          { opacity: 0, clipPath: 'inset(1% 2% 1% 49.4%)', offset: 1 }
+          { opacity: 1, clipPath: rightClip, offset: 0 },
+          { opacity: 1, clipPath: rightClip, offset: 0.84 },
+          { opacity: 0, clipPath: rightClip, offset: 0.96 },
+          { opacity: 0, clipPath: rightClip, offset: 1 }
         ], { duration: dur, easing: 'linear', fill: 'both' }));
       }
 
@@ -5034,7 +5091,10 @@
         ], { duration: dur, easing: ease, fill: 'both' }));
       }
 
-      setTimeout(() => {
+      let finished = false;
+      const finishClose = () => {
+        if (finished) return;
+        finished = true;
         anims.forEach((a) => { try { a.cancel(); } catch (_) {} });
         wizardSpellbookState.isOpen = false;
         wizardSpellbookState.isAnimating = false;
@@ -5057,7 +5117,11 @@
         } else {
           updateLogoImage();
         }
-      }, dur + 20);
+      };
+      if (anims.length) {
+        Promise.all(anims.map(a => a.finished.catch(() => {}))).then(finishClose);
+      }
+      setTimeout(finishClose, dur + 80);
     }
 
     function animateBookFlip(dir, onMidpoint) {

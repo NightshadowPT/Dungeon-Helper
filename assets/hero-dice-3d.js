@@ -1893,7 +1893,7 @@
       });
     }
     if (dock.logExpandedScrollEl) {
-      dock.logExpandedScrollEl.classList.toggle('has-scroll', reversed.length > 15);
+      dock.logExpandedScrollEl.classList.toggle('has-scroll', reversed.length > 10);
       dock.logExpandedScrollEl.scrollTop = 0;
     }
   }
@@ -1908,11 +1908,6 @@
       dock.trayEl = trayEl;
       trayEl.classList.add('has-hd-tray');
       trayEl.setAttribute('title', 'Click Dice Tray to slide up');
-
-      const cueEl = document.createElement('span');
-      cueEl.className = 'wiz-d3-retracted-cue';
-      cueEl.textContent = '▲ TAP TO OPEN';
-      trayEl.appendChild(cueEl);
 
       const drawer = document.createElement('div');
       drawer.className = 'wiz-dice-drawer';
@@ -2016,11 +2011,6 @@
       logEl.setAttribute('role', 'button');
       logEl.setAttribute('tabindex', '0');
       logEl.setAttribute('title', 'Click Hero Log to slide up and view full action history');
-
-      const logCueEl = document.createElement('span');
-      logCueEl.className = 'wiz-log-retracted-cue';
-      logCueEl.textContent = '▲ TAP TO OPEN';
-      logEl.appendChild(logCueEl);
 
       const logDrawer = document.createElement('div');
       logDrawer.className = 'wiz-log-drawer';

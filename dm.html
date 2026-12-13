@@ -22984,7 +22984,8 @@
         method: 'POST',
         body: serialized
       }).then(res => {
-        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const _now = new Date(), _p = (n) => String(n).padStart(2, '0');
+        const t = `${_now.getFullYear()}-${_p(_now.getMonth() + 1)}-${_p(_now.getDate())} ${_p(_now.getHours())}:${_p(_now.getMinutes())}:${_p(_now.getSeconds())}`;
         if (res.ok) setCloudStatus(`🟢 Synced to Player devices at ${t}`);
         else setCloudStatus(`⚠️ Cloud sync returned HTTP ${res.status}`);
       }).catch(() => {
@@ -24197,7 +24198,8 @@
         localStorage.setItem('nightshadow_campaign_data_' + rec.code, JSON.stringify(lightSnap));
       } catch (e) {}
       const statusEl = document.getElementById('cm-autosave-status');
-      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const _now = new Date(), _p = (n) => String(n).padStart(2, '0');
+      const t = `${_now.getFullYear()}-${_p(_now.getMonth() + 1)}-${_p(_now.getDate())} ${_p(_now.getHours())}:${_p(_now.getMinutes())}:${_p(_now.getSeconds())}`;
       if (statusEl) statusEl.textContent = `🟢 Auto-saved at ${t} (Code: ${rec.displayCode})`;
       if (pushCloud && playerSyncState.remoteEnabled && window.location.protocol.startsWith('http')) {
         try {

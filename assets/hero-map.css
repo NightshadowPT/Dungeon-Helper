@@ -266,7 +266,13 @@
   -webkit-line-clamp: 4;
 }
 
-/* ==================== EQUIPPED GEAR: HERO PAPER DOLL & FEET-UNDER-BELT LAYOUT ==================== */
+/* Gold Coins stat plaque: clean display only (does NOT open Pack/Coin Bag popup) */
+#hero-coin-bag {
+  cursor: default !important;
+  pointer-events: none !important;
+}
+
+/* ==================== EQUIPPED GEAR: SUBTLE SILHOUETTE HERO DOLL & FEET-UNDER-BELT LAYOUT ==================== */
 .wiz-hero-doll-art {
   position: absolute;
   left: 50%;
@@ -280,8 +286,8 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  opacity: 0.94;
-  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.9));
+  opacity: 0.88;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
 }
 
 .wiz-doll-connectors {
@@ -368,7 +374,15 @@
   z-index: 18 !important;
 }
 
-/* ==================== OPEN-BOOK SEAMLESS SPINE WELD (ZERO GAP DURING OPENING) ==================== */
+/* ==================== OPEN-BOOK SEAMLESS 3D ANIMATION (ZERO SHADOW CLIP, ZERO SEAM FLASH) ==================== */
+.wiz-openbook-frame {
+  overflow: visible !important;
+}
+
+.wiz-openbook-frame .wiz-ob-body-layer {
+  overflow: visible !important;
+}
+
 .wiz-openbook-frame .wiz-ob-body-layer .wiz-ob-shell {
   object-fit: fill !important;
 }
@@ -377,36 +391,37 @@
   left: 50% !important;
   width: 50% !important;
   transform-origin: left center !important;
+  overflow: visible !important;
+}
+
+.wiz-openbook-frame .wiz-3d-cover-face {
+  overflow: visible !important;
+}
+
+/* Match resting closed tome shadow identically so t=0 open & t=1 close handoffs are invisible */
+.wiz-openbook-frame .wiz-3d-cover-front {
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.82)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65)) !important;
+}
+
+/* Clip ONLY at the spine edge (right: 0px) while leaving 80px unclipped room on top, left, and bottom
+   so the full soft drop-shadow around the left page is 100% pixel-identical to the resting open book! */
+.wiz-openbook-frame .wiz-3d-cover-back {
+  overflow: visible !important;
+  clip-path: inset(-80px 0px -80px -80px) !important;
 }
 
 .wiz-openbook-frame .wiz-3d-back-stage {
   left: 0 !important;
   width: 200% !important;
+  overflow: visible !important;
 }
 
-/* Solid dark-leather spine hinge bridge behind the 3D cover leaf so the table NEVER shows between halves */
-.wiz-openbook-wrap.is-animating .wiz-openbook-frame::after {
-  content: '';
-  position: absolute;
-  left: 49.2%;
-  width: 1.65%;
-  top: 1.5%;
-  bottom: 1.5%;
-  z-index: 4;
-  pointer-events: none;
-  border-radius: 3px;
-  background: linear-gradient(
-    90deg,
-    rgba(24, 11, 5, 0.96) 0%,
-    #3d2111 28%,
-    #52301a 52%,
-    #2a1509 80%,
-    rgba(18, 8, 3, 0.96) 100%
-  );
-  box-shadow:
-    inset 1px 0 2px rgba(255, 212, 148, 0.14),
-    inset -1px 0 2px rgba(0, 0, 0, 0.72),
-    0 2px 10px rgba(0, 0, 0, 0.65);
+.wiz-openbook-frame .wiz-3d-back-stage .wiz-ob-shell {
+  object-fit: fill !important;
+}
+
+.wiz-openbook-frame .wiz-3d-back-stage .wiz-ob-brass-corner {
+  z-index: 6;
 }
 
 /* ==================== BOOK-STYLE ANTIQUE CRIMSON CLOSE X FOR OPEN DICE TRAY & HERO LOG ==================== */
@@ -473,33 +488,6 @@
 .wiz-log-canvas.has-hd-log > .wiz-dock-art,
 .wiz-log-canvas.has-hd-log > .wiz-parchment-scroll {
   display: none !important;
-}
-
-/* Subtle retracted cue mirroring Dice Tray's retracted cue in warm antique sepia */
-.wiz-log-retracted-cue {
-  position: absolute;
-  right: 14.5%;
-  bottom: 12%;
-  z-index: 34;
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.52rem, 1.25cqw, 0.72rem);
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(74, 44, 16, 0.72);
-  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.65);
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 0.2s ease, transform 0.22s ease, color 0.2s ease;
-}
-
-.wiz-log-canvas:hover .wiz-log-retracted-cue {
-  color: rgba(54, 28, 8, 0.96);
-}
-
-.wiz-log-canvas.is-log-expanded .wiz-log-retracted-cue {
-  opacity: 0;
-  transform: translateY(-4px);
 }
 
 /* Unified Sliding Clip Window pinned to bottom: 0 — IDENTICAL retract & slide-up behavior to Dice Tray!
@@ -573,21 +561,26 @@
   z-index: 12;
 }
 
-/* Scrollable antique parchment viewport strictly inside the trapezoidal parchment inner frame */
+/* Perspective-matched scrollable antique parchment viewport:
+   Matches the exact trapezoidal slope of hero-log-tall.webp so BOTH the left text margin AND the right scrollbar
+   run strictly parallel to the slanted parchment borders, fitting exactly 10 crisp lines cleanly! */
 .wiz-log-drawer-parchment {
   position: absolute;
-  left: 15.6%;
-  right: 15.8%;
-  top: 24.8%;
-  bottom: 18.6%;
+  left: 17.6%;
+  width: 64.8%;
+  top: 25.4%;
+  height: 50.2%;
+  box-sizing: border-box;
+  transform-origin: 50% 0%;
+  transform: perspective(66cqw) rotateX(25.5deg);
   overflow-y: hidden;
   overflow-x: hidden;
-  padding: 2px 8px 4px 6px;
+  padding: 0 1.2cqw 0 0.6cqw;
   background: transparent;
   z-index: 8;
   pointer-events: none;
   scrollbar-width: thin;
-  scrollbar-color: #7c5223 rgba(74, 44, 16, 0.14);
+  scrollbar-color: #7c5223 rgba(74, 44, 16, 0.16);
 }
 
 .wiz-log-canvas.is-log-expanded .wiz-log-drawer-parchment {
@@ -600,7 +593,7 @@
 }
 
 .wiz-log-drawer-parchment::-webkit-scrollbar-track {
-  background: rgba(68, 40, 14, 0.14);
+  background: rgba(68, 40, 14, 0.16);
   border-radius: 4px;
 }
 
@@ -619,32 +612,37 @@
   gap: 0;
 }
 
+/* Strictly 10 complete visible lines fill the 50.2% parchment viewport (50.2% * 35.96cqw = 18.05cqw -> 1.80cqw per row) */
 .wiz-log-expanded-list .wiz-log-item.is-expanded-row {
+  flex: 0 0 auto;
+  height: 1.80cqw;
+  box-sizing: border-box;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   font-family: 'Inter', Georgia, serif;
-  font-size: clamp(0.60rem, 1.48cqw, 0.80rem) !important;
-  line-height: 1.42 !important;
-  padding: 1px 3px;
+  font-size: 1.24cqw !important;
+  line-height: 1.80cqw !important;
+  padding: 0 0.35cqw;
   color: #241306;
   display: flex;
-  align-items: baseline !important;
-  gap: 4px;
+  align-items: center !important;
+  gap: 0.5cqw;
 }
 
 .wiz-log-expanded-list .wiz-log-item.is-expanded-row::before {
   content: '•';
   color: #5c3614;
-  margin-right: 3px;
+  margin-right: 0.25cqw;
   font-weight: 900;
   flex-shrink: 0;
 }
 
 .wiz-log-expanded-list .wiz-log-time {
-  color: #5a3414;
+  color: #4f2c10;
   font-weight: 700;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .wiz-log-expanded-list .wiz-log-msg {
@@ -674,33 +672,6 @@
 .wiz-dice-canvas .wiz-dock-dice-preview,
 .wiz-dice-canvas.has-hd-tray > .wiz-dock-dice-preview {
   display: none !important;
-}
-
-/* Retracted subtle antique-gold cue on the visible felt strip */
-.wiz-d3-retracted-cue {
-  position: absolute;
-  right: 12.5%;
-  bottom: 18%;
-  z-index: 26;
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.56rem, 1.38cqw, 0.78rem);
-  font-weight: 800;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-  color: rgba(232, 212, 148, 0.72);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 0.2s ease, transform 0.22s ease;
-}
-
-.wiz-dice-canvas:hover .wiz-d3-retracted-cue {
-  color: rgba(255, 236, 174, 0.96);
-}
-
-.wiz-dice-canvas.is-tray-expanded .wiz-d3-retracted-cue {
-  opacity: 0;
-  transform: translateY(-4px);
 }
 
 /* Unified Sliding Clip Window pinned to bottom: 0 —
