@@ -318,30 +318,24 @@
     /* ==================== SUBTITLE CARVED WOOD & FILIGREE PLAQUE ==================== */
     .subtitle-plaque {
       position: relative;
-      width: calc(50.8 * var(--u));
-      height: calc(3.65 * var(--u));
-      margin-top: calc(1.25 * var(--u));
-      margin-bottom: calc(1.85 * var(--u));
+      width: calc(52.0 * var(--u));
+      height: calc(3.77 * var(--u));
+      margin-top: calc(1.15 * var(--u));
+      margin-bottom: calc(1.8 * var(--u));
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 calc(6.8 * var(--u));
-      border-style: solid;
-      border-color: transparent;
-      border-width: 0;
-      border-image-source: url("assets/portal/subtitle-plaque.webp?v=1");
-      border-image-slice: 0 175 0 175 fill;
-      border-image-width: 0 calc(6.38 * var(--u));
-      border-image-repeat: stretch;
-      filter: drop-shadow(0 calc(0.45 * var(--u)) calc(0.95 * var(--u)) rgba(0, 0, 0, 0.84));
+      padding: 0 calc(10.6 * var(--u));
+      background: url("assets/portal/subtitle-plaque.webp?v=2") center center / 100% 100% no-repeat;
+      filter: drop-shadow(0 calc(0.45 * var(--u)) calc(0.95 * var(--u)) rgba(0, 0, 0, 0.86));
     }
     .subtitle-plaque-text {
-      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
-      font-size: calc(1.28 * var(--u));
+      font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.48 * var(--u));
       font-weight: 700;
-      letter-spacing: 0.085em;
+      letter-spacing: 0.035em;
       text-transform: uppercase;
-      color: #f1d48e;
+      color: #f3d792;
       text-shadow: 0 calc(0.14 * var(--u)) calc(0.28 * var(--u)) rgba(0, 0, 0, 0.96);
       white-space: nowrap;
       text-align: center;
@@ -534,9 +528,11 @@
       gap: calc(0.65 * var(--u));
     }
     .title-btn-qr svg {
-      width: calc(1.38 * var(--u));
-      height: calc(1.38 * var(--u));
+      width: calc(1.62 * var(--u));
+      height: calc(1.62 * var(--u));
       flex-shrink: 0;
+      color: #f6e7c5;
+      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.92));
     }
     .title-btn-dm-primary {
       width: calc(31.0 * var(--u));
@@ -582,52 +578,39 @@
       gap: calc(0.55 * var(--u));
     }
 
-    /* Top-Center Overlapping 6-Sided Brass-Beveled Enamel Ribbon Plaque */
-    .enamel-ribbon-wrap {
+    /* Top-Center Overlapping 6-Sided Painted Medieval Enamel Ribbon Plaques */
+    .enamel-ribbon {
       position: absolute;
-      top: calc(-0.18 * var(--u));
+      top: calc(-0.26 * var(--u));
       left: 50%;
       transform: translateX(-50%);
       z-index: 6;
-      padding: calc(0.18 * var(--u));
-      background: linear-gradient(180deg, #f3d485 0%, #b58536 52%, #6d4916 100%);
-      clip-path: polygon(calc(0.9 * var(--u)) 0%, calc(100% - 0.9 * var(--u)) 0%, 100% 50%, calc(100% - 0.9 * var(--u)) 100%, calc(0.9 * var(--u)) 100%, 0% 50%);
-      filter: drop-shadow(0 calc(0.28 * var(--u)) calc(0.55 * var(--u)) rgba(0, 0, 0, 0.82));
-    }
-    .enamel-ribbon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: calc(0.85 * var(--u));
-      height: calc(2.42 * var(--u));
-      padding: 0 calc(1.55 * var(--u));
-      min-width: calc(15.2 * var(--u));
-      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
-      font-size: calc(0.96 * var(--u));
-      font-weight: 800;
-      letter-spacing: 0.08em;
+      width: calc(15.6 * var(--u));
+      height: calc(2.82 * var(--u));
+      padding: 0 calc(2.0 * var(--u));
+      background-position: center center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: calc(1.00 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.045em;
       text-transform: uppercase;
-      color: #f8ebd0;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-      clip-path: polygon(calc(0.78 * var(--u)) 0%, calc(100% - 0.78 * var(--u)) 0%, 100% 50%, calc(100% - 0.78 * var(--u)) 100%, calc(0.78 * var(--u)) 100%, 0% 50%);
+      color: #f3e7cf;
+      text-shadow: 0 calc(0.12 * var(--u)) calc(0.24 * var(--u)) rgba(0, 0, 0, 0.96);
+      filter: drop-shadow(0 calc(0.26 * var(--u)) calc(0.52 * var(--u)) rgba(0, 0, 0, 0.78));
       white-space: nowrap;
       line-height: 1;
-    }
-    .enamel-ribbon::before,
-    .enamel-ribbon::after {
-      content: '';
-      width: calc(0.38 * var(--u));
-      height: calc(0.38 * var(--u));
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff0bb 0%, #b37e2e 70%, #4d2e0b 100%);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-      flex-shrink: 0;
+      user-select: none;
     }
     .enamel-ribbon.is-navy {
-      background: linear-gradient(180deg, #2d4c6e 0%, #1c324a 55%, #132234 100%);
+      background-image: url("assets/portal/ribbon-navy.webp?v=1");
     }
     .enamel-ribbon.is-crimson {
-      background: linear-gradient(180deg, #862422 0%, #5b1514 55%, #3d0c0b 100%);
+      background-image: url("assets/portal/ribbon-crimson.webp?v=1");
     }
 
     /* True Mixed-Case Sculpted Embossed Gold-on-Parchment Headings */
@@ -676,62 +659,64 @@
       margin: calc(0.5 * var(--u)) 0;
     }
 
-    /* Dark Recessed Oak/Leather Code Tray Inside Parchment Card */
+    /* Sculpted Chamfered Bronze & Dark-Oak Recessed Code Tray + 3D Carved Slot Tiles */
     .hq-code-tray {
       width: calc(31.0 * var(--u));
-      height: calc(4.95 * var(--u));
+      height: calc(5.05 * var(--u));
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: calc(0.76 * var(--u));
+      gap: calc(0.56 * var(--u));
       padding: 0 calc(1.4 * var(--u));
-      border-radius: calc(0.55 * var(--u));
-      background: linear-gradient(180deg, #3c2a1e 0%, #2a1d14 55%, #1f140d 100%);
-      border: calc(0.14 * var(--u)) solid #8a6430;
-      outline: calc(0.1 * var(--u)) solid #2b1a0e;
-      box-shadow:
-        inset 0 calc(0.28 * var(--u)) calc(0.85 * var(--u)) rgba(0, 0, 0, 0.78),
-        0 calc(0.14 * var(--u)) calc(0.45 * var(--u)) rgba(34, 18, 6, 0.35);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      background-color: transparent;
+      border-style: solid;
+      border-color: transparent;
+      border-width: 0;
+      border-image-source: url("assets/portal/code-tray.webp?v=1");
+      border-image-slice: 0 44 0 44 fill;
+      border-image-width: 0 calc(0.9 * var(--u));
+      border-image-repeat: stretch;
+      filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.36 * var(--u)) rgba(34, 18, 6, 0.42));
+      transition: filter 0.16s ease;
     }
     .hq-code-tray:focus-within {
-      border-color: #d9aa52;
-      box-shadow: inset 0 calc(0.28 * var(--u)) calc(0.85 * var(--u)) rgba(0, 0, 0, 0.78), 0 0 calc(1.0 * var(--u)) rgba(217, 169, 78, 0.38);
+      filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.4 * var(--u)) rgba(34, 18, 6, 0.45)) drop-shadow(0 0 calc(0.55 * var(--u)) rgba(226, 178, 86, 0.45));
     }
     .hq-code-prefix {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: calc(1.68 * var(--u));
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      color: #f3dfba;
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: calc(1.74 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: #f5ebd4;
+      text-shadow: 0 calc(0.12 * var(--u)) calc(0.24 * var(--u)) rgba(0, 0, 0, 0.9);
       user-select: none;
-      padding-right: calc(0.2 * var(--u));
+      padding-right: calc(0.28 * var(--u));
+      white-space: nowrap;
     }
     .hq-code-slot {
-      width: calc(3.38 * var(--u));
-      height: calc(3.38 * var(--u));
-      border-radius: calc(0.42 * var(--u));
-      border: calc(0.12 * var(--u)) solid #9f793f;
-      outline: 1px solid #1b110a;
-      background: linear-gradient(180deg, #4b392b 0%, #34251a 100%);
+      width: calc(3.66 * var(--u));
+      height: calc(3.66 * var(--u));
+      border: none;
+      outline: none;
+      border-radius: 0;
+      background: url("assets/portal/code-slot.webp?v=1") center center / 100% 100% no-repeat;
       color: #fff6dd;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: calc(1.68 * var(--u));
-      font-weight: 900;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: calc(1.62 * var(--u));
+      font-weight: 800;
       text-align: center;
       text-transform: uppercase;
       caret-color: #ffe299;
-      box-shadow: inset 0 calc(0.16 * var(--u)) calc(0.45 * var(--u)) rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 224, 156, 0.16);
-      transition: border-color 0.14s ease, transform 0.12s ease, background 0.14s ease;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      filter: drop-shadow(0 calc(0.14 * var(--u)) calc(0.26 * var(--u)) rgba(0, 0, 0, 0.65));
+      transition: filter 0.14s ease, transform 0.12s ease;
     }
     .hq-code-slot::placeholder {
-      color: #d4be96;
-      opacity: 0.88;
+      color: #f4ebd6;
+      opacity: 0.96;
     }
     .hq-code-slot:focus {
-      border-color: #ffe299;
-      background: linear-gradient(180deg, #5d4633 0%, #3d2c1e 100%);
+      filter: drop-shadow(0 0 calc(0.45 * var(--u)) rgba(246, 204, 108, 0.92)) brightness(1.14);
       transform: translateY(-1px);
       outline: none;
     }
@@ -798,14 +783,12 @@
       .title-stage { width: 100%; max-width: 540px; gap: 16px; }
 
       .subtitle-plaque {
-        width: 96%;
-        height: auto;
-        min-height: 40px;
+        width: 100%;
+        height: 36px;
         margin: 8px 0 4px;
-        padding: 8px 44px;
-        border-image-width: 0 58px;
+        padding: 0 58px;
       }
-      .subtitle-plaque-text { font-size: 0.68rem; letter-spacing: 0.08em; }
+      .subtitle-plaque-text { font-size: 0.64rem; letter-spacing: 0.025em; }
 
       .resume-bar-wrap { width: 100%; margin-bottom: 4px; }
       .resume-scroll-tab {
@@ -848,20 +831,13 @@
         padding: 38px 24px 24px;
         gap: 12px;
       }
-      .enamel-ribbon-wrap {
-        top: -6px;
-        padding: 2.5px;
-        clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
-      }
       .enamel-ribbon {
-        height: 28px;
-        min-width: 174px;
-        padding: 0 18px;
-        gap: 8px;
-        font-size: 0.74rem;
-        clip-path: polygon(8.5px 0%, calc(100% - 8.5px) 0%, 100% 50%, calc(100% - 8.5px) 100%, 8.5px 100%, 0% 50%);
+        top: -6px;
+        width: 196px;
+        height: 35px;
+        padding: 0 24px;
+        font-size: 0.76rem;
       }
-      .enamel-ribbon::before, .enamel-ribbon::after { width: 5px; height: 5px; }
       .card-header-group { gap: 6px; }
       .parchment-title { font-size: 1.75rem; -webkit-text-stroke: 0.6px #3a210b; }
       .parchment-copy { font-size: 0.84rem; max-width: 100%; }
@@ -872,13 +848,12 @@
         width: 100%;
         max-width: 340px;
         height: 60px;
-        gap: 8px;
+        gap: 6px;
         padding: 0 14px;
-        border-radius: 7px;
-        border-width: 2px;
+        border-image-width: 0 11px;
       }
-      .hq-code-prefix { font-size: 1.24rem; }
-      .hq-code-slot { width: 42px; height: 42px; font-size: 1.28rem; border-radius: 6px; border-width: 1.5px; }
+      .hq-code-prefix { font-size: 1.26rem; padding-right: 4px; }
+      .hq-code-slot { width: 44px; height: 44px; font-size: 1.26rem; }
       .title-btn-qr, .title-btn-dm-primary, .title-btn-dm-secondary {
         width: 100%;
         max-width: 340px;
@@ -887,7 +862,7 @@
         border-image-width: 0 20px;
         font-size: 0.9rem;
       }
-      .title-btn-qr svg { width: 16px; height: 16px; }
+      .title-btn-qr svg { width: 19px; height: 19px; }
       .card-scroll-foot {
         width: 96%;
         height: auto;
@@ -1418,7 +1393,7 @@
       <div class="title-grid">
         <!-- LEFT CARD: JOIN A TABLE (Hero OR Table TV) -->
         <div class="parchment-card">
-          <div class="enamel-ribbon-wrap"><div class="enamel-ribbon is-navy">Hero or Table TV</div></div>
+          <div class="enamel-ribbon is-navy">Hero or Table TV</div>
 
           <div class="card-header-group">
             <h2 class="parchment-title">Join a Table</h2>
@@ -1435,7 +1410,32 @@
             </div>
             <div class="parchment-hint">Auto-connects on 4th character (or paste full code / link)</div>
             <button type="button" id="btn-open-qr-scanner" class="hq-plate-btn hq-plate-brass title-btn-qr">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-1"/><path d="M14 20h7"/></svg>
+              <svg viewBox="0 0 21 21" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill-rule="evenodd" d="M0 0h7v7H0V0zm1.5 1.5v4h4v-4h-4zM14 0h7v7h-7V0zm1.5 1.5v4h4v-4h-4zM0 14h7v7H0v-7zm1.5 1.5v4h4v-4h-4z"/>
+                <rect x="2.5" y="2.5" width="2" height="2"/>
+                <rect x="16.5" y="2.5" width="2" height="2"/>
+                <rect x="2.5" y="16.5" width="2" height="2"/>
+                <rect x="9" y="0" width="2" height="2"/>
+                <rect x="9" y="4" width="2" height="2"/>
+                <rect x="9" y="8" width="2" height="2"/>
+                <rect x="11" y="2" width="1.5" height="2"/>
+                <rect x="0" y="9" width="2" height="2"/>
+                <rect x="4" y="9" width="2" height="2"/>
+                <rect x="6" y="11" width="2" height="1.5"/>
+                <rect x="12" y="9" width="2" height="2"/>
+                <rect x="15" y="9" width="2" height="2"/>
+                <rect x="19" y="9" width="2" height="2"/>
+                <rect x="9" y="12" width="2" height="2"/>
+                <rect x="12" y="12" width="2" height="2"/>
+                <rect x="16" y="12" width="2" height="2"/>
+                <rect x="19" y="13" width="2" height="2"/>
+                <rect x="9" y="16" width="2" height="2"/>
+                <rect x="13" y="15" width="2" height="2"/>
+                <rect x="15" y="17" width="2" height="2"/>
+                <rect x="19" y="17" width="2" height="2"/>
+                <rect x="11" y="19" width="2" height="2"/>
+                <rect x="17" y="19" width="2" height="2"/>
+              </svg>
               <span>Scan Zargon's QR Code</span>
             </button>
           </div>
@@ -1447,7 +1447,7 @@
 
         <!-- RIGHT CARD: DUNGEON MASTER -->
         <div class="parchment-card">
-          <div class="enamel-ribbon-wrap"><div class="enamel-ribbon is-crimson">Zargon Console</div></div>
+          <div class="enamel-ribbon is-crimson">Zargon Console</div>
 
           <div class="card-header-group">
             <h2 class="parchment-title">Dungeon Master</h2>
@@ -1460,7 +1460,7 @@
           </div>
 
           <button type="button" id="btn-title-dm-import" class="card-scroll-foot">
-            <span>Moving from another device? <strong>Enter DM Code / Import .json</strong></span>
+            <span>Moving from another device? <strong>Enter DM Code</strong></span>
           </button>
         </div>
       </div>
@@ -1533,21 +1533,17 @@
 
       <div id="saved-campaigns-list" class="stack" style="gap:10px;"></div>
 
-      <!-- Collapsible Cross-Device Resume / Backup Import Drawer -->
+      <!-- Collapsible Cross-Device Resume Drawer -->
       <div class="divider-top">
         <button type="button" id="btn-toggle-dm-drawer" class="btn-link" style="display:inline-flex;align-items:center;gap:6px;">
           <span id="dm-drawer-chevron">▸</span>
-          <span>Resume by Game Code from another device or import .json backup</span>
+          <span>Resume by Game Code from another device</span>
         </button>
         <div id="dm-extra-drawer" class="hidden" style="margin-top:12px;padding:13px;border-radius:9px;background:#140d08;border:1px solid rgba(186,140,62,0.35);">
           <div class="row-between">
             <div class="row-wrap" style="flex:1;min-width:220px;">
               <input id="dm-continue-code" type="text" maxlength="12" class="field-input font-mono-code" style="width:155px;text-transform:uppercase;letter-spacing:0.14em;font-weight:800;color:var(--gold-bright);" placeholder="HQ-7K4M" autocomplete="off" />
               <button id="btn-dm-continue-go" type="button" class="hq-plate-btn hq-plate-amber is-sm">Fetch Cloud Save</button>
-            </div>
-            <div>
-              <button id="btn-portal-import-backup" type="button" class="btn btn-sm">Import Backup (.json)</button>
-              <input id="portal-import-file" type="file" accept=".json,application/json" class="hidden" />
             </div>
           </div>
           <div id="dm-continue-status" class="status-banner hidden" style="margin-top:10px;"></div>
@@ -2512,7 +2508,7 @@
       }
 
       statusEl.className = 'status-banner warn';
-      statusEl.textContent = `No saved campaign found for "${formatCampaignCode(code)}" on this device or in recent cloud sync. Check the code or import a .json backup.`;
+      statusEl.textContent = `No saved campaign found for "${formatCampaignCode(code)}" on this device or in recent cloud sync. Please double-check the code and try again.`;
     }
 
     // ==================== SCREEN 2C: STREAMLINED FORGE NEW CAMPAIGN ====================
@@ -3026,34 +3022,6 @@
     document.getElementById('btn-dm-continue-go').addEventListener('click', dmContinueByCode);
     document.getElementById('dm-continue-code').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') dmContinueByCode();
-    });
-
-    document.getElementById('btn-portal-import-backup').addEventListener('click', () => {
-      document.getElementById('portal-import-file').click();
-    });
-    document.getElementById('portal-import-file').addEventListener('change', async (ev) => {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      try {
-        const parsed = JSON.parse(await f.text());
-        if (!parsed || !parsed.code || !parsed.snapshot) {
-          showToast('Invalid campaign backup file.');
-          return;
-        }
-        const code = normalizeCampaignCode(parsed.code);
-        parsed.id = code;
-        parsed.code = code;
-        parsed.displayCode = parsed.displayCode || formatCampaignCode(code);
-        await PortalDB.save('campaigns', parsed);
-        try { localStorage.setItem('nightshadow_campaign_data_' + code, JSON.stringify(parsed)); } catch (e) {}
-        upsertLocalCampaignIndex(parsed);
-        if (window.HQ_QR) window.HQ_QR.saveLastSession({ role: 'dm', campaignCode: code, campaignName: parsed.name || '' });
-        showToast(`Imported campaign ${parsed.displayCode}! Opening DM Console…`);
-        window.location.href = `dm.html?campaign=${encodeURIComponent(code)}`;
-      } catch (err) {
-        showToast('Could not read campaign backup file.');
-      }
-      ev.target.value = '';
     });
 
     // ==================== CRISP 1.2s SKIPPABLE INTRO (COLD VISITS ONLY) ====================
