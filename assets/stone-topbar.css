@@ -181,8 +181,13 @@
 /* ============================================================================
    TRACED LAYERED TABLETOP PROPS (Strictly z-index: 1 — ABOVE wood table,
    BELOW Hero Stats panel, Spellbook, Dice Tray & Hero Log!)
+   Scales smoothly in exact lockstep with the Hero Panel, Spellbook & Topbar
+   across every viewport size and aspect ratio via --hq-u = min(1vw, 1.7778vh).
    ============================================================================ */
 .hq-table-props {
+  --hq-u: min(1vw, 1.7778vh);
+  --hq-top-h: clamp(54px, min(8.2vh, 4.9vw), 86px);
+  --hq-panel-w: min(55.35vh, 33.2vw);
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -191,12 +196,12 @@
   user-select: none;
 }
 
-/* 1. Large Stacked Antique Parchment Maps & Scrolls peeking generously from underneath the Hero Stats panel */
+/* 1. Large Stacked Antique Parchment Maps & Scrolls peeking from underneath the Hero Stats panel */
 .hq-prop-parchments {
   position: absolute;
-  left: clamp(210px, 23.2vw, 445px);
-  top: clamp(148px, 20.5vh, 270px);
-  width: clamp(220px, 21.5vw, 375px);
+  left: calc(1.8vw + var(--hq-panel-w) * 0.72);
+  top: calc(var(--hq-top-h) + 11.8 * var(--hq-u));
+  width: calc(21.8 * var(--hq-u));
   height: auto;
   transform: rotate(3.2deg);
   filter: drop-shadow(6px 10px 16px rgba(0, 0, 0, 0.80));
@@ -206,9 +211,9 @@
 /* 2. Top-Right Exact Overhead Melting Candles in Twin Brass Saucers + Warm Flickering Candlelight Halo */
 .hq-prop-candles-wrap {
   position: absolute;
-  right: clamp(92px, 9.8vw, 195px);
-  top: clamp(46px, 5.6vh, 78px);
-  width: clamp(188px, 17.6vw, 295px);
+  right: calc(9.8 * var(--hq-u));
+  top: calc(var(--hq-top-h) - 1.0 * var(--hq-u));
+  width: calc(17.8 * var(--hq-u));
   aspect-ratio: 760 / 400;
 }
 
@@ -249,9 +254,9 @@
 /* 3. Closed Ancient Leather-Bound Book resting casually at the top-right edge of the wooden table */
 .hq-prop-edge-book {
   position: absolute;
-  right: clamp(-74px, -4.8vw, -26px);
-  top: clamp(34px, 4.4vh, 68px);
-  width: clamp(134px, 12.8vw, 224px);
+  right: calc(-4.8 * var(--hq-u));
+  top: calc(var(--hq-top-h) - 1.9 * var(--hq-u));
+  width: calc(13.0 * var(--hq-u));
   height: auto;
   transform: rotate(-16deg);
   filter: drop-shadow(-5px 10px 16px rgba(0, 0, 0, 0.85));
@@ -268,8 +273,8 @@
     height: 130% !important;
     max-width: 56vw !important;
   }
-  .hq-prop-parchments {
-    display: none;
+  .hq-table-props {
+    --hq-top-h: 54px;
   }
 }
 

@@ -451,8 +451,8 @@
 }
 
 .wiz-d3-close-x {
-  top: -11px;
-  right: 7.4%;
+  top: -4px;
+  right: 7.2%;
 }
 
 .wiz-log-canvas.is-log-expanded .wiz-log-close-x,
@@ -648,7 +648,7 @@
   text-overflow: ellipsis;
 }
 
-/* ==================== PAINTED 3x RISING WOODEN DICE TRAY (dice-tray-tall.webp) ==================== */
+/* ==================== FAITHFUL HD SLIDING WOODEN DICE TRAY (dice-tray-tall.webp) ==================== */
 .wiz-dice-canvas {
   cursor: pointer;
   overflow: visible !important;
@@ -659,63 +659,73 @@
   z-index: 54 !important;
 }
 
-/* Keep the 3 gleaming dock roll buttons clickable right on the lower felt/wood dock */
-.wiz-dice-canvas .wiz-roll-btn {
-  z-index: 32 !important;
-}
-
-/* When expanded, give idle roll buttons the exact painted beveled gold-bronze button art! */
-.wiz-dice-canvas.is-tray-expanded .wiz-roll-btn:not(.is-active)::before {
-  content: '';
-  position: absolute;
-  inset: -14% -8%;
-  background-image: url('wizard/btn-roll-idle.webp?v=1');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  z-index: -1;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
-}
-
-.wiz-dice-canvas .wiz-dock-art {
-  z-index: 12;
-  transition: opacity 0.2s ease;
-}
-
-/* Fade out the 1x base image cleanly once the rising 3x painted wooden tray takes over */
-.wiz-dice-canvas.is-tray-expanded .wiz-dock-art {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Per user request: hide static preview dice when the Dice Tray is closed */
-.wiz-dice-canvas .wiz-dock-dice-preview {
+/* Hide legacy 1x dark-felt base image once the unified HD sliding wooden tray mounts */
+.wiz-dice-canvas.has-hd-tray > .wiz-dock-art {
   display: none !important;
 }
 
-/* Rising Container (overflow: visible so top-right crimson Close X medallion is NEVER clipped!) */
+/* Per user request: hide static preview dice when the Dice Tray is closed */
+.wiz-dice-canvas .wiz-dock-dice-preview,
+.wiz-dice-canvas.has-hd-tray > .wiz-dock-dice-preview {
+  display: none !important;
+}
+
+/* Retracted subtle antique-gold cue on the visible felt strip */
+.wiz-d3-retracted-cue {
+  position: absolute;
+  right: 12.5%;
+  bottom: 18%;
+  z-index: 26;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.56rem, 1.38cqw, 0.78rem);
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: rgba(232, 212, 148, 0.72);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.wiz-dice-canvas:hover .wiz-d3-retracted-cue {
+  color: rgba(255, 236, 174, 0.96);
+}
+
+.wiz-dice-canvas.is-tray-expanded .wiz-d3-retracted-cue {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Unified Sliding Clip Window pinned to bottom: 0 —
+   Outer drawer uses overflow: visible so the top-right crimson Close X medallion is NEVER clipped,
+   while inner .wiz-dice-drawer-clip clips the HD tray smoothly from 100% retracted up to 296% expanded! */
 .wiz-dice-drawer {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 100%;
-  opacity: 0;
-  pointer-events: none;
+  opacity: 1;
+  pointer-events: auto;
   background: transparent;
   border: none;
   box-shadow: none;
   z-index: 16;
   overflow: visible;
-  filter: drop-shadow(0 -16px 32px rgba(0, 0, 0, 0.86));
-  transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.18s ease;
+  will-change: height;
+  filter: drop-shadow(0 -12px 26px rgba(0, 0, 0, 0.84));
+  transition: height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.32s ease;
+}
+
+.wiz-dice-canvas:not(.is-tray-expanded):hover .wiz-dice-drawer {
+  height: 112%;
 }
 
 .wiz-dice-canvas.is-tray-expanded .wiz-dice-drawer {
-  height: 300%;
-  opacity: 1;
-  pointer-events: auto;
+  height: 296%;
+  filter: drop-shadow(0 -18px 34px rgba(0, 0, 0, 0.90));
 }
 
 .wiz-dice-drawer-clip {
@@ -724,14 +734,15 @@
   overflow: hidden;
 }
 
-/* Full 3x Painted Trapezoidal Oak Tray pinned to TOP of rising window so the top oak rim + plaque glide UP revealing more tray! */
+/* Full HD Trapezoidal Walnut & Brass Tray (1296 x 470) pinned to TOP of sliding window so the whole tray glides UP as one solid piece */
 .wiz-dice-tall-stage {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   width: 100%;
-  aspect-ratio: 1342 / 495;
+  aspect-ratio: 1296 / 470;
+  container-type: inline-size;
 }
 
 .wiz-dice-tall-art {
@@ -745,93 +756,35 @@
   user-select: none;
 }
 
-/* Discreet carved-wood & antique-brass control cluster seated directly on the upper-right oak rim */
+/* Clickable Top Oak Rim + DICE TRAY Nameplate (clicks toggle retract/expand smoothly!) */
 .wiz-d3-top-rim {
   position: absolute;
-  top: 0.4%;
-  left: 33%;
-  right: 13.8%;
-  height: 7.4%;
+  top: 0;
+  left: 9.5%;
+  right: 11.5%;
+  height: 15.5%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
+  padding: 2.2% 1.8% 0 0;
   cursor: pointer;
   user-select: none;
-  z-index: 10;
+  z-index: 18;
 }
 
-.wiz-d3-top-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.wiz-d3-mode-tag {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.56rem, 1.18cqw, 0.68rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 2px 9px;
-  border-radius: 3px;
-  border: 1px solid rgba(214, 174, 102, 0.62);
-  color: #f8e5b8;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68);
-}
-.wiz-d3-mode-tag.mode-attack { background: linear-gradient(180deg, #6e221b 0%, #3d100d 100%); }
-.wiz-d3-mode-tag.mode-defend { background: linear-gradient(180deg, #4b2d17 0%, #2a170a 100%); }
-.wiz-d3-mode-tag.mode-move   { background: linear-gradient(180deg, #744116 0%, #412209 100%); }
-
-.wiz-d3-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #3c2211 0%, #211107 100%);
-  border: 1px solid rgba(208, 168, 96, 0.58);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.68);
-}
-
-.wiz-d3-step-btn {
-  width: 19px;
-  height: 19px;
-  border: none;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #6a4120 0%, #3b220f 100%);
-  color: #ffe8b5;
-  font-size: 0.82rem;
-  font-weight: 900;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.wiz-d3-step-btn:hover { filter: brightness(1.22); }
-
-.wiz-d3-count {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.56rem, 1.15cqw, 0.68rem);
-  font-weight: 800;
-  color: #f6e4bc;
-  min-width: 44px;
-  text-align: center;
-}
-
-/* Transparent 3D Dice Arena Pit mapped strictly over the painted charcoal-green felt interior! */
+/* Transparent 3D Dice Arena Pit mapped strictly over the emerald felt interior below the result scroll */
 .wiz-dice-arena-pit {
   position: absolute;
-  left: 7.2%;
-  right: 7.2%;
-  top: 8.5%;
-  bottom: 24.5%;
+  left: 10.0%;
+  right: 10.0%;
+  top: 23.5%;
+  bottom: 22.0%;
   background: transparent;
   border: none;
   box-shadow: none;
   overflow: visible;
   cursor: pointer;
-  z-index: 6;
+  z-index: 8;
 }
 
 .wiz-dice-3d-canvas {
@@ -839,26 +792,68 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transition: opacity 0.18s ease;
 }
 
+.wiz-dice-canvas:not(.is-tray-expanded) .wiz-dice-3d-canvas,
+.wiz-dice-canvas:not(.is-tray-expanded) .wiz-dice-3d-banner {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Centered antique-gold etched "TAP TO ROLL" text on the emerald felt (exact match to mockup!) */
+.wiz-d3-tap-hint {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.76rem, 2.35cqw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(214, 198, 128, 0.56);
+  text-shadow: 0 1px 2px rgba(6, 22, 12, 0.85);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.wiz-dice-canvas.is-tray-expanded .wiz-d3-tap-hint {
+  opacity: 1;
+}
+
+.wiz-dice-canvas.is-rolling-now .wiz-d3-tap-hint {
+  opacity: 0.22;
+}
+
+/* Rolled Antique Parchment Result Scroll Banner with Flanking Crimson Ruby Diamonds */
 .wiz-dice-3d-banner {
   position: absolute;
   left: 50%;
-  top: 4px;
-  transform: translateX(-50%) translateY(-8px) scale(0.94);
+  top: 10.4%;
+  width: 56%;
+  min-width: 240px;
+  max-width: 68%;
+  aspect-ratio: 960 / 133;
+  transform: translateX(-50%) translateY(-6px) scale(0.95);
   opacity: 0;
   pointer-events: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 13px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, rgba(46, 26, 13, 0.94) 0%, rgba(24, 13, 6, 0.96) 100%);
-  border: 1.5px solid #d9ad5e;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 232, 178, 0.25);
+  justify-content: center;
+  gap: 0.7cqw;
+  padding: 0 7.2%;
+  background: url('wizard/dice-result-scroll.webp?v=1') center / 100% 100% no-repeat;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
   white-space: nowrap;
-  z-index: 8;
-  transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 15;
+  transition: opacity 0.26s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .wiz-dice-3d-banner.is-visible {
@@ -866,44 +861,188 @@
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
-.wiz-dice-3d-banner.is-miss {
-  border-color: #c86258;
+.wiz-d3-res-star {
+  color: #8f1d18;
+  font-size: clamp(0.54rem, 1.25cqw, 0.82rem);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.wiz-dice-3d-banner:not(.is-miss) .wiz-d3-res-star {
+  color: #8a4b08;
 }
 
 .wiz-d3-res-head {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.78rem;
+  font-size: clamp(0.52rem, 1.26cqw, 0.84rem);
   font-weight: 900;
-  color: #ffe8a3;
-  letter-spacing: 0.04em;
+  color: #241307;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 246, 224, 0.55);
 }
 
 .wiz-dice-3d-banner.is-miss .wiz-d3-res-head {
-  color: #ffb8b0;
+  color: #3a120d;
 }
 
 .wiz-d3-res-sub {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #d8c6a4;
-  border-left: 1px solid rgba(214, 178, 108, 0.36);
-  padding-left: 8px;
+  font-family: 'Inter', 'Cinzel', sans-serif;
+  font-size: clamp(0.50rem, 1.12cqw, 0.74rem);
+  font-weight: 700;
+  color: #3d2410;
+  border-left: 1.5px solid rgba(72, 42, 16, 0.45);
+  padding-left: 0.75cqw;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.wiz-d3-tap-hint {
+/* ==================== SCULPTED BOTTOM OAK CONTROL LIP (ATTACK / DEFEND / MOVEMENT + DICE STEPPER) ==================== */
+.wiz-d3-btn-dock {
   position: absolute;
-  left: 2.5%;
-  bottom: 2px;
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(226, 206, 166, 0.44);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
+  left: 13.4%;
+  width: 48.8%;
+  top: 79.4%;
+  height: 15.6%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.3%;
+  align-items: stretch;
+  z-index: 20;
 }
+
+/* Ornate Beveled Walnut (Idle) & Glowing Antique-Gold (Active) Roll Buttons */
+.wiz-d3-btn-dock .wiz-roll-btn,
+.wiz-d3-btn-dock #btn-dock-roll-attack,
+.wiz-d3-btn-dock #btn-dock-roll-defend,
+.wiz-d3-btn-dock #btn-dock-roll-move {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 4% !important;
+  border: none !important;
+  background-color: transparent !important;
+  background-image: url('wizard/btn-roll-idle.webp?v=2') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: clamp(0.54rem, 1.52cqw, 0.94rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #ead8b8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+  transition: filter 0.15s ease, transform 0.1s ease, color 0.15s ease !important;
+  z-index: 1 !important;
+}
+
+/* Remove old pseudo-element glow layer since the new active PNG itself has the crisp gold button art */
+.wiz-d3-btn-dock .wiz-roll-btn::before,
+.wiz-d3-btn-dock .wiz-roll-btn.is-active::before {
+  content: none !important;
+  display: none !important;
+}
+
+.wiz-d3-btn-dock .wiz-roll-btn:hover {
+  filter: brightness(1.16) drop-shadow(0 2px 6px rgba(235, 184, 86, 0.38)) !important;
+  color: #fff6de !important;
+  transform: translateY(-1px) !important;
+}
+
+.wiz-d3-btn-dock .wiz-roll-btn:active {
+  transform: translateY(1px) scale(0.985) !important;
+}
+
+.wiz-d3-btn-dock .wiz-roll-btn.is-active {
+  background-image: url('wizard/btn-roll-active.webp?v=2') !important;
+  color: #fffaf0 !important;
+  text-shadow: 0 1px 3px rgba(56, 26, 4, 0.96), 0 0 8px rgba(255, 224, 140, 0.35) !important;
+  filter: drop-shadow(0 0 7px rgba(240, 184, 72, 0.55)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75)) !important;
+}
+
+/* Bottom-Right "DICE: [−] [2] [+]" Plaque seated directly inside the brass-diamond wood plaque */
+.wiz-d3-stepper-dock {
+  position: absolute;
+  left: 71.2%;
+  width: 19.2%;
+  top: 81.8%;
+  height: 12.2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.6%;
+  padding: 0 1.4%;
+  z-index: 20;
+  user-select: none;
+}
+
+.wiz-d3-dice-label {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.48rem, 1.32cqw, 0.82rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #e6d1a8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+}
+
+.wiz-d3-step-btn {
+  width: 19%;
+  aspect-ratio: 1 / 1;
+  max-height: 82%;
+  padding: 0;
+  border: 1px solid rgba(196, 154, 88, 0.72);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4b2d18 0%, #26140a 100%);
+  color: #f8e4b6;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(0.58rem, 1.45cqw, 0.96rem);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 160, 0.22), 0 1px 3px rgba(0, 0, 0, 0.85);
+  transition: filter 0.14s ease, transform 0.08s ease;
+}
+
+.wiz-d3-step-btn:hover {
+  filter: brightness(1.26);
+  border-color: #f0ca7d;
+}
+
+.wiz-d3-step-btn:active {
+  transform: scale(0.94);
+}
+
+.wiz-d3-count {
+  width: 22%;
+  height: 82%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #160c06 0%, #24140a 100%);
+  border: 1px solid rgba(182, 142, 82, 0.62);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.88);
+  font-family: 'Inter', 'Cinzel', sans-serif;
+  font-size: clamp(0.58rem, 1.48cqw, 0.96rem);
+  font-weight: 900;
+  color: #fff6e0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  line-height: 1;
+}
+
 
 
 

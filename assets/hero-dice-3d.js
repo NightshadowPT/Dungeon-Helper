@@ -77,9 +77,9 @@
     ];
   }
 
-  // ==================== HEROQUEST 256x256 HAND-INKED DIE FACE TEXTURES ====================
-  // Visual match for assets/wizard/die-skull.webp & die-white-shield.webp (aged ivory + woodcut ink)
-  // Plus classic crimson hardwood HeroQuest Movement d6 with recessed gold-ivory pips.
+  // ==================== HEROQUEST 512x512 HD HAND-INKED DIE FACE TEXTURES ====================
+  // High-resolution matte aged bone-ivory + bold sepia-black woodcut ink matching Dice_Tray_Mockup.webp
+  // Plus classic matte-lacquered crimson HeroQuest Movement d6 with crisp recessed cream-gold pips.
   const faceTexCache = {};
 
   function createIvoryFaceBase(size, seed) {
@@ -88,12 +88,13 @@
     c.height = size;
     const ctx = c.getContext('2d');
 
-    // Authentic solid carved aged BONE surface (matte-satin organic bone — ZERO glossy gelatine wash!)
+    // Authentic solid carved aged BONE surface scaled for 512px HD (matte-satin organic bone — ZERO glossy gelatine wash!)
+    const sc = size / 256;
     const bg = ctx.createRadialGradient(size * 0.42, size * 0.38, size * 0.08, size * 0.5, size * 0.5, size * 0.78);
-    bg.addColorStop(0, '#f3ebd8');
-    bg.addColorStop(0.55, '#e6d8be');
-    bg.addColorStop(0.84, '#d0be9c');
-    bg.addColorStop(1, '#b09a74');
+    bg.addColorStop(0, '#f4ecd8');
+    bg.addColorStop(0.55, '#e7d9be');
+    bg.addColorStop(0.84, '#d1bf9c');
+    bg.addColorStop(1, '#b19b74');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
@@ -103,41 +104,44 @@
 
     // Fine directional bone grain fibers
     ctx.lineCap = 'round';
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < 42; i++) {
       const y = rnd() * size;
       const x1 = rnd() * size * 0.4;
       const x2 = x1 + size * (0.25 + rnd() * 0.55);
       ctx.strokeStyle = i % 2 === 0 ? 'rgba(130, 104, 68, 0.085)' : 'rgba(255, 250, 236, 0.12)';
-      ctx.lineWidth = 0.9 + rnd() * 1.6;
+      ctx.lineWidth = (0.9 + rnd() * 1.5) * sc;
       ctx.beginPath();
       ctx.moveTo(x1, y);
-      ctx.quadraticCurveTo((x1 + x2) * 0.5, y + (rnd() - 0.5) * 8, x2, y + (rnd() - 0.5) * 4);
+      ctx.quadraticCurveTo((x1 + x2) * 0.5, y + (rnd() - 0.5) * 8 * sc, x2, y + (rnd() - 0.5) * 4 * sc);
       ctx.stroke();
     }
 
     // Fine natural bone pores & aged mottling speckles
-    for (let i = 0; i < 145; i++) {
-      const rx = rnd() * size, ry = rnd() * size, rr = 0.7 + rnd() * 2.4;
+    for (let i = 0; i < 160; i++) {
+      const rx = rnd() * size, ry = rnd() * size, rr = (0.7 + rnd() * 2.3) * sc;
       ctx.fillStyle = i % 3 === 0 ? 'rgba(104, 80, 48, 0.11)' : (i % 3 === 1 ? 'rgba(146, 118, 78, 0.07)' : 'rgba(250, 244, 228, 0.10)');
       ctx.beginPath();
       ctx.ellipse(rx, ry, rr * (0.8 + rnd() * 0.7), rr, rnd() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Subtle aged hairline bone fissure near edge
-    ctx.strokeStyle = 'rgba(102, 76, 44, 0.34)';
-    ctx.lineWidth = 1.3;
+    // Subtle antique bone hairline fissures near opposite edges
+    ctx.strokeStyle = 'rgba(104, 78, 46, 0.34)';
+    ctx.lineWidth = 1.25 * sc;
     ctx.beginPath();
     ctx.moveTo(size * 0.95, size * 0.58);
     ctx.lineTo(size * 0.86, size * 0.67);
     ctx.lineTo(size * 0.79, size * 0.70);
     ctx.moveTo(size * 0.86, size * 0.67);
     ctx.lineTo(size * 0.87, size * 0.79);
+    ctx.moveTo(size * 0.04, size * 0.70);
+    ctx.lineTo(size * 0.12, size * 0.77);
+    ctx.lineTo(size * 0.16, size * 0.86);
     ctx.stroke();
 
-    // Crisp opaque carved bone edge wear (natural darkened bevel rim)
-    ctx.strokeStyle = 'rgba(92, 70, 42, 0.36)';
-    ctx.lineWidth = size * 0.042;
+    // Crisp opaque carved bone edge wear (natural darkened bevel rim — no white ring!)
+    ctx.strokeStyle = 'rgba(92, 70, 42, 0.34)';
+    ctx.lineWidth = size * 0.038;
     ctx.strokeRect(0, 0, size, size);
 
     return { c, ctx };
@@ -149,12 +153,13 @@
     c.height = size;
     const ctx = c.getContext('2d');
 
-    // Deep polished RED MARBLE base (Rosso Levanto crimson-oxblood stone — ZERO gelatine gloss!)
+    // Deep polished RED MARBLE base scaled for 512px HD (Rosso Levanto crimson-oxblood stone — ZERO gelatine gloss!)
+    const sc = size / 256;
     const bg = ctx.createRadialGradient(size * 0.42, size * 0.36, size * 0.06, size * 0.5, size * 0.5, size * 0.82);
-    bg.addColorStop(0, '#b31d18');
-    bg.addColorStop(0.50, '#8c120f');
-    bg.addColorStop(0.84, '#630a09');
-    bg.addColorStop(1, '#420505');
+    bg.addColorStop(0, '#b8201a');
+    bg.addColorStop(0.50, '#8f1310');
+    bg.addColorStop(0.84, '#650a09');
+    bg.addColorStop(1, '#430505');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
@@ -162,7 +167,7 @@
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 
     // Cloudy natural marble mineral patches (deep oxblood & warm carnelian pockets)
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 28; i++) {
       const cx = rnd() * size, cy = rnd() * size;
       const rad = size * (0.10 + rnd() * 0.22);
       const mg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
@@ -198,28 +203,28 @@
     };
 
     for (let v = 0; v < 5; v++) {
-      const sx = rnd() < 0.5 ? -8 : rnd() * size;
-      const sy = sx < 0 ? rnd() * size : -8;
+      const sx = rnd() < 0.5 ? -8 * sc : rnd() * size;
+      const sy = sx < 0 ? rnd() * size : -8 * sc;
       const ang = sx < 0 ? (rnd() - 0.45) * 0.9 : (Math.PI * 0.5 + (rnd() - 0.5) * 0.9);
       // Dark marble fissure shadow vein
-      drawVein(sx + 2, sy + 2, ang, 10, 2.2 + rnd() * 2.4, 'rgba(38, 2, 2, 0.46)');
+      drawVein(sx + 2 * sc, sy + 2 * sc, ang, 10, (2.2 + rnd() * 2.4) * sc, 'rgba(38, 2, 2, 0.46)');
       // Soft rose-pink mineral aura along vein
-      drawVein(sx, sy, ang, 10, 3.0 + rnd() * 2.2, 'rgba(222, 118, 108, 0.22)');
+      drawVein(sx, sy, ang, 10, (3.0 + rnd() * 2.2) * sc, 'rgba(222, 118, 108, 0.22)');
       // Crisp fine ivory-rose calcite vein thread
-      drawVein(sx, sy, ang, 10, 0.9 + rnd() * 1.1, 'rgba(252, 224, 214, 0.42)');
+      drawVein(sx, sy, ang, 10, (0.9 + rnd() * 1.1) * sc, 'rgba(252, 224, 214, 0.44)');
     }
 
     // Subtle stone crystalline speckles
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 65; i++) {
       ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 212, 0.08)' : 'rgba(32, 2, 2, 0.14)';
       ctx.beginPath();
-      ctx.arc(rnd() * size, rnd() * size, 0.8 + rnd() * 1.6, 0, Math.PI * 2);
+      ctx.arc(rnd() * size, rnd() * size, (0.8 + rnd() * 1.6) * sc, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Crisp opaque carved marble edge rim
-    ctx.strokeStyle = 'rgba(42, 4, 4, 0.48)';
-    ctx.lineWidth = size * 0.042;
+    ctx.strokeStyle = 'rgba(42, 4, 4, 0.46)';
+    ctx.lineWidth = size * 0.038;
     ctx.strokeRect(0, 0, size, size);
 
     return { c, ctx };
@@ -233,73 +238,73 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Exact HeroQuest carved woodcut skull
-    ctx.fillStyle = '#f5eee0';
-    ctx.strokeStyle = '#14110e';
-    ctx.lineWidth = 13.5;
+    // Crisp HeroQuest carved woodcut skull (bold sepia-black ink)
+    ctx.fillStyle = '#f4ebd6';
+    ctx.strokeStyle = '#170d08';
+    ctx.lineWidth = 14.5;
 
     ctx.beginPath();
-    ctx.moveTo(-40, 56);
-    ctx.quadraticCurveTo(-44, 42, -48, 34);
-    ctx.bezierCurveTo(-78, 26, -84, -10, -76, -38);
-    ctx.bezierCurveTo(-68, -80, -34, -96, 0, -96);
-    ctx.bezierCurveTo(34, -96, 68, -80, 76, -38);
-    ctx.bezierCurveTo(84, -10, 78, 26, 48, 34);
-    ctx.quadraticCurveTo(44, 42, 40, 56);
-    ctx.quadraticCurveTo(38, 76, 20, 78);
-    ctx.lineTo(-20, 78);
-    ctx.quadraticCurveTo(-38, 76, -40, 56);
+    ctx.moveTo(-42, 56);
+    ctx.quadraticCurveTo(-46, 41, -51, 32);
+    ctx.bezierCurveTo(-81, 23, -87, -12, -78, -40);
+    ctx.bezierCurveTo(-69, -82, -35, -97, 0, -97);
+    ctx.bezierCurveTo(35, -97, 69, -82, 78, -40);
+    ctx.bezierCurveTo(87, -12, 81, 23, 51, 32);
+    ctx.quadraticCurveTo(46, 41, 42, 56);
+    ctx.quadraticCurveTo(39, 77, 21, 79);
+    ctx.lineTo(-21, 79);
+    ctx.quadraticCurveTo(-39, 77, -42, 56);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Expressive temple contour lines
-    ctx.strokeStyle = '#191410';
-    ctx.lineWidth = 5;
+    // Expressive brow / temple contour strokes
+    ctx.strokeStyle = '#1b100a';
+    ctx.lineWidth = 5.4;
     ctx.beginPath();
-    ctx.moveTo(-58, -32); ctx.quadraticCurveTo(-56, -12, -48, 2);
-    ctx.moveTo(58, -32); ctx.quadraticCurveTo(56, -12, 48, 2);
+    ctx.moveTo(-60, -31); ctx.quadraticCurveTo(-58, -11, -49, 4);
+    ctx.moveTo(60, -31); ctx.quadraticCurveTo(58, -11, 49, 4);
     ctx.stroke();
 
-    // Deep graphite-shaded rounded oval eye sockets
+    // Deep dark-sepia oval eye sockets (bold & legible at any distance!)
     const drawEye = (ex, ey, rot) => {
       ctx.save();
       ctx.translate(ex, ey);
       ctx.rotate(rot);
-      const eg = ctx.createRadialGradient(-3, -3, 2, 0, 0, 22);
-      eg.addColorStop(0, '#3a332b');
-      eg.addColorStop(0.55, '#191511');
-      eg.addColorStop(1, '#0d0a08');
+      const eg = ctx.createRadialGradient(-2, -2, 2, 0, 0, 23);
+      eg.addColorStop(0, '#3a271c');
+      eg.addColorStop(0.55, '#190e09');
+      eg.addColorStop(1, '#0e0704');
       ctx.fillStyle = eg;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 17.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 23, 18.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#100d0a';
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#120905';
+      ctx.lineWidth = 4;
       ctx.stroke();
       ctx.restore();
     };
-    drawEye(-29, 0, -0.18);
-    drawEye(29, 0, 0.18);
+    drawEye(-30, -1, -0.18);
+    drawEye(30, -1, 0.18);
 
     // Compact dark inverted-heart nasal cavity
-    ctx.fillStyle = '#14110e';
+    ctx.fillStyle = '#160c07';
     ctx.beginPath();
-    ctx.moveTo(0, 16);
-    ctx.quadraticCurveTo(11, 30, 10, 38);
-    ctx.quadraticCurveTo(4, 42, 0, 35);
-    ctx.quadraticCurveTo(-4, 42, -10, 38);
-    ctx.quadraticCurveTo(-11, 30, 0, 16);
+    ctx.moveTo(0, 15);
+    ctx.quadraticCurveTo(12, 29, 10.5, 39);
+    ctx.quadraticCurveTo(4.5, 43, 0, 35.5);
+    ctx.quadraticCurveTo(-4.5, 43, -10.5, 39);
+    ctx.quadraticCurveTo(-12, 29, 0, 15);
     ctx.closePath();
     ctx.fill();
 
-    // Short crisp teeth notches along lower jaw edge
-    ctx.strokeStyle = '#14110e';
-    ctx.lineWidth = 6.2;
-    [-23, -8, 8, 23].forEach(tx => {
+    // Crisp lower-jaw teeth notches
+    ctx.strokeStyle = '#160c07';
+    ctx.lineWidth = 6.8;
+    [-24, -8, 8, 24].forEach(tx => {
       ctx.beginPath();
-      ctx.moveTo(tx, 58);
-      ctx.lineTo(tx, 75);
+      ctx.moveTo(tx, 56);
+      ctx.lineTo(tx, 77);
       ctx.stroke();
     });
     ctx.restore();
@@ -316,25 +321,25 @@
     const traceShield = (inset) => {
       const k = 1 - inset;
       ctx.beginPath();
-      ctx.moveTo(0, -88 * k);
-      ctx.quadraticCurveTo(38 * k, -66 * k, 78 * k, -74 * k);
-      ctx.bezierCurveTo(82 * k, 8 * k, 58 * k, 62 * k, 0, 94 * k);
-      ctx.bezierCurveTo(-58 * k, 62 * k, -82 * k, 8 * k, -78 * k, -74 * k);
-      ctx.quadraticCurveTo(-38 * k, -66 * k, 0, -88 * k);
+      ctx.moveTo(0, -90 * k);
+      ctx.quadraticCurveTo(40 * k, -68 * k, 80 * k, -76 * k);
+      ctx.bezierCurveTo(84 * k, 8 * k, 60 * k, 64 * k, 0, 96 * k);
+      ctx.bezierCurveTo(-60 * k, 64 * k, -84 * k, 8 * k, -80 * k, -76 * k);
+      ctx.quadraticCurveTo(-40 * k, -68 * k, 0, -90 * k);
       ctx.closePath();
     };
 
-    // Bold black outer woodcut heater-shield rim
+    // Bold dark sepia-black outer heater-shield rim
     traceShield(0);
-    ctx.fillStyle = '#14100d';
+    ctx.fillStyle = '#1a0d0a';
     ctx.fill();
 
-    // Pure solid crisp WHITE shield interior (100% white inside — no black half!)
+    // Pure solid crisp WHITE shield interior (100% solid white inside — no black half!)
     traceShield(0.115);
     ctx.fillStyle = '#fcfaf4';
     ctx.fill();
 
-    // Delicate inner heraldic double-border outline (keeping the entire shield pure white inside)
+    // Delicate inner heraldic double-border outline keeping the entire interior pure solid white
     traceShield(0.215);
     ctx.strokeStyle = '#1b1510';
     ctx.lineWidth = 6.5;
@@ -353,49 +358,46 @@
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Menacing solid-black Zargon Monster Shield with horned crest!
+    // Menacing solid dark-charcoal Zargon Monster Shield with horned crest
     ctx.beginPath();
-    ctx.moveTo(0, -88);
-    ctx.quadraticCurveTo(38, -72, 74, -76);
-    ctx.bezierCurveTo(80, 6, 56, 62, 0, 94);
-    ctx.bezierCurveTo(-56, 62, -80, 6, -74, -76);
-    ctx.quadraticCurveTo(-38, -72, 0, -88);
+    ctx.moveTo(0, -90);
+    ctx.quadraticCurveTo(40, -72, 78, -77);
+    ctx.bezierCurveTo(83, 8, 58, 64, 0, 96);
+    ctx.bezierCurveTo(-58, 64, -83, 8, -78, -77);
+    ctx.quadraticCurveTo(-40, -72, 0, -90);
     ctx.closePath();
-    ctx.fillStyle = '#15100c';
+    ctx.fillStyle = '#180d0a';
     ctx.fill();
-    ctx.strokeStyle = '#090604';
+    ctx.strokeStyle = '#0c0503';
     ctx.lineWidth = 6;
     ctx.stroke();
 
     // Inner carved ivory double-trim
     ctx.beginPath();
-    ctx.moveTo(0, -72);
-    ctx.quadraticCurveTo(30, -58, 58, -61);
-    ctx.bezierCurveTo(63, 4, 44, 48, 0, 76);
-    ctx.bezierCurveTo(-44, 48, -63, 4, -58, -61);
-    ctx.quadraticCurveTo(-30, -58, 0, -72);
+    ctx.moveTo(0, -73);
+    ctx.quadraticCurveTo(31, -59, 60, -62);
+    ctx.bezierCurveTo(65, 5, 45, 50, 0, 77);
+    ctx.bezierCurveTo(-45, 50, -65, 5, -60, -62);
+    ctx.quadraticCurveTo(-31, -59, 0, -73);
     ctx.closePath();
-    ctx.strokeStyle = '#e5d4b3';
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ebd9b4';
+    ctx.lineWidth = 5.5;
     ctx.stroke();
 
-    // Iconic Zargon horned dread-helm emblem carved in ivory
-    ctx.strokeStyle = '#f3e5c6';
-    ctx.fillStyle = '#f3e5c6';
-    ctx.lineWidth = 6;
-    // Horns
+    // Iconic Zargon horned dread-helm emblem carved in bone-ivory
+    ctx.strokeStyle = '#f4e6c6';
+    ctx.fillStyle = '#f4e6c6';
+    ctx.lineWidth = 6.8;
     ctx.beginPath();
-    ctx.moveTo(-22, -18); ctx.quadraticCurveTo(-42, -38, -32, -52);
-    ctx.moveTo(22, -18); ctx.quadraticCurveTo(42, -38, 32, -52);
+    ctx.moveTo(-23, -18); ctx.quadraticCurveTo(-44, -39, -33, -54);
+    ctx.moveTo(23, -18); ctx.quadraticCurveTo(44, -39, 33, -54);
     ctx.stroke();
-    // Visor crown
     ctx.beginPath();
-    ctx.moveTo(-24, -18); ctx.lineTo(24, -18); ctx.lineTo(18, 22); ctx.lineTo(0, 38); ctx.lineTo(-18, 22); ctx.closePath();
+    ctx.moveTo(-25, -18); ctx.lineTo(25, -18); ctx.lineTo(19, 23); ctx.lineTo(0, 40); ctx.lineTo(-19, 23); ctx.closePath();
     ctx.fill();
-    // Dark visor slit
-    ctx.fillStyle = '#15100c';
-    ctx.fillRect(-15, -6, 30, 8);
-    ctx.fillRect(-3, -6, 6, 34);
+    ctx.fillStyle = '#180d0a';
+    ctx.fillRect(-16, -6, 32, 8.5);
+    ctx.fillRect(-3.2, -6, 6.4, 35);
     ctx.restore();
   }
 
@@ -408,14 +410,14 @@
       5: [[0.27, 0.27], [0.73, 0.27], [0.5, 0.5], [0.27, 0.73], [0.73, 0.73]],
       6: [[0.28, 0.25], [0.72, 0.25], [0.28, 0.5], [0.72, 0.5], [0.28, 0.75], [0.72, 0.75]]
     }[value] || [[0.5, 0.5]];
-    const r = S * (value === 1 ? 0.125 : 0.095);
+    const r = S * (value === 1 ? 0.125 : 0.096);
     pos.forEach(([px, py]) => {
       const cx = px * S, cy = py * S;
       // Dark recessed socket rim
-      ctx.fillStyle = 'rgba(42, 4, 2, 0.72)';
-      ctx.beginPath(); ctx.arc(cx, cy + 1.5, r * 1.12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(38, 3, 2, 0.76)';
+      ctx.beginPath(); ctx.arc(cx, cy + S * 0.006, r * 1.13, 0, Math.PI * 2); ctx.fill();
       // Cream-gold carved pip
-      const g = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.1, cx, cy, r);
+      const g = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.08, cx, cy, r);
       g.addColorStop(0, '#fffdf4');
       g.addColorStop(0.65, '#f6e4bc');
       g.addColorStop(1, '#c9ab74');
@@ -426,7 +428,7 @@
 
   function getFaceTexture(key) {
     if (faceTexCache[key]) return faceTexCache[key];
-    const S = 256;
+    const S = 512;
     let out;
     if (key === 'skull' || key === 'white' || key === 'black') {
       const seed = key === 'skull' ? 11 : (key === 'white' ? 23 : 37);
@@ -569,30 +571,31 @@
   function drawSubdividedTexturedQuad(ctx, img, p0, p1, p2, p3, shadeAlpha, isMove) {
     const W = img.width, H = img.height;
     const lerpP = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    // 2x2 bilinear grid (edge-to-edge solid faces — zero translucent inset gap or gelatine coat!)
+    // 3x3 bilinear grid (18 triangles) edge-to-edge solid faces — crisp HD faces with ZERO translucent inset or gelatine coat!
+    const N = 3;
     const g = [];
-    for (let r = 0; r <= 2; r++) {
-      const ty = r * 0.5;
+    for (let r = 0; r <= N; r++) {
+      const ty = r / N;
       const left = lerpP(p0, p3, ty);
       const right = lerpP(p1, p2, ty);
       const row = [];
-      for (let c = 0; c <= 2; c++) {
-        const tx = c * 0.5;
+      for (let c = 0; c <= N; c++) {
+        const tx = c / N;
         const pt = lerpP(left, right, tx);
         row.push([pt[0], pt[1], tx * W, ty * H]);
       }
       g.push(row);
     }
 
-    for (let r = 0; r < 2; r++) {
-      for (let c = 0; c < 2; c++) {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
         const tl = g[r][c], tr = g[r][c + 1], br = g[r + 1][c + 1], bl = g[r + 1][c];
         drawTexturedTriangle(ctx, img, tl[0], tl[1], tl[2], tl[3], tr[0], tr[1], tr[2], tr[3], br[0], br[1], br[2], br[3]);
         drawTexturedTriangle(ctx, img, tl[0], tl[1], tl[2], tl[3], br[0], br[1], br[2], br[3], bl[0], bl[1], bl[2], bl[3]);
       }
     }
 
-    // Pure opaque Lambertian directional shading & crisp solid carved edge seam (NO translucent white gelatine sheen!)
+    // Pure opaque Lambertian directional shading & crisp solid carved edge seam (ZERO translucent white gelatine sheen!)
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(p0[0], p0[1]);
@@ -600,13 +603,13 @@
     ctx.lineTo(p2[0], p2[1]);
     ctx.lineTo(p3[0], p3[1]);
     ctx.closePath();
-    if (shadeAlpha > 0.01) {
+    if (shadeAlpha > 0.015) {
       ctx.fillStyle = isMove
-        ? `rgba(28, 3, 2, ${Math.min(0.54, shadeAlpha).toFixed(3)})`
-        : `rgba(38, 26, 14, ${Math.min(0.46, shadeAlpha).toFixed(3)})`;
+        ? `rgba(28, 3, 2, ${Math.min(0.52, shadeAlpha).toFixed(3)})`
+        : `rgba(38, 26, 14, ${Math.min(0.44, shadeAlpha).toFixed(3)})`;
       ctx.fill();
     }
-    ctx.strokeStyle = isMove ? 'rgba(34, 4, 3, 0.58)' : 'rgba(62, 44, 24, 0.45)';
+    ctx.strokeStyle = isMove ? 'rgba(34, 4, 3, 0.56)' : 'rgba(62, 44, 24, 0.42)';
     ctx.lineWidth = 1.1;
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -747,12 +750,17 @@
     return pts;
   }
 
+  function computeDieRadius(count, w, h) {
+    return Math.max(18, Math.min(29, Math.min(w / Math.max(9.0, count * 2.1), h * 0.22)));
+  }
+
   function launch3DRoll(opts) {
     const { mode, count, results, onComplete, headline, detail, isMiss, potionNote } = opts;
     dock.lastMode = mode;
     dock.lastCount = count;
     dock.particles = [];
     dock.rolling = true;
+    if (dock.trayEl) dock.trayEl.classList.add('is-rolling-now');
     dock.activeRoll = {
       mode,
       count,
@@ -774,10 +782,10 @@
     updateTrayControlsUI();
 
     const { w, h } = getTrayArenaDims();
-    const dieR = Math.max(15, Math.min(25, Math.min(w / Math.max(10.5, count * 2.35), h * 0.165)));
+    const dieR = computeDieRadius(count, w, h);
     const kind = mode === 'move' ? 'move' : 'combat';
 
-    // Pre-warm textures cleanly
+    // Pre-warm 512px textures cleanly
     if (kind === 'move') {
       for (let v = 1; v <= 6; v++) getFaceTexture(String(v));
     } else {
@@ -844,13 +852,15 @@
   function spawnIdlePreviewDice(mode, faces) {
     if (dock.rolling) return;
     const { w, h } = getTrayArenaDims();
-    const list = (Array.isArray(faces) && faces.length) ? faces : ['white', 'white', 'skull'];
+    const list = (Array.isArray(faces) && faces.length) ? faces : ['skull', 'skull'];
     const kind = mode === 'move' ? 'move' : 'combat';
-    const dieR = Math.max(16, Math.min(25, Math.min(w / Math.max(10.5, list.length * 2.35), h * 0.165)));
+    const dieR = computeDieRadius(list.length, w, h);
     const pts = computeFinalLandingPositions(list.length, w, h, dieR);
+    // For 1-3 idle dice, rest neatly on the right side of the felt just like Dice_Tray_Mockup.webp
+    const xOffset = list.length <= 3 ? Math.min(w * 0.24, w * 0.43 - dieR * (list.length * 1.15)) : 0;
 
     dock.dice = list.map((f, i) => {
-      const yaw = (i % 2 === 0 ? -0.14 : 0.16) + (Math.random() - 0.5) * 0.12;
+      const yaw = (i % 2 === 0 ? -0.18 : 0.22) + (Math.random() - 0.5) * 0.10;
       const isHit = (mode === 'attack' && f === 'skull') || (mode === 'defend' && f === 'white') || (mode === 'move');
       return {
         id: i,
@@ -859,8 +869,8 @@
         isHit,
         r: dieR,
         delay: 0,
-        x: pts[i][0],
-        y: pts[i][1],
+        x: Math.max(-w * 0.42 + dieR, Math.min(w * 0.42 - dieR, pts[i][0] + xOffset)),
+        y: pts[i][1] + (i % 2 === 0 ? 6 : -8),
         z: dieR,
         vx: 0, vy: 0, vz: 0,
         q: getTargetQuatForFace(kind, f, yaw),
@@ -1079,10 +1089,13 @@
     if (allSettled && dock.activeRoll && !dock.activeRoll.completed) {
       dock.activeRoll.completed = true;
       dock.rolling = false;
+      if (dock.trayEl) dock.trayEl.classList.remove('is-rolling-now');
       const roll = dock.activeRoll;
       if (dock.bannerEl) {
+        const cleanHead = String(roll.headline || '').replace(/^[^\wA-Za-z0-9]+\s*/, '').trim();
         dock.bannerEl.innerHTML = `
-          <span class="wiz-d3-res-head">${roll.headline}</span>
+          <span class="wiz-d3-res-star" aria-hidden="true">★</span>
+          <span class="wiz-d3-res-head">${cleanHead}</span>
           ${roll.detail ? `<span class="wiz-d3-res-sub">${roll.detail}</span>` : ''}
         `;
         dock.bannerEl.classList.toggle('is-miss', Boolean(roll.isMiss));
@@ -1098,7 +1111,8 @@
   function renderDiceFrame() {
     if (!dock.canvas || !dock.ctx) return;
     const { w, h } = getTrayArenaDims();
-    const dpr = Math.min(2.25, global.devicePixelRatio || 1);
+    // Always supersample at >= 2x so 512px die icons & cube edges stay razor-sharp even on 1x monitors
+    const dpr = Math.min(3, Math.max(2, global.devicePixelRatio || 1));
     const tw = Math.round(w * dpr), th = Math.round(h * dpr);
     if (dock.canvas.width !== tw || dock.canvas.height !== th) {
       dock.canvas.width = tw;
@@ -1107,6 +1121,8 @@
 
     const ctx = dock.ctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.clearRect(0, 0, w, h);
 
     // Sort dice back-to-front by world Y then Z
@@ -1115,20 +1131,20 @@
       .slice()
       .sort((a, b) => (a.y - b.y) || (a.z - b.z));
 
-    // Pass 1: Dynamic ground contact & height-aware cast shadows directly on the painted charcoal-green felt
+    // Pass 1: Dynamic ground contact & height-aware cast shadows directly on the emerald felt
     sorted.forEach(d => {
       const hAbove = Math.max(0, d.z - d.r);
-      const shadowShiftX = 5 + hAbove * 0.24;
-      const shadowShiftY = 6 + hAbove * 0.28;
+      const shadowShiftX = 4 + hAbove * 0.22;
+      const shadowShiftY = 6 + hAbove * 0.26;
       const [sx, sy, persp] = project3D(d.x + shadowShiftX, d.y + shadowShiftY, 0, w, h);
-      const rx = d.r * (1.32 + hAbove * 0.008) * persp;
-      const ry = d.r * (1.06 + hAbove * 0.007) * persp;
-      const alpha = Math.max(0.18, 0.68 - hAbove * 0.0038);
+      const rx = d.r * (1.28 + hAbove * 0.008) * persp;
+      const ry = d.r * (1.02 + hAbove * 0.007) * persp;
+      const alpha = Math.max(0.18, 0.72 - hAbove * 0.0038);
 
       const sg = ctx.createRadialGradient(sx, sy, rx * 0.14, sx, sy, rx);
-      sg.addColorStop(0, `rgba(4, 3, 2, ${alpha.toFixed(3)})`);
-      sg.addColorStop(0.65, `rgba(4, 3, 2, ${(alpha * 0.52).toFixed(3)})`);
-      sg.addColorStop(1, 'rgba(4, 3, 2, 0)');
+      sg.addColorStop(0, `rgba(2, 8, 4, ${alpha.toFixed(3)})`);
+      sg.addColorStop(0.65, `rgba(2, 8, 4, ${(alpha * 0.50).toFixed(3)})`);
+      sg.addColorStop(1, 'rgba(2, 8, 4, 0)');
       ctx.save();
       ctx.fillStyle = sg;
       ctx.beginPath();
@@ -1137,21 +1153,20 @@
       ctx.restore();
     });
 
-    // Light direction (overhead warm tavern light from upper-left matching static dice highlights!)
-    const lx = -0.36, ly = -0.44, lz = 0.82;
-    const vx = 0, vy = 0.33, vz = 0.94; // camera view vector
+    // Overhead warm light from upper-left matching mockup dice shading
+    const lx = -0.34, ly = -0.40, lz = 0.85;
 
-    // Pass 2: Softly Tumbled Rounded-Bevel 3D HeroQuest Dice!
+    // Pass 2: Crisp Tumbled Bone-Ivory 3D HeroQuest Dice (ZERO translucent film overlays!)
     sorted.forEach(d => {
       const [dcx, dcy, dPersp] = project3D(d.x, d.y, d.z, w, h);
 
       // Winning settle golden glow ring on the felt directly under hit dice
       if (d.settled && d.isHit && d.glowPhase > 0) {
         const [gx, gy, gp] = project3D(d.x, d.y, 1, w, h);
-        const gr = d.r * 1.68 * gp;
-        const gg = ctx.createRadialGradient(gx, gy, d.r * 0.38 * gp, gx, gy, gr);
+        const gr = d.r * 1.62 * gp;
+        const gg = ctx.createRadialGradient(gx, gy, d.r * 0.36 * gp, gx, gy, gr);
         const glowColor = d.kind === 'move' ? '255, 198, 96' : '255, 224, 126';
-        gg.addColorStop(0, `rgba(${glowColor}, ${(0.40 * d.glowPhase).toFixed(3)})`);
+        gg.addColorStop(0, `rgba(${glowColor}, ${(0.34 * d.glowPhase).toFixed(3)})`);
         gg.addColorStop(1, `rgba(${glowColor}, 0)`);
         ctx.fillStyle = gg;
         ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
@@ -1189,7 +1204,6 @@
         const p1 = projVerts[cf.verts[1]];
         const p2 = projVerts[cf.verts[2]];
         const p3 = projVerts[cf.verts[3]];
-        // Screen-space 2D winding check (robust exact perspective backface culling!)
         const cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
         if (cross <= 0.5) continue;
         const avgDepth = (p0[3] + p1[3] + p2[3] + p3[3]) * 0.25;
@@ -1198,12 +1212,13 @@
 
       visibleFaces.sort((a, b) => a.depth - b.depth);
 
-      // Draw each visible solid carved bone or veined red marble face with clean opaque shading
+      // Draw each visible solid carved bone or veined red marble face:
+      // Top-facing faces stay 100% crisp & unwashed; angled side faces receive clean opaque 3D depth shading
       visibleFaces.forEach(({ cf, rn, pts }) => {
         const texKey = d.kind === 'move' ? String(cf.move) : cf.combat;
         const img = getFaceTexture(texKey);
         const ndl = Math.max(0, rn[0] * lx + rn[1] * ly + rn[2] * lz);
-        const shadeAlpha = Math.max(0, (1 - ndl) * 0.50);
+        const shadeAlpha = rn[2] > 0.86 ? 0 : Math.max(0, (0.90 - ndl) * 0.46);
         drawSubdividedTexturedQuad(ctx, img, pts[0], pts[1], pts[2], pts[3], shadeAlpha, d.kind === 'move');
       });
     });
@@ -1250,11 +1265,7 @@
     const mode = dock.lastMode || 'defend';
     const count = typeof cbs.getRollCount === 'function' ? cbs.getRollCount(mode) : dock.lastCount;
     if (dock.countBadgeEl) {
-      dock.countBadgeEl.textContent = `${count} ${count === 1 ? 'Die' : 'Dice'}`;
-    }
-    if (dock.modeTagEl) {
-      dock.modeTagEl.textContent = mode === 'attack' ? '⚔️ ATTACK' : (mode === 'defend' ? '🛡️ DEFEND' : '🥾 MOVEMENT');
-      dock.modeTagEl.className = 'wiz-d3-mode-tag mode-' + mode;
+      dock.countBadgeEl.textContent = String(count);
     }
   }
 
@@ -1265,15 +1276,15 @@
     dock.trayEl.classList.toggle('is-tray-expanded', next);
     if (next) {
       updateTrayControlsUI();
-      // Render resting 3D dice if not currently mid-roll
+      // Render resting 3D dice immediately if not currently mid-roll
       if (!dock.rolling && dock.dice.length === 0) {
         const cbs = dock.callbacks || {};
-        const last = typeof cbs.getLastDockDice === 'function' ? cbs.getLastDockDice() : { mode: 'defend', faces: ['white', 'white', 'skull'] };
-        setTimeout(() => spawnIdlePreviewDice(last.mode || 'defend', last.faces), 40);
+        const last = typeof cbs.getLastDockDice === 'function' ? cbs.getLastDockDice() : { mode: 'defend', faces: ['skull', 'skull'] };
+        requestAnimationFrame(() => spawnIdlePreviewDice(last.mode || 'defend', last.faces));
       } else {
-        setTimeout(() => renderDiceFrame(), 50);
+        requestAnimationFrame(() => renderDiceFrame());
       }
-      setTimeout(() => renderDiceFrame(), 470);
+      setTimeout(() => renderDiceFrame(), 460);
     }
   }
 
@@ -1342,11 +1353,17 @@
     if (dock.initialized) return;
     dock.initialized = true;
 
-    // 1. Enhance Dice Tray (.wiz-dice-canvas) with Painted 3x Rising Trapezoidal Wooden Tray (dice-tray-tall.webp)
+    // 1. Mount Unified HD Sliding Walnut & Emerald-Felt Dice Tray (faithful to Dice_Tray_Mockup.webp) + book-style Crimson Close X
     const trayEl = document.querySelector('.wiz-dice-canvas');
     if (trayEl && !trayEl.querySelector('.wiz-dice-drawer')) {
       dock.trayEl = trayEl;
-      trayEl.setAttribute('title', 'Click Dice Tray to reveal full 3D rolling arena');
+      trayEl.classList.add('has-hd-tray');
+      trayEl.setAttribute('title', 'Click Dice Tray to slide up');
+
+      const cueEl = document.createElement('span');
+      cueEl.className = 'wiz-d3-retracted-cue';
+      cueEl.textContent = '▲ TAP TO OPEN';
+      trayEl.appendChild(cueEl);
 
       const drawer = document.createElement('div');
       drawer.className = 'wiz-dice-drawer';
@@ -1356,43 +1373,56 @@
         </button>
         <div class="wiz-dice-drawer-clip">
           <div class="wiz-dice-tall-stage">
-            <img src="assets/wizard/dice-tray-tall.webp?v=1" alt="" class="wiz-dice-tall-art" aria-hidden="true" />
-            <div class="wiz-d3-top-rim" id="wiz-d3-top-rim">
-              <div class="wiz-d3-top-right">
-                <span class="wiz-d3-mode-tag mode-defend" id="wiz-d3-mode-tag">🛡️ DEFEND</span>
-                <div class="wiz-d3-stepper" title="Adjust number of dice">
-                  <button type="button" class="wiz-d3-step-btn" id="btn-d3-minus" aria-label="Remove die">−</button>
-                  <span class="wiz-d3-count" id="wiz-d3-count">2 Dice</span>
-                  <button type="button" class="wiz-d3-step-btn" id="btn-d3-plus" aria-label="Add die">+</button>
-                </div>
-              </div>
-            </div>
-            <div class="wiz-dice-arena-pit" id="wiz-dice-arena-pit" title="Click felt to roll again">
+            <img src="assets/wizard/dice-tray-tall.webp?v=2" alt="" class="wiz-dice-tall-art" aria-hidden="true" />
+            <div class="wiz-d3-top-rim" id="wiz-d3-top-rim" title="Click to lower Dice Tray"></div>
+            <div id="wiz-dice-3d-banner" class="wiz-dice-3d-banner" aria-live="polite"></div>
+            <div class="wiz-dice-arena-pit" id="wiz-dice-arena-pit" title="Tap felt to roll">
+              <div class="wiz-d3-tap-hint">TAP TO ROLL</div>
               <canvas id="wiz-dice-3d-canvas" class="wiz-dice-3d-canvas"></canvas>
-              <div id="wiz-dice-3d-banner" class="wiz-dice-3d-banner"></div>
-              <div class="wiz-d3-tap-hint">Tap felt to roll</div>
+            </div>
+            <div class="wiz-d3-btn-dock" id="wiz-d3-btn-dock"></div>
+            <div class="wiz-d3-stepper-dock" title="Adjust number of dice">
+              <span class="wiz-d3-dice-label">DICE:</span>
+              <button type="button" class="wiz-d3-step-btn" id="btn-d3-minus" aria-label="Remove die">−</button>
+              <span class="wiz-d3-count" id="wiz-d3-count">2</span>
+              <button type="button" class="wiz-d3-step-btn" id="btn-d3-plus" aria-label="Add die">+</button>
             </div>
           </div>
         </div>
       `;
       trayEl.insertBefore(drawer, trayEl.firstChild);
 
+      // Move existing interactive Attack / Defend / Movement dock buttons cleanly into the bottom wooden recess
+      // so all hero page event listeners and active-mode highlights stay 100% wired!
+      const btnDock = drawer.querySelector('#wiz-d3-btn-dock');
+      const btnMap = [
+        ['btn-dock-roll-attack', 'ATTACK'],
+        ['btn-dock-roll-defend', 'DEFEND'],
+        ['btn-dock-roll-move', 'MOVEMENT']
+      ];
+      btnMap.forEach(([id, label]) => {
+        const btn = document.getElementById(id);
+        if (btn && btnDock) {
+          btn.textContent = label;
+          btnDock.appendChild(btn);
+        }
+      });
+
       dock.drawerEl = drawer;
       dock.canvas = drawer.querySelector('#wiz-dice-3d-canvas');
       dock.ctx = dock.canvas.getContext('2d');
       dock.bannerEl = drawer.querySelector('#wiz-dice-3d-banner');
       dock.countBadgeEl = drawer.querySelector('#wiz-d3-count');
-      dock.modeTagEl = drawer.querySelector('#wiz-d3-mode-tag');
+      updateTrayControlsUI();
 
-      // Clicking the collapsed Dice Tray smoothly reveals 3x more of the wooden tray!
+      // Capture-phase click handler: when retracted, ANY click on the Dice Tray smoothly slides it UP!
       trayEl.addEventListener('click', (e) => {
-        if (e.target.closest('.wiz-roll-btn') || e.target.closest('.wiz-d3-stepper') || e.target.closest('#btn-d3-collapse')) {
-          return;
-        }
         if (!dock.trayExpanded) {
+          e.stopPropagation();
+          e.preventDefault();
           setTrayExpanded(true);
         }
-      });
+      }, true);
 
       drawer.querySelector('#btn-d3-collapse').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1400,9 +1430,9 @@
       });
 
       drawer.querySelector('#wiz-d3-top-rim').addEventListener('click', (e) => {
-        if (e.target.closest('.wiz-d3-stepper') || e.target.closest('#btn-d3-collapse')) return;
+        if (e.target.closest('#btn-d3-collapse')) return;
         e.stopPropagation();
-        setTrayExpanded(false);
+        setTrayExpanded(!dock.trayExpanded);
       });
 
       drawer.querySelector('#wiz-dice-arena-pit').addEventListener('click', (e) => {
@@ -1468,6 +1498,7 @@
           e.stopPropagation();
           return;
         }
+        e.stopPropagation();
         setLogExpanded(!dock.logExpanded);
       });
 
@@ -1481,10 +1512,13 @@
 
     // Close raised drawers cleanly when clicking outside or pressing Escape
     document.addEventListener('click', (e) => {
-      if (dock.trayExpanded && dock.trayEl && !dock.trayEl.contains(e.target) && !e.target.closest('#btn-roll-attack, #btn-roll-defend, #btn-roll-move')) {
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+      const insideTray = dock.trayEl && (dock.trayEl.contains(e.target) || path.includes(dock.trayEl));
+      const insideLog = dock.logCanvasEl && (dock.logCanvasEl.contains(e.target) || path.includes(dock.logCanvasEl));
+      if (dock.trayExpanded && !insideTray && !e.target.closest('#btn-roll-attack, #btn-roll-defend, #btn-roll-move')) {
         setTrayExpanded(false);
       }
-      if (dock.logExpanded && dock.logCanvasEl && !dock.logCanvasEl.contains(e.target)) {
+      if (dock.logExpanded && !insideLog) {
         setLogExpanded(false);
       }
     });
