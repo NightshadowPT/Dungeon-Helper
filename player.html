@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hero Quest — Player Screen" />
   <title>Hero Quest — Player Display | NightShadow's Dungeon Helper</title>
+  <link rel="stylesheet" href="assets/stone-topbar.css?v=1" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -2245,8 +2246,31 @@
   <div class="torch-glow"></div>
   <div class="embers" id="embers-layer"></div>
 
+  <!-- UNIFIED CARVED STONE & TWIN-DRAGON TOP BANNER -->
+  <header class="hq-stone-topbar" aria-label="Dungeon Helper Top Bar" style="position:fixed !important;top:0;left:0;right:0;">
+    <img src="assets/wizard/topbar-stone-beam.webp?v=1" alt="" class="hq-stone-beam" aria-hidden="true" />
+    <img src="assets/wizard/topbar-dragon-crest.webp?v=1" alt="Dungeon Helper" class="hq-stone-crest" />
+    <div class="hq-stone-controls">
+      <div class="hq-stone-side">
+        <div class="hq-stone-btn" id="status-pill" title="Sync status with the Dungeon Master console">
+          <span class="hq-sync-dot status-dot" id="status-dot"></span>
+          <span class="hq-sync-txt" id="status-text">LIVE SYNC (AUTO)</span>
+        </div>
+      </div>
+      <div class="hq-stone-side">
+        <button type="button" class="hq-stone-btn" id="btn-sound-toggle" title="Toggle Automatic Monster Reveal Sounds">
+          <svg class="hq-stone-svg-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+          <span>Sound</span>
+        </button>
+        <button type="button" class="hq-stone-btn hq-stone-btn-icon" id="btn-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <svg class="hq-stone-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true"><polyline points="4 9 4 4 9 4"/><polyline points="15 4 20 4 20 9"/><polyline points="20 15 20 20 15 20"/><polyline points="9 20 4 20 4 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
   <!-- DEFAULT VIEW: HERO QUEST LOGO -->
-  <main id="logo-view">
+  <main id="logo-view" style="padding-top:96px;">
     <div class="logo-stage">
       <div id="emblem-frame" class="emblem-frame">
         <img id="emblem-img" src="" alt="Dungeon Helper Splash" />
@@ -2266,7 +2290,7 @@
   </main>
 
   <!-- ACTIVE ENCOUNTER VIEW: REVEALED UNDEFEATED MONSTER CARDS -->
-  <section id="monsters-view" class="hidden">
+  <section id="monsters-view" class="hidden" style="padding-top:96px;">
     <div class="encounter-header">
       <div class="encounter-title-wrap">
         <div class="encounter-crest">⚔️</div>
@@ -2281,21 +2305,14 @@
     <div id="cards-stage" class="cards-stage"></div>
   </section>
 
-  <!-- DISCREET FLOATING STATUS & CONTROLS -->
+  <!-- DISCREET FLOATING TABLE DISPLAY CONTROLS -->
   <div class="floating-bar">
-    <div class="floating-group">
-      <div class="pill-btn" id="status-pill" title="Sync status with the Dungeon Master console">
-        <span class="status-dot" id="status-dot"></span>
-        <span id="status-text">Listening for DM…</span>
-      </div>
-    </div>
+    <div class="floating-group"></div>
 
     <div class="floating-group">
-      <button class="pill-btn" id="btn-sound-toggle" title="Toggle Automatic Monster Reveal Sounds">🔊 Sound</button>
       <button class="pill-btn" id="btn-demo-toggle" title="Preview how Monster Cards look on the Player Screen">👁 Preview Cards</button>
       <button class="pill-btn" id="btn-room-modal" title="Connect to a Dungeon Master on another device via Room Code">🔗 Room Code</button>
       <button class="pill-btn" id="btn-back-portal" title="Return to Campaign Portal">🏠 Portal</button>
-      <button class="pill-btn" id="btn-fullscreen" title="Toggle Fullscreen">⛶ Fullscreen</button>
     </div>
   </div>
 
@@ -2611,15 +2628,15 @@
         const btn = document.getElementById('btn-sound-toggle');
         if (!btn) return;
         const nextState = !this.enabled ? 'muted' : (needsTap ? 'tap' : 'on');
-        if (btn.dataset.soundState === nextState) return;
+        if (btn.dataset.soundState === nextState && btn.querySelector('svg')) return;
         btn.dataset.soundState = nextState;
         btn.classList.toggle('sound-needs-tap', nextState === 'tap');
+        const gearSvg = (window.HQ_STONE_ICONS && window.HQ_STONE_ICONS.gear) || '⚙';
+        const muteSvg = (window.HQ_STONE_ICONS && window.HQ_STONE_ICONS.mute) || '🔇';
         if (nextState === 'muted') {
-          btn.textContent = '🔇 Muted';
-        } else if (nextState === 'tap') {
-          btn.textContent = '🔊 Tap for Sound';
+          btn.innerHTML = `${muteSvg}<span>Muted</span>`;
         } else {
-          btn.textContent = '🔊 Sound';
+          btn.innerHTML = `${gearSvg}<span>Sound</span>`;
         }
       },
 
@@ -4232,5 +4249,6 @@
     })();
 
   </script>
+  <script src="assets/stone-topbar.js?v=1"></script>
 </body>
 </html>

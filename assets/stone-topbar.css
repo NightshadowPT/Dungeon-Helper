@@ -1,0 +1,300 @@
+/* ============================================================================
+   NightShadow's Dungeon Helper — Carved Gothic Stone & Twin-Dragon Top Banner
+   + Layered Traced Tabletop Props (Candles, Edge Tome & Left Parchment Maps)
+   Faithfully styled after Visual_Elements_Improvement.webp across ALL pages.
+   ============================================================================ */
+
+/* ----- UNIFIED GOTHIC STONE & DRAGON TOP BANNER (ALL PAGES) ----- */
+.wiz-topbar,
+.hq-stone-topbar {
+  position: relative !important;
+  z-index: 40 !important;
+  width: 100% !important;
+  height: clamp(54px, min(8.2vh, 4.9vw), 86px) !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+  background: #141517;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.86);
+  user-select: none;
+}
+
+.hq-stone-topbar.is-sticky {
+  position: sticky !important;
+  top: 0 !important;
+}
+
+/* Carved dark-slate stone beam edge-to-edge with antique gold corner filigree & chevron inlays */
+.wiz-topbar .wiz-topbar-art,
+.hq-stone-topbar .hq-stone-beam {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  z-index: 1 !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.82));
+}
+
+/* Centerpiece: Twin Winged Dragons + Sculpted Gold DUNGEON HELPER Crest */
+.wiz-topbar .wiz-topbar-logo-hd,
+.hq-stone-topbar .hq-stone-crest {
+  position: absolute !important;
+  left: 50% !important;
+  top: -5% !important;
+  transform: translateX(-50%) !important;
+  height: 162% !important;
+  width: auto !important;
+  max-width: 44vw !important;
+  object-fit: contain !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  z-index: 12 !important;
+  filter:
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 1px 4px rgba(0, 0, 0, 0.86)) !important;
+}
+
+/* Left & Right Carved-Stone Controls Row */
+.wiz-topbar .wiz-topbar-controls,
+.hq-stone-topbar .hq-stone-controls {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 16 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 clamp(14px, 2.9%, 44px) !important;
+  pointer-events: none !important;
+}
+
+.wiz-topbar .wiz-topbar-side,
+.hq-stone-topbar .hq-stone-side {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  pointer-events: auto !important;
+  min-width: 0 !important;
+}
+
+/* Recessed Carved Dark-Slate Stone Buttons (Exact Match to Reference Mockup!) */
+.wiz-topbar .wiz-top-pill,
+.hq-stone-topbar .hq-stone-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  height: clamp(28px, 3.6vh, 36px) !important;
+  padding: 0 clamp(10px, 1vw, 15px) !important;
+  border-radius: 3px !important;
+  border: 1.5px solid rgba(154, 140, 118, 0.72) !important;
+  outline: 1px solid rgba(10, 11, 13, 0.92) !important;
+  background: linear-gradient(180deg, #27292c 0%, #191b1d 54%, #111214 100%) !important;
+  color: #e7e1d4 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: clamp(0.64rem, 0.74vw, 0.80rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 2px 7px rgba(0, 0, 0, 0.76) !important;
+  transition: border-color 0.16s ease, filter 0.16s ease, transform 0.1s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+}
+
+.wiz-topbar .wiz-top-pill:hover,
+.hq-stone-topbar .hq-stone-btn:hover {
+  border-color: #dec07d !important;
+  color: #fff8e4 !important;
+  filter: brightness(1.18) !important;
+}
+
+.wiz-topbar .wiz-top-pill:active,
+.hq-stone-topbar .hq-stone-btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* Square Fullscreen Stone Button */
+.wiz-topbar #btn-fullscreen,
+.hq-stone-topbar .hq-stone-btn-icon {
+  width: clamp(28px, 3.6vh, 36px) !important;
+  padding: 0 !important;
+}
+
+/* Glowing Emerald Live Sync LED Dot */
+.wiz-topbar .status-dot,
+.hq-stone-topbar .hq-sync-dot {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+  background: #42e873 !important;
+  box-shadow:
+    0 0 6px rgba(66, 232, 115, 0.92),
+    0 0 12px rgba(52, 211, 102, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+}
+
+.wiz-topbar .status-dot.is-offline,
+.hq-stone-topbar .hq-sync-dot.is-offline {
+  background: #d99b38 !important;
+  box-shadow: 0 0 7px rgba(217, 155, 56, 0.75) !important;
+}
+
+.wiz-topbar .wiz-top-pill .status-txt,
+.hq-stone-topbar .hq-sync-txt {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: clamp(0.62rem, 0.72vw, 0.78rem) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #ece6d9 !important;
+  max-width: 210px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.hq-stone-svg-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+  color: #dfd7c7;
+}
+
+/* Keep DM sub-toolbar neatly docked under the stone banner with clearance for the pointed crest tip */
+.dm-sub-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: 22px;
+}
+
+/* ============================================================================
+   TRACED LAYERED TABLETOP PROPS (Strictly z-index: 1 — ABOVE wood table,
+   BELOW Hero Stats panel, Spellbook, Dice Tray & Hero Log!)
+   ============================================================================ */
+.hq-table-props {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 1. Stacked Antique Parchment Maps & Scrolls peeking from underneath the Hero Stats panel on the left */
+.hq-prop-parchments {
+  position: absolute;
+  left: clamp(238px, 26.8vw, 488px);
+  top: clamp(195px, 27.5vh, 335px);
+  width: clamp(148px, 14.2vw, 248px);
+  height: auto;
+  transform: rotate(3.5deg);
+  filter: drop-shadow(5px 9px 14px rgba(0, 0, 0, 0.78));
+  opacity: 0.96;
+}
+
+/* 2. Top-Right Lit Melting Wax Candles in Brass Saucer + Warm Flickering Candlelight Halo */
+.hq-prop-candles-wrap {
+  position: absolute;
+  right: clamp(78px, 8.6vw, 168px);
+  top: clamp(36px, 4.4vh, 66px);
+  width: clamp(118px, 11.4vw, 196px);
+  aspect-ratio: 640 / 651;
+}
+
+.hq-prop-candles-glow {
+  position: absolute;
+  left: -38%;
+  top: -32%;
+  width: 176%;
+  height: 164%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 54% 40%,
+    rgba(255, 206, 112, 0.44) 0%,
+    rgba(242, 154, 52, 0.20) 38%,
+    rgba(198, 96, 20, 0.06) 64%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  animation: hqCandleGlowPulse 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes hqCandleGlowPulse {
+  0%   { opacity: 0.82; transform: scale(0.97); }
+  35%  { opacity: 1.00; transform: scale(1.03); }
+  68%  { opacity: 0.88; transform: scale(0.99); }
+  100% { opacity: 0.98; transform: scale(1.02); }
+}
+
+.hq-prop-candles {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 9px 15px rgba(0, 0, 0, 0.82));
+}
+
+/* 3. Closed Ancient Leather-Bound Book resting casually at the top-right edge of the wooden table */
+.hq-prop-edge-book {
+  position: absolute;
+  right: clamp(-74px, -4.8vw, -26px);
+  top: clamp(34px, 4.4vh, 68px);
+  width: clamp(134px, 12.8vw, 224px);
+  height: auto;
+  transform: rotate(-16deg);
+  filter: drop-shadow(-5px 10px 16px rgba(0, 0, 0, 0.85));
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+  .wiz-topbar,
+  .hq-stone-topbar {
+    height: 54px !important;
+  }
+  .wiz-topbar .wiz-topbar-logo-hd,
+  .hq-stone-topbar .hq-stone-crest {
+    height: 148% !important;
+    max-width: 52vw !important;
+  }
+  .hq-prop-parchments {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .wiz-topbar,
+  .hq-stone-topbar {
+    height: 48px !important;
+  }
+  .wiz-topbar .wiz-topbar-logo-hd,
+  .hq-stone-topbar .hq-stone-crest {
+    height: 138% !important;
+    max-width: 54vw !important;
+  }
+  .wiz-topbar .wiz-top-pill,
+  .hq-stone-topbar .hq-stone-btn {
+    height: 26px !important;
+    padding: 0 7px !important;
+    font-size: 0.58rem !important;
+  }
+  .wiz-topbar .wiz-top-pill .status-txt,
+  .hq-stone-topbar .hq-sync-txt {
+    max-width: 92px !important;
+    font-size: 0.56rem !important;
+  }
+  .hq-table-props {
+    display: none;
+  }
+}

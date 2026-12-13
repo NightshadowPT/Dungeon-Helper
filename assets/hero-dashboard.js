@@ -245,15 +245,17 @@
         const btn = document.getElementById('btn-sound-toggle');
         if (!btn) return;
         const nextState = !this.enabled ? 'muted' : (needsTap ? 'tap' : 'on');
-        if (btn.dataset.soundState === nextState) return;
+        if (btn.dataset.soundState === nextState && btn.querySelector('svg')) return;
         btn.dataset.soundState = nextState;
         btn.classList.toggle('sound-needs-tap', nextState === 'tap');
+        const gearSvg = (window.HQ_STONE_ICONS && window.HQ_STONE_ICONS.gear) || '⚙';
+        const muteSvg = (window.HQ_STONE_ICONS && window.HQ_STONE_ICONS.mute) || '🔇';
         if (nextState === 'muted') {
-          btn.innerHTML = '🔇 <span class="hide-xs">Muted</span>';
+          btn.innerHTML = `${muteSvg}<span class="hide-xs">Muted</span>`;
         } else if (nextState === 'tap') {
-          btn.innerHTML = '🔊 <span>Tap for Sound</span>';
+          btn.innerHTML = `${gearSvg}<span>Sound</span>`;
         } else {
-          btn.innerHTML = '🔊 <span class="hide-xs">Sound</span>';
+          btn.innerHTML = `${gearSvg}<span class="hide-xs">Sound</span>`;
         }
       },
 
@@ -2077,8 +2079,24 @@
     }
 
     function setConnectionStatus(live, text) {
-      document.getElementById('status-dot').classList.toggle('live', live);
-      document.getElementById('status-text').textContent = text;
+      const dot = document.getElementById('status-dot');
+      const txtEl = document.getElementById('status-text');
+      if (dot) {
+        dot.classList.toggle('live', Boolean(live));
+        dot.classList.toggle('is-offline', !live && /offline/i.test(String(text || '')));
+      }
+      if (txtEl) {
+        const raw = String(text || '').replace(/🔑\s*/g, '').trim();
+        let label = 'LIVE SYNC (AUTO)';
+        if (/^[A-Z0-9]{2,4}-[A-Z0-9]{2,5}$/i.test(raw)) {
+          label = `LIVE SYNC (${raw.toUpperCase()})`;
+        } else if (/live sync/i.test(raw)) {
+          label = raw.toUpperCase();
+        } else if (raw && !/waiting|connected|connecting/i.test(raw)) {
+          label = `LIVE SYNC (${raw.replace(/Room\s*/i, '').replace(/\s*—.*/, '').trim().toUpperCase()})`;
+        }
+        txtEl.textContent = label;
+      }
     }
 
     function triggerRevealedMonsterSounds(monsters, allowSound) {
