@@ -39,22 +39,22 @@
   filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.82));
 }
 
-/* Centerpiece: Twin Winged Dragons + Sculpted Gold DUNGEON HELPER Crest */
+/* Centerpiece: Exact-Proportion Twin Winged Dragons + Sculpted Gold DUNGEON HELPER Crest */
 .wiz-topbar .wiz-topbar-logo-hd,
 .hq-stone-topbar .hq-stone-crest {
   position: absolute !important;
   left: 50% !important;
-  top: -5% !important;
+  top: 0 !important;
   transform: translateX(-50%) !important;
-  height: 162% !important;
+  height: 138% !important;
   width: auto !important;
-  max-width: 44vw !important;
+  max-width: 52vw !important;
   object-fit: contain !important;
   pointer-events: none !important;
   user-select: none !important;
   z-index: 12 !important;
   filter:
-    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 5px 12px rgba(0, 0, 0, 0.92))
     drop-shadow(0 1px 4px rgba(0, 0, 0, 0.86)) !important;
 }
 
@@ -170,12 +170,12 @@
   color: #dfd7c7;
 }
 
-/* Keep DM sub-toolbar neatly docked under the stone banner with clearance for the pointed crest tip */
+/* Keep DM sub-toolbar neatly docked under the stone banner with clearance for the lower crest rim */
 .dm-sub-toolbar {
   position: sticky;
   top: 0;
   z-index: 30;
-  padding-top: 22px;
+  padding-top: 14px;
 }
 
 /* ============================================================================
@@ -191,40 +191,40 @@
   user-select: none;
 }
 
-/* 1. Stacked Antique Parchment Maps & Scrolls peeking from underneath the Hero Stats panel on the left */
+/* 1. Large Stacked Antique Parchment Maps & Scrolls peeking generously from underneath the Hero Stats panel */
 .hq-prop-parchments {
   position: absolute;
-  left: clamp(238px, 26.8vw, 488px);
-  top: clamp(195px, 27.5vh, 335px);
-  width: clamp(148px, 14.2vw, 248px);
+  left: clamp(210px, 23.2vw, 445px);
+  top: clamp(148px, 20.5vh, 270px);
+  width: clamp(220px, 21.5vw, 375px);
   height: auto;
-  transform: rotate(3.5deg);
-  filter: drop-shadow(5px 9px 14px rgba(0, 0, 0, 0.78));
-  opacity: 0.96;
+  transform: rotate(3.2deg);
+  filter: drop-shadow(6px 10px 16px rgba(0, 0, 0, 0.80));
+  opacity: 0.97;
 }
 
-/* 2. Top-Right Lit Melting Wax Candles in Brass Saucer + Warm Flickering Candlelight Halo */
+/* 2. Top-Right Exact Overhead Melting Candles in Twin Brass Saucers + Warm Flickering Candlelight Halo */
 .hq-prop-candles-wrap {
   position: absolute;
-  right: clamp(78px, 8.6vw, 168px);
-  top: clamp(36px, 4.4vh, 66px);
-  width: clamp(118px, 11.4vw, 196px);
-  aspect-ratio: 640 / 651;
+  right: clamp(92px, 9.8vw, 195px);
+  top: clamp(46px, 5.6vh, 78px);
+  width: clamp(188px, 17.6vw, 295px);
+  aspect-ratio: 760 / 400;
 }
 
 .hq-prop-candles-glow {
   position: absolute;
-  left: -38%;
-  top: -32%;
-  width: 176%;
-  height: 164%;
+  left: -24%;
+  top: -42%;
+  width: 148%;
+  height: 185%;
   border-radius: 50%;
   background: radial-gradient(
-    ellipse at 54% 40%,
-    rgba(255, 206, 112, 0.44) 0%,
-    rgba(242, 154, 52, 0.20) 38%,
-    rgba(198, 96, 20, 0.06) 64%,
-    transparent 82%
+    ellipse at 54% 42%,
+    rgba(255, 208, 114, 0.44) 0%,
+    rgba(242, 154, 52, 0.22) 40%,
+    rgba(198, 96, 20, 0.07) 66%,
+    transparent 84%
   );
   mix-blend-mode: screen;
   animation: hqCandleGlowPulse 3.6s ease-in-out infinite alternate;
@@ -243,7 +243,7 @@
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 9px 15px rgba(0, 0, 0, 0.82));
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.82));
 }
 
 /* 3. Closed Ancient Leather-Bound Book resting casually at the top-right edge of the wooden table */
@@ -265,8 +265,8 @@
   }
   .wiz-topbar .wiz-topbar-logo-hd,
   .hq-stone-topbar .hq-stone-crest {
-    height: 148% !important;
-    max-width: 52vw !important;
+    height: 130% !important;
+    max-width: 56vw !important;
   }
   .hq-prop-parchments {
     display: none;

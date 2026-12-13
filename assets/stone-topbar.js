@@ -35,7 +35,7 @@
         <img src="assets/wizard/table-left-parchments.webp?v=1" alt="" class="hq-prop-parchments" />
         <div class="hq-prop-candles-wrap">
           <div class="hq-prop-candles-glow"></div>
-          <img src="assets/wizard/table-candles.webp?v=1" alt="" class="hq-prop-candles" />
+          <img src="assets/wizard/table-candles.webp?v=2" alt="" class="hq-prop-candles" />
         </div>
         <img src="assets/wizard/table-edge-book.webp?v=1" alt="" class="hq-prop-edge-book" />
       `;
@@ -51,7 +51,7 @@
     const topArt = document.querySelector('.wiz-topbar .wiz-topbar-art');
     if (topArt) topArt.src = 'assets/wizard/topbar-stone-beam.webp?v=1';
     const topLogo = document.querySelector('.wiz-topbar .wiz-topbar-logo-hd');
-    if (topLogo) topLogo.src = 'assets/wizard/topbar-dragon-crest.webp?v=1';
+    if (topLogo) topLogo.src = 'assets/wizard/topbar-dragon-crest.webp?v=2';
 
     // 3. Upgrade Fullscreen button SVG icon across hero pages
     const fsBtn = document.querySelector('.wiz-topbar #btn-fullscreen');
