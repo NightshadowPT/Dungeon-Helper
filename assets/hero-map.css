@@ -444,12 +444,8 @@
   transform: scale(0.95) !important;
 }
 
-/* Top-Right Corner Placement for Open Hero Log & Open Trapezoidal Dice Tray */
-.wiz-log-close-x {
-  top: -10px;
-  right: 4px;
-}
-
+/* Top-Right Corner Placement for Open Trapezoidal Hero Log & Open Trapezoidal Dice Tray */
+.wiz-log-close-x,
 .wiz-d3-close-x {
   top: -4px;
   right: 7.2%;
@@ -462,7 +458,7 @@
   pointer-events: auto;
 }
 
-/* ==================== 1:1 REPLICA SLIDING HERO LOG (hero-log-tall.webp) ==================== */
+/* ==================== UNIFIED HD RETRACTING TRAPEZOIDAL HERO LOG (hero-log-tall.webp) ==================== */
 .wiz-log-canvas {
   cursor: pointer;
   overflow: visible !important;
@@ -470,95 +466,89 @@
 }
 
 .wiz-log-canvas.is-log-expanded {
-  z-index: 48 !important;
+  z-index: 52 !important;
 }
 
-.wiz-log-canvas .wiz-dock-art {
-  z-index: 4;
-  transition: opacity 0.18s ease;
+/* Hide legacy 1x base image & legacy scroll container once the unified HD sliding trapezoidal tray mounts */
+.wiz-log-canvas.has-hd-log > .wiz-dock-art,
+.wiz-log-canvas.has-hd-log > .wiz-parchment-scroll {
+  display: none !important;
 }
 
-.wiz-log-canvas.is-log-expanded .wiz-dock-art {
-  opacity: 0;
-}
-
-/* Collapsed 3-line preview aligned neatly inside the new 1:1 hero-log-base.webp parchment margins */
-.wiz-log-canvas .wiz-parchment-scroll {
-  top: 38.5% !important;
-  bottom: 10.5% !important;
-  left: 7.4% !important;
-  right: 7.8% !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  padding: 0 0.8% !important;
-  z-index: 5;
-  transition: opacity 0.16s ease;
-}
-
-.wiz-log-canvas.is-log-expanded .wiz-parchment-scroll {
-  opacity: 0;
+/* Subtle retracted cue mirroring Dice Tray's retracted cue in warm antique sepia */
+.wiz-log-retracted-cue {
+  position: absolute;
+  right: 14.5%;
+  bottom: 12%;
+  z-index: 34;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.52rem, 1.25cqw, 0.72rem);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(74, 44, 16, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.65);
   pointer-events: none;
+  user-select: none;
+  transition: opacity 0.2s ease, transform 0.22s ease, color 0.2s ease;
 }
 
-.wiz-log-canvas .wiz-log-list {
-  gap: 0.24cqw !important;
+.wiz-log-canvas:hover .wiz-log-retracted-cue {
+  color: rgba(54, 28, 8, 0.96);
 }
 
-.wiz-log-canvas .wiz-log-item {
-  font-size: clamp(0.58rem, 1.56cqw, 0.76rem) !important;
-  line-height: 1.22 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  align-items: center !important;
+.wiz-log-canvas.is-log-expanded .wiz-log-retracted-cue {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
-.wiz-log-msg {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Rising Container (overflow: visible so top-right crimson Close X medallion is NEVER clipped!) */
+/* Unified Sliding Clip Window pinned to bottom: 0 — IDENTICAL retract & slide-up behavior to Dice Tray!
+   Retracted at 100% height (showing top oak rim + HERO LOG plaque + latest log peek flush with Dice Tray).
+   Hover peeks to 112%; click smoothly glides UP to 296% revealing full trapezoidal Hero Log & scrollable ledger! */
 .wiz-log-drawer {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 100%;
-  opacity: 0;
-  pointer-events: none;
+  opacity: 1;
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   overflow: visible;
+  will-change: height;
   z-index: 30;
-  filter: drop-shadow(0 -14px 28px rgba(0, 0, 0, 0.85));
-  transition: height 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.18s ease;
+  filter: drop-shadow(0 -12px 26px rgba(0, 0, 0, 0.84));
+  transition: height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.32s ease;
+}
+
+.wiz-log-canvas:not(.is-log-expanded):hover .wiz-log-drawer {
+  height: 112%;
 }
 
 .wiz-log-canvas.is-log-expanded .wiz-log-drawer {
-  height: min(452%, 56vh);
-  opacity: 1;
-  pointer-events: auto;
+  height: 296%;
+  filter: drop-shadow(0 -18px 34px rgba(0, 0, 0, 0.90));
 }
 
-/* Exact same slide-up clip technique as Dice Tray: reveals more of the 1:1 painted wooden ledger upward! */
+/* Inner clip mask lets the trapezoidal wooden tray slide cleanly while keeping top-right Close X unclipped */
 .wiz-log-drawer-clip {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-/* Full 1:1 Painted Hero Log Tall Sheet (1340 x 729) pinned to TOP of rising clip window */
+/* Full HD Trapezoidal Walnut & Brass Hero Log (1296 x 466) pinned to TOP of sliding window */
 .wiz-log-tall-sheet {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   width: 100%;
-  height: 100%;
-  min-height: 290px;
+  aspect-ratio: 1296 / 466;
+  container-type: inline-size;
 }
 
 .wiz-log-tall-art {
@@ -572,31 +562,37 @@
   user-select: none;
 }
 
-/* Invisible click zone on top wood rail & centered HERO LOG plaque to lower the ledger */
+/* Clickable top wood rail & upper-left HERO LOG nameplate (clicks toggle expand/retract cleanly!) */
 .wiz-log-drawer-head {
   position: absolute;
   top: 0;
-  left: 5%;
-  right: 7%;
-  height: 13.5%;
+  left: 9.5%;
+  right: 11.5%;
+  height: 18.5%;
   cursor: pointer;
-  z-index: 6;
+  z-index: 12;
 }
 
-/* Scrollable antique parchment viewport strictly inside the 1:1 ruled parchment border */
+/* Scrollable antique parchment viewport strictly inside the trapezoidal parchment inner frame */
 .wiz-log-drawer-parchment {
   position: absolute;
-  left: 7.4%;
-  right: 8.2%;
-  top: 15.8%;
-  bottom: 10.2%;
-  overflow-y: auto;
+  left: 15.6%;
+  right: 15.8%;
+  top: 24.8%;
+  bottom: 18.6%;
+  overflow-y: hidden;
   overflow-x: hidden;
-  padding: 2px 10px 4px 8px;
+  padding: 2px 8px 4px 6px;
   background: transparent;
-  z-index: 5;
+  z-index: 8;
+  pointer-events: none;
   scrollbar-width: thin;
   scrollbar-color: #7c5223 rgba(74, 44, 16, 0.14);
+}
+
+.wiz-log-canvas.is-log-expanded .wiz-log-drawer-parchment {
+  overflow-y: auto;
+  pointer-events: auto;
 }
 
 .wiz-log-drawer-parchment::-webkit-scrollbar {
@@ -627,22 +623,32 @@
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  font-size: clamp(0.66rem, 1.44cqw, 0.78rem) !important;
-  line-height: 1.48 !important;
-  padding: 1.5px 4px;
+  font-family: 'Inter', Georgia, serif;
+  font-size: clamp(0.60rem, 1.48cqw, 0.80rem) !important;
+  line-height: 1.42 !important;
+  padding: 1px 3px;
   color: #241306;
+  display: flex;
   align-items: baseline !important;
+  gap: 4px;
 }
 
 .wiz-log-expanded-list .wiz-log-item.is-expanded-row::before {
   content: '•';
   color: #5c3614;
-  margin-right: 5px;
+  margin-right: 3px;
   font-weight: 900;
   flex-shrink: 0;
 }
 
+.wiz-log-expanded-list .wiz-log-time {
+  color: #5a3414;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
 .wiz-log-expanded-list .wiz-log-msg {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -777,8 +783,8 @@
   position: absolute;
   left: 10.0%;
   right: 10.0%;
-  top: 23.5%;
-  bottom: 22.0%;
+  top: 27.5%;
+  bottom: 20.5%;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -834,10 +840,10 @@
 .wiz-dice-3d-banner {
   position: absolute;
   left: 50%;
-  top: 10.4%;
-  width: 56%;
-  min-width: 240px;
-  max-width: 68%;
+  top: 9.8%;
+  width: 63%;
+  min-width: 260px;
+  max-width: 74%;
   aspect-ratio: 960 / 133;
   transform: translateX(-50%) translateY(-6px) scale(0.95);
   opacity: 0;
@@ -845,7 +851,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.7cqw;
+  gap: 0.75cqw;
   padding: 0 7.2%;
   background: url('wizard/dice-result-scroll.webp?v=1') center / 100% 100% no-repeat;
   border: none;
@@ -863,7 +869,7 @@
 
 .wiz-d3-res-star {
   color: #8f1d18;
-  font-size: clamp(0.54rem, 1.25cqw, 0.82rem);
+  font-size: clamp(0.68rem, 1.56cqw, 1.02rem);
   line-height: 1;
   flex-shrink: 0;
 }
@@ -874,7 +880,7 @@
 
 .wiz-d3-res-head {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(0.52rem, 1.26cqw, 0.84rem);
+  font-size: clamp(0.68rem, 1.64cqw, 1.08rem);
   font-weight: 900;
   color: #241307;
   letter-spacing: 0.03em;
@@ -888,11 +894,11 @@
 
 .wiz-d3-res-sub {
   font-family: 'Inter', 'Cinzel', sans-serif;
-  font-size: clamp(0.50rem, 1.12cqw, 0.74rem);
+  font-size: clamp(0.60rem, 1.40cqw, 0.92rem);
   font-weight: 700;
   color: #3d2410;
   border-left: 1.5px solid rgba(72, 42, 16, 0.45);
-  padding-left: 0.75cqw;
+  padding-left: 0.8cqw;
   overflow: hidden;
   text-overflow: ellipsis;
 }

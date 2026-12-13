@@ -78,8 +78,9 @@
   }
 
   // ==================== HEROQUEST 512x512 HD HAND-INKED DIE FACE TEXTURES ====================
-  // High-resolution matte aged bone-ivory + bold sepia-black woodcut ink matching Dice_Tray_Mockup.webp
-  // Plus classic matte-lacquered crimson HeroQuest Movement d6 with crisp recessed cream-gold pips.
+  // Warm tumbled antique bone-ivory + bold espresso-brown woodcut ink matching reference mockup,
+  // plus deep polished Rosso Levanto red marble Movement d6 with recessed warm-ivory pips.
+  // Icons are framed cleanly inside the flat inner face (0.82 scale) so rounded 3D bevels stay seamless!
   const faceTexCache = {};
 
   function createIvoryFaceBase(size, seed) {
@@ -88,61 +89,68 @@
     c.height = size;
     const ctx = c.getContext('2d');
 
-    // Authentic solid carved aged BONE surface scaled for 512px HD (matte-satin organic bone — ZERO glossy gelatine wash!)
     const sc = size / 256;
-    const bg = ctx.createRadialGradient(size * 0.42, size * 0.38, size * 0.08, size * 0.5, size * 0.5, size * 0.78);
-    bg.addColorStop(0, '#f4ecd8');
-    bg.addColorStop(0.55, '#e7d9be');
-    bg.addColorStop(0.84, '#d1bf9c');
-    bg.addColorStop(1, '#b19b74');
+    // Creamy sunlit tumbled antique ivory-bone (seamless to edges so 3D rounded bevel has ZERO box seam!)
+    const bg = ctx.createRadialGradient(size * 0.44, size * 0.40, size * 0.06, size * 0.5, size * 0.5, size * 0.78);
+    bg.addColorStop(0, '#f8f0dc');
+    bg.addColorStop(0.58, '#f0e3c6');
+    bg.addColorStop(0.88, '#e3d0ab');
+    bg.addColorStop(1, '#d6bf95');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
-    // Organic carved bone striations & porous marrow grain
+    // Subtle organic bone mottling & warm tumbled patina
     let s = seed * 9301 + 49297;
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 
-    // Fine directional bone grain fibers
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 42; i++) {
-      const y = rnd() * size;
-      const x1 = rnd() * size * 0.4;
-      const x2 = x1 + size * (0.25 + rnd() * 0.55);
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(130, 104, 68, 0.085)' : 'rgba(255, 250, 236, 0.12)';
-      ctx.lineWidth = (0.9 + rnd() * 1.5) * sc;
+    for (let i = 0; i < 95; i++) {
+      const rx = rnd() * size, ry = rnd() * size;
+      const rr = (1.6 + rnd() * 5.2) * sc;
+      ctx.fillStyle = i % 3 === 0
+        ? 'rgba(138, 110, 72, 0.06)'
+        : (i % 3 === 1 ? 'rgba(166, 136, 94, 0.045)' : 'rgba(255, 251, 240, 0.075)');
       ctx.beginPath();
-      ctx.moveTo(x1, y);
-      ctx.quadraticCurveTo((x1 + x2) * 0.5, y + (rnd() - 0.5) * 8 * sc, x2, y + (rnd() - 0.5) * 4 * sc);
-      ctx.stroke();
-    }
-
-    // Fine natural bone pores & aged mottling speckles
-    for (let i = 0; i < 160; i++) {
-      const rx = rnd() * size, ry = rnd() * size, rr = (0.7 + rnd() * 2.3) * sc;
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(104, 80, 48, 0.11)' : (i % 3 === 1 ? 'rgba(146, 118, 78, 0.07)' : 'rgba(250, 244, 228, 0.10)');
-      ctx.beginPath();
-      ctx.ellipse(rx, ry, rr * (0.8 + rnd() * 0.7), rr, rnd() * Math.PI, 0, Math.PI * 2);
+      ctx.ellipse(rx, ry, rr * (0.8 + rnd() * 0.6), rr, rnd() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Subtle antique bone hairline fissures near opposite edges
-    ctx.strokeStyle = 'rgba(104, 78, 46, 0.34)';
+    // Subtle weathered antique scuffs & delicate hairline corner crack (signature organic detail from reference!)
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(128, 98, 62, 0.34)';
     ctx.lineWidth = 1.25 * sc;
     ctx.beginPath();
-    ctx.moveTo(size * 0.95, size * 0.58);
-    ctx.lineTo(size * 0.86, size * 0.67);
-    ctx.lineTo(size * 0.79, size * 0.70);
-    ctx.moveTo(size * 0.86, size * 0.67);
-    ctx.lineTo(size * 0.87, size * 0.79);
-    ctx.moveTo(size * 0.04, size * 0.70);
-    ctx.lineTo(size * 0.12, size * 0.77);
-    ctx.lineTo(size * 0.16, size * 0.86);
+    if (seed % 2 === 1) {
+      // Lower-left antique hairline nick
+      ctx.moveTo(size * 0.07, size * 0.64);
+      ctx.lineTo(size * 0.16, size * 0.75);
+      ctx.lineTo(size * 0.21, size * 0.84);
+      ctx.moveTo(size * 0.16, size * 0.75);
+      ctx.lineTo(size * 0.23, size * 0.78);
+      // Soft upper-right wear arc
+      ctx.moveTo(size * 0.84, size * 0.14);
+      ctx.quadraticCurveTo(size * 0.87, size * 0.21, size * 0.82, size * 0.26);
+    } else {
+      // Upper-left delicate scuff + lower-right hairline
+      ctx.moveTo(size * 0.15, size * 0.16);
+      ctx.quadraticCurveTo(size * 0.21, size * 0.14, size * 0.25, size * 0.19);
+      ctx.moveTo(size * 0.88, size * 0.68);
+      ctx.lineTo(size * 0.81, size * 0.76);
+      ctx.lineTo(size * 0.76, size * 0.82);
+    }
     ctx.stroke();
 
-    // Crisp opaque carved bone edge wear (natural darkened bevel rim — no white ring!)
-    ctx.strokeStyle = 'rgba(92, 70, 42, 0.34)';
-    ctx.lineWidth = size * 0.038;
-    ctx.strokeRect(0, 0, size, size);
+    // Very soft warm aged smudges near corners (authentic tumbled dice wear)
+    for (let i = 0; i < 4; i++) {
+      const cx = (i % 2 === 0 ? 0.17 : 0.83) * size + (rnd() - 0.5) * 14 * sc;
+      const cy = (i < 2 ? 0.17 : 0.83) * size + (rnd() - 0.5) * 14 * sc;
+      const rad = (14 + rnd() * 14) * sc;
+      const wg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      wg.addColorStop(0, 'rgba(136, 106, 68, 0.14)');
+      wg.addColorStop(1, 'rgba(136, 106, 68, 0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+    }
 
     return { c, ctx };
   }
@@ -153,13 +161,13 @@
     c.height = size;
     const ctx = c.getContext('2d');
 
-    // Deep polished RED MARBLE base scaled for 512px HD (Rosso Levanto crimson-oxblood stone — ZERO gelatine gloss!)
+    // Deep polished RED MARBLE base (Rosso Levanto crimson-oxblood stone — seamless over 3D rounded bevels!)
     const sc = size / 256;
-    const bg = ctx.createRadialGradient(size * 0.42, size * 0.36, size * 0.06, size * 0.5, size * 0.5, size * 0.82);
-    bg.addColorStop(0, '#b8201a');
-    bg.addColorStop(0.50, '#8f1310');
-    bg.addColorStop(0.84, '#650a09');
-    bg.addColorStop(1, '#430505');
+    const bg = ctx.createRadialGradient(size * 0.44, size * 0.38, size * 0.06, size * 0.5, size * 0.5, size * 0.82);
+    bg.addColorStop(0, '#c6271f');
+    bg.addColorStop(0.52, '#9c1712');
+    bg.addColorStop(0.84, '#730d0b');
+    bg.addColorStop(1, '#580807');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
@@ -167,22 +175,22 @@
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 
     // Cloudy natural marble mineral patches (deep oxblood & warm carnelian pockets)
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 26; i++) {
       const cx = rnd() * size, cy = rnd() * size;
       const rad = size * (0.10 + rnd() * 0.22);
       const mg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
       if (i % 2 === 0) {
-        mg.addColorStop(0, 'rgba(54, 4, 4, 0.28)');
+        mg.addColorStop(0, 'rgba(54, 4, 4, 0.26)');
         mg.addColorStop(1, 'rgba(54, 4, 4, 0)');
       } else {
-        mg.addColorStop(0, 'rgba(204, 58, 46, 0.22)');
-        mg.addColorStop(1, 'rgba(204, 58, 46, 0)');
+        mg.addColorStop(0, 'rgba(218, 66, 52, 0.20)');
+        mg.addColorStop(1, 'rgba(218, 66, 52, 0)');
       }
       ctx.fillStyle = mg;
       ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Authentic flowing RED MARBLE mineral veins (white-rose quartz & dark burgundy fissures)
+    // Authentic flowing RED MARBLE mineral veins (ivory-rose quartz & dark burgundy fissures)
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const drawVein = (startX, startY, angle, steps, width, color) => {
@@ -206,26 +214,18 @@
       const sx = rnd() < 0.5 ? -8 * sc : rnd() * size;
       const sy = sx < 0 ? rnd() * size : -8 * sc;
       const ang = sx < 0 ? (rnd() - 0.45) * 0.9 : (Math.PI * 0.5 + (rnd() - 0.5) * 0.9);
-      // Dark marble fissure shadow vein
-      drawVein(sx + 2 * sc, sy + 2 * sc, ang, 10, (2.2 + rnd() * 2.4) * sc, 'rgba(38, 2, 2, 0.46)');
-      // Soft rose-pink mineral aura along vein
-      drawVein(sx, sy, ang, 10, (3.0 + rnd() * 2.2) * sc, 'rgba(222, 118, 108, 0.22)');
-      // Crisp fine ivory-rose calcite vein thread
-      drawVein(sx, sy, ang, 10, (0.9 + rnd() * 1.1) * sc, 'rgba(252, 224, 214, 0.44)');
+      drawVein(sx + 2 * sc, sy + 2 * sc, ang, 10, (2.0 + rnd() * 2.2) * sc, 'rgba(38, 2, 2, 0.42)');
+      drawVein(sx, sy, ang, 10, (2.8 + rnd() * 2.0) * sc, 'rgba(228, 126, 114, 0.20)');
+      drawVein(sx, sy, ang, 10, (0.85 + rnd() * 1.0) * sc, 'rgba(252, 228, 218, 0.40)');
     }
 
     // Subtle stone crystalline speckles
-    for (let i = 0; i < 65; i++) {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 212, 0.08)' : 'rgba(32, 2, 2, 0.14)';
+    for (let i = 0; i < 55; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 228, 216, 0.08)' : 'rgba(32, 2, 2, 0.13)';
       ctx.beginPath();
-      ctx.arc(rnd() * size, rnd() * size, (0.8 + rnd() * 1.6) * sc, 0, Math.PI * 2);
+      ctx.arc(rnd() * size, rnd() * size, (0.8 + rnd() * 1.5) * sc, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Crisp opaque carved marble edge rim
-    ctx.strokeStyle = 'rgba(42, 4, 4, 0.46)';
-    ctx.lineWidth = size * 0.038;
-    ctx.strokeRect(0, 0, size, size);
 
     return { c, ctx };
   }
@@ -233,78 +233,79 @@
   function drawHeroQuestSkull(ctx, S) {
     ctx.save();
     ctx.translate(S * 0.5, S * 0.51);
-    const sc = S / 256;
+    // Framed cleanly inside flat inner face (0.82 scale) so rounded 3D bevel never clips the icon
+    const sc = (S / 256) * 0.82;
     ctx.scale(sc, sc);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Crisp HeroQuest carved woodcut skull (bold sepia-black ink)
-    ctx.fillStyle = '#f4ebd6';
-    ctx.strokeStyle = '#170d08';
+    // Exact warm espresso-brown woodcut HeroQuest skull from reference image
+    ctx.fillStyle = '#faf3e2';
+    ctx.strokeStyle = '#25120a';
     ctx.lineWidth = 14.5;
 
     ctx.beginPath();
-    ctx.moveTo(-42, 56);
-    ctx.quadraticCurveTo(-46, 41, -51, 32);
-    ctx.bezierCurveTo(-81, 23, -87, -12, -78, -40);
-    ctx.bezierCurveTo(-69, -82, -35, -97, 0, -97);
-    ctx.bezierCurveTo(35, -97, 69, -82, 78, -40);
-    ctx.bezierCurveTo(87, -12, 81, 23, 51, 32);
-    ctx.quadraticCurveTo(46, 41, 42, 56);
-    ctx.quadraticCurveTo(39, 77, 21, 79);
-    ctx.lineTo(-21, 79);
-    ctx.quadraticCurveTo(-39, 77, -42, 56);
+    ctx.moveTo(-40, 56);
+    ctx.quadraticCurveTo(-45, 42, -52, 33);
+    ctx.bezierCurveTo(-82, 24, -88, -12, -79, -42);
+    ctx.bezierCurveTo(-70, -83, -36, -98, 0, -98);
+    ctx.bezierCurveTo(36, -98, 70, -83, 79, -42);
+    ctx.bezierCurveTo(88, -12, 82, 24, 52, 33);
+    ctx.quadraticCurveTo(45, 42, 40, 56);
+    ctx.quadraticCurveTo(37, 78, 20, 80);
+    ctx.lineTo(-20, 80);
+    ctx.quadraticCurveTo(-37, 78, -40, 56);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Expressive brow / temple contour strokes
-    ctx.strokeStyle = '#1b100a';
-    ctx.lineWidth = 5.4;
+    // Subtle inner cranium shadow & temple contour strokes (warm espresso ink)
+    ctx.strokeStyle = 'rgba(54, 29, 16, 0.52)';
+    ctx.lineWidth = 5.0;
     ctx.beginPath();
-    ctx.moveTo(-60, -31); ctx.quadraticCurveTo(-58, -11, -49, 4);
-    ctx.moveTo(60, -31); ctx.quadraticCurveTo(58, -11, 49, 4);
+    ctx.moveTo(-61, -30); ctx.quadraticCurveTo(-59, -10, -50, 5);
+    ctx.moveTo(61, -30); ctx.quadraticCurveTo(59, -10, 50, 5);
     ctx.stroke();
 
-    // Deep dark-sepia oval eye sockets (bold & legible at any distance!)
+    // Expressive tilted espresso-brown oval eye sockets
     const drawEye = (ex, ey, rot) => {
       ctx.save();
       ctx.translate(ex, ey);
       ctx.rotate(rot);
       const eg = ctx.createRadialGradient(-2, -2, 2, 0, 0, 23);
-      eg.addColorStop(0, '#3a271c');
-      eg.addColorStop(0.55, '#190e09');
-      eg.addColorStop(1, '#0e0704');
+      eg.addColorStop(0, '#4a2b1a');
+      eg.addColorStop(0.52, '#28130a');
+      eg.addColorStop(1, '#190a05');
       ctx.fillStyle = eg;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 23, 18.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 22.5, 18.0, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#120905';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#210f07';
+      ctx.lineWidth = 4.2;
       ctx.stroke();
       ctx.restore();
     };
     drawEye(-30, -1, -0.18);
     drawEye(30, -1, 0.18);
 
-    // Compact dark inverted-heart nasal cavity
-    ctx.fillStyle = '#160c07';
+    // Compact inverted-heart nasal cavity
+    ctx.fillStyle = '#231008';
     ctx.beginPath();
-    ctx.moveTo(0, 15);
-    ctx.quadraticCurveTo(12, 29, 10.5, 39);
+    ctx.moveTo(0, 14);
+    ctx.quadraticCurveTo(12, 28, 10.5, 39);
     ctx.quadraticCurveTo(4.5, 43, 0, 35.5);
     ctx.quadraticCurveTo(-4.5, 43, -10.5, 39);
-    ctx.quadraticCurveTo(-12, 29, 0, 15);
+    ctx.quadraticCurveTo(-12, 28, 0, 14);
     ctx.closePath();
     ctx.fill();
 
-    // Crisp lower-jaw teeth notches
-    ctx.strokeStyle = '#160c07';
-    ctx.lineWidth = 6.8;
-    [-24, -8, 8, 24].forEach(tx => {
+    // Crisp vertical jaw teeth notches
+    ctx.strokeStyle = '#241109';
+    ctx.lineWidth = 6.6;
+    [-23, -8, 8, 23].forEach(tx => {
       ctx.beginPath();
-      ctx.moveTo(tx, 56);
-      ctx.lineTo(tx, 77);
+      ctx.moveTo(tx, 57);
+      ctx.lineTo(tx, 78);
       ctx.stroke();
     });
     ctx.restore();
@@ -313,7 +314,7 @@
   function drawHeroQuestWhiteShield(ctx, S) {
     ctx.save();
     ctx.translate(S * 0.5, S * 0.5);
-    const sc = S / 256;
+    const sc = (S / 256) * 0.82;
     ctx.scale(sc, sc);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -329,20 +330,20 @@
       ctx.closePath();
     };
 
-    // Bold dark sepia-black outer heater-shield rim
+    // Bold warm espresso-maroon outer heater-shield rim matching reference die ink
     traceShield(0);
-    ctx.fillStyle = '#1a0d0a';
+    ctx.fillStyle = '#29110d';
     ctx.fill();
 
-    // Pure solid crisp WHITE shield interior (100% solid white inside — no black half!)
+    // Crisp cream-white band
     traceShield(0.115);
-    ctx.fillStyle = '#fcfaf4';
+    ctx.fillStyle = '#fcf8ee';
     ctx.fill();
 
-    // Delicate inner heraldic double-border outline keeping the entire interior pure solid white
+    // Inner double-border outline keeping the entire shield interior pure solid bright white
     traceShield(0.215);
-    ctx.strokeStyle = '#1b1510';
-    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = '#29110d';
+    ctx.lineWidth = 7.2;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.fill();
@@ -353,12 +354,12 @@
   function drawHeroQuestBlackShield(ctx, S) {
     ctx.save();
     ctx.translate(S * 0.5, S * 0.5);
-    const sc = S / 256;
+    const sc = (S / 256) * 0.82;
     ctx.scale(sc, sc);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Menacing solid dark-charcoal Zargon Monster Shield with horned crest
+    // Deep espresso-maroon Zargon Monster Shield with horned crest (matching reference die side face!)
     ctx.beginPath();
     ctx.moveTo(0, -90);
     ctx.quadraticCurveTo(40, -72, 78, -77);
@@ -366,9 +367,9 @@
     ctx.bezierCurveTo(-58, 64, -83, 8, -78, -77);
     ctx.quadraticCurveTo(-40, -72, 0, -90);
     ctx.closePath();
-    ctx.fillStyle = '#180d0a';
+    ctx.fillStyle = '#260f0d';
     ctx.fill();
-    ctx.strokeStyle = '#0c0503';
+    ctx.strokeStyle = '#180806';
     ctx.lineWidth = 6;
     ctx.stroke();
 
@@ -380,13 +381,13 @@
     ctx.bezierCurveTo(-45, 50, -65, 5, -60, -62);
     ctx.quadraticCurveTo(-31, -59, 0, -73);
     ctx.closePath();
-    ctx.strokeStyle = '#ebd9b4';
-    ctx.lineWidth = 5.5;
+    ctx.strokeStyle = '#f2e4c4';
+    ctx.lineWidth = 5.8;
     ctx.stroke();
 
     // Iconic Zargon horned dread-helm emblem carved in bone-ivory
-    ctx.strokeStyle = '#f4e6c6';
-    ctx.fillStyle = '#f4e6c6';
+    ctx.strokeStyle = '#f8ecd0';
+    ctx.fillStyle = '#f8ecd0';
     ctx.lineWidth = 6.8;
     ctx.beginPath();
     ctx.moveTo(-23, -18); ctx.quadraticCurveTo(-44, -39, -33, -54);
@@ -395,35 +396,51 @@
     ctx.beginPath();
     ctx.moveTo(-25, -18); ctx.lineTo(25, -18); ctx.lineTo(19, 23); ctx.lineTo(0, 40); ctx.lineTo(-19, 23); ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#180d0a';
+    ctx.fillStyle = '#260f0d';
     ctx.fillRect(-16, -6, 32, 8.5);
     ctx.fillRect(-3.2, -6, 6.4, 35);
     ctx.restore();
   }
 
   function drawMovementPips(ctx, S, value) {
+    // Framed cleanly inside flat inner face ([0.29..0.71]) so rounded 3D marble bevels stay unobstructed
     const pos = {
       1: [[0.5, 0.5]],
-      2: [[0.28, 0.28], [0.72, 0.72]],
-      3: [[0.26, 0.26], [0.5, 0.5], [0.74, 0.74]],
-      4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
-      5: [[0.27, 0.27], [0.73, 0.27], [0.5, 0.5], [0.27, 0.73], [0.73, 0.73]],
-      6: [[0.28, 0.25], [0.72, 0.25], [0.28, 0.5], [0.72, 0.5], [0.28, 0.75], [0.72, 0.75]]
+      2: [[0.30, 0.30], [0.70, 0.70]],
+      3: [[0.29, 0.29], [0.5, 0.5], [0.71, 0.71]],
+      4: [[0.30, 0.30], [0.70, 0.30], [0.30, 0.70], [0.70, 0.70]],
+      5: [[0.29, 0.29], [0.71, 0.29], [0.5, 0.5], [0.29, 0.71], [0.71, 0.71]],
+      6: [[0.30, 0.27], [0.70, 0.27], [0.30, 0.50], [0.70, 0.50], [0.30, 0.73], [0.70, 0.73]]
     }[value] || [[0.5, 0.5]];
-    const r = S * (value === 1 ? 0.125 : 0.096);
+    const r = S * (value === 1 ? 0.112 : 0.086);
     pos.forEach(([px, py]) => {
       const cx = px * S, cy = py * S;
-      // Dark recessed socket rim
-      ctx.fillStyle = 'rgba(38, 3, 2, 0.76)';
-      ctx.beginPath(); ctx.arc(cx, cy + S * 0.006, r * 1.13, 0, Math.PI * 2); ctx.fill();
-      // Cream-gold carved pip
+      // Dark carved marble socket shadow
+      ctx.fillStyle = 'rgba(38, 3, 2, 0.72)';
+      ctx.beginPath(); ctx.arc(cx, cy + S * 0.005, r * 1.12, 0, Math.PI * 2); ctx.fill();
+      // Cream-ivory inlaid pip
       const g = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.08, cx, cy, r);
-      g.addColorStop(0, '#fffdf4');
-      g.addColorStop(0.65, '#f6e4bc');
-      g.addColorStop(1, '#c9ab74');
+      g.addColorStop(0, '#fffdf5');
+      g.addColorStop(0.65, '#f6e7c4');
+      g.addColorStop(1, '#d0b480');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     });
+  }
+
+  function renderSingleFaceCanvas(kind, faceIdx, size) {
+    const cf = CUBE_FACES[faceIdx];
+    const seed = (faceIdx + 1) * 19 + (kind === 'move' ? 103 : 7);
+    if (kind === 'move') {
+      const { c, ctx } = createCrimsonFaceBase(size, seed);
+      drawMovementPips(ctx, size, cf.move);
+      return c;
+    }
+    const { c, ctx } = createIvoryFaceBase(size, seed);
+    if (cf.combat === 'skull') drawHeroQuestSkull(ctx, size);
+    else if (cf.combat === 'white') drawHeroQuestWhiteShield(ctx, size);
+    else drawHeroQuestBlackShield(ctx, size);
+    return c;
   }
 
   function getFaceTexture(key) {
@@ -445,6 +462,25 @@
     }
     faceTexCache[key] = out;
     return out;
+  }
+
+  function buildDiceAtlasCanvas(kind) {
+    const cacheKey = 'atlas_' + kind;
+    if (faceTexCache[cacheKey]) return faceTexCache[cacheKey];
+    // 4x2 power-of-two grid of 512x512 HD tiles (2048 x 1024) — enables hardware trilinear mipmaps + anisotropic filtering!
+    const tile = 512;
+    const atlas = document.createElement('canvas');
+    atlas.width = tile * 4;
+    atlas.height = tile * 2;
+    const actx = atlas.getContext('2d');
+    for (let fi = 0; fi < 6; fi++) {
+      const col = fi % 4;
+      const row = Math.floor(fi / 4);
+      const faceCanvas = renderSingleFaceCanvas(kind, fi, tile);
+      actx.drawImage(faceCanvas, col * tile, row * tile);
+    }
+    faceTexCache[cacheKey] = atlas;
+    return atlas;
   }
 
   // ==================== 3D CUBE TOPOLOGY & TARGET FACE ORIENTATIONS ====================
@@ -493,10 +529,532 @@
     return qNormalize(qMul(qYaw, qUp));
   }
 
-  // ==================== PERSPECTIVE-SUBDIVIDED TEXTURED QUAD RENDERER ====================
-  // Drawing a 2x2 sub-grid of 8 affine triangles per visible face eliminates affine warp cleanly!
+  // ==================== TRUE WEBGL 3D ROUNDED-BEVEL DICE ENGINE ====================
+  // Renders plump, smoothly rounded 3D cubes matching the reference image with analytical rounded-corner normals,
+  // warm overhead studio lighting, soft grounded felt shadows, and perspective-correct 512px HD face atlases!
+  function buildRoundedCubeMesh(seg, bevelR) {
+    const N = seg || 12;
+    const r = typeof bevelR === 'number' ? bevelR : 0.235;
+    const b = 1.0 - r;
+    const positions = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    let vCount = 0;
+
+    // 4x2 power-of-two texture atlas (2048 x 1024) UV inset to eliminate any mipmap tile bleeding
+    const padU = 4.0 / 2048.0;
+    const padV = 4.0 / 1024.0;
+    const tileW = (1.0 / 4.0) - padU * 2;
+    const tileH = (1.0 / 2.0) - padV * 2;
+
+    for (let fi = 0; fi < CUBE_FACES.length; fi++) {
+      const cf = CUBE_FACES[fi];
+      const v0 = CUBE_VERTS[cf.verts[0]];
+      const v1 = CUBE_VERTS[cf.verts[1]];
+      const v2 = CUBE_VERTS[cf.verts[2]];
+      const v3 = CUBE_VERTS[cf.verts[3]];
+      const fn = cf.normal;
+
+      const col = fi % 4;
+      const row = Math.floor(fi / 4);
+      const uOrigin = col / 4.0 + padU;
+      const vOrigin = row / 2.0 + padV;
+      const baseIndex = vCount;
+
+      for (let iy = 0; iy <= N; iy++) {
+        const tv = iy / N;
+        for (let ix = 0; ix <= N; ix++) {
+          const tu = ix / N;
+          const w00 = (1 - tu) * (1 - tv);
+          const w10 = tu * (1 - tv);
+          const w11 = tu * tv;
+          const w01 = (1 - tu) * tv;
+          const px = w00 * v0[0] + w10 * v1[0] + w11 * v2[0] + w01 * v3[0];
+          const py = w00 * v0[1] + w10 * v1[1] + w11 * v2[1] + w01 * v3[1];
+          const pz = w00 * v0[2] + w10 * v1[2] + w11 * v2[2] + w01 * v3[2];
+
+          const cx = Math.max(-b, Math.min(b, px));
+          const cy = Math.max(-b, Math.min(b, py));
+          const cz = Math.max(-b, Math.min(b, pz));
+          const dx = px - cx, dy = py - cy, dz = pz - cz;
+          const len = Math.hypot(dx, dy, dz);
+
+          let nx, ny, nz, rx, ry, rz;
+          if (len > 1e-6) {
+            nx = dx / len; ny = dy / len; nz = dz / len;
+            rx = cx + nx * r; ry = cy + ny * r; rz = cz + nz * r;
+          } else {
+            nx = fn[0]; ny = fn[1]; nz = fn[2];
+            rx = px; ry = py; rz = pz;
+          }
+
+          positions.push(rx, ry, rz);
+          normals.push(nx, ny, nz);
+          uvs.push(uOrigin + tu * tileW, vOrigin + tv * tileH);
+          vCount++;
+        }
+      }
+
+      const stride = N + 1;
+      for (let iy = 0; iy < N; iy++) {
+        for (let ix = 0; ix < N; ix++) {
+          const a = baseIndex + iy * stride + ix;
+          const bIdx = a + 1;
+          const dIdx = a + stride;
+          const cIdx = dIdx + 1;
+          // CCW front-facing winding in NDC (accounting for canvas Y-down + camera Z-toward-viewer)
+          indices.push(a, dIdx, bIdx, bIdx, dIdx, cIdx);
+        }
+      }
+    }
+
+    return {
+      positions: new Float32Array(positions),
+      normals: new Float32Array(normals),
+      uvs: new Float32Array(uvs),
+      indices: new Uint16Array(indices),
+      count: indices.length
+    };
+  }
+
+  function createWebGLDiceEngine(canvas) {
+    let gl = null;
+    try {
+      const opts = { alpha: true, antialias: true, premultipliedAlpha: true, depth: true, preserveDrawingBuffer: true };
+      gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+    } catch (_) {
+      gl = null;
+    }
+    if (!gl) return null;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+
+    function linkProgram(vsSrc, fsSrc) {
+      const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        gl.deleteProgram(prog);
+        return null;
+      }
+      return prog;
+    }
+
+    // 1. 3D Rounded-Bevel Die Shader Program
+    const dieVS = `
+      attribute vec3 aPos;
+      attribute vec3 aNormal;
+      attribute vec2 aUv;
+
+      uniform vec3 uDiePos;
+      uniform vec4 uDieQuat;
+      uniform float uDieRadius;
+      uniform vec2 uRes;
+      uniform vec2 uShake;
+      uniform float uCosP;
+      uniform float uSinP;
+      uniform float uCamDist;
+
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec2 vUv;
+
+      vec3 qRot(vec4 q, vec3 v) {
+        vec3 t = 2.0 * cross(q.yzw, v);
+        return v + q.x * t + cross(q.yzw, t);
+      }
+
+      void main() {
+        vec3 wp = uDiePos + qRot(uDieQuat, aPos * uDieRadius);
+        vec3 wn = normalize(qRot(uDieQuat, aNormal));
+        vWorldPos = wp;
+        vWorldNormal = wn;
+        vUv = aUv;
+
+        float yCam = wp.y * uCosP - wp.z * uSinP;
+        float zCam = wp.y * uSinP + wp.z * uCosP;
+        float denom = max(120.0, uCamDist - zCam);
+        float persp = uCamDist / denom;
+
+        float sx = uRes.x * 0.5 + wp.x * persp + uShake.x;
+        float sy = uRes.y * 0.52 + yCam * persp + uShake.y;
+
+        float ndcX = (sx / uRes.x) * 2.0 - 1.0;
+        float ndcY = 1.0 - (sy / uRes.y) * 2.0;
+        float ndcZ = clamp(-zCam / (uCamDist * 0.85), -0.98, 0.98);
+        float clipW = denom / uCamDist;
+        gl_Position = vec4(ndcX * clipW, ndcY * clipW, ndcZ * clipW, clipW);
+      }
+    `;
+
+    const dieFS = `
+      precision highp float;
+      uniform sampler2D uAtlas;
+      uniform float uDieRadius;
+      uniform float uIsMarble;
+
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec2 vUv;
+
+      void main() {
+        vec3 N = normalize(vWorldNormal);
+        // Camera direction matching pitch 0.34 (+y toward viewer, +z up)
+        vec3 V = normalize(vec3(0.0, 0.33, 0.94));
+        // Warm overhead upper-left key light matching reference dice photo
+        vec3 L1 = normalize(vec3(-0.32, -0.44, 0.84));
+        // Subtle warm tabletop fill light
+        vec3 L2 = normalize(vec3(0.56, 0.30, 0.44));
+
+        vec3 baseCol = texture2D(uAtlas, vUv).rgb;
+        float luma = dot(baseCol, vec3(0.299, 0.587, 0.114));
+
+        // Soft wrapped half-Lambert shading (creamy bone-ivory falloff matching image.png!)
+        float ndl1 = dot(N, L1);
+        float diff1 = clamp(ndl1 * 0.56 + 0.46, 0.0, 1.0);
+        diff1 = pow(diff1, 1.12);
+        float diff2 = max(dot(N, L2), 0.0) * 0.15;
+
+        // Subtle warm emerald-felt bounce on lower/side faces
+        float feltBounce = clamp(-N.z * 0.45 + 0.24, 0.0, 0.34) * (1.0 - max(N.z, 0.0));
+
+        // Ground ambient occlusion near the felt floor for authentic physical weight
+        float heightFrac = clamp(vWorldPos.z / max(1.0, uDieRadius * 1.18), 0.0, 1.0);
+        float floorAO = mix(0.70, 1.0, smoothstep(0.0, 0.88, heightFrac));
+
+        // Soft creamy satin highlight strictly along curved bevel ridges (NO plastic/gelatine layer!)
+        vec3 H = normalize(L1 + V);
+        float specPow = mix(20.0, 34.0, uIsMarble);
+        float specAmt = mix(0.13, 0.22, uIsMarble);
+        float spec = pow(max(dot(N, H), 0.0), specPow) * specAmt;
+        // Keep dark carved woodcut ink matte & recessed
+        float inkMask = smoothstep(0.22, 0.62, luma);
+        spec *= mix(0.18, 1.0, inkMask);
+
+        vec3 litCol = baseCol * (vec3(1.03, 1.00, 0.95) * diff1 + vec3(0.96, 0.88, 0.74) * diff2);
+        litCol += baseCol * vec3(0.08, 0.16, 0.10) * feltBounce;
+        litCol *= floorAO;
+        litCol += mix(vec3(1.0, 0.98, 0.90), vec3(1.0, 0.90, 0.86), uIsMarble) * spec;
+
+        gl_FragColor = vec4(clamp(litCol, 0.0, 1.0), 1.0);
+      }
+    `;
+
+    // 2. Soft Grounded Felt Shadow & Impact Spark Shader Program
+    const quadVS = `
+      attribute vec2 aQuad;
+      uniform vec3 uWorldCenter;
+      uniform float uScaleX;
+      uniform float uScaleY;
+      uniform float uRot;
+      uniform vec2 uRes;
+      uniform vec2 uShake;
+      uniform float uCosP;
+      uniform float uSinP;
+      uniform float uCamDist;
+
+      varying vec2 vLocal;
+
+      void main() {
+        vLocal = aQuad;
+        float ca = cos(uRot), sa = sin(uRot);
+        vec2 lx = vec2(aQuad.x * uScaleX, aQuad.y * uScaleY);
+        vec2 rot = vec2(lx.x * ca - lx.y * sa, lx.x * sa + lx.y * ca);
+        vec3 wp = vec3(uWorldCenter.x + rot.x, uWorldCenter.y + rot.y, uWorldCenter.z);
+
+        float yCam = wp.y * uCosP - wp.z * uSinP;
+        float zCam = wp.y * uSinP + wp.z * uCosP;
+        float denom = max(120.0, uCamDist - zCam);
+        float persp = uCamDist / denom;
+
+        float sx = uRes.x * 0.5 + wp.x * persp + uShake.x;
+        float sy = uRes.y * 0.52 + yCam * persp + uShake.y;
+
+        float ndcX = (sx / uRes.x) * 2.0 - 1.0;
+        float ndcY = 1.0 - (sy / uRes.y) * 2.0;
+        float ndcZ = clamp(-zCam / (uCamDist * 0.85), -0.98, 0.98);
+        float clipW = denom / uCamDist;
+        gl_Position = vec4(ndcX * clipW, ndcY * clipW, ndcZ * clipW, clipW);
+      }
+    `;
+
+    const quadFS = `
+      precision highp float;
+      uniform vec4 uColor;
+      uniform float uMode; // 0 = rounded-box felt shadow, 1 = soft radial circle glow/spark
+      varying vec2 vLocal;
+
+      void main() {
+        float a = 0.0;
+        if (uMode < 0.5) {
+          // Soft rounded-square ambient occlusion shadow matching die footprint on felt
+          vec2 q = abs(vLocal) - vec2(0.46);
+          float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+          a = 1.0 - smoothstep(-0.18, 0.52, d);
+          a = pow(a, 1.45);
+        } else {
+          float r = length(vLocal);
+          a = 1.0 - smoothstep(0.15, 1.0, r);
+          a = a * a;
+        }
+        float outA = a * uColor.a;
+        gl_FragColor = vec4(uColor.rgb * outA, outA);
+      }
+    `;
+
+    const dieProg = linkProgram(dieVS, dieFS);
+    const quadProg = linkProgram(quadVS, quadFS);
+    if (!dieProg || !quadProg) return null;
+
+    // Upload smooth rounded-cube geometry once
+    const mesh = buildRoundedCubeMesh(12, 0.235);
+    const posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
+
+    const normBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.normals, gl.STATIC_DRAW);
+
+    const uvBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.uvs, gl.STATIC_DRAW);
+
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+
+    // Upload unit quad buffer for shadows & particles
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    // Upload 512px HD 6-face atlases with mipmaps + anisotropic filtering
+    const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') ||
+                     gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
+                     gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4) : 1;
+
+    function createAtlasTexture(kind) {
+      const srcCanvas = buildDiceAtlasCanvas(kind);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (anisoExt && maxAniso > 1) {
+        gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+      }
+      return tex;
+    }
+
+    const combatTex = createAtlasTexture('combat');
+    const moveTex = createAtlasTexture('move');
+
+    const dieLoc = {
+      aPos: gl.getAttribLocation(dieProg, 'aPos'),
+      aNormal: gl.getAttribLocation(dieProg, 'aNormal'),
+      aUv: gl.getAttribLocation(dieProg, 'aUv'),
+      uDiePos: gl.getUniformLocation(dieProg, 'uDiePos'),
+      uDieQuat: gl.getUniformLocation(dieProg, 'uDieQuat'),
+      uDieRadius: gl.getUniformLocation(dieProg, 'uDieRadius'),
+      uRes: gl.getUniformLocation(dieProg, 'uRes'),
+      uShake: gl.getUniformLocation(dieProg, 'uShake'),
+      uCosP: gl.getUniformLocation(dieProg, 'uCosP'),
+      uSinP: gl.getUniformLocation(dieProg, 'uSinP'),
+      uCamDist: gl.getUniformLocation(dieProg, 'uCamDist'),
+      uAtlas: gl.getUniformLocation(dieProg, 'uAtlas'),
+      uIsMarble: gl.getUniformLocation(dieProg, 'uIsMarble')
+    };
+
+    const quadLoc = {
+      aQuad: gl.getAttribLocation(quadProg, 'aQuad'),
+      uWorldCenter: gl.getUniformLocation(quadProg, 'uWorldCenter'),
+      uScaleX: gl.getUniformLocation(quadProg, 'uScaleX'),
+      uScaleY: gl.getUniformLocation(quadProg, 'uScaleY'),
+      uRot: gl.getUniformLocation(quadProg, 'uRot'),
+      uRes: gl.getUniformLocation(quadProg, 'uRes'),
+      uShake: gl.getUniformLocation(quadProg, 'uShake'),
+      uCosP: gl.getUniformLocation(quadProg, 'uCosP'),
+      uSinP: gl.getUniformLocation(quadProg, 'uSinP'),
+      uCamDist: gl.getUniformLocation(quadProg, 'uCamDist'),
+      uColor: gl.getUniformLocation(quadProg, 'uColor'),
+      uMode: gl.getUniformLocation(quadProg, 'uMode')
+    };
+
+    return {
+      render(w, h, tw, th, diceList, particles, shakeX, shakeY) {
+        gl.viewport(0, 0, tw, th);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        const pitch = 0.34;
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+        const camDist = Math.max(w, h) * 2.15;
+
+        // Pass 1: Soft Grounded Felt Shadows + Contact AO + Subtle Winning Glow
+        gl.useProgram(quadProg);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(quadLoc.aQuad);
+        gl.vertexAttribPointer(quadLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(quadLoc.uRes, w, h);
+        gl.uniform2f(quadLoc.uShake, shakeX, shakeY);
+        gl.uniform1f(quadLoc.uCosP, cosP);
+        gl.uniform1f(quadLoc.uSinP, sinP);
+        gl.uniform1f(quadLoc.uCamDist, camDist);
+
+        for (let i = 0; i < diceList.length; i++) {
+          const d = diceList[i];
+          const hAbove = Math.max(0, d.z - d.r);
+          // Estimate horizontal yaw of the die so its cast shadow matches its rotated footprint
+          const rxVec = qRotateVec(d.q, 1, 0, 0);
+          const yaw = Math.atan2(rxVec[1], rxVec[0]);
+
+          // Soft directional cast shadow on felt (shifted slightly down-right from upper-left key light)
+          const shiftX = 3.5 + hAbove * 0.24;
+          const shiftY = 6.5 + hAbove * 0.28;
+          const spread = 1.48 + hAbove * 0.0085;
+          const shAlpha = Math.max(0.16, 0.62 - hAbove * 0.0036);
+          gl.uniform3f(quadLoc.uWorldCenter, d.x + shiftX, d.y + shiftY, 0.05);
+          gl.uniform1f(quadLoc.uScaleX, d.r * spread);
+          gl.uniform1f(quadLoc.uScaleY, d.r * spread * 0.96);
+          gl.uniform1f(quadLoc.uRot, yaw);
+          gl.uniform4f(quadLoc.uColor, 0.01, 0.04, 0.02, shAlpha);
+          gl.uniform1f(quadLoc.uMode, 0.0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          // Tight grounded ambient-occlusion contact shadow directly under the die base when resting on felt!
+          if (hAbove < d.r * 0.85) {
+            const aoFade = 1.0 - (hAbove / (d.r * 0.85));
+            gl.uniform3f(quadLoc.uWorldCenter, d.x + 1.0, d.y + 3.0, 0.06);
+            gl.uniform1f(quadLoc.uScaleX, d.r * 1.18);
+            gl.uniform1f(quadLoc.uScaleY, d.r * 1.14);
+            gl.uniform1f(quadLoc.uRot, yaw);
+            gl.uniform4f(quadLoc.uColor, 0.005, 0.02, 0.01, 0.56 * aoFade);
+            gl.uniform1f(quadLoc.uMode, 0.0);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+
+          // Subtle warm golden aura on felt under winning settled dice
+          if (d.settled && d.isHit && d.glowPhase > 0) {
+            gl.uniform3f(quadLoc.uWorldCenter, d.x, d.y, 0.08);
+            gl.uniform1f(quadLoc.uScaleX, d.r * 1.62);
+            gl.uniform1f(quadLoc.uScaleY, d.r * 1.54);
+            gl.uniform1f(quadLoc.uRot, 0.0);
+            const gAlpha = 0.24 * d.glowPhase;
+            gl.uniform4f(quadLoc.uColor, 1.0, d.kind === 'move' ? 0.78 : 0.88, 0.45, gAlpha);
+            gl.uniform1f(quadLoc.uMode, 1.0);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+        }
+        gl.disableVertexAttribArray(quadLoc.aQuad);
+
+        // Pass 2: True 3D Rounded-Bevel Dice with Hardware Depth Buffering & Smooth Lighting
+        gl.useProgram(dieProg);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.BACK);
+        gl.frontFace(gl.CCW);
+        gl.disable(gl.BLEND);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.enableVertexAttribArray(dieLoc.aPos);
+        gl.vertexAttribPointer(dieLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.enableVertexAttribArray(dieLoc.aNormal);
+        gl.vertexAttribPointer(dieLoc.aNormal, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+        gl.enableVertexAttribArray(dieLoc.aUv);
+        gl.vertexAttribPointer(dieLoc.aUv, 2, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+
+        gl.uniform2f(dieLoc.uRes, w, h);
+        gl.uniform2f(dieLoc.uShake, shakeX, shakeY);
+        gl.uniform1f(dieLoc.uCosP, cosP);
+        gl.uniform1f(dieLoc.uSinP, sinP);
+        gl.uniform1f(dieLoc.uCamDist, camDist);
+        gl.uniform1i(dieLoc.uAtlas, 0);
+        gl.activeTexture(gl.TEXTURE0);
+
+        for (let i = 0; i < diceList.length; i++) {
+          const d = diceList[i];
+          const isMove = d.kind === 'move';
+          gl.bindTexture(gl.TEXTURE_2D, isMove ? moveTex : combatTex);
+          gl.uniform3f(dieLoc.uDiePos, d.x, d.y, d.z);
+          gl.uniform4f(dieLoc.uDieQuat, d.q[0], d.q[1], d.q[2], d.q[3]);
+          gl.uniform1f(dieLoc.uDieRadius, d.r);
+          gl.uniform1f(dieLoc.uIsMarble, isMove ? 1.0 : 0.0);
+          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        gl.disableVertexAttribArray(dieLoc.aPos);
+        gl.disableVertexAttribArray(dieLoc.aNormal);
+        gl.disableVertexAttribArray(dieLoc.aUv);
+
+        // Pass 3: Wood-wall impact dust / spark motes
+        if (particles.length > 0) {
+          gl.useProgram(quadProg);
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+          gl.enableVertexAttribArray(quadLoc.aQuad);
+          gl.vertexAttribPointer(quadLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
+          gl.uniform2f(quadLoc.uRes, w, h);
+          gl.uniform2f(quadLoc.uShake, shakeX, shakeY);
+          gl.uniform1f(quadLoc.uCosP, cosP);
+          gl.uniform1f(quadLoc.uSinP, sinP);
+          gl.uniform1f(quadLoc.uCamDist, camDist);
+          gl.uniform1f(quadLoc.uRot, 0.0);
+          gl.uniform1f(quadLoc.uMode, 1.0);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const t = Math.max(0, 1 - p.life / p.maxLife);
+            const sz = p.size * (0.4 + 0.6 * t);
+            const isWood = p.color === '#f7d89c';
+            gl.uniform3f(quadLoc.uWorldCenter, p.x, p.y, p.z);
+            gl.uniform1f(quadLoc.uScaleX, sz);
+            gl.uniform1f(quadLoc.uScaleY, sz);
+            gl.uniform4f(quadLoc.uColor, isWood ? 0.97 : 0.78, isWood ? 0.85 : 0.71, isWood ? 0.61 : 0.58, t * 0.82);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+          gl.disableVertexAttribArray(quadLoc.aQuad);
+        }
+      }
+    };
+  }
+
+  // ==================== CANVAS2D FALLBACK (SOFTLY ROUNDED BEVEL DICE) ====================
   function drawTexturedTriangle(ctx, img, x0, y0, u0, v0, x1, y1, u1, v1, x2, y2, u2, v2) {
-    // Expand triangle slightly outward from centroid (~0.45px) to prevent hairline seam gaps
     const cx = (x0 + x1 + x2) / 3;
     const cy = (y0 + y1 + y2) / 3;
     const expand = (x, y) => {
@@ -529,7 +1087,6 @@
     ctx.restore();
   }
 
-  // Andrew's monotone chain 2D convex hull for softly rounded tumbled-die cushion silhouette
   function computeConvexHull2D(pts) {
     const arr = pts.map(p => [p[0], p[1]]).sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
     if (arr.length <= 3) return arr;
@@ -570,14 +1127,18 @@
 
   function drawSubdividedTexturedQuad(ctx, img, p0, p1, p2, p3, shadeAlpha, isMove) {
     const W = img.width, H = img.height;
+    const cx = (p0[0] + p1[0] + p2[0] + p3[0]) * 0.25;
+    const cy = (p0[1] + p1[1] + p2[1] + p3[1]) * 0.25;
+    const insetPt = (p) => [cx + (p[0] - cx) * 0.94, cy + (p[1] - cy) * 0.94];
+    const q0 = insetPt(p0), q1 = insetPt(p1), q2 = insetPt(p2), q3 = insetPt(p3);
+
     const lerpP = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    // 3x3 bilinear grid (18 triangles) edge-to-edge solid faces — crisp HD faces with ZERO translucent inset or gelatine coat!
     const N = 3;
     const g = [];
     for (let r = 0; r <= N; r++) {
       const ty = r / N;
-      const left = lerpP(p0, p3, ty);
-      const right = lerpP(p1, p2, ty);
+      const left = lerpP(q0, q3, ty);
+      const right = lerpP(q1, q2, ty);
       const row = [];
       for (let c = 0; c <= N; c++) {
         const tx = c / N;
@@ -587,6 +1148,9 @@
       g.push(row);
     }
 
+    ctx.save();
+    traceRoundedQuad(ctx, q0, q1, q2, q3, 0.14);
+    ctx.clip();
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         const tl = g[r][c], tr = g[r][c + 1], br = g[r + 1][c + 1], bl = g[r + 1][c];
@@ -594,25 +1158,12 @@
         drawTexturedTriangle(ctx, img, tl[0], tl[1], tl[2], tl[3], br[0], br[1], br[2], br[3], bl[0], bl[1], bl[2], bl[3]);
       }
     }
-
-    // Pure opaque Lambertian directional shading & crisp solid carved edge seam (ZERO translucent white gelatine sheen!)
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(p0[0], p0[1]);
-    ctx.lineTo(p1[0], p1[1]);
-    ctx.lineTo(p2[0], p2[1]);
-    ctx.lineTo(p3[0], p3[1]);
-    ctx.closePath();
     if (shadeAlpha > 0.015) {
       ctx.fillStyle = isMove
-        ? `rgba(28, 3, 2, ${Math.min(0.52, shadeAlpha).toFixed(3)})`
-        : `rgba(38, 26, 14, ${Math.min(0.44, shadeAlpha).toFixed(3)})`;
-      ctx.fill();
+        ? `rgba(28, 3, 2, ${Math.min(0.46, shadeAlpha).toFixed(3)})`
+        : `rgba(38, 26, 14, ${Math.min(0.40, shadeAlpha).toFixed(3)})`;
+      ctx.fillRect(cx - 240, cy - 240, 480, 480);
     }
-    ctx.strokeStyle = isMove ? 'rgba(34, 4, 3, 0.56)' : 'rgba(62, 44, 24, 0.42)';
-    ctx.lineWidth = 1.1;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -1109,9 +1660,9 @@
   }
 
   function renderDiceFrame() {
-    if (!dock.canvas || !dock.ctx) return;
+    if (!dock.canvas || (!dock.glEngine && !dock.ctx)) return;
     const { w, h } = getTrayArenaDims();
-    // Always supersample at >= 2x so 512px die icons & cube edges stay razor-sharp even on 1x monitors
+    // Always supersample at >= 2x so 512px die icons & rounded bevels stay razor-sharp even on 1x monitors
     const dpr = Math.min(3, Math.max(2, global.devicePixelRatio || 1));
     const tw = Math.round(w * dpr), th = Math.round(h * dpr);
     if (dock.canvas.width !== tw || dock.canvas.height !== th) {
@@ -1119,19 +1670,25 @@
       dock.canvas.height = th;
     }
 
-    const ctx = dock.ctx;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.clearRect(0, 0, w, h);
-
     // Sort dice back-to-front by world Y then Z
     const sorted = dock.dice
       .filter(d => d.delay <= 0)
       .slice()
       .sort((a, b) => (a.y - b.y) || (a.z - b.z));
 
-    // Pass 1: Dynamic ground contact & height-aware cast shadows directly on the emerald felt
+    // Primary path: True WebGL 3D Rounded-Bevel Dice Engine (exact reference look & smooth 60fps rolls!)
+    if (dock.glEngine) {
+      dock.glEngine.render(w, h, tw, th, sorted, dock.particles, dock.shakeX, dock.shakeY);
+      return;
+    }
+
+    // Fallback path: Canvas2D Softly Rounded Bevel Dice
+    const ctx = dock.ctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.clearRect(0, 0, w, h);
+
     sorted.forEach(d => {
       const hAbove = Math.max(0, d.z - d.r);
       const shadowShiftX = 4 + hAbove * 0.22;
@@ -1153,49 +1710,46 @@
       ctx.restore();
     });
 
-    // Overhead warm light from upper-left matching mockup dice shading
     const lx = -0.34, ly = -0.40, lz = 0.85;
-
-    // Pass 2: Crisp Tumbled Bone-Ivory 3D HeroQuest Dice (ZERO translucent film overlays!)
     sorted.forEach(d => {
       const [dcx, dcy, dPersp] = project3D(d.x, d.y, d.z, w, h);
-
-      // Winning settle golden glow ring on the felt directly under hit dice
-      if (d.settled && d.isHit && d.glowPhase > 0) {
-        const [gx, gy, gp] = project3D(d.x, d.y, 1, w, h);
-        const gr = d.r * 1.62 * gp;
-        const gg = ctx.createRadialGradient(gx, gy, d.r * 0.36 * gp, gx, gy, gr);
-        const glowColor = d.kind === 'move' ? '255, 198, 96' : '255, 224, 126';
-        gg.addColorStop(0, `rgba(${glowColor}, ${(0.34 * d.glowPhase).toFixed(3)})`);
-        gg.addColorStop(1, `rgba(${glowColor}, 0)`);
-        ctx.fillStyle = gg;
-        ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Compute all 8 world-space cube vertices at crisp full radius
       const projVerts = CUBE_VERTS.map(v => {
         const rv = qRotateVec(d.q, v[0] * d.r, v[1] * d.r, v[2] * d.r);
         return project3D(d.x + rv[0], d.y + rv[1], d.z + rv[2], w, h);
       });
 
-      // Tight opaque solid backing silhouette (prevents sub-pixel seam leaks with ZERO inflated gelatine rim!)
       const hull = computeConvexHull2D(projVerts);
       if (hull.length >= 3) {
+        const bevelW = Math.max(3.6, d.r * 0.18 * dPersp);
+        const hullGrad = ctx.createLinearGradient(
+          dcx - d.r * 1.12 * dPersp, dcy - d.r * 1.12 * dPersp,
+          dcx + d.r * 1.12 * dPersp, dcy + d.r * 1.12 * dPersp
+        );
+        if (d.kind === 'move') {
+          hullGrad.addColorStop(0, '#ce352b');
+          hullGrad.addColorStop(0.55, '#911813');
+          hullGrad.addColorStop(1, '#4b0907');
+        } else {
+          hullGrad.addColorStop(0, '#f8f0dc');
+          hullGrad.addColorStop(0.48, '#d9c6a2');
+          hullGrad.addColorStop(0.80, '#a6906d');
+          hullGrad.addColorStop(1, '#756145');
+        }
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(hull[0][0], hull[0][1]);
         for (let hi = 1; hi < hull.length; hi++) ctx.lineTo(hull[hi][0], hull[hi][1]);
         ctx.closePath();
         ctx.lineJoin = 'round';
-        ctx.fillStyle = d.kind === 'move' ? '#580a08' : '#b7a17d';
-        ctx.strokeStyle = d.kind === 'move' ? 'rgba(26, 3, 2, 0.82)' : 'rgba(38, 26, 14, 0.72)';
-        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.fillStyle = hullGrad;
+        ctx.strokeStyle = hullGrad;
+        ctx.lineWidth = bevelW;
         ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
 
-      // Collect visible front-facing cube faces
       const visibleFaces = [];
       for (let fi = 0; fi < CUBE_FACES.length; fi++) {
         const cf = CUBE_FACES[fi];
@@ -1209,21 +1763,16 @@
         const avgDepth = (p0[3] + p1[3] + p2[3] + p3[3]) * 0.25;
         visibleFaces.push({ cf, rn, pts: [p0, p1, p2, p3], depth: avgDepth });
       }
-
       visibleFaces.sort((a, b) => a.depth - b.depth);
-
-      // Draw each visible solid carved bone or veined red marble face:
-      // Top-facing faces stay 100% crisp & unwashed; angled side faces receive clean opaque 3D depth shading
       visibleFaces.forEach(({ cf, rn, pts }) => {
         const texKey = d.kind === 'move' ? String(cf.move) : cf.combat;
         const img = getFaceTexture(texKey);
         const ndl = Math.max(0, rn[0] * lx + rn[1] * ly + rn[2] * lz);
-        const shadeAlpha = rn[2] > 0.86 ? 0 : Math.max(0, (0.90 - ndl) * 0.46);
+        const shadeAlpha = rn[2] > 0.86 ? 0 : Math.max(0, (0.90 - ndl) * 0.44);
         drawSubdividedTexturedQuad(ctx, img, pts[0], pts[1], pts[2], pts[3], shadeAlpha, d.kind === 'move');
       });
     });
 
-    // Pass 3: Wood-edge impact dust / spark motes!
     dock.particles.forEach(p => {
       const [px, py, persp] = project3D(p.x, p.y, p.z, w, h);
       const t = 1 - p.life / p.maxLife;
@@ -1306,9 +1855,9 @@
       }
     }
     dock.logCanvasEl.classList.toggle('is-log-expanded', dock.logExpanded);
-    if (dock.logExpanded && dock.logExpandedScrollEl) {
+    if (dock.logExpandedScrollEl) {
       requestAnimationFrame(() => {
-        // Newest entry is at the very top (reverse chronological order)
+        // Keep newest entry scrolled cleanly to top on both open and retract
         dock.logExpandedScrollEl.scrollTop = 0;
       });
     }
@@ -1320,7 +1869,7 @@
     // Reverse order: latest action always appears at the very top!
     const reversed = arr.slice().reverse();
 
-    // 1. Collapsed Hero Log: strictly show the 3 latest events (newest on top)
+    // 1. Legacy collapsed list fallback (kept synced)
     const collapsedList = document.getElementById('hero-log-list');
     if (collapsedList) {
       collapsedList.innerHTML = '';
@@ -1332,7 +1881,7 @@
         collapsedList.appendChild(li);
       });
     }
-    // 2. Sliding 1:1 Replica Hero Log: show ALL events in reverse order (scrollable whenever > 15 actions!)
+    // 2. Unified HD Trapezoidal Hero Log: always shows ALL events newest-first (top peek when retracted, full scrollable ledger when extended!)
     if (dock.logExpandedListEl) {
       dock.logExpandedListEl.innerHTML = '';
       reversed.forEach(item => {
@@ -1345,7 +1894,7 @@
     }
     if (dock.logExpandedScrollEl) {
       dock.logExpandedScrollEl.classList.toggle('has-scroll', reversed.length > 15);
-      if (dock.logExpanded) dock.logExpandedScrollEl.scrollTop = 0;
+      dock.logExpandedScrollEl.scrollTop = 0;
     }
   }
 
@@ -1393,7 +1942,6 @@
       trayEl.insertBefore(drawer, trayEl.firstChild);
 
       // Move existing interactive Attack / Defend / Movement dock buttons cleanly into the bottom wooden recess
-      // so all hero page event listeners and active-mode highlights stay 100% wired!
       const btnDock = drawer.querySelector('#wiz-d3-btn-dock');
       const btnMap = [
         ['btn-dock-roll-attack', 'ATTACK'],
@@ -1410,7 +1958,9 @@
 
       dock.drawerEl = drawer;
       dock.canvas = drawer.querySelector('#wiz-dice-3d-canvas');
-      dock.ctx = dock.canvas.getContext('2d');
+      // Prefer true WebGL 3D rounded-bevel dice renderer; gracefully fall back to Canvas2D if WebGL unavailable
+      dock.glEngine = createWebGLDiceEngine(dock.canvas);
+      dock.ctx = dock.glEngine ? null : dock.canvas.getContext('2d');
       dock.bannerEl = drawer.querySelector('#wiz-dice-3d-banner');
       dock.countBadgeEl = drawer.querySelector('#wiz-d3-count');
       updateTrayControlsUI();
@@ -1458,13 +2008,19 @@
       });
     }
 
-    // 2. Enhance Hero Log (.wiz-log-canvas) with 1:1 Replica Sliding Carved Walnut & Brass Ledger (hero-log-tall.webp)
+    // 2. Mount Unified HD Retracting Trapezoidal Hero Log (exact twin of Dice Tray, faithful to Hero_Log_Mockup.webp!)
     const logEl = document.querySelector('.wiz-log-canvas');
     if (logEl && !logEl.querySelector('.wiz-log-drawer')) {
       dock.logCanvasEl = logEl;
+      logEl.classList.add('has-hd-log');
       logEl.setAttribute('role', 'button');
       logEl.setAttribute('tabindex', '0');
-      logEl.setAttribute('title', 'Click Hero Log to slide open and view action history');
+      logEl.setAttribute('title', 'Click Hero Log to slide up and view full action history');
+
+      const logCueEl = document.createElement('span');
+      logCueEl.className = 'wiz-log-retracted-cue';
+      logCueEl.textContent = '▲ TAP TO OPEN';
+      logEl.appendChild(logCueEl);
 
       const logDrawer = document.createElement('div');
       logDrawer.className = 'wiz-log-drawer';
@@ -1474,7 +2030,7 @@
         </button>
         <div class="wiz-log-drawer-clip">
           <div class="wiz-log-tall-sheet">
-            <img src="assets/wizard/hero-log-tall.webp?v=3" alt="" class="wiz-log-tall-art" aria-hidden="true" />
+            <img src="assets/wizard/hero-log-tall.webp?v=4" alt="" class="wiz-log-tall-art" aria-hidden="true" />
             <div class="wiz-log-drawer-head" id="wiz-log-drawer-head" title="Click top rail to lower Hero Log"></div>
             <div class="wiz-log-drawer-parchment" id="wiz-log-drawer-scroll">
               <ul id="hero-log-expanded-list" class="wiz-log-expanded-list"></ul>
@@ -1488,16 +2044,36 @@
       dock.logExpandedScrollEl = logDrawer.querySelector('#wiz-log-drawer-scroll');
       dock.logCountEl = null;
 
+      // Immediately mirror any already-rendered log items so the retracted parchment peek is never blank!
+      if (Array.isArray(dock.lastEntries) && dock.lastEntries.length) {
+        syncHeroLog(dock.lastEntries);
+      } else {
+        const legacyList = document.getElementById('hero-log-list');
+        if (legacyList && legacyList.children.length > 0) {
+          Array.from(legacyList.children).forEach(li => {
+            const clone = li.cloneNode(true);
+            clone.classList.add('is-expanded-row');
+            dock.logExpandedListEl.appendChild(clone);
+          });
+        }
+      }
+
+      // Capture-phase click handler IDENTICAL to Dice Tray: when retracted, ANY click smoothly slides Hero Log UP!
       logEl.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-log-collapse') || e.target.closest('#wiz-log-drawer-head')) {
+        if (!dock.logExpanded) {
           e.stopPropagation();
-          setLogExpanded(false);
-          return;
+          e.preventDefault();
+          setLogExpanded(true);
         }
-        if (dock.logExpanded && e.target.closest('.wiz-log-drawer-parchment')) {
-          e.stopPropagation();
-          return;
-        }
+      }, true);
+
+      logDrawer.querySelector('#btn-log-collapse').addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLogExpanded(false);
+      });
+
+      logDrawer.querySelector('#wiz-log-drawer-head').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-log-collapse')) return;
         e.stopPropagation();
         setLogExpanded(!dock.logExpanded);
       });
