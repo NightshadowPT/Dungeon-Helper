@@ -13,6 +13,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/stone-topbar.css?v=4" />
+  <link rel="preload" as="image" href="assets/portal/btn-crimson.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/btn-crimson-sq.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/dm-hall-frame.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/dm-hall-header-trim.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/dm-campaign-card.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/forge-panel-frame.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/forge-parchment-strip.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/forge-book-selected.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/forge-book-normal.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/forge-slot-card.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/forge-roster-tile.webp?v=1" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -193,22 +204,28 @@
 
     body.is-dm-hall .prop-coins-left,
     body.is-dm-hall .prop-coin-die-right,
-    body.is-dm-hall .prop-map-right {
+    body.is-dm-hall .prop-map-right,
+    body.is-dm-forge .prop-coins-left,
+    body.is-dm-forge .prop-coin-die-right,
+    body.is-dm-forge .prop-map-right {
       display: none;
     }
     body.is-dm-hall .prop-dm-dice,
-    body.is-dm-hall .prop-dm-book {
+    body.is-dm-hall .prop-dm-book,
+    body.is-dm-forge .prop-dm-dice,
+    body.is-dm-forge .prop-dm-book {
       display: block;
     }
-    body.is-dm-hall .prop-map-left {
+    body.is-dm-hall .prop-map-left,
+    body.is-dm-forge .prop-map-left {
       left: calc(-6.2 * var(--u));
       top: calc(12.2 * var(--u));
       width: calc(20.5 * var(--u));
       transform: rotate(-10deg);
     }
 
-    body.is-subview:not(.is-dm-hall) .prop-coins-left,
-    body.is-subview:not(.is-dm-hall) .prop-coin-die-right {
+    body.is-subview:not(.is-dm-hall):not(.is-dm-forge) .prop-coins-left,
+    body.is-subview:not(.is-dm-hall):not(.is-dm-forge) .prop-coin-die-right {
       opacity: 0.5;
     }
 
@@ -1296,6 +1313,674 @@
       .dm-extra-drawer { margin-top: 10px; padding: 12px; border-radius: 8px; }
     }
 
+    /* ==================== SCREEN 2C: NEW CAMPAIGN FORGE (1-TO-1 EXACT MOCKUP) ==================== */
+    body.is-dm-forge {
+      --uf: min(1vw, calc((100vh - var(--top-h)) / 49.0));
+    }
+    body.is-dm-forge .portal-shell {
+      max-width: none;
+      width: 100%;
+      padding: calc(1.3 * var(--uf)) 0 calc(1.0 * var(--uf));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .forge-hall-frame {
+      position: relative;
+      width: calc(75.2 * var(--uf));
+      padding: calc(1.25 * var(--uf)) calc(2.1 * var(--uf)) calc(1.55 * var(--uf));
+      border-style: solid;
+      border-color: transparent;
+      border-width: 0;
+      border-image-source: url("assets/portal/forge-panel-frame.webp?v=1");
+      border-image-slice: 84 84 84 84 fill;
+      border-image-width: calc(5.2 * var(--uf)) calc(5.2 * var(--uf));
+      border-image-repeat: stretch;
+      filter: drop-shadow(0 calc(1.1 * var(--uf)) calc(2.0 * var(--uf)) rgba(0, 0, 0, 0.88));
+      display: flex;
+      flex-direction: column;
+      gap: calc(0.82 * var(--uf));
+    }
+
+    /* Top Header: Breadcrumb Tab + Torn Parchment Editable Campaign Title + Crimson Launch CTA */
+    .forge-top-bar {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: calc(1.2 * var(--uf));
+      padding-bottom: calc(0.25 * var(--uf));
+    }
+    .forge-top-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      min-width: 0;
+      flex: 1;
+    }
+    .forge-breadcrumb-tab {
+      position: relative;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(0.42 * var(--uf));
+      padding: calc(0.2 * var(--uf)) calc(1.2 * var(--uf)) calc(0.2 * var(--uf)) calc(0.7 * var(--uf));
+      margin-bottom: calc(-0.2 * var(--uf));
+      margin-left: calc(0.2 * var(--uf));
+      background: linear-gradient(180deg, #4b3320 0%, #2a1b10 100%);
+      border: 1px solid #96723c;
+      clip-path: polygon(0% 0%, calc(100% - 0.6 * var(--uf)) 0%, 100% 50%, calc(100% - 0.6 * var(--uf)) 100%, 0% 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: calc(0.72 * var(--uf));
+      font-weight: 700;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: #e4c78e;
+    }
+    .forge-back-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #e4c78e;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }
+    .forge-back-btn:hover { color: #fff2c6; }
+    .forge-crumb-dot { color: #b38945; }
+
+    .forge-name-parchment {
+      position: relative;
+      z-index: 2;
+      width: calc(38.2 * var(--uf));
+      max-width: 100%;
+      height: calc(3.05 * var(--uf));
+      padding: calc(0.18 * var(--uf)) calc(1.55 * var(--uf)) 0 calc(1.1 * var(--uf));
+      background: url("assets/portal/forge-parchment-strip.webp?v=1") left center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      gap: calc(0.45 * var(--uf));
+      filter: drop-shadow(0 calc(0.22 * var(--uf)) calc(0.45 * var(--uf)) rgba(0, 0, 0, 0.62));
+    }
+    .forge-name-parchment input.forge-name-inline {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      border-radius: 0;
+      padding: 0;
+      font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.56 * var(--uf));
+      font-weight: 800;
+      color: #e2ad47;
+      -webkit-text-stroke: calc(0.04 * var(--uf)) #3a200b;
+      text-shadow: 0 calc(0.09 * var(--uf)) 0 #3f240e, 0 calc(0.15 * var(--uf)) calc(0.3 * var(--uf)) rgba(44, 24, 8, 0.38);
+      line-height: 1.05;
+      outline: none;
+    }
+    .forge-name-parchment input.forge-name-inline:focus {
+      border-bottom-color: #7c5222;
+      background: rgba(255, 245, 214, 0.32);
+    }
+    .forge-rename-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(0.24 * var(--uf));
+      background: none;
+      border: none;
+      padding: 0;
+      color: #4a3019;
+      font-size: calc(0.74 * var(--uf));
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .forge-rename-trigger:hover { color: #241306; }
+    .forge-rename-trigger svg {
+      width: calc(1.0 * var(--uf));
+      height: calc(1.0 * var(--uf));
+      color: #4f3318;
+    }
+
+    .forge-launch-top {
+      min-width: calc(13.6 * var(--uf));
+      height: calc(2.95 * var(--uf));
+      min-height: 0;
+      padding: 0 calc(1.55 * var(--uf));
+      border-image-width: 0 calc(1.4 * var(--uf));
+      font-size: calc(0.92 * var(--uf));
+      font-weight: 700;
+    }
+
+    /* Section 1 Wooden Header Bar + Inline Starts At Quest Dropdown */
+    .forge-sec-bar {
+      width: 100%;
+      height: calc(2.3 * var(--uf));
+      padding: 0 calc(0.9 * var(--uf));
+      background: linear-gradient(180deg, rgba(64, 42, 26, 0.92) 0%, rgba(36, 23, 14, 0.94) 100%);
+      border-top: 1px solid #8a6635;
+      border-bottom: 1.5px solid #24150a;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 162, 0.14), 0 2px 6px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(1.0 * var(--uf));
+    }
+    .forge-sec-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(0.88 * var(--uf));
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e3be76;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      white-space: nowrap;
+    }
+    .forge-starts-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(0.5 * var(--uf));
+      font-size: calc(0.78 * var(--uf));
+      color: #cbb58e;
+      font-weight: 600;
+    }
+    .forge-quest-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: calc(1.78 * var(--uf));
+      padding: 0 calc(1.8 * var(--uf)) 0 calc(0.7 * var(--uf));
+      border-radius: calc(0.26 * var(--uf));
+      border: 1px solid #8d6b3b;
+      background:
+        linear-gradient(180deg, #3a2719 0%, #22160e 100%);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23e5be70' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #3a2719 0%, #22160e 100%);
+      background-repeat: no-repeat, no-repeat;
+      background-position: right calc(0.55 * var(--uf)) center, 0 0;
+      background-size: calc(0.54 * var(--uf)) auto, 100% 100%;
+      color: #f4e4c2;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.78 * var(--uf));
+      font-weight: 600;
+      max-width: calc(22.0 * var(--uf));
+      cursor: pointer;
+      outline: none;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+    .forge-quest-select:focus { border-color: #f0ca6e; }
+    .forge-quest-select option { background: #1e140d; color: #f4e4c2; }
+
+    /* 7 Official Embossed Leather Quest Book Cards (4x2 Grid) */
+    .forge-book-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(0.76 * var(--uf)) calc(0.85 * var(--uf));
+      padding: calc(0.42 * var(--uf)) calc(0.35 * var(--uf)) calc(0.45 * var(--uf));
+    }
+    .forge-book-card {
+      position: relative;
+      height: calc(3.72 * var(--uf));
+      padding: calc(0.45 * var(--uf)) calc(1.85 * var(--uf)) calc(0.45 * var(--uf)) calc(1.38 * var(--uf));
+      border: none;
+      background-color: transparent;
+      background-image: url("assets/portal/forge-book-normal.webp?v=1");
+      background-position: center center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: calc(0.12 * var(--uf));
+      filter: drop-shadow(0 calc(0.24 * var(--uf)) calc(0.48 * var(--uf)) rgba(0, 0, 0, 0.72));
+      transition: filter 0.16s ease, transform 0.12s ease;
+    }
+    .forge-book-card::before {
+      content: '';
+      position: absolute;
+      inset: 8% 5% 8% 6%;
+      border-radius: 2px;
+      background: var(--book-wash, transparent);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+    .forge-book-card:hover:not(:disabled) {
+      filter: drop-shadow(0 calc(0.3 * var(--uf)) calc(0.6 * var(--uf)) rgba(0, 0, 0, 0.85)) brightness(1.14);
+      transform: translateY(-1px);
+    }
+    .forge-book-card.selected {
+      background-image: url("assets/portal/forge-book-selected.webp?v=1");
+      filter: drop-shadow(0 0 calc(0.6 * var(--uf)) rgba(242, 192, 84, 0.72)) drop-shadow(0 calc(0.24 * var(--uf)) calc(0.5 * var(--uf)) rgba(0, 0, 0, 0.78));
+    }
+    .forge-book-card.selected::before { display: none; }
+    .forge-book-card.disabled { opacity: 0.45; cursor: not-allowed; }
+    .forge-book-name {
+      position: relative;
+      z-index: 2;
+      font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.02 * var(--uf));
+      font-weight: 700;
+      color: #f6e7c6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .forge-book-sub {
+      position: relative;
+      z-index: 2;
+      font-size: calc(0.72 * var(--uf));
+      color: #d7c3a0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .forge-book-sel-pill {
+      position: absolute;
+      bottom: calc(-0.5 * var(--uf));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: calc(0.08 * var(--uf)) calc(0.62 * var(--uf));
+      border-radius: calc(0.22 * var(--uf));
+      background: linear-gradient(180deg, #ebd08c 0%, #b98a3b 100%);
+      border: 1px solid #4d3110;
+      color: #2c1908;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.56 * var(--uf));
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    /* Section 2: Parchment Strip "2. ASSEMBLE PARTY" + "4 / 4 Heroes" Badge */
+    .forge-party-bar {
+      width: 100%;
+      height: calc(2.26 * var(--uf));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(1.0 * var(--uf));
+      padding-right: calc(0.55 * var(--uf));
+      background: linear-gradient(180deg, rgba(64, 42, 26, 0.88) 0%, rgba(36, 23, 14, 0.92) 100%);
+      border-top: 1px solid #8a6635;
+      border-bottom: 1.5px solid #24150a;
+    }
+    .forge-party-parchment {
+      height: calc(2.2 * var(--uf));
+      padding: 0 calc(2.1 * var(--uf)) 0 calc(1.0 * var(--uf));
+      background: url("assets/portal/forge-parchment-strip.webp?v=1") left center / 100% 100% no-repeat;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(0.42 * var(--uf));
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .forge-party-parchment strong {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: calc(0.86 * var(--uf));
+      font-weight: 800;
+      color: #2f1b0c;
+      letter-spacing: 0.02em;
+    }
+    .forge-party-parchment span {
+      font-size: calc(0.76 * var(--uf));
+      color: #462d18;
+      font-weight: 500;
+    }
+    .forge-hero-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(1.74 * var(--uf));
+      padding: 0 calc(0.8 * var(--uf));
+      border-radius: calc(0.26 * var(--uf));
+      background: linear-gradient(180deg, #3c291b 0%, #24170e 100%);
+      border: 1px solid #96723c;
+      color: #f2dfb8;
+      font-size: calc(0.78 * var(--uf));
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Recessed Party & Available Heroes Container */
+    .forge-party-well {
+      background: linear-gradient(180deg, rgba(28, 17, 11, 0.72) 0%, rgba(18, 11, 7, 0.82) 100%);
+      border: 1.5px solid #7d5d31;
+      outline: 1px solid #1a0f08;
+      border-radius: calc(0.32 * var(--uf));
+      padding: calc(0.6 * var(--uf)) calc(0.88 * var(--uf)) calc(0.78 * var(--uf));
+      display: flex;
+      flex-direction: column;
+      gap: calc(0.62 * var(--uf));
+      box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Ornamental Brass Scrollwork Subheadings */
+    .forge-ornament-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(0.7 * var(--uf));
+      font-family: "Cinzel", Georgia, serif;
+      font-size: calc(0.80 * var(--uf));
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e4c27c;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+    .forge-ornament-hdr::before,
+    .forge-ornament-hdr::after {
+      content: '';
+      height: 1.5px;
+      flex: 1;
+      max-width: calc(16.0 * var(--uf));
+      background: linear-gradient(90deg, transparent 0%, #9b7740 50%, #dfbb72 100%);
+    }
+    .forge-ornament-hdr::after {
+      background: linear-gradient(90deg, #dfbb72 0%, #9b7740 50%, transparent 100%);
+    }
+
+    /* Selected Party 4-Slot Row */
+    .forge-slots-box {
+      padding: calc(0.78 * var(--uf)) calc(0.66 * var(--uf)) calc(0.56 * var(--uf));
+      border-radius: calc(0.32 * var(--uf));
+      border: 1px solid #96723c;
+      background: linear-gradient(180deg, rgba(52, 34, 21, 0.56) 0%, rgba(30, 19, 11, 0.68) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 160, 0.14);
+    }
+    .forge-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(0.68 * var(--uf));
+    }
+    .forge-slot-card {
+      position: relative;
+      height: calc(3.75 * var(--uf));
+      padding: calc(0.36 * var(--uf)) calc(0.62 * var(--uf)) calc(0.36 * var(--uf)) calc(0.58 * var(--uf));
+      background: url("assets/portal/forge-slot-card.webp?v=1") center center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(0.4 * var(--uf));
+      filter: drop-shadow(0 calc(0.18 * var(--uf)) calc(0.42 * var(--uf)) rgba(0, 0, 0, 0.72));
+    }
+    .forge-slot-card.is-empty {
+      background: rgba(24, 15, 9, 0.65);
+      border: 1.5px dashed rgba(186, 146, 78, 0.48);
+      border-radius: calc(0.32 * var(--uf));
+      justify-content: center;
+      color: #a6906d;
+      font-size: calc(0.74 * var(--uf));
+      font-weight: 600;
+      filter: none;
+    }
+    .forge-slot-tab {
+      position: absolute;
+      top: calc(-0.56 * var(--uf));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: calc(0.06 * var(--uf)) calc(0.52 * var(--uf));
+      border-radius: calc(0.2 * var(--uf));
+      background: linear-gradient(180deg, #e5c681 0%, #aa7f37 100%);
+      border: 1px solid #492e0d;
+      color: #291607;
+      font-size: calc(0.55 * var(--uf));
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+    }
+    .forge-slot-pbadge {
+      position: absolute;
+      top: calc(-0.38 * var(--uf));
+      right: calc(0.36 * var(--uf));
+      padding: calc(0.05 * var(--uf)) calc(0.34 * var(--uf));
+      border-radius: calc(0.16 * var(--uf));
+      border: 1px solid rgba(255, 232, 180, 0.45);
+      color: #fff6e0;
+      font-size: calc(0.56 * var(--uf));
+      font-weight: 900;
+      line-height: 1.2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+    .forge-slot-pbadge.p1 { background: linear-gradient(180deg, #a82c26, #6e1814); }
+    .forge-slot-pbadge.p2 { background: linear-gradient(180deg, #3c5c94, #22385e); }
+    .forge-slot-pbadge.p3 { background: linear-gradient(180deg, #2e6d8a, #1b4459); }
+    .forge-slot-pbadge.p4 { background: linear-gradient(180deg, #2d73a8, #1a496e); }
+
+    .forge-slot-left {
+      display: flex;
+      align-items: center;
+      gap: calc(0.48 * var(--uf));
+      min-width: 0;
+      flex: 1;
+    }
+    .forge-slot-avatar {
+      width: calc(2.55 * var(--uf));
+      height: calc(2.55 * var(--uf));
+      border-radius: 50%;
+      padding: calc(0.12 * var(--uf));
+      background: linear-gradient(160deg, #ffe7a1 0%, #a9762a 48%, #4b3110 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .forge-slot-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+    }
+    .forge-slot-name {
+      font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.0 * var(--uf));
+      font-weight: 700;
+      color: #f6e3b8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .forge-slot-stats {
+      font-size: calc(0.65 * var(--uf));
+      color: #d6c2a0;
+      white-space: nowrap;
+      margin-top: calc(0.08 * var(--uf));
+    }
+    .forge-slot-rm {
+      width: calc(1.4 * var(--uf));
+      height: calc(1.4 * var(--uf));
+      border: none;
+      background: url("assets/portal/btn-crimson-sq.webp?v=1") center center / 100% 100% no-repeat;
+      color: #f7e9cc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+    .forge-slot-rm svg { width: calc(0.62 * var(--uf)); height: calc(0.62 * var(--uf)); display: block; }
+    .forge-slot-rm:hover { filter: brightness(1.22); transform: scale(1.06); }
+
+    /* Available Heroes 4x2 Roster Grid */
+    .forge-avail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(0.56 * var(--uf)) calc(0.68 * var(--uf));
+    }
+    .forge-avail-tile {
+      height: calc(3.38 * var(--uf));
+      padding: calc(0.36 * var(--uf)) calc(0.62 * var(--uf));
+      border: none;
+      background: url("assets/portal/forge-roster-tile.webp?v=1") center center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      gap: calc(0.52 * var(--uf));
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      filter: drop-shadow(0 calc(0.16 * var(--uf)) calc(0.32 * var(--uf)) rgba(0, 0, 0, 0.65));
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .forge-avail-tile:hover:not(.locked) {
+      filter: drop-shadow(0 0 calc(0.38 * var(--uf)) rgba(236, 190, 92, 0.55)) brightness(1.16);
+      transform: translateY(-1px);
+    }
+    .forge-avail-tile.locked { opacity: 0.36; filter: grayscale(0.75); cursor: not-allowed; }
+    .forge-avail-thumb {
+      width: calc(2.3 * var(--uf));
+      height: calc(2.3 * var(--uf));
+      border-radius: calc(0.22 * var(--uf));
+      border: 1.5px solid #a88246;
+      outline: 1px solid #1a1008;
+      object-fit: cover;
+      object-position: center 15%;
+      flex-shrink: 0;
+      background: #120b07;
+    }
+    .forge-avail-name {
+      font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-size: calc(0.95 * var(--uf));
+      font-weight: 700;
+      color: #f4e2b8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .forge-avail-stats {
+      font-size: calc(0.65 * var(--uf));
+      color: #cbb694;
+      white-space: nowrap;
+      margin-top: calc(0.08 * var(--uf));
+    }
+
+    /* Bottom Torn Parchment Strip + Glowing Amber Launch Console Button */
+    .forge-footer-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      margin-top: calc(0.08 * var(--uf));
+    }
+    .forge-footer-parchment {
+      flex: 1;
+      min-width: 0;
+      height: calc(2.86 * var(--uf));
+      padding: 0 calc(2.3 * var(--uf)) 0 calc(1.3 * var(--uf));
+      margin-right: calc(-1.3 * var(--uf));
+      background: url("assets/portal/forge-parchment-strip.webp?v=1") left center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      font-size: calc(0.82 * var(--uf));
+      font-weight: 600;
+      color: #321e0e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      filter: drop-shadow(0 calc(0.2 * var(--uf)) calc(0.4 * var(--uf)) rgba(0, 0, 0, 0.55));
+    }
+    .forge-launch-bottom {
+      position: relative;
+      z-index: 4;
+      min-width: calc(22.4 * var(--uf));
+      height: calc(3.2 * var(--uf));
+      min-height: 0;
+      padding: 0 calc(1.85 * var(--uf));
+      border-image-width: 0 calc(1.52 * var(--uf));
+      font-size: calc(0.98 * var(--uf));
+      font-weight: 800;
+      filter: drop-shadow(0 calc(0.26 * var(--uf)) calc(0.6 * var(--uf)) rgba(0, 0, 0, 0.8)) drop-shadow(0 0 calc(0.5 * var(--uf)) rgba(235, 166, 48, 0.32));
+    }
+
+    /* Compact Expansion Hint Inside Forge */
+    .forge-hint-pill {
+      padding: calc(0.38 * var(--uf)) calc(0.85 * var(--uf));
+      border-radius: calc(0.3 * var(--uf));
+      font-size: calc(0.75 * var(--uf));
+      line-height: 1.3;
+    }
+
+    @media (max-width: 780px) {
+      body.is-dm-forge .prop-dm-dice,
+      body.is-dm-forge .prop-dm-book { display: none; }
+      body.is-dm-forge .portal-shell {
+        padding: 14px 10px 30px;
+        justify-content: flex-start;
+      }
+      .forge-hall-frame {
+        width: 100%;
+        padding: 18px 14px 20px;
+        border-image-width: 28px 28px;
+        gap: 12px;
+      }
+      .forge-top-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .forge-breadcrumb-tab { font-size: 0.68rem; padding: 3px 14px 3px 9px; margin-bottom: -3px; }
+      .forge-name-parchment { width: 100%; height: 42px; padding: 2px 12px; }
+      .forge-name-parchment input.forge-name-inline { font-size: 1.15rem; -webkit-text-stroke: 0.4px #3a200b; }
+      .forge-rename-trigger { font-size: 0.7rem; }
+      .forge-rename-trigger svg { width: 14px; height: 14px; }
+      .forge-launch-top { width: 100%; height: 40px; font-size: 0.88rem; border-image-width: 0 18px; }
+      .forge-sec-bar { height: auto; padding: 8px 10px; flex-wrap: wrap; gap: 8px; }
+      .forge-sec-title { font-size: 0.76rem; }
+      .forge-starts-wrap { font-size: 0.74rem; width: 100%; justify-content: space-between; }
+      .forge-quest-select { height: 32px; font-size: 0.78rem; padding: 0 26px 0 10px; max-width: none; flex: 1; }
+      .forge-book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 0 8px; }
+      .forge-book-card { height: 62px; padding: 8px 18px 8px 16px; }
+      .forge-book-name { font-size: 0.92rem; }
+      .forge-book-sub { font-size: 0.68rem; }
+      .forge-book-sel-pill { bottom: -7px; font-size: 0.56rem; padding: 1px 7px; }
+      .forge-party-bar { height: auto; padding: 6px 8px; flex-wrap: wrap; gap: 6px; }
+      .forge-party-parchment { height: auto; padding: 5px 12px; white-space: normal; }
+      .forge-party-parchment strong { font-size: 0.76rem; }
+      .forge-party-parchment span { font-size: 0.7rem; }
+      .forge-hero-count-pill { height: 26px; font-size: 0.72rem; padding: 0 10px; }
+      .forge-party-well { padding: 10px; gap: 10px; }
+      .forge-ornament-hdr { font-size: 0.72rem; gap: 8px; }
+      .forge-slots-box { padding: 14px 8px 8px; }
+      .forge-slots-grid, .forge-avail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+      .forge-slot-card { height: 58px; padding: 6px 8px; }
+      .forge-slot-tab { top: -8px; font-size: 0.54rem; padding: 1px 6px; }
+      .forge-slot-pbadge { top: -6px; right: 5px; font-size: 0.56rem; padding: 1px 5px; }
+      .forge-slot-avatar { width: 34px; height: 34px; padding: 2px; }
+      .forge-slot-name { font-size: 0.86rem; }
+      .forge-slot-stats { font-size: 0.62rem; }
+      .forge-slot-rm { width: 22px; height: 22px; }
+      .forge-slot-rm svg { width: 10px; height: 10px; }
+      .forge-avail-tile { height: 52px; padding: 6px 8px; gap: 7px; }
+      .forge-avail-thumb { width: 34px; height: 34px; }
+      .forge-avail-name { font-size: 0.84rem; }
+      .forge-avail-stats { font-size: 0.62rem; }
+      .forge-footer-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .forge-footer-parchment { height: auto; padding: 8px 12px; margin-right: 0; white-space: normal; font-size: 0.74rem; }
+      .forge-launch-bottom { width: 100%; height: 44px; font-size: 0.88rem; border-image-width: 0 20px; }
+    }
+
     /* ==================== COHESIVE DARK-WOOD & BRASS SUBVIEW PANELS ==================== */
     .wood-panel {
       position: relative;
@@ -1975,65 +2660,69 @@
       </div>
     </section>
 
-    <!-- ==================== SCREEN 2C: STREAMLINED FORGE NEW CAMPAIGN ==================== -->
-    <section id="view-dm-forge" class="wood-panel stack hidden">
-      <div class="row-between divider-bot">
-        <div style="min-width:0;flex:1;">
-          <div class="row-wrap" style="gap:7px;">
-            <button type="button" id="btn-forge-back" class="btn-link" style="color:var(--text-muted);">← Campaigns</button>
-            <span style="color:#665644;">•</span>
-            <span class="eyebrow">New Campaign</span>
+    <!-- ==================== SCREEN 2C: NEW CAMPAIGN FORGE (1-TO-1 EXACT MOCKUP) ==================== -->
+    <section id="view-dm-forge" class="forge-hall-frame hidden">
+      <!-- Top Header Strip: Breadcrumb Tab + Torn Parchment Campaign Name + Crimson Launch CTA -->
+      <div class="forge-top-bar">
+        <div class="forge-top-left">
+          <div class="forge-breadcrumb-tab">
+            <button type="button" id="btn-forge-back" class="forge-back-btn">← Campaigns</button>
+            <span class="forge-crumb-dot">•</span>
+            <span>New Campaign</span>
           </div>
-          <div class="row-wrap" style="margin-top:5px;">
-            <input id="new-camp-name" type="text" maxlength="48" class="forge-name-inline" placeholder="Base Game Campaign" aria-label="Campaign Name" />
-            <span style="font-size:0.72rem;color:var(--text-dim);">(click to rename)</span>
-          </div>
-        </div>
-        <button id="btn-create-campaign-top" type="button" class="hq-plate-btn hq-plate-crimson is-sm">Launch Campaign →</button>
-      </div>
-
-      <!-- STEP 1: QUEST BOOK + COLLAPSIBLE STARTING QUEST -->
-      <div class="stack" style="gap:10px;">
-        <div class="row-between">
-          <span class="eyebrow">1. Choose Quest Book</span>
-          <div class="row-wrap" style="font-size:0.76rem;color:var(--text-muted);">
-            <span>Starts at:</span>
-            <button type="button" id="btn-toggle-quest-picker" class="btn btn-sm" style="border-color:rgba(217,169,78,0.55);color:var(--gold-bright);">
-              <span id="forge-quest-label">Quest 1: The Trial</span>
-              <span style="color:var(--gold);">▾</span>
+          <div class="forge-name-parchment">
+            <input id="new-camp-name" type="text" maxlength="48" class="forge-name-inline" placeholder="Base Game — Sunday Quest" aria-label="Campaign Name" />
+            <button type="button" id="btn-forge-rename" class="forge-rename-trigger" title="Rename Campaign">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+              <span>[Click to rename]</span>
             </button>
           </div>
         </div>
-
-        <div id="forge-quest-drawer" class="hidden" style="padding:11px 13px;border-radius:9px;background:#140d08;border:1px solid rgba(186,140,62,0.38);">
-          <div class="row-between">
-            <label for="new-camp-quest" style="font-size:0.76rem;font-weight:700;color:#d6c3a1;">Jump to a specific starting quest:</label>
-            <select id="new-camp-quest" class="field-select" style="flex:1;min-width:220px;max-width:440px;"></select>
-          </div>
-        </div>
-
-        <div class="book-grid" id="game-set-grid"></div>
-        <div id="new-camp-quest-hint" class="status-banner info hidden"></div>
+        <button id="btn-create-campaign-top" type="button" class="hq-plate-btn hq-plate-crimson forge-launch-top">Launch Campaign →</button>
       </div>
 
-      <!-- STEP 2: ASSEMBLE PARTY -->
-      <div class="stack divider-top" style="gap:10px;">
-        <div class="row-between">
-          <div class="row-wrap">
-            <span class="eyebrow">2. Assemble Party</span>
-            <span style="font-size:0.74rem;color:var(--text-dim);">• Players customize their name &amp; M/F portrait on join</span>
-          </div>
-          <span id="hero-selection-counter" class="code-pill">4 / 4 Heroes</span>
+      <!-- STEP 1: CHOOSE QUEST BOOK + INLINE STARTS AT DROPDOWN -->
+      <div class="stack" style="gap:0;">
+        <div class="forge-sec-bar">
+          <span class="forge-sec-title">1. Choose Quest Book</span>
+          <label class="forge-starts-wrap" for="new-camp-quest">
+            <span>Starts at:</span>
+            <select id="new-camp-quest" class="forge-quest-select" aria-label="Starting Quest"></select>
+          </label>
         </div>
-
-        <div id="hero-roster-rules-bar" class="status-banner hidden" style="padding:8px 12px;font-size:0.76rem;"></div>
-        <div id="forge-active-strip" class="active-party-strip"></div>
-        <div id="new-camp-heroes-grid" class="roster-compact-grid"></div>
+        <div class="forge-book-grid" id="game-set-grid"></div>
+        <div id="new-camp-quest-hint" class="status-banner info forge-hint-pill hidden"></div>
       </div>
 
-      <div class="row-between divider-top">
-        <span style="font-size:0.76rem;color:var(--text-muted);">Launches straight into the DM Console with a scannable QR Code &amp; Game Code for your table.</span>
-        <button id="btn-create-campaign" type="button" class="hq-plate-btn hq-plate-crimson">Launch Campaign &amp; Open DM Console →</button>
+      <!-- STEP 2: ASSEMBLE PARTY (SELECTED PARTY SLOTS + AVAILABLE HEROES TO SWAP) -->
+      <div class="stack" style="gap:calc(0.55 * var(--uf));">
+        <div class="forge-party-bar">
+          <div class="forge-party-parchment">
+            <strong>2. Assemble Party</strong>
+            <span>— Players customize their name &amp; M/F portrait on join</span>
+          </div>
+          <span id="hero-selection-counter" class="forge-hero-count-pill">4 / 4 Heroes</span>
+        </div>
+
+        <div id="hero-roster-rules-bar" class="status-banner forge-hint-pill hidden"></div>
+
+        <div class="forge-party-well">
+          <div class="forge-ornament-hdr">Selected Party</div>
+          <div class="forge-slots-box">
+            <div id="forge-active-strip" class="forge-slots-grid"></div>
+          </div>
+
+          <div class="forge-ornament-hdr">Available Heroes — Choose Hero to Swap</div>
+          <div id="new-camp-heroes-grid" class="forge-avail-grid"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Torn Parchment Strip + Glowing Amber Launch Button -->
+      <div class="forge-footer-bar">
+        <div class="forge-footer-parchment">
+          Launches straight into the DM Console with a scannable QR Code &amp; Game Code for your table.
+        </div>
+        <button id="btn-create-campaign" type="button" class="hq-plate-btn hq-plate-amber forge-launch-bottom">Launch Campaign &amp; Open DM Console →</button>
       </div>
     </section>
   </main>
@@ -2301,6 +2990,7 @@
       });
       document.body.classList.toggle('is-subview', viewId !== 'view-title');
       document.body.classList.toggle('is-dm-hall', viewId === 'view-dm-hall');
+      document.body.classList.toggle('is-dm-forge', viewId === 'view-dm-forge');
       const backBtn = document.getElementById('btn-top-back');
       if (backBtn) backBtn.classList.toggle('hidden', viewId === 'view-title');
       if (viewId === 'view-dm-hall') refreshSavedCampaignsUI();
@@ -3017,7 +3707,7 @@
       const rulesBar = document.getElementById('hero-roster-rules-bar');
       if (rulesBar) {
         if (rules.maxParty === 1 || rules.requiredHeroes.length > 0 || (selectedGameSet !== 'base_game' && rules.ruleSummary)) {
-          rulesBar.className = 'status-banner ' + (rules.maxParty === 1 ? 'info' : '');
+          rulesBar.className = 'status-banner forge-hint-pill ' + (rules.maxParty === 1 ? 'info' : '');
           rulesBar.textContent = rules.ruleSummary;
           rulesBar.classList.remove('hidden');
         } else {
@@ -3025,28 +3715,31 @@
         }
       }
 
-      // 1. Pinned Active Party Strip
+      // 1. Selected Party Slots (SLOT 1..4 with P1..P4 badges & circular gold portraits)
       const strip = document.getElementById('forge-active-strip');
       strip.innerHTML = '';
-      const activeList = HERO_ROSTER.map(h => h.id).filter(id => selectedHeroesSet.has(id));
+      const activeList = Array.from(selectedHeroesSet).filter(id => HERO_ROSTER.some(h => h.id === id));
       for (let i = 0; i < rules.maxParty; i++) {
         const hid = activeList[i];
+        const pNum = i + 1;
         if (hid) {
           const h = HERO_ROSTER.find(x => x.id === hid);
           const isReq = rules.requiredHeroes.includes(hid);
           const slot = document.createElement('div');
-          slot.className = 'party-slot';
+          slot.className = 'forge-slot-card';
           slot.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" style="width:36px;height:36px;border-radius:7px;object-fit:cover;object-position:center 15%;border:1px solid #f0ca6e;flex-shrink:0;" />
+            <span class="forge-slot-tab">SLOT ${pNum}</span>
+            <span class="forge-slot-pbadge p${pNum}">P${pNum}</span>
+            <div class="forge-slot-left">
+              <div class="forge-slot-avatar"><img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" /></div>
               <div style="min-width:0;">
-                <div class="font-serif-hq" style="font-size:0.78rem;font-weight:800;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.name)}</div>
-                <div style="font-size:0.69rem;color:var(--text-muted);">${h.maxBp} BP • ${h.mp} MP</div>
+                <div class="forge-slot-name">${escapeHtml(h.name)}</div>
+                <div class="forge-slot-stats">${h.maxBp} BP • ${h.mp} MP • ${h.atk}A/${h.def}D</div>
               </div>
             </div>
             ${isReq
-              ? `<span style="font-size:0.72rem;font-weight:800;color:#8ad0ff;" title="Required for this quest">★</span>`
-              : `<button type="button" class="js-rm-slot" style="width:24px;height:24px;border-radius:6px;border:none;background:#140e0a;color:#baa88e;font-size:0.74rem;font-weight:800;cursor:pointer;" title="Remove from party">✕</button>`}
+              ? `<span style="font-size:calc(0.95 * var(--uf));font-weight:800;color:#8ad0ff;flex-shrink:0;" title="Required for this quest">★</span>`
+              : `<button type="button" class="forge-slot-rm js-rm-slot" title="Remove ${escapeHtml(h.name)} from party" aria-label="Remove ${escapeHtml(h.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg></button>`}
           `;
           const rm = slot.querySelector('.js-rm-slot');
           if (rm) {
@@ -3062,52 +3755,42 @@
           strip.appendChild(slot);
         } else {
           const empty = document.createElement('div');
-          empty.className = 'party-slot empty';
-          empty.textContent = 'Open Hero Slot';
+          empty.className = 'forge-slot-card is-empty';
+          empty.innerHTML = `<span class="forge-slot-tab">SLOT ${pNum}</span><span>Open Slot</span>`;
           strip.appendChild(empty);
         }
       }
 
-      // 2. Compact 12-Hero Portrait Toggle Grid
+      // 2. Available Heroes Grid (8 unselected heroes in crisp 4x2 grid for 1-click add/swap)
       const grid = document.getElementById('new-camp-heroes-grid');
       grid.innerHTML = '';
-      HERO_ROSTER.forEach(h => {
+      const availableHeroes = HERO_ROSTER.filter(h => !selectedHeroesSet.has(h.id));
+      availableHeroes.forEach(h => {
         const isAllowed = rules.allowedHeroes.includes(h.id);
-        const isReq = rules.requiredHeroes.includes(h.id);
-        const isFeatured = rules.featuredHeroes.includes(h.id) && h.originGroup !== 'core';
-        const isChecked = isAllowed && selectedHeroesSet.has(h.id);
-
         const tile = document.createElement('button');
         tile.type = 'button';
-        tile.className = 'roster-tile ' + (!isAllowed ? 'locked' : (isChecked ? 'active' : ''));
+        tile.className = 'forge-avail-tile' + (!isAllowed ? ' locked' : '');
         tile.innerHTML = `
-          <img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" class="roster-thumb" />
+          <img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" class="forge-avail-thumb" />
           <div style="min-width:0;flex:1;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-              <span class="font-serif-hq" style="font-size:0.78rem;font-weight:800;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.name)}</span>
-              ${isChecked ? `<span style="font-size:0.78rem;font-weight:900;color:#7fe089;">✓</span>` : ''}
-            </div>
-            <div style="font-size:0.69rem;color:var(--text-muted);margin-top:2px;">${h.maxBp} BP • ${h.mp} MP • ${h.atk}A/${h.def}D</div>
-            ${!isAllowed
-              ? `<div style="font-size:0.66rem;font-weight:700;color:#ffb8b0;margin-top:1px;">Locked</div>`
-              : isReq
-                ? `<div style="font-size:0.66rem;font-weight:700;color:#8ad0ff;margin-top:1px;">★ Required</div>`
-                : isFeatured
-                  ? `<div style="font-size:0.66rem;font-weight:700;color:#f2cb72;margin-top:1px;">★ ${escapeHtml(h.origin)}</div>`
-                  : ''}
+            <div class="forge-avail-name">${escapeHtml(h.name)}</div>
+            <div class="forge-avail-stats">${h.maxBp} BP • ${h.mp} MP • ${h.atk}A/${h.def}D</div>
           </div>
         `;
         if (isAllowed) {
           tile.addEventListener('click', () => {
-            if (isChecked) {
-              if (isReq) { showToast(`${h.name} is required for this expansion quest.`); return; }
-              if (selectedHeroesSet.size <= rules.minParty) { showToast(`Select at least ${rules.minParty} Hero.`); return; }
-              selectedHeroesSet.delete(h.id);
-            } else {
-              if (selectedHeroesSet.size >= rules.maxParty) {
-                showToast(`Party limit is ${rules.maxParty}/${rules.maxParty} — tap a Hero above to swap.`);
+            if (selectedHeroesSet.size >= rules.maxParty) {
+              // 1-click swap with the last removable slot so "Choose Hero to Swap" works effortlessly!
+              const removable = Array.from(selectedHeroesSet).reverse().find(id => !rules.requiredHeroes.includes(id));
+              if (!removable) {
+                showToast(`All party slots are locked for this expansion quest.`);
                 return;
               }
+              const oldHero = HERO_ROSTER.find(x => x.id === removable);
+              selectedHeroesSet.delete(removable);
+              selectedHeroesSet.add(h.id);
+              showToast(`Swapped ${oldHero ? oldHero.name : 'Hero'} → ${h.name}`);
+            } else {
               selectedHeroesSet.add(h.id);
             }
             renderForgePartyUI();
@@ -3188,23 +3871,34 @@
       applyExpansionHeroRules(true);
     }
 
+    const FORGE_BOOK_WASHES = {
+      base_game:      'linear-gradient(135deg, rgba(212, 134, 42, 0.35), rgba(112, 58, 16, 0.25))',
+      kellars_keep:   'linear-gradient(135deg, rgba(162, 62, 34, 0.45), rgba(86, 30, 14, 0.35))',
+      witch_lord:     'linear-gradient(135deg, rgba(128, 66, 158, 0.48), rgba(62, 26, 86, 0.38))',
+      frozen_horror:  'linear-gradient(135deg, rgba(64, 118, 162, 0.48), rgba(28, 56, 86, 0.38))',
+      mage_mirror:    'linear-gradient(135deg, rgba(84, 128, 72, 0.44), rgba(38, 66, 34, 0.36))',
+      dread_moon:     'linear-gradient(135deg, rgba(154, 48, 66, 0.48), rgba(78, 18, 30, 0.38))',
+      ogre_horde:     'linear-gradient(135deg, rgba(168, 92, 38, 0.44), rgba(88, 44, 16, 0.34))'
+    };
+
     function renderGameSetGrid() {
       const grid = document.getElementById('game-set-grid');
       if (!grid || !window.HQ_EXPANSIONS || !window.HQ_EXPANSIONS.getGameSetsForPortal) return;
       const sets = window.HQ_EXPANSIONS.getGameSetsForPortal(OFFICIAL_QUESTS);
       grid.innerHTML = '';
       sets.forEach(s => {
-        const accent = SET_ACCENTS[s.id] || '#e3b85e';
+        const isSel = s.id === selectedGameSet;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'book-card' + (s.ready ? '' : ' disabled') + (s.id === selectedGameSet ? ' selected' : '');
-        btn.style.setProperty('--book-accent', accent);
+        btn.className = 'forge-book-card' + (s.ready ? '' : ' disabled') + (isSel ? ' selected' : '');
+        btn.style.setProperty('--book-wash', FORGE_BOOK_WASHES[s.id] || 'transparent');
         btn.dataset.set = s.id;
         if (!s.ready) btn.disabled = true;
+        const cleanSub = (s.subtitle || '').replace(/\s*•\s*Ready$/i, '').replace(/Quests$/i, 'Official Quests').replace(/Official Official/i, 'Official');
         btn.innerHTML = `
-          <span class="book-stripe" style="background:${accent};opacity:${s.id === selectedGameSet ? 1 : 0.42};"></span>
-          <div class="font-serif-hq" style="font-size:0.82rem;font-weight:800;color:var(--gold-bright);line-height:1.25;">${escapeHtml(s.name)}</div>
-          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:3px;">${escapeHtml(s.subtitle.replace(/\s*•\s*Ready$/i, ''))}</div>
+          <div class="forge-book-name">${escapeHtml(s.name)}</div>
+          <div class="forge-book-sub">${escapeHtml(cleanSub)}</div>
+          ${isSel ? `<span class="forge-book-sel-pill">SELECTED</span>` : ''}
         `;
         if (s.ready) {
           btn.addEventListener('click', () => {
@@ -3444,9 +4138,13 @@
       const hidden = d.classList.toggle('hidden');
       document.getElementById('dm-drawer-chevron').textContent = hidden ? '+' : '−';
     });
-    document.getElementById('btn-toggle-quest-picker').addEventListener('click', () => {
-      document.getElementById('forge-quest-drawer').classList.toggle('hidden');
-    });
+    const btnForgeRename = document.getElementById('btn-forge-rename');
+    if (btnForgeRename) {
+      btnForgeRename.addEventListener('click', () => {
+        const inp = document.getElementById('new-camp-name');
+        if (inp) { inp.focus(); inp.select(); }
+      });
+    }
 
     document.getElementById('new-camp-name').addEventListener('input', () => { userEditedForgeName = true; });
     document.getElementById('new-camp-quest').addEventListener('change', () => {
