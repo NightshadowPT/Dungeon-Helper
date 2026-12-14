@@ -169,8 +169,46 @@
       opacity: 0.97;
     }
 
-    body.is-subview .prop-coins-left,
-    body.is-subview .prop-coin-die-right {
+    /* DM Hall Specific Tabletop Props (Right Ivory Dice Pair + Bottom-Right Arcane Tome) */
+    .prop-dm-dice,
+    .prop-dm-book {
+      display: none;
+      position: absolute;
+      height: auto;
+      opacity: 0.97;
+    }
+    .prop-dm-dice {
+      right: calc(2.2 * var(--u));
+      top: calc(15.2 * var(--u));
+      width: calc(6.6 * var(--u));
+      filter: drop-shadow(calc(0.25 * var(--u)) calc(0.55 * var(--u)) calc(0.95 * var(--u)) rgba(0, 0, 0, 0.85));
+    }
+    .prop-dm-book {
+      right: calc(-5.4 * var(--u));
+      top: calc(23.2 * var(--u));
+      width: calc(17.8 * var(--u));
+      transform: rotate(20deg);
+      filter: drop-shadow(calc(-0.8 * var(--u)) calc(1.1 * var(--u)) calc(1.8 * var(--u)) rgba(0, 0, 0, 0.88));
+    }
+
+    body.is-dm-hall .prop-coins-left,
+    body.is-dm-hall .prop-coin-die-right,
+    body.is-dm-hall .prop-map-right {
+      display: none;
+    }
+    body.is-dm-hall .prop-dm-dice,
+    body.is-dm-hall .prop-dm-book {
+      display: block;
+    }
+    body.is-dm-hall .prop-map-left {
+      left: calc(-6.2 * var(--u));
+      top: calc(12.2 * var(--u));
+      width: calc(20.5 * var(--u));
+      transform: rotate(-10deg);
+    }
+
+    body.is-subview:not(.is-dm-hall) .prop-coins-left,
+    body.is-subview:not(.is-dm-hall) .prop-coin-die-right {
       opacity: 0.5;
     }
 
@@ -874,6 +912,390 @@
       }
     }
 
+    /* ==================== SCREEN 2B: DUNGEON MASTER HALL (1-TO-1 EXACT MOCKUP) ==================== */
+    body.is-dm-hall .portal-shell {
+      max-width: none;
+      width: 100%;
+      padding: calc(2.2 * var(--u)) 0 calc(2.6 * var(--u));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dm-hall-frame {
+      position: relative;
+      width: calc(78.0 * var(--u));
+      min-height: calc(27.6 * var(--u));
+      padding: calc(2.65 * var(--u)) calc(3.05 * var(--u)) calc(2.65 * var(--u));
+      border-style: solid;
+      border-color: transparent;
+      border-width: 0;
+      border-image-source: url("assets/portal/dm-hall-frame.webp?v=1");
+      border-image-slice: 88 78 88 78 fill;
+      border-image-width: calc(5.35 * var(--u)) calc(4.75 * var(--u));
+      border-image-repeat: stretch;
+      filter: drop-shadow(0 calc(1.3 * var(--u)) calc(2.2 * var(--u)) rgba(0, 0, 0, 0.88));
+      display: flex;
+      flex-direction: column;
+      gap: calc(1.55 * var(--u));
+    }
+
+    /* Recessed Dark-Wood Celtic Knotwork Header Band */
+    .dm-hall-header {
+      position: relative;
+      width: 100%;
+      height: calc(6.05 * var(--u));
+      padding: 0 calc(1.4 * var(--u)) 0 calc(1.6 * var(--u));
+      background: url("assets/portal/dm-hall-header-trim.webp?v=1") center center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(1.4 * var(--u));
+      filter: drop-shadow(0 calc(0.28 * var(--u)) calc(0.55 * var(--u)) rgba(0, 0, 0, 0.65));
+    }
+    .dm-hall-titles {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: calc(0.14 * var(--u));
+      min-width: 0;
+    }
+    .dm-hall-eyebrow {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(0.88 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: #c9a667;
+      text-shadow: 0 calc(0.1 * var(--u)) calc(0.22 * var(--u)) rgba(0, 0, 0, 0.92);
+      line-height: 1.05;
+    }
+    .dm-hall-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.68 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      color: #e6bd6b;
+      text-shadow: 0 calc(0.14 * var(--u)) calc(0.32 * var(--u)) rgba(0, 0, 0, 0.95);
+      line-height: 1.02;
+    }
+    .dm-hall-forge-btn {
+      min-width: calc(15.4 * var(--u));
+      height: calc(3.62 * var(--u));
+      min-height: 0;
+      padding: 0 calc(1.85 * var(--u));
+      border-image-width: 0 calc(1.7 * var(--u));
+      font-size: calc(1.06 * var(--u));
+      font-weight: 700;
+    }
+
+    /* Saved Campaigns List */
+    .dm-campaigns-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(1.15 * var(--u));
+      width: 100%;
+    }
+
+    /* Brass-Cornered Aged Parchment Campaign Row Card */
+    .dm-camp-row {
+      position: relative;
+      width: 100%;
+      min-height: calc(10.6 * var(--u));
+      padding: calc(1.45 * var(--u)) calc(2.25 * var(--u)) calc(1.45 * var(--u)) calc(2.45 * var(--u));
+      background: url("assets/portal/dm-campaign-card.webp?v=1") center center / 100% 100% no-repeat;
+      filter: drop-shadow(0 calc(0.45 * var(--u)) calc(0.95 * var(--u)) rgba(0, 0, 0, 0.72));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(1.2 * var(--u));
+    }
+    .dm-camp-row.is-empty {
+      justify-content: center;
+      text-align: center;
+      color: #3a2412;
+      font-size: calc(0.98 * var(--u));
+      font-weight: 600;
+    }
+    .dm-camp-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: calc(0.42 * var(--u));
+    }
+    .dm-camp-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(0.62 * var(--u));
+    }
+    .dm-camp-name {
+      font-family: "Cinzel", "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.38 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: #2b1a0c;
+      line-height: 1.05;
+    }
+    .dm-camp-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(0.2 * var(--u)) calc(0.65 * var(--u));
+      border-radius: calc(0.28 * var(--u));
+      background: linear-gradient(180deg, #4b3624 0%, #2f2014 100%);
+      border: calc(0.11 * var(--u)) solid #9e7c47;
+      outline: 1px solid #24160b;
+      color: #f6e7c6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.84 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(42, 24, 10, 0.35);
+      white-space: nowrap;
+    }
+    .dm-camp-set {
+      display: inline-flex;
+      align-items: center;
+      padding: calc(0.18 * var(--u)) calc(0.66 * var(--u));
+      border-radius: calc(0.32 * var(--u));
+      background: rgba(214, 190, 146, 0.52);
+      border: calc(0.08 * var(--u)) solid #9a7d52;
+      color: #3a2410;
+      font-size: calc(0.80 * var(--u));
+      font-weight: 600;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .dm-camp-meta {
+      font-size: calc(0.90 * var(--u));
+      color: #3a2412;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dm-camp-prog-row {
+      display: flex;
+      align-items: center;
+      gap: calc(0.75 * var(--u));
+      margin-top: calc(0.14 * var(--u));
+    }
+    .dm-prog-wrap {
+      width: calc(17.4 * var(--u));
+      height: calc(0.88 * var(--u));
+      padding: calc(0.12 * var(--u));
+      background: linear-gradient(180deg, #b89458 0%, #6d5027 100%);
+      clip-path: polygon(calc(0.45 * var(--u)) 0%, calc(100% - 0.45 * var(--u)) 0%, 100% 50%, calc(100% - 0.45 * var(--u)) 100%, calc(0.45 * var(--u)) 100%, 0% 50%);
+      flex-shrink: 0;
+    }
+    .dm-prog-track {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #4b3b2a 0%, #67543e 100%);
+      clip-path: inherit;
+      overflow: hidden;
+    }
+    .dm-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b67522 0%, #e7b54f 100%);
+      transition: width 0.25s ease;
+    }
+    .dm-prog-label {
+      font-size: calc(0.86 * var(--u));
+      font-weight: 700;
+      color: #35210e;
+      white-space: nowrap;
+    }
+
+    /* Right Controls Block Inside Campaign Parchment Row */
+    .dm-camp-actions {
+      display: flex;
+      align-items: center;
+      gap: calc(0.68 * var(--u));
+      flex-shrink: 0;
+    }
+    .dm-camp-medallions {
+      display: flex;
+      align-items: center;
+      gap: calc(0.28 * var(--u));
+      margin-right: calc(0.22 * var(--u));
+    }
+    .dm-camp-medallions .medallion {
+      width: calc(3.08 * var(--u));
+      height: calc(3.08 * var(--u));
+      padding: calc(0.15 * var(--u));
+      box-shadow: 0 calc(0.18 * var(--u)) calc(0.45 * var(--u)) rgba(26, 14, 4, 0.58), inset 0 1px 1px rgba(255, 248, 220, 0.6);
+    }
+    .dm-btn-qr {
+      min-width: calc(5.45 * var(--u));
+      height: calc(2.75 * var(--u));
+      min-height: 0;
+      padding: 0 calc(1.18 * var(--u));
+      border-image-width: 0 calc(1.02 * var(--u));
+      font-size: calc(0.86 * var(--u));
+      font-weight: 800;
+      gap: calc(0.32 * var(--u));
+      filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.36 * var(--u)) rgba(36, 20, 6, 0.52));
+    }
+    .dm-btn-qr svg {
+      width: calc(1.18 * var(--u));
+      height: calc(1.18 * var(--u));
+      color: #f6e7c5;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+      flex-shrink: 0;
+    }
+    .dm-btn-resume {
+      min-width: calc(8.6 * var(--u));
+      height: calc(3.25 * var(--u));
+      min-height: 0;
+      padding: 0 calc(1.2 * var(--u));
+      border-image-width: 0 calc(1.52 * var(--u));
+      font-size: calc(1.02 * var(--u));
+      font-weight: 700;
+      filter: drop-shadow(0 calc(0.22 * var(--u)) calc(0.45 * var(--u)) rgba(36, 16, 4, 0.58));
+    }
+    .dm-btn-del {
+      width: calc(2.72 * var(--u));
+      height: calc(2.72 * var(--u));
+      border: none;
+      background: url("assets/portal/btn-crimson-sq.webp?v=1") center center / 100% 100% no-repeat;
+      color: #f6e7cb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.36 * var(--u)) rgba(36, 14, 4, 0.55));
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+    .dm-btn-del svg {
+      width: calc(1.02 * var(--u));
+      height: calc(1.02 * var(--u));
+      display: block;
+    }
+    .dm-btn-del:hover {
+      filter: drop-shadow(0 calc(0.22 * var(--u)) calc(0.45 * var(--u)) rgba(36, 14, 4, 0.72)) brightness(1.18);
+      transform: translateY(-1px);
+    }
+    .dm-btn-del:active { transform: scale(0.95); }
+
+    /* Bottom-Left Unfurled Parchment Scroll Toggle Button */
+    .dm-hall-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      margin-top: calc(0.15 * var(--u));
+    }
+    .dm-drawer-scroll {
+      height: calc(2.88 * var(--u));
+      padding: 0 calc(1.85 * var(--u));
+      border-style: solid;
+      border-color: transparent;
+      border-width: 0;
+      border-image-source: url("assets/portal/scroll-ribbon.webp?v=2");
+      border-image-slice: 0 86 0 86 fill;
+      border-image-width: 0 calc(1.1 * var(--u));
+      border-image-repeat: stretch;
+      background-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(0.42 * var(--u));
+      color: #36200e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.88 * var(--u));
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      filter: drop-shadow(0 calc(0.24 * var(--u)) calc(0.48 * var(--u)) rgba(0, 0, 0, 0.72));
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .dm-drawer-scroll:hover {
+      filter: drop-shadow(0 calc(0.32 * var(--u)) calc(0.62 * var(--u)) rgba(0, 0, 0, 0.84)) brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .dm-drawer-plus {
+      font-weight: 900;
+      font-size: calc(1.05 * var(--u));
+      line-height: 1;
+      color: #241306;
+    }
+
+    /* Expanded Cross-Device Code Drawer (Cohesive Dark-Oak & Brass Styling) */
+    .dm-extra-drawer {
+      width: 100%;
+      margin-top: calc(1.0 * var(--u));
+      padding: calc(1.1 * var(--u)) calc(1.5 * var(--u));
+      border-radius: calc(0.55 * var(--u));
+      background: linear-gradient(180deg, rgba(30, 19, 12, 0.94) 0%, rgba(18, 11, 7, 0.96) 100%);
+      border: 1.5px solid #96723b;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 780px) {
+      body.is-dm-hall .prop-dm-dice,
+      body.is-dm-hall .prop-dm-book { display: none; }
+      body.is-dm-hall .portal-shell {
+        padding: 18px 10px 32px;
+        justify-content: flex-start;
+      }
+      .dm-hall-frame {
+        width: 100%;
+        min-height: 0;
+        padding: 22px 16px 22px;
+        border-image-width: 30px 26px;
+        gap: 14px;
+      }
+      .dm-hall-header {
+        height: auto;
+        min-height: 64px;
+        padding: 12px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .dm-hall-eyebrow { font-size: 0.68rem; }
+      .dm-hall-title { font-size: 1.24rem; }
+      .dm-hall-forge-btn {
+        width: 100%;
+        height: 40px;
+        font-size: 0.88rem;
+        border-image-width: 0 18px;
+      }
+      .dm-campaigns-list { gap: 12px; }
+      .dm-camp-row {
+        min-height: 0;
+        padding: 18px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        background-size: 100% 100%;
+      }
+      .dm-camp-name { font-size: 1.06rem; }
+      .dm-camp-code { font-size: 0.76rem; padding: 2px 8px; border-width: 1.5px; border-radius: 4px; }
+      .dm-camp-set { font-size: 0.72rem; padding: 2px 8px; border-width: 1px; border-radius: 4px; }
+      .dm-camp-meta { font-size: 0.78rem; white-space: normal; }
+      .dm-prog-wrap { width: 150px; height: 10px; padding: 1.5px; clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%); }
+      .dm-prog-label { font-size: 0.74rem; }
+      .dm-camp-actions { flex-wrap: wrap; gap: 8px; }
+      .dm-camp-medallions { gap: 4px; margin-right: 4px; }
+      .dm-camp-medallions .medallion { width: 34px; height: 34px; padding: 2px; }
+      .dm-btn-qr { min-width: 62px; height: 36px; padding: 0 10px; border-image-width: 0 14px; font-size: 0.78rem; gap: 5px; }
+      .dm-btn-qr svg { width: 14px; height: 14px; }
+      .dm-btn-resume { min-width: 108px; height: 38px; padding: 0 14px; border-image-width: 0 16px; font-size: 0.86rem; }
+      .dm-btn-del { width: 36px; height: 36px; }
+      .dm-btn-del svg { width: 14px; height: 14px; }
+      .dm-drawer-scroll { height: 34px; padding: 0 22px; border-image-width: 0 15px; font-size: 0.74rem; gap: 6px; }
+      .dm-drawer-plus { font-size: 0.92rem; }
+      .dm-extra-drawer { margin-top: 10px; padding: 12px; border-radius: 8px; }
+    }
+
     /* ==================== COHESIVE DARK-WOOD & BRASS SUBVIEW PANELS ==================== */
     .wood-panel {
       position: relative;
@@ -1355,6 +1777,8 @@
       <img src="assets/portal/coin-die-right.webp?v=2" alt="" class="prop-coin-die-right" />
       <img src="assets/wizard/table-left-parchments.webp?v=1" alt="" class="prop-map-left" />
       <img src="assets/wizard/table-left-parchments.webp?v=1" alt="" class="prop-map-right" />
+      <img src="assets/portal/dm-dice-pair.webp?v=1" alt="" class="prop-dm-dice" />
+      <img src="assets/wizard/table-edge-book.webp?v=1" alt="" class="prop-dm-book" />
     </div>
   </div>
   <div class="embers-layer" id="embers-layer" aria-hidden="true"></div>
@@ -1521,28 +1945,28 @@
       </div>
     </section>
 
-    <!-- ==================== SCREEN 2B: DM CAMPAIGN HALL (SAVED CAMPAIGNS DEFAULT) ==================== -->
-    <section id="view-dm-hall" class="wood-panel stack hidden">
-      <div class="row-between divider-bot">
-        <div>
-          <span class="eyebrow">Dungeon Master Hall</span>
-          <h2 class="font-serif-hq" style="font-size:1.38rem;font-weight:800;color:var(--gold-bright);margin-top:2px;">Your Campaigns</h2>
+    <!-- ==================== SCREEN 2B: DM CAMPAIGN HALL (1-TO-1 EXACT MOCKUP) ==================== -->
+    <section id="view-dm-hall" class="dm-hall-frame hidden">
+      <div class="dm-hall-header">
+        <div class="dm-hall-titles">
+          <span class="dm-hall-eyebrow">Dungeon Master Hall</span>
+          <h2 class="dm-hall-title">Your Campaigns</h2>
         </div>
-        <button type="button" id="btn-open-forge" class="hq-plate-btn hq-plate-crimson is-sm">+ Forge New Campaign</button>
+        <button type="button" id="btn-open-forge" class="hq-plate-btn hq-plate-crimson dm-hall-forge-btn">+ Forge New Campaign</button>
       </div>
 
-      <div id="saved-campaigns-list" class="stack" style="gap:10px;"></div>
+      <div id="saved-campaigns-list" class="dm-campaigns-list"></div>
 
-      <!-- Collapsible Cross-Device Resume Drawer -->
-      <div class="divider-top">
-        <button type="button" id="btn-toggle-dm-drawer" class="btn-link" style="display:inline-flex;align-items:center;gap:6px;">
-          <span id="dm-drawer-chevron">▸</span>
+      <!-- Bottom-Left Unfurled Parchment Scroll Drawer Trigger -->
+      <div class="dm-hall-foot">
+        <button type="button" id="btn-toggle-dm-drawer" class="dm-drawer-scroll">
+          <span id="dm-drawer-chevron" class="dm-drawer-plus">+</span>
           <span>Resume by Game Code from another device</span>
         </button>
-        <div id="dm-extra-drawer" class="hidden" style="margin-top:12px;padding:13px;border-radius:9px;background:#140d08;border:1px solid rgba(186,140,62,0.35);">
+        <div id="dm-extra-drawer" class="dm-extra-drawer hidden">
           <div class="row-between">
             <div class="row-wrap" style="flex:1;min-width:220px;">
-              <input id="dm-continue-code" type="text" maxlength="12" class="field-input font-mono-code" style="width:155px;text-transform:uppercase;letter-spacing:0.14em;font-weight:800;color:var(--gold-bright);" placeholder="HQ-7K4M" autocomplete="off" />
+              <input id="dm-continue-code" type="text" maxlength="12" class="field-input font-mono-code" style="width:165px;text-transform:uppercase;letter-spacing:0.14em;font-weight:800;color:var(--gold-bright);" placeholder="HQ-7K4M" autocomplete="off" />
               <button id="btn-dm-continue-go" type="button" class="hq-plate-btn hq-plate-amber is-sm">Fetch Cloud Save</button>
             </div>
           </div>
@@ -1876,6 +2300,7 @@
         if (el) el.classList.toggle('hidden', id !== viewId);
       });
       document.body.classList.toggle('is-subview', viewId !== 'view-title');
+      document.body.classList.toggle('is-dm-hall', viewId === 'view-dm-hall');
       const backBtn = document.getElementById('btn-top-back');
       if (backBtn) backBtn.classList.toggle('hidden', viewId === 'view-title');
       if (viewId === 'view-dm-hall') refreshSavedCampaignsUI();
@@ -2387,53 +2812,65 @@
     });
 
     // ==================== SCREEN 2B: DM CAMPAIGN HALL ====================
+    const QR_MATRIX_ICON_SVG = `<svg viewBox="0 0 21 21" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h7v7H0V0zm1.5 1.5v4h4v-4h-4zM14 0h7v7h-7V0zm1.5 1.5v4h4v-4h-4zM0 14h7v7H0v-7zm1.5 1.5v4h4v-4h-4z"/><rect x="2.5" y="2.5" width="2" height="2"/><rect x="16.5" y="2.5" width="2" height="2"/><rect x="2.5" y="16.5" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="9" y="4" width="2" height="2"/><rect x="9" y="8" width="2" height="2"/><rect x="11" y="2" width="1.5" height="2"/><rect x="0" y="9" width="2" height="2"/><rect x="4" y="9" width="2" height="2"/><rect x="6" y="11" width="2" height="1.5"/><rect x="12" y="9" width="2" height="2"/><rect x="15" y="9" width="2" height="2"/><rect x="19" y="9" width="2" height="2"/><rect x="9" y="12" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/><rect x="16" y="12" width="2" height="2"/><rect x="19" y="13" width="2" height="2"/><rect x="9" y="16" width="2" height="2"/><rect x="13" y="15" width="2" height="2"/><rect x="15" y="17" width="2" height="2"/><rect x="19" y="17" width="2" height="2"/><rect x="11" y="19" width="2" height="2"/><rect x="17" y="19" width="2" height="2"/></svg>`;
+
     async function refreshSavedCampaignsUI() {
       const listEl = document.getElementById('saved-campaigns-list');
       const campaigns = await getAllLocalCampaigns();
       listEl.innerHTML = '';
       if (campaigns.length === 0) {
-        listEl.innerHTML = `<div class="status-banner" style="text-align:center;color:var(--text-muted);">No campaigns saved on this device yet. Click <strong>+ Forge New Campaign</strong> above, or fetch a campaign by Game Code below.</div>`;
+        listEl.innerHTML = `<div class="dm-camp-row is-empty"><div>No campaigns saved on this device yet. Click <strong>+ Forge New Campaign</strong> above, or fetch a campaign by Game Code below.</div></div>`;
         return;
       }
       campaigns.forEach(c => {
         const setId = c.gameSet || 'base_game';
-        const accent = SET_ACCENTS[setId] || '#e3b85e';
         const setQuests = getQuestsForGameSet(setId);
         const totalInSet = setQuests.length || 14;
         const doneCount = Array.isArray(c.completedQuests) ? c.completedQuests.length : 0;
         const pct = Math.min(100, Math.round((doneCount / totalInSet) * 100));
         const setLabel = getGameSetLabel(setId);
-        const dt = c.updatedAt ? new Date(c.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-        const heroes = (Array.isArray(c.activeHeroes) && c.activeHeroes.length) ? c.activeHeroes : ['barbarian', 'dwarf', 'elf', 'wizard'];
+        let dt = '';
+        if (c.updatedAt) {
+          const dObj = new Date(c.updatedAt);
+          if (!isNaN(dObj.getTime())) {
+            const md = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const tm = dObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            dt = `${md} at ${tm}`;
+          }
+        }
+        const heroes = (Array.isArray(c.activeHeroes) && c.activeHeroes.length) ? c.activeHeroes : ['barbarian', 'elf', 'dwarf', 'wizard'];
         const medallions = heroes.slice(0, 4).map(hid =>
-          `<div class="medallion" style="width:36px;height:36px;"><img src="${escapeHtml(getPortrait(hid, 'M'))}" alt="${escapeHtml(hid)}" /></div>`
+          `<div class="medallion"><img src="${escapeHtml(getPortrait(hid, 'M'))}" alt="${escapeHtml(hid)}" /></div>`
         ).join('');
+        const dispCode = c.displayCode || formatCampaignCode(c.code);
 
         const row = document.createElement('div');
-        row.className = 'campaign-card';
+        row.className = 'dm-camp-row';
         row.innerHTML = `
-          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:6px;">
-            <div class="row-wrap" style="gap:7px;">
-              <span class="font-serif-hq" style="font-size:1.02rem;font-weight:800;color:var(--gold-bright);">${escapeHtml(c.name || 'HeroQuest Campaign')}</span>
-              <span class="code-pill">${escapeHtml(c.displayCode || formatCampaignCode(c.code))}</span>
-              <span style="font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid ${accent}66;color:${accent};background:${accent}18;">${escapeHtml(setLabel)}</span>
+          <div class="dm-camp-info">
+            <div class="dm-camp-top">
+              <span class="dm-camp-name">${escapeHtml(c.name || 'HeroQuest Campaign')}</span>
+              <span class="dm-camp-code">[${escapeHtml(dispCode)}]</span>
+              <span class="dm-camp-set">${escapeHtml(setLabel)}</span>
             </div>
-            <div style="font-size:0.76rem;color:#cbb899;">
-              ${escapeHtml(c.currentQuestName || 'Quest 1: The Trial')}${dt ? ` • <span style="color:var(--text-dim);">${escapeHtml(dt)}</span>` : ''}
+            <div class="dm-camp-meta">
+              ${escapeHtml(c.currentQuestName || 'Quest 1: The Trial')}${dt ? ` • ${escapeHtml(dt)}` : ''}
             </div>
-            <div class="row-wrap" style="gap:10px;">
-              <div class="prog-track"><div class="prog-fill" style="width:${Math.max(6, pct)}%;background:${accent};"></div></div>
-              <span style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">${doneCount}/${totalInSet} Quests</span>
+            <div class="dm-camp-prog-row">
+              <div class="dm-prog-wrap"><div class="dm-prog-track"><div class="dm-prog-fill" style="width:${pct}%;"></div></div></div>
+              <span class="dm-prog-label">${doneCount}/${totalInSet} Quests</span>
             </div>
           </div>
-          <div class="row-wrap" style="gap:9px;">
-            <div class="medallion-stack" style="margin-right:4px;">${medallions}</div>
-            <button type="button" class="btn btn-sm js-qr-camp" title="Show Scannable QR Code for Players">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M14 20h7"/></svg>
+          <div class="dm-camp-actions">
+            <div class="dm-camp-medallions">${medallions}</div>
+            <button type="button" class="hq-plate-btn hq-plate-brass dm-btn-qr js-qr-camp" title="Show Scannable QR Code for Players">
+              ${QR_MATRIX_ICON_SVG}
               <span>QR</span>
             </button>
-            <a href="dm.html?campaign=${encodeURIComponent(c.code)}" class="hq-plate-btn hq-plate-crimson is-sm js-resume-camp">Resume →</a>
-            <button type="button" class="btn btn-sm js-del-camp" title="Delete campaign from this device" aria-label="Delete campaign">✕</button>
+            <a href="dm.html?campaign=${encodeURIComponent(c.code)}" class="hq-plate-btn hq-plate-crimson dm-btn-resume js-resume-camp">Resume →</a>
+            <button type="button" class="dm-btn-del js-del-camp" title="Delete campaign from this device" aria-label="Delete campaign">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg>
+            </button>
           </div>
         `;
         row.querySelector('.js-qr-camp').addEventListener('click', () => openShareQrModal(c));
@@ -2999,13 +3436,13 @@
     document.getElementById('btn-title-dm-import').addEventListener('click', () => {
       showView('view-dm-hall');
       document.getElementById('dm-extra-drawer').classList.remove('hidden');
-      document.getElementById('dm-drawer-chevron').textContent = '▾';
+      document.getElementById('dm-drawer-chevron').textContent = '−';
       setTimeout(() => document.getElementById('dm-continue-code').focus(), 60);
     });
     document.getElementById('btn-toggle-dm-drawer').addEventListener('click', () => {
       const d = document.getElementById('dm-extra-drawer');
       const hidden = d.classList.toggle('hidden');
-      document.getElementById('dm-drawer-chevron').textContent = hidden ? '▸' : '▾';
+      document.getElementById('dm-drawer-chevron').textContent = hidden ? '+' : '−';
     });
     document.getElementById('btn-toggle-quest-picker').addEventListener('click', () => {
       document.getElementById('forge-quest-drawer').classList.toggle('hidden');
