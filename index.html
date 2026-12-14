@@ -31,18 +31,21 @@
   <link rel="preload" as="image" href="assets/portal/forge-book-normal.webp?v=1" />
   <link rel="preload" as="image" href="assets/portal/forge-slot-card.webp?v=1" />
   <link rel="preload" as="image" href="assets/portal/forge-roster-tile.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-card-selected.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-card-bronze.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-card-forest.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-card-arcane.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-scroll-banner.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-panel-frame.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-card-selected.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-card-bronze.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-card-forest.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-card-arcane.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-scroll-banner.webp?v=2" />
   <link rel="preload" as="image" href="assets/portal/player-custom-bar.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-btn-gold.webp?v=1" />
-  <link rel="preload" as="image" href="assets/portal/player-btn-bronze.webp?v=1" />
-  <link rel="preload" as="image" href="assets/heroes/barbarian/f_0.webp?v=5" />
-  <link rel="preload" as="image" href="assets/heroes/dwarf/f_0.webp?v=5" />
-  <link rel="preload" as="image" href="assets/heroes/elf/f_0.webp?v=5" />
-  <link rel="preload" as="image" href="assets/heroes/wizard/f_0.webp?v=5" />
+  <link rel="preload" as="image" href="assets/portal/player-name-input.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-status-pill.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-btn-gold.webp?v=2" />
+  <link rel="preload" as="image" href="assets/portal/player-btn-bronze.webp?v=2" />
+  <link rel="preload" as="image" href="assets/heroes/barbarian/f_0.webp?v=6" />
+  <link rel="preload" as="image" href="assets/heroes/dwarf/f_0.webp?v=6" />
+  <link rel="preload" as="image" href="assets/heroes/elf/f_0.webp?v=6" />
+  <link rel="preload" as="image" href="assets/heroes/wizard/f_0.webp?v=6" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -2268,35 +2271,23 @@
     .player-hall-frame {
       position: relative;
       width: calc(75.4 * var(--up));
-      padding: calc(1.18 * var(--up)) calc(1.88 * var(--up)) calc(1.25 * var(--up));
-      border-style: solid;
-      border-color: transparent;
-      border-width: 0;
-      border-image-source: url("assets/portal/forge-panel-frame.webp?v=1");
-      border-image-slice: 96 96 96 96 fill;
-      border-image-width: calc(3.2 * var(--up)) calc(3.2 * var(--up));
-      border-image-repeat: stretch;
+      padding: calc(0.92 * var(--up)) calc(1.52 * var(--up)) calc(1.18 * var(--up));
+      border: none;
+      background: url("assets/portal/player-panel-frame.webp?v=2") center center / 100% 100% no-repeat;
       filter: drop-shadow(0 calc(1.1 * var(--up)) calc(2.1 * var(--up)) rgba(0, 0, 0, 0.9));
       display: flex;
       flex-direction: column;
-      gap: calc(0.54 * var(--up));
+      gap: calc(0.56 * var(--up));
     }
 
-    /* Top Recessed Carved-Wood Campaign Header Band */
+    /* Top Header Band (Seated Directly On Integrated Carved Walnut Header Plank) */
     .player-header-bar {
       position: relative;
       width: 100%;
-      min-height: calc(6.1 * var(--up));
-      padding: calc(0.68 * var(--up)) calc(1.25 * var(--up)) calc(0.65 * var(--up)) calc(1.35 * var(--up));
-      background:
-        linear-gradient(180deg, rgba(64, 42, 24, 0.72) 0%, rgba(40, 25, 14, 0.84) 100%);
-      border: 1.5px solid #7f5d32;
-      outline: 1px solid #150c06;
-      border-radius: calc(0.28 * var(--up));
-      box-shadow:
-        inset 0 1px 0 rgba(255, 226, 166, 0.16),
-        inset 0 -2px 6px rgba(0, 0, 0, 0.55),
-        0 3px 10px rgba(0, 0, 0, 0.55);
+      height: calc(5.85 * var(--up));
+      padding: calc(0.18 * var(--up)) calc(0.55 * var(--up)) calc(0.32 * var(--up)) calc(0.65 * var(--up));
+      background: transparent;
+      border: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2305,7 +2296,7 @@
     .player-header-left {
       display: flex;
       flex-direction: column;
-      gap: calc(0.16 * var(--up));
+      gap: calc(0.14 * var(--up));
       min-width: 0;
       flex: 1;
     }
@@ -2313,46 +2304,47 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: calc(0.45 * var(--up));
+      gap: calc(0.42 * var(--up));
     }
     .player-code-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: calc(1.52 * var(--up));
-      padding: 0 calc(0.48 * var(--up));
+      height: calc(1.56 * var(--up));
+      padding: 0 calc(0.52 * var(--up));
       border-radius: calc(0.22 * var(--up));
-      background: linear-gradient(180deg, #2d1e13 0%, #1c120b 100%);
-      border: 1px solid #8a6739;
-      color: #ebd5a6;
+      background: linear-gradient(180deg, #2e1e13 0%, #1c120b 100%);
+      border: 1.5px solid #8a6739;
+      outline: 1px solid #160d07;
+      color: #f0dcb2;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: calc(0.76 * var(--up));
       font-weight: 700;
       letter-spacing: 0.02em;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.72);
       white-space: nowrap;
     }
-    .player-code-badge::before { content: '['; color: #b58f55; }
-    .player-code-badge::after { content: ']'; color: #b58f55; }
+    .player-code-badge::before { content: '['; color: #b89258; }
+    .player-code-badge::after { content: ']'; color: #b89258; }
     .player-conn-badge {
       display: inline-flex;
       align-items: center;
-      gap: calc(0.32 * var(--up));
-      height: calc(1.52 * var(--up));
-      padding: 0 calc(0.72 * var(--up));
-      border-radius: calc(0.22 * var(--up));
-      background: linear-gradient(180deg, #322115 0%, #1e130b 100%);
-      border: 1px solid #8d6b3b;
-      color: #f2dfb8;
+      justify-content: center;
+      gap: calc(0.34 * var(--up));
+      height: calc(1.66 * var(--up));
+      padding: 0 calc(1.12 * var(--up));
+      border: none;
+      background: url("assets/portal/player-status-pill.webp?v=2") center center / 100% 100% no-repeat;
+      color: #f3e2be;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: calc(0.76 * var(--up));
       font-weight: 600;
       white-space: nowrap;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
     }
     .player-conn-badge .conn-dot {
-      width: calc(0.5 * var(--up));
-      height: calc(0.5 * var(--up));
+      width: calc(0.48 * var(--up));
+      height: calc(0.48 * var(--up));
       border-radius: 50%;
       background: #f5b942;
       box-shadow: 0 0 calc(0.45 * var(--up)) rgba(245, 185, 66, 0.85);
@@ -2365,7 +2357,7 @@
     .player-meta-flourish {
       height: calc(0.95 * var(--up));
       width: calc(5.8 * var(--up));
-      color: #ad8448;
+      color: #b48a4c;
       flex-shrink: 0;
       opacity: 0.92;
     }
@@ -2376,13 +2368,13 @@
     }
     .player-camp-heading {
       font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
-      font-size: calc(1.62 * var(--up));
+      font-size: calc(1.64 * var(--up));
       font-weight: 800;
       letter-spacing: 0.03em;
       text-transform: uppercase;
       color: #f3e0b8;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
-      line-height: 1.08;
+      line-height: 1.06;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2390,43 +2382,44 @@
     .player-camp-sub {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: calc(0.8 * var(--up));
-      color: #d2bc98;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
-      line-height: 1.2;
+      color: #d6c19d;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      line-height: 1.18;
     }
 
-    /* Switch Code Ornate Bronze Plaque Button */
+    /* Switch Code Chunky Riveted Golden-Bronze Plaque */
     .player-switch-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: calc(9.3 * var(--up));
-      height: calc(2.85 * var(--up));
+      width: calc(8.6 * var(--up));
+      height: calc(3.08 * var(--up));
+      margin-top: calc(0.1 * var(--up));
       padding: 0 calc(0.8 * var(--up));
       border: none;
-      background: url("assets/portal/player-btn-bronze.webp?v=1") center center / 100% 100% no-repeat;
-      color: #f6e7c6;
+      background: url("assets/portal/player-btn-bronze.webp?v=2") center center / 100% 100% no-repeat;
+      color: #f8e8c6;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.86 * var(--up));
+      font-size: calc(0.9 * var(--up));
       font-weight: 700;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96);
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      filter: drop-shadow(0 calc(0.2 * var(--up)) calc(0.45 * var(--up)) rgba(0, 0, 0, 0.78));
+      filter: drop-shadow(0 calc(0.22 * var(--up)) calc(0.48 * var(--up)) rgba(0, 0, 0, 0.82));
       transition: filter 0.14s ease, transform 0.12s ease;
     }
     .player-switch-btn:hover {
-      filter: drop-shadow(0 calc(0.26 * var(--up)) calc(0.55 * var(--up)) rgba(0, 0, 0, 0.88)) brightness(1.14);
+      filter: drop-shadow(0 calc(0.28 * var(--up)) calc(0.6 * var(--up)) rgba(0, 0, 0, 0.9)) brightness(1.14);
       transform: translateY(-1px);
     }
 
-    /* Unfurled Rolled Parchment Status Banner */
+    /* Unfurled Slim-Rolled Parchment Status Banner */
     .player-scroll-banner {
       width: 100%;
-      height: calc(3.32 * var(--up));
-      padding: 0 calc(3.7 * var(--up));
-      background: url("assets/portal/player-scroll-banner.webp?v=1") center center / 100% 100% no-repeat;
+      height: calc(3.25 * var(--up));
+      padding: 0 calc(3.8 * var(--up)) 0 calc(4.25 * var(--up));
+      background: url("assets/portal/player-scroll-banner.webp?v=2") center center / 100% 100% no-repeat;
       display: flex;
       align-items: center;
       justify-content: flex-start;
@@ -2449,7 +2442,7 @@
     .player-picker-stack {
       display: flex;
       flex-direction: column;
-      gap: calc(0.52 * var(--up));
+      gap: calc(0.54 * var(--up));
     }
 
     /* Subheader: CHOOSE YOUR HERO + Brass Flourish + Italic Hint */
@@ -2463,7 +2456,7 @@
     .player-subhdr-left {
       display: flex;
       align-items: center;
-      gap: calc(0.55 * var(--up));
+      gap: calc(0.45 * var(--up));
       flex: 1;
       min-width: 0;
     }
@@ -2478,17 +2471,25 @@
       white-space: nowrap;
     }
     .player-subhdr-line {
-      height: calc(0.82 * var(--up));
+      height: calc(0.9 * var(--up));
       flex: 1;
-      max-width: calc(34.0 * var(--up));
+      max-width: calc(36.0 * var(--up));
       display: flex;
       align-items: center;
+      gap: calc(0.18 * var(--up));
     }
     .player-subhdr-line svg {
-      width: 100%;
-      height: 100%;
-      color: #d0a65a;
+      width: calc(2.1 * var(--up));
+      height: calc(0.9 * var(--up));
+      color: #c89f54;
+      flex-shrink: 0;
       display: block;
+    }
+    .player-subhdr-rule {
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(206, 162, 82, 0.88) 0%, rgba(190, 146, 68, 0.48) 58%, rgba(190, 146, 68, 0) 100%);
+      border-radius: 1px;
     }
     .player-subhdr-hint {
       font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
@@ -2504,7 +2505,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: calc(0.82 * var(--up));
-      padding: calc(0.1 * var(--up)) calc(0.15 * var(--up));
+      padding: calc(0.08 * var(--up)) calc(0.12 * var(--up));
     }
     .hero-stage-grid.is-solo {
       grid-template-columns: calc(17.5 * var(--up));
@@ -2512,7 +2513,7 @@
     }
     .hero-stage-card {
       position: relative;
-      height: calc(20.2 * var(--up));
+      height: calc(20.4 * var(--up));
       border: none;
       background: transparent;
       padding: 0;
@@ -2530,36 +2531,41 @@
     .hero-stage-card.selected {
       transform: translateY(calc(-0.18 * var(--up)));
       filter:
-        drop-shadow(0 0 calc(0.75 * var(--up)) rgba(255, 206, 86, 0.82))
+        drop-shadow(0 0 calc(0.78 * var(--up)) rgba(255, 206, 86, 0.86))
         drop-shadow(0 calc(0.35 * var(--up)) calc(0.8 * var(--up)) rgba(0, 0, 0, 0.9));
     }
 
-    /* Layer 1: Dynamic Hero Portrait Inside Gothic Arch Window */
+    /* Layer 1: Zoomed-Out HD Hero Portrait Inside Taller Gothic Arch Window */
     .hero-card-portrait-wrap {
       position: absolute;
       top: 14.5%;
       left: 8.6%;
       right: 8.6%;
-      height: 52.5%;
+      height: 56.5%;
       z-index: 1;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #234652 0%, #0e1c24 100%);
-      border-radius: 36% 36% 0 0 / 28% 28% 0 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #1d3c47 0%, #0b161d 100%);
+      border-radius: 36% 36% 0 0 / 26% 26% 0 0;
     }
     .hero-card-portrait-wrap img {
-      width: 100%;
+      width: 88%;
       height: 100%;
       object-fit: cover;
-      object-position: center 8%;
+      object-position: center 2%;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
       display: block;
       transition: transform 0.24s ease;
     }
     .hero-stage-card:hover .hero-card-portrait-wrap img,
     .hero-stage-card.selected .hero-card-portrait-wrap img {
-      transform: scale(1.04);
+      transform: scale(1.03);
     }
 
-    /* Layer 2: Bespoke Transparent-Arch Painted Card Frame */
+    /* Layer 2: Bespoke Transparent-Arch Painted Card Frame (Expanded Arch Window) */
     .hero-card-frame-img {
       position: absolute;
       inset: 0;
@@ -2601,8 +2607,8 @@
       color: #f6e4bc;
     }
     .hero-card-medallion-inner svg {
-      width: 68%;
-      height: 68%;
+      width: 70%;
+      height: 70%;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
     }
 
@@ -2652,7 +2658,7 @@
       pointer-events: none;
     }
 
-    /* Diagonal Gold SELECTED Corner Sash Text (Centered Dead-On Diagonal Gold Sash) */
+    /* Diagonal Gold SELECTED Corner Sash Text */
     .hero-card-sel-sash {
       position: absolute;
       top: 10.6%;
@@ -2671,24 +2677,24 @@
       pointer-events: none;
     }
 
-    /* Layer 5: 5 Miniature Heraldic Stat Shields (BP, MP, ATK, DEF, SPD) */
+    /* Layer 5: 5 Compact Heraldic Stat Shields (Lowered Below Chin + Per-Class Enamel Palette) */
     .hero-card-shields {
       position: absolute;
-      top: 56.2%;
+      top: 59.8%;
       left: 6.2%;
       right: 6.2%;
       z-index: 6;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: calc(0.26 * var(--up));
+      gap: calc(0.24 * var(--up));
       pointer-events: none;
     }
     .hero-stat-shield {
       position: relative;
-      height: calc(2.8 * var(--up));
-      padding-top: calc(0.5 * var(--up));
-      border-radius: calc(0.26 * var(--up)) calc(0.26 * var(--up)) calc(0.52 * var(--up)) calc(0.52 * var(--up));
-      border: 1.8px solid #d0b076;
+      height: calc(2.52 * var(--up));
+      padding-top: calc(0.44 * var(--up));
+      border-radius: calc(0.28 * var(--up));
+      border: 1.6px solid #c9ab72;
       outline: 1px solid #1b1008;
       box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.24), 0 2px 5px rgba(0, 0, 0, 0.88);
       display: flex;
@@ -2697,18 +2703,29 @@
       justify-content: center;
       line-height: 1;
     }
-    .hero-stat-shield.is-bp  { background: linear-gradient(180deg, #5e2720 0%, #34130f 100%); }
-    .hero-stat-shield.is-mp  { background: linear-gradient(180deg, #214670 0%, #122742 100%); border-color: #88b4de; }
-    .hero-stat-shield.is-atk { background: linear-gradient(180deg, #542a20 0%, #2f1510 100%); }
-    .hero-stat-shield.is-def { background: linear-gradient(180deg, #2d465c 0%, #182838 100%); border-color: #a4bad0; }
-    .hero-stat-shield.is-spd { background: linear-gradient(180deg, #4e3720 0%, #2c1d10 100%); }
+    /* Default / Bronze theme shields */
+    .hero-stat-shield.is-bp  { background: linear-gradient(180deg, #5c271f 0%, #34130f 100%); }
+    .hero-stat-shield.is-mp  { background: linear-gradient(180deg, #214772 0%, #112642 100%); border-color: #8ab4de; }
+    .hero-stat-shield.is-atk { background: linear-gradient(180deg, #522a1e 0%, #2d150f 100%); }
+    .hero-stat-shield.is-def { background: linear-gradient(180deg, #2b4459 0%, #172736 100%); border-color: #a4bad0; }
+    .hero-stat-shield.is-spd { background: linear-gradient(180deg, #4b351e 0%, #2a1c0f 100%); }
+    /* Forest theme shields (Elf, Druid, Monk) */
+    .hero-stage-card.is-theme-forest .hero-stat-shield:not(.is-mp) {
+      background: linear-gradient(180deg, #24462c 0%, #142919 100%);
+      border-color: #9bb89e;
+    }
+    /* Arcane theme shields (Wizard, Warlock, Bard, Rogue) */
+    .hero-stage-card.is-theme-arcane .hero-stat-shield:not(.is-mp) {
+      background: linear-gradient(180deg, #3c2654 0%, #221433 100%);
+      border-color: #a998be;
+    }
     .hero-stat-icon {
       position: absolute;
-      top: calc(-0.72 * var(--up));
+      top: calc(-0.66 * var(--up));
       left: 50%;
       transform: translateX(-50%);
-      width: calc(1.36 * var(--up));
-      height: calc(1.36 * var(--up));
+      width: calc(1.26 * var(--up));
+      height: calc(1.26 * var(--up));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2717,34 +2734,34 @@
     .hero-stat-icon svg { width: 100%; height: 100%; display: block; }
     .hero-stat-lbl {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.52 * var(--up));
+      font-size: calc(0.5 * var(--up));
       font-weight: 700;
       letter-spacing: 0.03em;
       color: #dcd0b4;
       text-transform: uppercase;
-      margin-bottom: calc(0.08 * var(--up));
+      margin-bottom: calc(0.06 * var(--up));
     }
     .hero-stat-val {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.9 * var(--up));
+      font-size: calc(0.86 * var(--up));
       font-weight: 800;
       color: #fff8e8;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.96);
     }
 
-    /* Layer 6: Bottom Aged Parchment Lore Text */
+    /* Layer 6: Bottom Aged Parchment Lore Text (Lowered To Match Expanded Arch) */
     .hero-card-lore {
       position: absolute;
-      top: 72.4%;
-      bottom: 6.2%;
-      left: 8.6%;
-      right: 8.6%;
+      top: 73.2%;
+      bottom: 5.8%;
+      left: 7.8%;
+      right: 7.8%;
       z-index: 5;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.65 * var(--up));
+      font-size: calc(0.71 * var(--up));
       font-weight: 600;
       line-height: 1.24;
       color: #2b1a0c;
@@ -2756,37 +2773,38 @@
     /* Bottom Selected Hero Customization Bar */
     .player-custom-bar {
       width: 100%;
-      height: calc(5.25 * var(--up));
-      padding: 0 calc(1.15 * var(--up)) 0 calc(1.25 * var(--up));
+      height: calc(5.15 * var(--up));
+      padding: 0 calc(1.1 * var(--up)) 0 calc(1.2 * var(--up));
       background: url("assets/portal/player-custom-bar.webp?v=1") center center / 100% 100% no-repeat;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: calc(0.95 * var(--up));
+      gap: calc(0.9 * var(--up));
       filter: drop-shadow(0 calc(0.24 * var(--up)) calc(0.52 * var(--up)) rgba(0, 0, 0, 0.72));
     }
     .player-custom-left {
       display: flex;
       align-items: center;
-      gap: calc(0.85 * var(--up));
+      gap: calc(0.82 * var(--up));
       min-width: 0;
       flex: 1;
     }
+    /* Chamfered Octagonal-Corner Antique Bronze Portrait Frame */
     .player-sel-thumb-wrap {
       width: calc(3.38 * var(--up));
       height: calc(3.38 * var(--up));
-      border-radius: calc(0.26 * var(--up));
-      padding: calc(0.14 * var(--up));
+      padding: calc(0.18 * var(--up));
+      clip-path: polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%);
       background: linear-gradient(155deg, #f3d796 0%, #9b7232 50%, #442b0f 100%);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
       flex-shrink: 0;
     }
     .player-sel-thumb-wrap img {
       width: 100%;
       height: 100%;
-      border-radius: calc(0.16 * var(--up));
+      clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0% 90%, 0% 10%);
       object-fit: cover;
-      object-position: center 12%;
+      object-position: center 8%;
       display: block;
       background: #140c08;
     }
@@ -2827,10 +2845,10 @@
     .gender-seg {
       display: inline-flex;
       align-items: center;
-      gap: calc(0.24 * var(--up));
-      padding: calc(0.22 * var(--up));
-      height: calc(2.75 * var(--up));
-      border-radius: calc(0.35 * var(--up));
+      gap: calc(0.2 * var(--up));
+      padding: calc(0.2 * var(--up));
+      height: calc(2.54 * var(--up));
+      border-radius: calc(0.36 * var(--up));
       background: linear-gradient(180deg, #271a11 0%, #170f0a 100%);
       border: 1.5px solid #8a6738;
       outline: 1px solid #150c06;
@@ -2839,18 +2857,18 @@
     }
     .gender-seg button {
       height: 100%;
-      border: 1px solid transparent;
-      background: linear-gradient(180deg, #4b3522 0%, #312114 100%);
-      color: #d9c5a2;
+      border: 1px solid rgba(196, 154, 88, 0.42);
+      background: linear-gradient(180deg, #6d4f2c 0%, #442f19 100%);
+      color: #f0dfb9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.86 * var(--up));
+      font-size: calc(0.89 * var(--up));
       font-weight: 700;
-      padding: 0 calc(0.84 * var(--up));
-      border-radius: calc(0.22 * var(--up));
+      padding: 0 calc(0.88 * var(--up));
+      border-radius: calc(0.26 * var(--up));
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: calc(0.28 * var(--up));
+      gap: calc(0.32 * var(--up));
       transition: all 0.14s ease;
       white-space: nowrap;
     }
@@ -2859,33 +2877,31 @@
       filter: brightness(1.12);
     }
     .gender-seg button.active {
-      background: linear-gradient(180deg, #a62b26 0%, #6d1614 100%);
-      border-color: #d8a962;
+      background: linear-gradient(180deg, #a82b26 0%, #6d1614 100%);
+      border-color: rgba(235, 190, 114, 0.65);
       color: #fff6e4;
       box-shadow: inset 0 1px 0 rgba(255, 224, 172, 0.25), 0 1px 4px rgba(0, 0, 0, 0.75);
     }
 
-    /* Recessed Dark-Wood Chamfered Hero Name Input */
+    /* Ornate Filigree-Cornered Dark-Wood Hero Name Input */
     .player-name-input {
-      width: calc(14.8 * var(--up));
-      height: calc(2.75 * var(--up));
-      padding: 0 calc(0.88 * var(--up));
-      border-radius: calc(0.32 * var(--up));
-      background: linear-gradient(180deg, #2a1c12 0%, #1b110a 100%);
-      border: 1.5px solid #8a683a;
-      outline: 1px solid #140c06;
+      width: calc(15.6 * var(--up));
+      height: calc(2.74 * var(--up));
+      padding: 0 calc(1.15 * var(--up));
+      border: none;
+      outline: none;
+      background: url("assets/portal/player-name-input.webp?v=2") center center / 100% 100% no-repeat;
       color: #ebd8b4;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: calc(0.92 * var(--up));
       font-weight: 600;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 224, 160, 0.12);
-      transition: border-color 0.15s ease;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+      transition: filter 0.14s ease;
     }
     .player-name-input::placeholder { color: #8c7557; }
     .player-name-input:focus {
       outline: none;
-      border-color: #cfa658;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1.5px rgba(207, 166, 88, 0.24);
+      filter: drop-shadow(0 0 calc(0.38 * var(--up)) rgba(236, 190, 92, 0.52)) brightness(1.08);
     }
 
     /* Enter Hero Dashboard Ornate Crimson CTA */
@@ -2895,13 +2911,13 @@
       justify-content: center;
       gap: calc(0.45 * var(--up));
       min-width: calc(19.4 * var(--up));
-      height: calc(3.58 * var(--up));
+      height: calc(3.54 * var(--up));
       padding: 0 calc(1.55 * var(--up));
       border: none;
       background: url("assets/portal/forge-btn-crimson.webp?v=2") center center / 100% 100% no-repeat;
       color: #fff4dd;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.98 * var(--up));
+      font-size: calc(1.01 * var(--up));
       font-weight: 700;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94);
       cursor: pointer;
@@ -2933,9 +2949,9 @@
     .player-tv-parchment {
       flex: 1;
       min-width: 0;
-      height: calc(3.22 * var(--up));
-      padding: 0 calc(2.6 * var(--up)) 0 calc(1.35 * var(--up));
-      margin-right: calc(-1.55 * var(--up));
+      height: calc(3.15 * var(--up));
+      padding: 0 calc(2.5 * var(--up)) 0 calc(1.35 * var(--up));
+      margin-right: calc(-1.45 * var(--up));
       background: url("assets/portal/forge-parchment-strip.webp?v=2") left center / 100% 100% no-repeat;
       display: flex;
       align-items: center;
@@ -2965,15 +2981,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: calc(0.45 * var(--up));
-      width: calc(20.6 * var(--up));
-      height: calc(3.62 * var(--up));
-      padding: 0 calc(1.25 * var(--up));
+      gap: calc(0.42 * var(--up));
+      width: calc(19.6 * var(--up));
+      height: calc(3.42 * var(--up));
+      padding: 0 calc(1.2 * var(--up));
       border: none;
-      background: url("assets/portal/player-btn-gold.webp?v=1") center center / 100% 100% no-repeat;
-      color: #fff6e0;
+      background: url("assets/portal/player-btn-gold.webp?v=2") center center / 100% 100% no-repeat;
+      color: #f3e0b8;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: calc(0.92 * var(--up));
+      font-size: calc(0.9 * var(--up));
       font-weight: 700;
       text-shadow: 0 1px 3px rgba(34, 18, 5, 0.96);
       text-decoration: none;
@@ -2998,10 +3014,9 @@
       .player-hall-frame {
         width: 100%;
         padding: 16px 12px 18px;
-        border-image-width: 22px 22px;
         gap: 10px;
       }
-      .player-header-bar { min-height: 0; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .player-header-bar { height: auto; min-height: 0; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
       .player-code-badge, .player-conn-badge { height: 22px; font-size: 0.72rem; padding: 0 8px; }
       .player-conn-badge .conn-dot { width: 7px; height: 7px; }
       .player-meta-flourish { display: none; }
@@ -3462,16 +3477,10 @@
           <div class="player-subhdr-left">
             <span class="player-subhdr-title">Choose Your Hero</span>
             <span class="player-subhdr-line" aria-hidden="true">
-              <svg viewBox="0 0 240 12" preserveAspectRatio="none" fill="none">
-                <path d="M2 6h6l4-3.5L16 6l-4 3.5L8 6z" fill="currentColor" opacity="0.9"/>
-                <line x1="18" y1="6" x2="238" y2="6" stroke="url(#hqHeroLineGrad)" stroke-width="1.35"/>
-                <defs>
-                  <linearGradient id="hqHeroLineGrad" x1="18" y1="6" x2="238" y2="6" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#c9a056" stop-opacity="0.9"/>
-                    <stop offset="100%" stop-color="#c9a056" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
+              <svg viewBox="0 0 32 14" fill="none">
+                <path d="M1 7h5M6 7c2.4-2.8 5.2-4.2 8-4.2M6 7c2.4 2.8 5.2 4.2 8 4.2M10 7l4-2.8L18 7l-4 2.8L10 7zM18 7h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
+              <span class="player-subhdr-rule"></span>
             </span>
           </div>
           <span class="player-subhdr-hint">Tap a portrait to customize gender &amp; name</span>
@@ -3673,7 +3682,7 @@
   <script src="expansions/ogre-horde.js?v=1"></script>
   <script src="expansions/mage-mirror.js?v=1"></script>
   <script src="expansions/kellars-keep.js?v=1"></script>
-  <script src="heroes/roster.js?v=5"></script>
+  <script src="heroes/roster.js?v=6"></script>
   <script src="assets/hq-qr.js?v=1"></script>
   <script>
     /***************************************************************************
@@ -4203,7 +4212,7 @@
         spd: 6,
         frame: 'bronze',
         medallionBg: 'radial-gradient(circle at 35% 30%, #a83226 0%, #59140e 100%)',
-        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v18h-2V3zm-6.5 2.5C6.8 6.5 9 6.8 11 7v6c-2 .2-4.2.5-6.5 1.5C3.5 12 3.5 8 4.5 5.5zm15 0c1 2.5 1 6.5 0 9-2.3-1-4.5-1.3-6.5-1.5V7c2-.2 4.2-.5 6.5-1.5z"/></svg>`,
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.1 2.2h1.8v19.6h-1.8V2.2z"/><path d="M10.4 5.2C8.2 5.4 5.8 4.8 4 3.6c-1.4 3.2-1.4 6.6 0 9.8 1.8-1.2 4.2-1.8 6.4-1.6V5.2zm3.2 0c2.2.2 4.6-.4 6.4-1.6 1.4 3.2 1.4 6.6 0 9.8-1.8-1.2-4.2-1.8-6.4-1.6V5.2z"/><circle cx="12" cy="8.5" r="1.4"/></svg>`,
         cardLore: 'A gentle giant and formidable warrior from Solace, wielding unmatched strength and a protective heart to shield his companions on the front lines.'
       },
       dwarf: {
@@ -4211,7 +4220,7 @@
         spd: 4,
         frame: 'bronze',
         medallionBg: 'radial-gradient(circle at 35% 30%, #8c5a2b 0%, #42250e 100%)',
-        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><path d="M6 15l3 3M18 15l-3 3"/></svg>`,
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.2 3.8l3.1.9 4.7 4.7 4.7-4.7 3.1-.9-.9 3.1-4.7 4.7 2.5 2.5 1.3-1.3 1.4 1.4-2.1 2.1 2.3 2.3-1.6 1.6-2.3-2.3-2.1 2.1-1.4-1.4 1.3-1.3-2.5-2.5-2.5 2.5 1.3 1.3-1.4 1.4-2.1-2.1-2.3 2.3-1.6-1.6 2.3-2.3-2.1-2.1 1.4-1.4 1.3 1.3 2.5-2.5-4.7-4.7-.9-3.1z"/></svg>`,
         cardLore: 'A stubborn veteran metalsmith and stalwart dwarven warrior whose ancient axe, gruff wisdom, and fierce loyalty never waver in battle.'
       },
       elf: {
@@ -4219,7 +4228,7 @@
         spd: 7,
         frame: 'forest',
         medallionBg: 'radial-gradient(circle at 35% 30%, #347d48 0%, #153c20 100%)',
-        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18C6 11 11 6 18 6"/><path d="M6 18L18 6"/><path d="M15 4l5 2-2 5"/></svg>`,
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18.5C4.6 11.4 11.4 4.6 18.5 5.5" stroke-width="2.2"/><path d="M5.5 18.5L18.5 5.5" stroke-width="1.15" opacity="0.82"/><path d="M18 18L6.2 6.2" stroke-width="1.9"/><path d="M10.4 5.8L5.8 5.8L5.8 10.4" stroke-width="1.9"/><path d="M15.8 18.4l2.4-2.4M13.8 16.4l2.4-2.4" stroke-width="1.3"/></svg>`,
         cardLore: 'A natural leader torn between human and elven worlds, guiding his companions with quiet wisdom, keen senses, and a steady bow.'
       },
       wizard: {
@@ -4227,7 +4236,7 @@
         spd: 5,
         frame: 'arcane',
         medallionBg: 'radial-gradient(circle at 35% 30%, #7d40a8 0%, #381557 100%)',
-        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6.5c2.6-.9 5.5-.7 7.5.7V19c-2-1.2-4.8-1.4-7.5-.5V6.5zm16 0c-2.6-.9-5.5-.7-7.5.7V19c2-1.2 4.8-1.4 7.5-.5V6.5z"/><circle cx="12" cy="4.2" r="1.4"/></svg>`,
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.2 8.2c2.8-1 5.8-.7 8.1.9v10.6c-2.3-1.4-5.3-1.7-8.1-.7V8.2zm17.6 0c-2.8-1-5.8-.7-8.1.9v10.6c2.3-1.4 5.3-1.7 8.1-.7V8.2z"/><path d="M12 1.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z"/></svg>`,
         cardLore: 'A frail and enigmatic master of the arcane, whose fragile health belies a brilliant mind and dangerous, unyielding pursuit of ancient magic.'
       },
       bard: {
@@ -4297,10 +4306,10 @@
     };
 
     const PLAYER_FRAME_ASSETS = {
-      selected: 'assets/portal/player-card-selected.webp?v=1',
-      bronze:   'assets/portal/player-card-bronze.webp?v=1',
-      forest:   'assets/portal/player-card-forest.webp?v=1',
-      arcane:   'assets/portal/player-card-arcane.webp?v=1'
+      selected: 'assets/portal/player-card-selected.webp?v=2',
+      bronze:   'assets/portal/player-card-bronze.webp?v=2',
+      forest:   'assets/portal/player-card-forest.webp?v=2',
+      arcane:   'assets/portal/player-card-arcane.webp?v=2'
     };
 
     async function openPlayerLookupForCode(rawCode) {
@@ -4439,7 +4448,7 @@
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'hero-stage-card' + (isSel ? ' selected' : '');
+        card.className = 'hero-stage-card is-theme-' + (meta.frame || 'bronze') + (isSel ? ' selected' : '');
         card.dataset.heroId = h.id;
         card.innerHTML = `
           <div class="hero-card-portrait-wrap">

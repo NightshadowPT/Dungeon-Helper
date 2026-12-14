@@ -439,10 +439,10 @@
     const hero = getHero(heroId);
     const g = String(gender || 'M').toUpperCase() === 'F' ? 'f' : 'm';
     if (!hero.hasProgression) {
-      return `assets/heroes/${hero.id}/${g}_0.webp?v=5`;
+      return `assets/heroes/${hero.id}/${g}_0.webp?v=6`;
     }
     const stage = getPortraitStageForBp(hero.id, curBp, maxBpOverride);
-    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=5`;
+    return `assets/heroes/${hero.id}/${g}_${stage}.webp?v=6`;
   }
 
   const PORTRAIT_BACKDROP = 'assets/heroes/portrait-backdrop.webp?v=4';
