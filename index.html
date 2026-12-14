@@ -1810,8 +1810,12 @@
       align-items: center;
       justify-content: space-between;
       gap: calc(0.38 * var(--uf));
+      cursor: grab;
+      user-select: none;
       filter: drop-shadow(0 calc(0.22 * var(--uf)) calc(0.46 * var(--uf)) rgba(0, 0, 0, 0.76));
+      transition: filter 0.14s ease, transform 0.14s ease, opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
+    .forge-slot-card:not(.is-empty):active { cursor: grabbing; }
     .forge-slot-card.is-empty {
       background: rgba(24, 15, 9, 0.65);
       border: 1.5px dashed rgba(186, 146, 78, 0.48);
@@ -1820,7 +1824,28 @@
       color: #a6906d;
       font-size: calc(0.78 * var(--uf));
       font-weight: 600;
+      cursor: default;
       filter: none;
+    }
+    .forge-slot-card.is-dragging { opacity: 0.46; transform: scale(0.97); }
+    .forge-slot-card.is-drag-target:not(.is-empty) {
+      filter: drop-shadow(0 0 calc(0.38 * var(--uf)) rgba(240, 194, 84, 0.55)) drop-shadow(0 calc(0.22 * var(--uf)) calc(0.46 * var(--uf)) rgba(0, 0, 0, 0.76));
+    }
+    .forge-slot-card.is-drag-target.is-empty {
+      border-color: rgba(244, 202, 102, 0.85);
+      background: rgba(92, 62, 22, 0.28);
+      color: #f3dca0;
+    }
+    .forge-slot-card.is-drag-over:not(.is-empty) {
+      filter: drop-shadow(0 0 calc(0.72 * var(--uf)) rgba(255, 212, 96, 0.96)) brightness(1.22);
+      transform: translateY(-2px) scale(1.025);
+      z-index: 5;
+    }
+    .forge-slot-card.is-drag-over.is-empty {
+      border-color: #ffe28f;
+      background: rgba(154, 102, 32, 0.42);
+      color: #fff2c6;
+      transform: scale(1.02);
     }
     .forge-slot-tab {
       position: absolute;
@@ -1927,6 +1952,12 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: calc(0.56 * var(--uf)) calc(0.72 * var(--uf));
+      border-radius: calc(0.32 * var(--uf));
+      transition: box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .forge-avail-grid.is-drag-over {
+      background: rgba(168, 52, 42, 0.16);
+      box-shadow: inset 0 0 0 1.5px rgba(236, 128, 108, 0.72);
     }
     .forge-avail-tile {
       height: calc(3.62 * var(--uf));
@@ -1937,11 +1968,14 @@
       align-items: center;
       gap: calc(0.56 * var(--uf));
       text-align: left;
-      cursor: pointer;
+      cursor: grab;
+      user-select: none;
       color: inherit;
       filter: drop-shadow(0 calc(0.18 * var(--uf)) calc(0.36 * var(--uf)) rgba(0, 0, 0, 0.72));
-      transition: filter 0.14s ease, transform 0.12s ease;
+      transition: filter 0.14s ease, transform 0.12s ease, opacity 0.14s ease;
     }
+    .forge-avail-tile:not(.locked):active { cursor: grabbing; }
+    .forge-avail-tile.is-dragging { opacity: 0.45; transform: scale(0.97); }
     .forge-avail-tile:hover:not(.locked) {
       filter: drop-shadow(0 0 calc(0.42 * var(--uf)) rgba(236, 190, 92, 0.58)) brightness(1.16);
       transform: translateY(-1px);
@@ -3830,6 +3864,31 @@
       renderForgePartyUI();
     }
 
+    let forgeDragState = null;
+
+    function clearForgeDragHighlights() {
+      document.querySelectorAll('#view-dm-forge .is-dragging, #view-dm-forge .is-drag-target, #view-dm-forge .is-drag-over').forEach(el => {
+        el.classList.remove('is-dragging', 'is-drag-target', 'is-drag-over');
+      });
+    }
+
+    function readForgeDragPayload(e) {
+      if (forgeDragState && forgeDragState.heroId) return forgeDragState;
+      try {
+        const raw = e && e.dataTransfer ? (e.dataTransfer.getData('application/x-hq-hero') || e.dataTransfer.getData('text/plain')) : '';
+        if (raw && raw.startsWith('{')) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.heroId) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function setForgePartyOrder(list) {
+      selectedHeroesSet.clear();
+      list.forEach(id => selectedHeroesSet.add(id));
+    }
+
     function renderForgePartyUI() {
       const rules = currentHeroRules || { maxParty: 4, minParty: 1, allowedHeroes: HERO_ROSTER.map(h => h.id), requiredHeroes: [], featuredHeroes: [], ruleSummary: '' };
       const counter = document.getElementById('hero-selection-counter');
@@ -3850,7 +3909,88 @@
         }
       }
 
-      // 1. Selected Party Slots (SLOT 1..4 with P1..P4 badges & circular gold portraits)
+      const handleDropOnSlot = (slotIdx, targetHid, e) => {
+        e.preventDefault();
+        const payload = readForgeDragPayload(e);
+        forgeDragState = null;
+        clearForgeDragHighlights();
+        if (!payload || !payload.heroId) return;
+
+        const incomingId = payload.heroId;
+        const incomingHero = HERO_ROSTER.find(x => x.id === incomingId);
+        if (!incomingHero) return;
+
+        if (payload.source === 'avail') {
+          if (!rules.allowedHeroes.includes(incomingId)) {
+            showToast(`${incomingHero.name} is not available for this quest.`);
+            return;
+          }
+          if (selectedHeroesSet.has(incomingId)) return;
+
+          if (targetHid) {
+            if (rules.requiredHeroes.includes(targetHid)) {
+              const reqHero = HERO_ROSTER.find(x => x.id === targetHid);
+              showToast(`${reqHero ? reqHero.name : 'This hero'} is required for this quest and cannot be swapped.`);
+              return;
+            }
+            const next = Array.from(selectedHeroesSet).filter(id => HERO_ROSTER.some(h => h.id === id));
+            const idx = next.indexOf(targetHid);
+            if (idx === -1) return;
+            const replacedHero = HERO_ROSTER.find(x => x.id === targetHid);
+            next[idx] = incomingId;
+            setForgePartyOrder(next);
+            renderForgePartyUI();
+            showToast(`Swapped ${replacedHero ? replacedHero.name : 'Hero'} ↔ ${incomingHero.name}`);
+          } else {
+            if (selectedHeroesSet.size >= rules.maxParty) return;
+            selectedHeroesSet.add(incomingId);
+            renderForgePartyUI();
+            showToast(`Added ${incomingHero.name} to Slot ${slotIdx + 1}`);
+          }
+        } else if (payload.source === 'slot' && targetHid && incomingId !== targetHid) {
+          const next = Array.from(selectedHeroesSet).filter(id => HERO_ROSTER.some(h => h.id === id));
+          const fromIdx = next.indexOf(incomingId);
+          const toIdx = next.indexOf(targetHid);
+          if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+          const tmp = next[fromIdx];
+          next[fromIdx] = next[toIdx];
+          next[toIdx] = tmp;
+          setForgePartyOrder(next);
+          renderForgePartyUI();
+        }
+      };
+
+      const bindSlotDropEvents = (el, slotIdx, targetHid, isLockedTarget) => {
+        let enterDepth = 0;
+        el.addEventListener('dragenter', (e) => {
+          if (isLockedTarget) return;
+          const payload = readForgeDragPayload(e);
+          if (payload && payload.source === 'slot' && payload.heroId === targetHid) return;
+          if (payload && payload.source === 'slot' && !targetHid) return;
+          e.preventDefault();
+          enterDepth += 1;
+          el.classList.add('is-drag-over');
+        });
+        el.addEventListener('dragover', (e) => {
+          if (isLockedTarget) return;
+          const payload = readForgeDragPayload(e);
+          if (payload && payload.source === 'slot' && payload.heroId === targetHid) return;
+          if (payload && payload.source === 'slot' && !targetHid) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          el.classList.add('is-drag-over');
+        });
+        el.addEventListener('dragleave', () => {
+          enterDepth = Math.max(0, enterDepth - 1);
+          if (enterDepth === 0) el.classList.remove('is-drag-over');
+        });
+        el.addEventListener('drop', (e) => {
+          enterDepth = 0;
+          handleDropOnSlot(slotIdx, targetHid, e);
+        });
+      };
+
+      // 1. Selected Party Slots (SLOT 1..4 with P1..P4 badges, circular gold portraits & drag-and-drop swap)
       const strip = document.getElementById('forge-active-strip');
       strip.innerHTML = '';
       const activeList = Array.from(selectedHeroesSet).filter(id => HERO_ROSTER.some(h => h.id === id));
@@ -3862,11 +4002,17 @@
           const isReq = rules.requiredHeroes.includes(hid);
           const slot = document.createElement('div');
           slot.className = 'forge-slot-card';
+          slot.dataset.heroId = hid;
+          slot.dataset.slotIndex = String(i);
+          slot.draggable = true;
+          slot.title = isReq
+            ? `${h.name} (Required for this quest)`
+            : `Drag to reorder or drop an available hero here to swap with ${h.name}`;
           slot.innerHTML = `
             <span class="forge-slot-tab">SLOT ${pNum}</span>
             <span class="forge-slot-pbadge p${pNum}">P${pNum}</span>
             <div class="forge-slot-left">
-              <div class="forge-slot-avatar"><img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" /></div>
+              <div class="forge-slot-avatar"><img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" draggable="false" /></div>
               <div style="min-width:0;">
                 <div class="forge-slot-name">${escapeHtml(h.name)}</div>
                 <div class="forge-slot-stats">${h.maxBp} BP • ${h.mp} MP • ${h.atk}A/${h.def}D</div>
@@ -3874,8 +4020,31 @@
             </div>
             ${isReq
               ? `<span style="font-size:calc(0.95 * var(--uf));font-weight:800;color:#8ad0ff;flex-shrink:0;" title="Required for this quest">★</span>`
-              : `<button type="button" class="forge-slot-rm js-rm-slot" title="Remove ${escapeHtml(h.name)} from party" aria-label="Remove ${escapeHtml(h.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg></button>`}
+              : `<button type="button" class="forge-slot-rm js-rm-slot" draggable="false" title="Remove ${escapeHtml(h.name)} from party" aria-label="Remove ${escapeHtml(h.name)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg></button>`}
           `;
+          slot.addEventListener('dragstart', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.js-rm-slot')) {
+              e.preventDefault();
+              return;
+            }
+            forgeDragState = { source: 'slot', heroId: hid, slotIndex: i };
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              const serialized = JSON.stringify(forgeDragState);
+              e.dataTransfer.setData('application/x-hq-hero', serialized);
+              e.dataTransfer.setData('text/plain', serialized);
+            }
+            slot.classList.add('is-dragging');
+            strip.querySelectorAll('.forge-slot-card:not(.is-empty)').forEach(other => {
+              if (other !== slot) other.classList.add('is-drag-target');
+            });
+          });
+          slot.addEventListener('dragend', () => {
+            forgeDragState = null;
+            clearForgeDragHighlights();
+          });
+          bindSlotDropEvents(slot, i, hid, isReq);
+
           const rm = slot.querySelector('.js-rm-slot');
           if (rm) {
             rm.addEventListener('click', () => {
@@ -3891,43 +4060,109 @@
         } else {
           const empty = document.createElement('div');
           empty.className = 'forge-slot-card is-empty';
+          empty.dataset.slotIndex = String(i);
           empty.innerHTML = `<span class="forge-slot-tab">SLOT ${pNum}</span><span>Open Slot</span>`;
+          bindSlotDropEvents(empty, i, null, false);
           strip.appendChild(empty);
         }
       }
 
-      // 2. Available Heroes Grid (8 unselected heroes in crisp 4x2 grid for 1-click add/swap)
+      // 2. Available Heroes Grid (click adds ONLY when an open slot exists; drag onto any party slot to swap)
       const grid = document.getElementById('new-camp-heroes-grid');
+      if (!grid.dataset.dndBound) {
+        grid.dataset.dndBound = '1';
+        let gridEnterDepth = 0;
+        grid.addEventListener('dragenter', (e) => {
+          const payload = readForgeDragPayload(e);
+          if (!payload || payload.source !== 'slot') return;
+          e.preventDefault();
+          gridEnterDepth += 1;
+          grid.classList.add('is-drag-over');
+        });
+        grid.addEventListener('dragover', (e) => {
+          const payload = readForgeDragPayload(e);
+          if (!payload || payload.source !== 'slot') return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          grid.classList.add('is-drag-over');
+        });
+        grid.addEventListener('dragleave', () => {
+          gridEnterDepth = Math.max(0, gridEnterDepth - 1);
+          if (gridEnterDepth === 0) grid.classList.remove('is-drag-over');
+        });
+        grid.addEventListener('drop', (e) => {
+          gridEnterDepth = 0;
+          const payload = readForgeDragPayload(e);
+          forgeDragState = null;
+          clearForgeDragHighlights();
+          if (!payload || payload.source !== 'slot' || !payload.heroId) return;
+          e.preventDefault();
+          const activeRules = currentHeroRules || { minParty: 1, requiredHeroes: [] };
+          if (activeRules.requiredHeroes.includes(payload.heroId)) {
+            const reqHero = HERO_ROSTER.find(x => x.id === payload.heroId);
+            showToast(`${reqHero ? reqHero.name : 'This hero'} is required for this quest.`);
+            return;
+          }
+          if (selectedHeroesSet.size <= activeRules.minParty) {
+            showToast(`Select at least ${activeRules.minParty} Hero${activeRules.minParty === 1 ? '' : 'es'}.`);
+            return;
+          }
+          selectedHeroesSet.delete(payload.heroId);
+          renderForgePartyUI();
+        });
+      }
+
       grid.innerHTML = '';
+      const isPartyFull = selectedHeroesSet.size >= rules.maxParty;
       const availableHeroes = HERO_ROSTER.filter(h => !selectedHeroesSet.has(h.id));
       availableHeroes.forEach(h => {
         const isAllowed = rules.allowedHeroes.includes(h.id);
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'forge-avail-tile' + (!isAllowed ? ' locked' : '');
+        tile.dataset.heroId = h.id;
+        tile.draggable = isAllowed;
+        tile.title = !isAllowed
+          ? `${h.name} is not available for this quest`
+          : (isPartyFull
+            ? `Drag ${h.name} onto a party slot to swap`
+            : `Click to add ${h.name}, or drag onto a party slot to swap`);
         tile.innerHTML = `
-          <img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" class="forge-avail-thumb" />
+          <img src="${escapeHtml(getPortrait(h.id, 'M'))}" alt="${escapeHtml(h.name)}" class="forge-avail-thumb" draggable="false" />
           <div style="min-width:0;flex:1;">
             <div class="forge-avail-name">${escapeHtml(h.name)}</div>
             <div class="forge-avail-stats">${h.maxBp} BP • ${h.mp} MP • ${h.atk}A/${h.def}D</div>
           </div>
         `;
         if (isAllowed) {
+          tile.addEventListener('dragstart', (e) => {
+            forgeDragState = { source: 'avail', heroId: h.id, slotIndex: -1 };
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              const serialized = JSON.stringify(forgeDragState);
+              e.dataTransfer.setData('application/x-hq-hero', serialized);
+              e.dataTransfer.setData('text/plain', serialized);
+            }
+            tile.classList.add('is-dragging');
+            strip.querySelectorAll('.forge-slot-card').forEach(slotEl => {
+              const targetHid = slotEl.dataset.heroId;
+              if (!targetHid || !rules.requiredHeroes.includes(targetHid)) {
+                slotEl.classList.add('is-drag-target');
+              }
+            });
+          });
+          tile.addEventListener('dragend', () => {
+            forgeDragState = null;
+            clearForgeDragHighlights();
+          });
           tile.addEventListener('click', () => {
             if (selectedHeroesSet.size >= rules.maxParty) {
-              // 1-click swap with the last removable slot so "Choose Hero to Swap" works effortlessly!
-              const removable = Array.from(selectedHeroesSet).reverse().find(id => !rules.requiredHeroes.includes(id));
-              if (!removable) {
-                showToast(`All party slots are locked for this expansion quest.`);
-                return;
-              }
-              const oldHero = HERO_ROSTER.find(x => x.id === removable);
-              selectedHeroesSet.delete(removable);
-              selectedHeroesSet.add(h.id);
-              showToast(`Swapped ${oldHero ? oldHero.name : 'Hero'} → ${h.name}`);
-            } else {
-              selectedHeroesSet.add(h.id);
+              showToast(rules.maxParty === 1
+                ? `Solo slot is full — drag ${h.name} onto Slot 1 to swap, or remove the current hero.`
+                : `Party is full (${selectedHeroesSet.size}/${rules.maxParty}) — drag ${h.name} onto a party slot to swap, or remove a hero first.`);
+              return;
             }
+            selectedHeroesSet.add(h.id);
             renderForgePartyUI();
           });
         }
@@ -4088,7 +4323,7 @@
         const questName = (questObj && questObj.name) || 'Quest 1: The Trial';
         const nameInputEl = document.getElementById('new-camp-name');
         const nameVal = (nameInputEl && nameInputEl.value.trim()) || defaultCampaignNameForSet(selectedGameSet);
-        let activeHeroes = HERO_ROSTER.map(h => h.id).filter(id => selectedHeroesSet.has(id));
+        let activeHeroes = Array.from(selectedHeroesSet).filter(id => HERO_ROSTER.some(h => h.id === id));
         if (activeHeroes.length === 0) activeHeroes = ['barbarian', 'dwarf', 'elf', 'wizard'];
 
         const code = generateCampaignCode();
