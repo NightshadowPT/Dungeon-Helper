@@ -46,6 +46,10 @@
   <link rel="preload" as="image" href="assets/heroes/dwarf/f_0.webp?v=6" />
   <link rel="preload" as="image" href="assets/heroes/elf/f_0.webp?v=6" />
   <link rel="preload" as="image" href="assets/heroes/wizard/f_0.webp?v=6" />
+  <link rel="preload" as="image" href="assets/portal/qr-modal-frame.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/qr-viewfinder-frame.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/qr-btn-close.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/qr-btn-manual.webp?v=1" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -3212,45 +3216,220 @@
       text-align: center;
       gap: 14px;
     }
-    .qr-viewfinder {
+
+    /* 1-to-1 Exact HD QR Camera Scanner Modal (828x1024 aspect 0.8086) */
+    .qr-cam-modal-card {
+      --qu: calc(min(92vw, 492px, calc(89vh * 0.8086)) / 100);
       position: relative;
-      width: 240px;
-      height: 240px;
-      border-radius: 12px;
-      background: #0d0907;
-      border: 2px solid #9f793f;
+      width: calc(100 * var(--qu));
+      height: calc(123.67 * var(--qu));
+      padding: calc(6.2 * var(--qu)) calc(7.0 * var(--qu)) calc(6.4 * var(--qu));
+      background: url("assets/portal/qr-modal-frame.webp?v=1") center center / 100% 100% no-repeat;
+      filter: drop-shadow(0 calc(3.2 * var(--qu)) calc(6.4 * var(--qu)) rgba(0, 0, 0, 0.92));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+    }
+    .qr-cam-header {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: calc(0.1 * var(--qu)) calc(0.2 * var(--qu)) 0;
+      flex-shrink: 0;
+    }
+    .qr-cam-title-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: calc(0.65 * var(--qu));
+    }
+    .qr-cam-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-variant-caps: small-caps;
+      font-size: calc(4.45 * var(--qu));
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #fae0a2 0%, #dfb05d 54%, #af7c32 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 calc(0.4 * var(--qu)) calc(0.55 * var(--qu)) rgba(0, 0, 0, 0.95));
+      white-space: nowrap;
+    }
+    .qr-cam-flourish {
+      width: calc(40.5 * var(--qu));
+      height: calc(8.6 * var(--qu));
+      margin-top: calc(-0.25 * var(--qu));
+      margin-left: calc(-0.3 * var(--qu));
+      margin-bottom: calc(-7.8 * var(--qu));
+      color: #c89a51;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+    }
+    .qr-cam-close-btn {
+      width: calc(8.6 * var(--qu));
+      height: calc(8.6 * var(--qu));
+      margin-top: calc(0.15 * var(--qu));
+      border: none;
+      background: url("assets/portal/qr-btn-close.webp?v=1") center center / 100% 100% no-repeat;
+      color: #dfc28d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      filter: drop-shadow(0 calc(0.5 * var(--qu)) calc(1.0 * var(--qu)) rgba(0, 0, 0, 0.85));
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .qr-cam-close-btn svg {
+      width: 42%;
+      height: 42%;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92));
+    }
+    .qr-cam-close-btn:hover {
+      filter: drop-shadow(0 calc(0.6 * var(--qu)) calc(1.25 * var(--qu)) rgba(0, 0, 0, 0.92)) brightness(1.16);
+      transform: translateY(-1px);
+    }
+
+    /* Square Riveted Walnut & Brass Camera Viewfinder */
+    .qr-cam-stage {
+      position: relative;
+      width: calc(62.4 * var(--qu));
+      height: calc(62.4 * var(--qu));
+      flex-shrink: 0;
+      margin-top: calc(1.8 * var(--qu));
+      filter: drop-shadow(0 calc(1.1 * var(--qu)) calc(2.2 * var(--qu)) rgba(0, 0, 0, 0.82));
+    }
+    .qr-viewfinder {
+      position: absolute;
+      inset: 4.3%;
+      border-radius: calc(0.5 * var(--qu));
+      background: radial-gradient(circle at 50% 45%, #1c1d1a 0%, #141512 68%, #0e0f0d 100%);
+      box-shadow: inset 0 0 calc(2.6 * var(--qu)) rgba(0, 0, 0, 0.92);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 1;
     }
     .qr-viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .qr-corner {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-color: #f5ce74;
-      border-style: solid;
+    .qr-cam-placeholder {
+      padding: calc(4.2 * var(--qu));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(2.55 * var(--qu));
+      font-weight: 500;
+      color: rgba(215, 195, 158, 0.72);
+      line-height: 1.42;
+      text-align: center;
       pointer-events: none;
     }
-    .qr-corner.tl { top: 12px; left: 12px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
-    .qr-corner.tr { top: 12px; right: 12px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
-    .qr-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
-    .qr-corner.br { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+    .qr-corner {
+      position: absolute;
+      width: 10.6%;
+      height: 10.6%;
+      border-color: #ffd87a;
+      border-style: solid;
+      pointer-events: none;
+      z-index: 3;
+      filter:
+        drop-shadow(0 0 calc(0.65 * var(--qu)) rgba(255, 204, 86, 0.9))
+        drop-shadow(0 0 calc(1.35 * var(--qu)) rgba(240, 165, 42, 0.42));
+    }
+    .qr-corner.tl { top: 4.0%; left: 4.0%; border-width: calc(0.74 * var(--qu)) 0 0 calc(0.74 * var(--qu)); border-radius: calc(0.8 * var(--qu)) 0 0 0; }
+    .qr-corner.tr { top: 4.0%; right: 4.0%; border-width: calc(0.74 * var(--qu)) calc(0.74 * var(--qu)) 0 0; border-radius: 0 calc(0.8 * var(--qu)) 0 0; }
+    .qr-corner.bl { bottom: 4.0%; left: 4.0%; border-width: 0 0 calc(0.74 * var(--qu)) calc(0.74 * var(--qu)); border-radius: 0 0 0 calc(0.8 * var(--qu)); }
+    .qr-corner.br { bottom: 4.0%; right: 4.0%; border-width: 0 calc(0.74 * var(--qu)) calc(0.74 * var(--qu)) 0; border-radius: 0 0 calc(0.8 * var(--qu)) 0; }
+    .qr-cam-frame-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 4;
+      pointer-events: none;
+      display: block;
+    }
     .qr-scan-beam {
       position: absolute;
-      left: 14px;
-      right: 14px;
+      left: 6%;
+      right: 6%;
       height: 2px;
       background: linear-gradient(90deg, transparent, #ffe699, transparent);
       box-shadow: 0 0 12px rgba(245, 200, 88, 0.9);
       animation: qrSweep 1.8s ease-in-out infinite;
       pointer-events: none;
+      z-index: 2;
     }
     @keyframes qrSweep {
-      0%, 100% { top: 20px; opacity: 0.7; }
-      50%      { top: calc(100% - 22px); opacity: 1; }
+      0%, 100% { top: 8%; opacity: 0.7; }
+      50%      { top: 91%; opacity: 1; }
     }
+
+    /* Status & Tip Copy */
+    .qr-cam-copy {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(3.0 * var(--qu));
+      margin-top: calc(3.1 * var(--qu));
+      padding: 0 calc(1.0 * var(--qu));
+      flex-shrink: 0;
+    }
+    .qr-cam-status {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(3.32 * var(--qu));
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f4e2bc;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.94);
+      max-width: 96%;
+    }
+    .qr-cam-tip {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(2.78 * var(--qu));
+      font-weight: 500;
+      line-height: 1.38;
+      color: #cfb994;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      max-width: 98%;
+    }
+
+    /* Wide Riveted Antique-Bronze CTA Plaque */
+    .qr-cam-manual-btn {
+      width: 100%;
+      height: calc(9.2 * var(--qu));
+      margin-top: auto;
+      padding: 0 calc(4.2 * var(--qu));
+      border: none;
+      background: url("assets/portal/qr-btn-manual.webp?v=1") center center / 100% 100% no-repeat;
+      color: #f6e4be;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(3.15 * var(--qu));
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 4px rgba(24, 12, 4, 0.96);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      filter: drop-shadow(0 calc(0.8 * var(--qu)) calc(1.4 * var(--qu)) rgba(0, 0, 0, 0.85));
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .qr-cam-manual-btn:hover {
+      filter: drop-shadow(0 calc(1.0 * var(--qu)) calc(1.8 * var(--qu)) rgba(0, 0, 0, 0.92)) brightness(1.13);
+      transform: translateY(-1px);
+    }
+
     .qr-white-frame {
       padding: 12px;
       border-radius: 10px;
@@ -3631,25 +3810,54 @@
     </section>
   </main>
 
-  <!-- ==================== IN-APP QR CAMERA SCANNER MODAL ==================== -->
-  <div id="qr-scanner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Scan Zargon QR Code">
-    <div class="wood-panel modal-card">
-      <div class="row-between" style="width:100%;">
-        <span class="font-serif-hq" style="font-size:0.98rem;font-weight:800;color:var(--gold-bright);">Scan Campaign QR</span>
-        <button type="button" id="btn-close-scanner" class="btn btn-sm" aria-label="Close scanner">✕</button>
+  <!-- ==================== IN-APP QR CAMERA SCANNER MODAL (1-TO-1 EXACT MOCKUP) ==================== -->
+  <div id="qr-scanner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Scan Campaign QR">
+    <div class="qr-cam-modal-card">
+      <div class="qr-cam-header">
+        <div class="qr-cam-title-group">
+          <h2 class="qr-cam-title">Scan Campaign QR</h2>
+          <svg class="qr-cam-flourish" viewBox="0 0 380 78" fill="none" aria-hidden="true">
+            <path d="M2 8 H372 C356 12, 344 10, 332 8" stroke="url(#qrFiligreeGrad)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M2 8 V68 C4 50, 9 36, 18 26 C26 17, 36 14, 42 19 C47 23, 45 31, 39 32 C34 33, 31 28, 34 24" stroke="#c89a51" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 10 C12 22, 17 31, 27 32" stroke="#b6863f" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M52 10 C60 15, 70 15, 78 10" stroke="#c89a51" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="15" cy="18" r="2.2" fill="#e6bf72"/>
+            <defs>
+              <linearGradient id="qrFiligreeGrad" x1="2" y1="8" x2="372" y2="8" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e5be70"/>
+                <stop offset="68%" stop-color="#b98a42"/>
+                <stop offset="100%" stop-color="#b98a42" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <button type="button" id="btn-close-scanner" class="qr-cam-close-btn" aria-label="Close scanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
       </div>
-      <div class="qr-viewfinder" id="qr-viewfinder">
-        <video id="qr-video" playsinline muted class="hidden"></video>
-        <div id="qr-camera-placeholder" style="padding:18px;font-size:0.78rem;color:var(--text-muted);line-height:1.45;">Requesting rear camera…</div>
-        <span class="qr-corner tl"></span>
-        <span class="qr-corner tr"></span>
-        <span class="qr-corner bl"></span>
-        <span class="qr-corner br"></span>
-        <div class="qr-scan-beam" id="qr-scan-beam"></div>
+
+      <div class="qr-cam-stage">
+        <div class="qr-viewfinder" id="qr-viewfinder">
+          <video id="qr-video" playsinline muted class="hidden"></video>
+          <div id="qr-camera-placeholder" class="qr-cam-placeholder">Requesting rear camera…</div>
+          <span class="qr-corner tl"></span>
+          <span class="qr-corner tr"></span>
+          <span class="qr-corner bl"></span>
+          <span class="qr-corner br"></span>
+          <div class="qr-scan-beam" id="qr-scan-beam"></div>
+        </div>
+        <img src="assets/portal/qr-viewfinder-frame.webp?v=1" alt="" class="qr-cam-frame-overlay" aria-hidden="true" />
       </div>
-      <div id="qr-scan-status" style="font-size:0.78rem;font-weight:700;color:var(--gold-bright);">Point your camera at Zargon's screen…</div>
-      <div style="font-size:0.74rem;color:var(--text-dim);line-height:1.45;">Tip: Your phone's built-in Camera app also works—scanning any Dungeon Helper QR opens Hero Select directly.</div>
-      <button type="button" id="btn-scanner-manual" class="hq-plate-btn hq-plate-bronze is-sm is-block">Enter 4-Character Code Instead</button>
+
+      <div class="qr-cam-copy">
+        <div id="qr-scan-status" class="qr-cam-status">Point your camera at Zargon's screen…</div>
+        <div class="qr-cam-tip">Tip: Your phone's built-in Camera app also works—scanning any Dungeon Helper QR opens Hero Select directly.</div>
+      </div>
+
+      <button type="button" id="btn-scanner-manual" class="qr-cam-manual-btn">Enter 4-Character Code Instead</button>
     </div>
   </div>
 
@@ -5362,8 +5570,8 @@
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         qrScanBeam.classList.add('hidden');
-        qrPlaceholder.innerHTML = 'In-app camera unavailable in this browser.<br/><br/>Use your phone\'s built-in <strong>Camera app</strong> to scan Zargon\'s QR code directly!';
-        qrScanStatus.textContent = 'Use your phone\'s native Camera app or enter the code.';
+        qrPlaceholder.classList.add('hidden');
+        qrScanStatus.textContent = 'Live browser QR decoding isn\'t supported in this browser—use your phone\'s built-in Camera app to scan Zargon\'s QR!';
         return;
       }
 
@@ -5406,8 +5614,8 @@
         }
       } catch (err) {
         qrScanBeam.classList.add('hidden');
-        qrPlaceholder.innerHTML = 'Camera permission declined or unavailable.<br/><br/>You can scan with your phone\'s <strong>Camera app</strong> or type the 4-character code.';
-        qrScanStatus.textContent = 'Camera unavailable.';
+        qrPlaceholder.classList.add('hidden');
+        qrScanStatus.textContent = 'Camera unavailable or permission declined—use your phone\'s built-in Camera app to scan Zargon\'s QR!';
       }
     }
 
