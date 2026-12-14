@@ -31,6 +31,18 @@
   <link rel="preload" as="image" href="assets/portal/forge-book-normal.webp?v=1" />
   <link rel="preload" as="image" href="assets/portal/forge-slot-card.webp?v=1" />
   <link rel="preload" as="image" href="assets/portal/forge-roster-tile.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-card-selected.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-card-bronze.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-card-forest.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-card-arcane.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-scroll-banner.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-custom-bar.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-btn-gold.webp?v=1" />
+  <link rel="preload" as="image" href="assets/portal/player-btn-bronze.webp?v=1" />
+  <link rel="preload" as="image" href="assets/heroes/barbarian/f_0.webp?v=5" />
+  <link rel="preload" as="image" href="assets/heroes/dwarf/f_0.webp?v=5" />
+  <link rel="preload" as="image" href="assets/heroes/elf/f_0.webp?v=5" />
+  <link rel="preload" as="image" href="assets/heroes/wizard/f_0.webp?v=5" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -214,25 +226,31 @@
     body.is-dm-hall .prop-map-right,
     body.is-dm-forge .prop-coins-left,
     body.is-dm-forge .prop-coin-die-right,
-    body.is-dm-forge .prop-map-right {
+    body.is-dm-forge .prop-map-right,
+    body.is-player-select .prop-coins-left,
+    body.is-player-select .prop-coin-die-right,
+    body.is-player-select .prop-map-right {
       display: none;
     }
     body.is-dm-hall .prop-dm-dice,
     body.is-dm-hall .prop-dm-book,
     body.is-dm-forge .prop-dm-dice,
-    body.is-dm-forge .prop-dm-book {
+    body.is-dm-forge .prop-dm-book,
+    body.is-player-select .prop-dm-dice,
+    body.is-player-select .prop-dm-book {
       display: block;
     }
     body.is-dm-hall .prop-map-left,
-    body.is-dm-forge .prop-map-left {
+    body.is-dm-forge .prop-map-left,
+    body.is-player-select .prop-map-left {
       left: calc(-6.2 * var(--u));
       top: calc(12.2 * var(--u));
       width: calc(20.5 * var(--u));
       transform: rotate(-10deg);
     }
 
-    body.is-subview:not(.is-dm-hall):not(.is-dm-forge) .prop-coins-left,
-    body.is-subview:not(.is-dm-hall):not(.is-dm-forge) .prop-coin-die-right {
+    body.is-subview:not(.is-dm-hall):not(.is-dm-forge):not(.is-player-select) .prop-coins-left,
+    body.is-subview:not(.is-dm-hall):not(.is-dm-forge):not(.is-player-select) .prop-coin-die-right {
       opacity: 0.5;
     }
 
@@ -2235,108 +2253,793 @@
     }
     .btn-link:hover { color: #fff2c6; }
 
-    /* ==================== SCREEN 2A: PLAYER HERO SELECT STAGE ==================== */
+    /* ==================== SCREEN 2A: PLAYER HERO SELECT STAGE (1-TO-1 EXACT MOCKUP) ==================== */
+    body.is-player-select {
+      --up: min(1vw, calc((100vh - var(--top-h)) / 47.6));
+    }
+    body.is-player-select .portal-shell {
+      max-width: none;
+      width: 100%;
+      padding: calc(0.95 * var(--up)) 0 calc(0.85 * var(--up));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-hall-frame {
+      position: relative;
+      width: calc(75.4 * var(--up));
+      padding: calc(1.18 * var(--up)) calc(1.88 * var(--up)) calc(1.25 * var(--up));
+      border-style: solid;
+      border-color: transparent;
+      border-width: 0;
+      border-image-source: url("assets/portal/forge-panel-frame.webp?v=1");
+      border-image-slice: 96 96 96 96 fill;
+      border-image-width: calc(3.2 * var(--up)) calc(3.2 * var(--up));
+      border-image-repeat: stretch;
+      filter: drop-shadow(0 calc(1.1 * var(--up)) calc(2.1 * var(--up)) rgba(0, 0, 0, 0.9));
+      display: flex;
+      flex-direction: column;
+      gap: calc(0.54 * var(--up));
+    }
+
+    /* Top Recessed Carved-Wood Campaign Header Band */
+    .player-header-bar {
+      position: relative;
+      width: 100%;
+      min-height: calc(6.1 * var(--up));
+      padding: calc(0.68 * var(--up)) calc(1.25 * var(--up)) calc(0.65 * var(--up)) calc(1.35 * var(--up));
+      background:
+        linear-gradient(180deg, rgba(64, 42, 24, 0.72) 0%, rgba(40, 25, 14, 0.84) 100%);
+      border: 1.5px solid #7f5d32;
+      outline: 1px solid #150c06;
+      border-radius: calc(0.28 * var(--up));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 226, 166, 0.16),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.55),
+        0 3px 10px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(1.0 * var(--up));
+    }
+    .player-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: calc(0.16 * var(--up));
+      min-width: 0;
+      flex: 1;
+    }
+    .player-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: calc(0.45 * var(--up));
+    }
+    .player-code-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(1.52 * var(--up));
+      padding: 0 calc(0.48 * var(--up));
+      border-radius: calc(0.22 * var(--up));
+      background: linear-gradient(180deg, #2d1e13 0%, #1c120b 100%);
+      border: 1px solid #8a6739;
+      color: #ebd5a6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: calc(0.76 * var(--up));
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+    }
+    .player-code-badge::before { content: '['; color: #b58f55; }
+    .player-code-badge::after { content: ']'; color: #b58f55; }
+    .player-conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(0.32 * var(--up));
+      height: calc(1.52 * var(--up));
+      padding: 0 calc(0.72 * var(--up));
+      border-radius: calc(0.22 * var(--up));
+      background: linear-gradient(180deg, #322115 0%, #1e130b 100%);
+      border: 1px solid #8d6b3b;
+      color: #f2dfb8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.76 * var(--up));
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .player-conn-badge .conn-dot {
+      width: calc(0.5 * var(--up));
+      height: calc(0.5 * var(--up));
+      border-radius: 50%;
+      background: #f5b942;
+      box-shadow: 0 0 calc(0.45 * var(--up)) rgba(245, 185, 66, 0.85);
+      flex-shrink: 0;
+    }
+    .player-conn-badge.is-connected .conn-dot {
+      background: #5ee378;
+      box-shadow: 0 0 calc(0.45 * var(--up)) rgba(94, 227, 120, 0.85);
+    }
+    .player-meta-flourish {
+      height: calc(0.95 * var(--up));
+      width: calc(5.8 * var(--up));
+      color: #ad8448;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+    .player-set-tag {
+      font-size: calc(0.74 * var(--up));
+      color: #cbb58e;
+      font-weight: 500;
+    }
+    .player-camp-heading {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.62 * var(--up));
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #f3e0b8;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
+      line-height: 1.08;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-camp-sub {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.8 * var(--up));
+      color: #d2bc98;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+      line-height: 1.2;
+    }
+
+    /* Switch Code Ornate Bronze Plaque Button */
+    .player-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(9.3 * var(--up));
+      height: calc(2.85 * var(--up));
+      padding: 0 calc(0.8 * var(--up));
+      border: none;
+      background: url("assets/portal/player-btn-bronze.webp?v=1") center center / 100% 100% no-repeat;
+      color: #f6e7c6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.86 * var(--up));
+      font-weight: 700;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      filter: drop-shadow(0 calc(0.2 * var(--up)) calc(0.45 * var(--up)) rgba(0, 0, 0, 0.78));
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .player-switch-btn:hover {
+      filter: drop-shadow(0 calc(0.26 * var(--up)) calc(0.55 * var(--up)) rgba(0, 0, 0, 0.88)) brightness(1.14);
+      transform: translateY(-1px);
+    }
+
+    /* Unfurled Rolled Parchment Status Banner */
+    .player-scroll-banner {
+      width: 100%;
+      height: calc(3.32 * var(--up));
+      padding: 0 calc(3.7 * var(--up));
+      background: url("assets/portal/player-scroll-banner.webp?v=1") center center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      color: #2b180a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.88 * var(--up));
+      font-weight: 600;
+      line-height: 1.25;
+      filter: drop-shadow(0 calc(0.22 * var(--up)) calc(0.45 * var(--up)) rgba(0, 0, 0, 0.65));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-scroll-banner strong {
+      font-weight: 800;
+      color: #1c0e04;
+    }
+
+    /* Main Hero Picker Stack */
+    .player-picker-stack {
+      display: flex;
+      flex-direction: column;
+      gap: calc(0.52 * var(--up));
+    }
+
+    /* Subheader: CHOOSE YOUR HERO + Brass Flourish + Italic Hint */
+    .player-subhdr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(0.8 * var(--up));
+      padding: calc(0.06 * var(--up)) calc(0.3 * var(--up)) 0;
+    }
+    .player-subhdr-left {
+      display: flex;
+      align-items: center;
+      gap: calc(0.55 * var(--up));
+      flex: 1;
+      min-width: 0;
+    }
+    .player-subhdr-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(0.96 * var(--up));
+      font-weight: 700;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      color: #ebd096;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94);
+      white-space: nowrap;
+    }
+    .player-subhdr-line {
+      height: calc(0.82 * var(--up));
+      flex: 1;
+      max-width: calc(34.0 * var(--up));
+      display: flex;
+      align-items: center;
+    }
+    .player-subhdr-line svg {
+      width: 100%;
+      height: 100%;
+      color: #d0a65a;
+      display: block;
+    }
+    .player-subhdr-hint {
+      font-family: "EB Garamond", "Palatino Linotype", Georgia, serif;
+      font-style: italic;
+      font-size: calc(0.9 * var(--up));
+      color: #d4be96;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+    }
+
+    /* 4 Collectible Illustrated Hero Cards Grid */
     .hero-stage-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 13px;
+      gap: calc(0.82 * var(--up));
+      padding: calc(0.1 * var(--up)) calc(0.15 * var(--up));
     }
-    @media (max-width: 780px) { .hero-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .hero-stage-grid.is-solo {
+      grid-template-columns: calc(17.5 * var(--up));
+      justify-content: center;
+    }
     .hero-stage-card {
       position: relative;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid #8a6430;
-      background: #140e0a;
+      height: calc(20.2 * var(--up));
+      border: none;
+      background: transparent;
+      padding: 0;
       cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      text-align: left;
+      text-align: center;
       color: inherit;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7);
+      overflow: visible;
+      filter: drop-shadow(0 calc(0.32 * var(--up)) calc(0.65 * var(--up)) rgba(0, 0, 0, 0.85));
+      transition: transform 0.16s ease, filter 0.18s ease;
     }
-    .hero-stage-card:hover { transform: translateY(-3px); border-color: #e6ba5a; }
+    .hero-stage-card:hover {
+      transform: translateY(calc(-0.22 * var(--up)));
+      filter: drop-shadow(0 calc(0.45 * var(--up)) calc(0.85 * var(--up)) rgba(0, 0, 0, 0.92)) brightness(1.06);
+    }
     .hero-stage-card.selected {
-      transform: translateY(-4px);
-      border-color: #ffe299;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.85), 0 0 24px rgba(235, 178, 66, 0.4);
+      transform: translateY(calc(-0.18 * var(--up)));
+      filter:
+        drop-shadow(0 0 calc(0.75 * var(--up)) rgba(255, 206, 86, 0.82))
+        drop-shadow(0 calc(0.35 * var(--up)) calc(0.8 * var(--up)) rgba(0, 0, 0, 0.9));
     }
-    .hero-stage-art {
-      position: relative;
-      aspect-ratio: 3 / 3.35;
-      width: 100%;
+
+    /* Layer 1: Dynamic Hero Portrait Inside Gothic Arch Window */
+    .hero-card-portrait-wrap {
+      position: absolute;
+      top: 14.5%;
+      left: 8.6%;
+      right: 8.6%;
+      height: 52.5%;
+      z-index: 1;
       overflow: hidden;
-      background: #0d0907;
+      background: radial-gradient(circle at 50% 35%, #234652 0%, #0e1c24 100%);
+      border-radius: 36% 36% 0 0 / 28% 28% 0 0;
     }
-    .hero-stage-art img {
+    .hero-card-portrait-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 14%;
+      object-position: center 8%;
       display: block;
-      transition: transform 0.26s ease;
+      transition: transform 0.24s ease;
     }
-    .hero-stage-card:hover .hero-stage-art img,
-    .hero-stage-card.selected .hero-stage-art img { transform: scale(1.05); }
-    .hero-stage-grad {
+    .hero-stage-card:hover .hero-card-portrait-wrap img,
+    .hero-stage-card.selected .hero-card-portrait-wrap img {
+      transform: scale(1.04);
+    }
+
+    /* Layer 2: Bespoke Transparent-Arch Painted Card Frame */
+    .hero-card-frame-img {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10, 7, 5, 0.04) 36%, rgba(14, 9, 6, 0.88) 88%, #140e0a 100%);
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 2;
+      pointer-events: none;
+      display: block;
     }
-    .hero-stage-overlay { position: absolute; left: 11px; right: 11px; bottom: 9px; }
-    .hero-stage-sel-pill {
+
+    /* Layer 3: Sculpted Top-Left Circular Class Medallion */
+    .hero-card-medallion {
       position: absolute;
-      top: 9px;
-      right: 9px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.68rem;
+      top: 1.5%;
+      left: 1.6%;
+      width: calc(3.2 * var(--up));
+      height: calc(3.2 * var(--up));
+      border-radius: 50%;
+      z-index: 5;
+      padding: calc(0.2 * var(--up));
+      background: linear-gradient(155deg, #f3d692 0%, #9b7030 50%, #422a0e 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.88), inset 0 1px 1px rgba(255, 245, 210, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .hero-card-medallion-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--medallion-bg, radial-gradient(circle at 35% 30%, #9e2d24 0%, #551410 100%));
+      border: 1px solid rgba(255, 224, 158, 0.45);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f6e4bc;
+    }
+    .hero-card-medallion-inner svg {
+      width: 68%;
+      height: 68%;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+    }
+
+    /* Layer 4: Top Curved Parchment Name & Sub-Ribbon Race/Class */
+    .hero-card-name {
+      position: absolute;
+      top: 3.4%;
+      left: 20%;
+      right: 19%;
+      height: 7.4%;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.08 * var(--up));
       font-weight: 800;
-      background: linear-gradient(180deg, #982622, #5e1312);
-      border: 1px solid #ffe299;
-      color: #fff6df;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #2b1708;
+      text-shadow: 0 1px 0 rgba(255, 246, 220, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
     }
-    .hero-stage-stats {
-      padding: 9px 11px;
-      background: #1a120c;
-      border-top: 1px solid rgba(186, 140, 62, 0.3);
+    .hero-card-subtitle {
+      position: absolute;
+      top: 11.4%;
+      left: 22%;
+      right: 22%;
+      height: 5.0%;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.58 * var(--up));
+      font-weight: 700;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: #efe0c0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* Diagonal Gold SELECTED Corner Sash Text (Centered Dead-On Diagonal Gold Sash) */
+    .hero-card-sel-sash {
+      position: absolute;
+      top: 10.6%;
+      left: 86.2%;
+      transform: translate(-50%, -50%) rotate(47deg);
+      z-index: 6;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.64 * var(--up));
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #2c1705;
+      text-shadow: 0 1px 0 rgba(255, 244, 196, 0.6);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Layer 5: 5 Miniature Heraldic Stat Shields (BP, MP, ATK, DEF, SPD) */
+    .hero-card-shields {
+      position: absolute;
+      top: 56.2%;
+      left: 6.2%;
+      right: 6.2%;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: calc(0.26 * var(--up));
+      pointer-events: none;
+    }
+    .hero-stat-shield {
+      position: relative;
+      height: calc(2.8 * var(--up));
+      padding-top: calc(0.5 * var(--up));
+      border-radius: calc(0.26 * var(--up)) calc(0.26 * var(--up)) calc(0.52 * var(--up)) calc(0.52 * var(--up));
+      border: 1.8px solid #d0b076;
+      outline: 1px solid #1b1008;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.24), 0 2px 5px rgba(0, 0, 0, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .hero-stat-shield.is-bp  { background: linear-gradient(180deg, #5e2720 0%, #34130f 100%); }
+    .hero-stat-shield.is-mp  { background: linear-gradient(180deg, #214670 0%, #122742 100%); border-color: #88b4de; }
+    .hero-stat-shield.is-atk { background: linear-gradient(180deg, #542a20 0%, #2f1510 100%); }
+    .hero-stat-shield.is-def { background: linear-gradient(180deg, #2d465c 0%, #182838 100%); border-color: #a4bad0; }
+    .hero-stat-shield.is-spd { background: linear-gradient(180deg, #4e3720 0%, #2c1d10 100%); }
+    .hero-stat-icon {
+      position: absolute;
+      top: calc(-0.72 * var(--up));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(1.36 * var(--up));
+      height: calc(1.36 * var(--up));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.94));
+    }
+    .hero-stat-icon svg { width: 100%; height: 100%; display: block; }
+    .hero-stat-lbl {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.52 * var(--up));
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #dcd0b4;
+      text-transform: uppercase;
+      margin-bottom: calc(0.08 * var(--up));
+    }
+    .hero-stat-val {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.9 * var(--up));
+      font-weight: 800;
+      color: #fff8e8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.96);
+    }
+
+    /* Layer 6: Bottom Aged Parchment Lore Text */
+    .hero-card-lore {
+      position: absolute;
+      top: 72.4%;
+      bottom: 6.2%;
+      left: 8.6%;
+      right: 8.6%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.65 * var(--up));
+      font-weight: 600;
+      line-height: 1.24;
+      color: #2b1a0c;
+      text-align: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Bottom Selected Hero Customization Bar */
+    .player-custom-bar {
+      width: 100%;
+      height: calc(5.25 * var(--up));
+      padding: 0 calc(1.15 * var(--up)) 0 calc(1.25 * var(--up));
+      background: url("assets/portal/player-custom-bar.webp?v=1") center center / 100% 100% no-repeat;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.74rem;
-      color: #d6c3a1;
+      gap: calc(0.95 * var(--up));
+      filter: drop-shadow(0 calc(0.24 * var(--up)) calc(0.52 * var(--up)) rgba(0, 0, 0, 0.72));
     }
-    .hero-launch-bar {
-      border-radius: 10px;
-      background: linear-gradient(180deg, #271a12 0%, #170f0a 100%);
-      border: 1.5px solid #b5883e;
-      padding: 13px 16px;
+    .player-custom-left {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      gap: calc(0.85 * var(--up));
+      min-width: 0;
+      flex: 1;
     }
+    .player-sel-thumb-wrap {
+      width: calc(3.38 * var(--up));
+      height: calc(3.38 * var(--up));
+      border-radius: calc(0.26 * var(--up));
+      padding: calc(0.14 * var(--up));
+      background: linear-gradient(155deg, #f3d796 0%, #9b7232 50%, #442b0f 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+    }
+    .player-sel-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(0.16 * var(--up));
+      object-fit: cover;
+      object-position: center 12%;
+      display: block;
+      background: #140c08;
+    }
+    .player-sel-meta {
+      display: flex;
+      flex-direction: column;
+      gap: calc(0.06 * var(--up));
+      min-width: calc(6.8 * var(--up));
+    }
+    .player-sel-eyebrow {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.66 * var(--up));
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ceb489;
+      line-height: 1.1;
+    }
+    .player-sel-title {
+      font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+      font-size: calc(1.08 * var(--up));
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #f6e7c6;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .player-custom-divider {
+      width: 1.5px;
+      height: calc(2.75 * var(--up));
+      background: linear-gradient(180deg, transparent 0%, #8c6a3b 50%, transparent 100%);
+      flex-shrink: 0;
+    }
+
+    /* Sculpted Bronze-Rimmed Gender Toggle */
     .gender-seg {
       display: inline-flex;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 7px;
-      background: #140d08;
-      border: 1px solid rgba(186, 140, 62, 0.42);
+      align-items: center;
+      gap: calc(0.24 * var(--up));
+      padding: calc(0.22 * var(--up));
+      height: calc(2.75 * var(--up));
+      border-radius: calc(0.35 * var(--up));
+      background: linear-gradient(180deg, #271a11 0%, #170f0a 100%);
+      border: 1.5px solid #8a6738;
+      outline: 1px solid #150c06;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78);
+      flex-shrink: 0;
     }
     .gender-seg button {
-      border: none;
-      background: transparent;
-      color: #baa88e;
-      font-size: 0.76rem;
+      height: 100%;
+      border: 1px solid transparent;
+      background: linear-gradient(180deg, #4b3522 0%, #312114 100%);
+      color: #d9c5a2;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.86 * var(--up));
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 5px;
+      padding: 0 calc(0.84 * var(--up));
+      border-radius: calc(0.22 * var(--up));
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(0.28 * var(--up));
+      transition: all 0.14s ease;
+      white-space: nowrap;
     }
-    .gender-seg button.active { background: #8f2222; color: #fff6df; }
+    .gender-seg button:hover:not(.active) {
+      color: #fff2d6;
+      filter: brightness(1.12);
+    }
+    .gender-seg button.active {
+      background: linear-gradient(180deg, #a62b26 0%, #6d1614 100%);
+      border-color: #d8a962;
+      color: #fff6e4;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 172, 0.25), 0 1px 4px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Recessed Dark-Wood Chamfered Hero Name Input */
+    .player-name-input {
+      width: calc(14.8 * var(--up));
+      height: calc(2.75 * var(--up));
+      padding: 0 calc(0.88 * var(--up));
+      border-radius: calc(0.32 * var(--up));
+      background: linear-gradient(180deg, #2a1c12 0%, #1b110a 100%);
+      border: 1.5px solid #8a683a;
+      outline: 1px solid #140c06;
+      color: #ebd8b4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.92 * var(--up));
+      font-weight: 600;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 224, 160, 0.12);
+      transition: border-color 0.15s ease;
+    }
+    .player-name-input::placeholder { color: #8c7557; }
+    .player-name-input:focus {
+      outline: none;
+      border-color: #cfa658;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1.5px rgba(207, 166, 88, 0.24);
+    }
+
+    /* Enter Hero Dashboard Ornate Crimson CTA */
+    .player-enter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(0.45 * var(--up));
+      min-width: calc(19.4 * var(--up));
+      height: calc(3.58 * var(--up));
+      padding: 0 calc(1.55 * var(--up));
+      border: none;
+      background: url("assets/portal/forge-btn-crimson.webp?v=2") center center / 100% 100% no-repeat;
+      color: #fff4dd;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.98 * var(--up));
+      font-weight: 700;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      filter: drop-shadow(0 calc(0.22 * var(--up)) calc(0.5 * var(--up)) rgba(0, 0, 0, 0.82));
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .player-enter-btn:hover {
+      filter: drop-shadow(0 calc(0.3 * var(--up)) calc(0.65 * var(--up)) rgba(0, 0, 0, 0.9)) brightness(1.12);
+      transform: translateY(-1px);
+    }
+    .player-enter-btn svg,
+    .player-tv-btn svg {
+      width: calc(1.02 * var(--up));
+      height: calc(1.02 * var(--up));
+      flex-shrink: 0;
+    }
+
+    /* Bottom Shared Table TV Footer Strip */
+    .player-tv-footer {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      margin-top: calc(0.06 * var(--up));
+    }
+    .player-tv-parchment {
+      flex: 1;
+      min-width: 0;
+      height: calc(3.22 * var(--up));
+      padding: 0 calc(2.6 * var(--up)) 0 calc(1.35 * var(--up));
+      margin-right: calc(-1.55 * var(--up));
+      background: url("assets/portal/forge-parchment-strip.webp?v=2") left center / 100% 100% no-repeat;
+      display: flex;
+      align-items: center;
+      gap: calc(0.58 * var(--up));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.86 * var(--up));
+      font-weight: 600;
+      color: #2b180a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      filter: drop-shadow(0 calc(0.2 * var(--up)) calc(0.42 * var(--up)) rgba(0, 0, 0, 0.6));
+    }
+    .player-tv-parchment svg {
+      width: calc(1.35 * var(--up));
+      height: calc(1.35 * var(--up));
+      color: #3f2612;
+      flex-shrink: 0;
+    }
+    .player-tv-parchment strong {
+      font-weight: 800;
+      color: #1f1005;
+    }
+    .player-tv-btn {
+      position: relative;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(0.45 * var(--up));
+      width: calc(20.6 * var(--up));
+      height: calc(3.62 * var(--up));
+      padding: 0 calc(1.25 * var(--up));
+      border: none;
+      background: url("assets/portal/player-btn-gold.webp?v=1") center center / 100% 100% no-repeat;
+      color: #fff6e0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(0.92 * var(--up));
+      font-weight: 700;
+      text-shadow: 0 1px 3px rgba(34, 18, 5, 0.96);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      filter: drop-shadow(0 calc(0.24 * var(--up)) calc(0.55 * var(--up)) rgba(0, 0, 0, 0.82));
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .player-tv-btn:hover {
+      filter: drop-shadow(0 calc(0.3 * var(--up)) calc(0.68 * var(--up)) rgba(0, 0, 0, 0.9)) brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 780px) {
+      body.is-player-select .prop-dm-dice,
+      body.is-player-select .prop-dm-book { display: none; }
+      body.is-player-select .portal-shell {
+        padding: 14px 10px 30px;
+        justify-content: flex-start;
+      }
+      .player-hall-frame {
+        width: 100%;
+        padding: 16px 12px 18px;
+        border-image-width: 22px 22px;
+        gap: 10px;
+      }
+      .player-header-bar { min-height: 0; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .player-code-badge, .player-conn-badge { height: 22px; font-size: 0.72rem; padding: 0 8px; }
+      .player-conn-badge .conn-dot { width: 7px; height: 7px; }
+      .player-meta-flourish { display: none; }
+      .player-camp-heading { font-size: 1.25rem; }
+      .player-camp-sub { font-size: 0.74rem; }
+      .player-switch-btn { width: 112px; height: 34px; font-size: 0.78rem; }
+      .player-scroll-banner { height: auto; min-height: 40px; padding: 8px 26px; font-size: 0.74rem; white-space: normal; }
+      .player-subhdr-row { flex-wrap: wrap; gap: 4px; }
+      .player-subhdr-title { font-size: 0.82rem; }
+      .player-subhdr-hint { font-size: 0.76rem; }
+      .hero-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .hero-stage-grid.is-solo { grid-template-columns: minmax(0, 220px); }
+      .hero-stage-card { height: auto; aspect-ratio: 0.85; }
+      .hero-card-medallion { width: 32px; height: 32px; padding: 2px; }
+      .hero-card-name { font-size: 0.84rem; }
+      .hero-card-subtitle { font-size: 0.52rem; }
+      .hero-card-sel-sash { font-size: 0.52rem; }
+      .hero-stat-shield { height: 30px; padding-top: 5px; }
+      .hero-stat-icon { width: 13px; height: 13px; top: -7px; }
+      .hero-stat-lbl { font-size: 0.48rem; }
+      .hero-stat-val { font-size: 0.72rem; }
+      .hero-card-lore { font-size: 0.56rem; }
+      .player-custom-bar { height: auto; padding: 12px; flex-direction: column; align-items: stretch; gap: 10px; background-size: 100% 100%; }
+      .player-custom-left { flex-wrap: wrap; gap: 10px; }
+      .player-sel-thumb-wrap { width: 42px; height: 42px; padding: 2px; }
+      .player-sel-eyebrow { font-size: 0.62rem; }
+      .player-sel-title { font-size: 0.94rem; }
+      .player-custom-divider { display: none; }
+      .gender-seg { height: 34px; padding: 3px; }
+      .gender-seg button { font-size: 0.78rem; padding: 0 10px; }
+      .player-name-input { width: 100%; height: 36px; font-size: 0.84rem; padding: 0 10px; }
+      .player-enter-btn { width: 100%; min-width: 0; height: 44px; font-size: 0.9rem; }
+      .player-enter-btn svg, .player-tv-btn svg { width: 14px; height: 14px; }
+      .player-tv-footer { flex-direction: column; align-items: stretch; gap: 8px; }
+      .player-tv-parchment { height: auto; padding: 8px 12px; margin-right: 0; white-space: normal; font-size: 0.74rem; gap: 8px; }
+      .player-tv-parchment svg { width: 16px; height: 16px; }
+      .player-tv-btn { width: 100%; height: 42px; font-size: 0.84rem; }
+    }
 
     /* ==================== SCREEN 2B: DM CAMPAIGN HALL ==================== */
     .campaign-card {
@@ -2731,57 +3434,84 @@
       </div>
     </section>
 
-    <!-- ==================== SCREEN 2A: PLAYER HERO SELECT STAGE (+ TABLE TV) ==================== -->
-    <section id="view-player" class="wood-panel stack hidden">
-      <div class="row-between divider-bot">
-        <div>
-          <div class="row-wrap" style="gap:7px;">
-            <span id="player-code-pill" class="code-pill">HQ-0000</span>
-            <span id="player-conn-pill" style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(29,46,31,0.85);border:1px solid rgba(107,196,120,0.5);color:#c9f4ce;">● Ready</span>
-            <span id="player-set-label" style="font-size:0.76rem;color:var(--text-muted);"></span>
+    <!-- ==================== SCREEN 2A: PLAYER HERO SELECT STAGE (1-TO-1 EXACT MOCKUP) ==================== -->
+    <section id="view-player" class="player-hall-frame hidden">
+      <!-- Top Recessed Carved-Wood Campaign Header -->
+      <div class="player-header-bar">
+        <div class="player-header-left">
+          <div class="player-meta-row">
+            <span id="player-code-pill" class="player-code-badge">HQ-0000</span>
+            <span id="player-conn-pill" class="player-conn-badge"><span class="conn-dot"></span><span class="conn-text">Waiting for DM</span></span>
+            <svg class="player-meta-flourish" viewBox="0 0 80 14" fill="none" aria-hidden="true">
+              <path d="M2 7h10M12 7c2.5-3 6-4.5 9-4.5M12 7c2.5 3 6 4.5 9 4.5M16 7l4-2.5L24 7l-4 2.5L16 7zM24 7h52" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="player-set-label" class="player-set-tag"></span>
           </div>
-          <h2 id="player-camp-title" class="font-serif-hq" style="font-size:1.38rem;font-weight:800;color:var(--gold-bright);margin-top:5px;">HeroQuest Campaign</h2>
-          <div id="player-quest-badge" style="font-size:0.78rem;color:#cbb899;margin-top:2px;"></div>
+          <h2 id="player-camp-title" class="player-camp-heading">Campaign HQ-0000</h2>
+          <div id="player-quest-badge" class="player-camp-sub">Dashboard will sync automatically once Zargon is online.</div>
         </div>
-        <button type="button" id="btn-player-switch-code" class="btn btn-sm">Switch Code</button>
+        <button type="button" id="btn-player-switch-code" class="player-switch-btn">Switch Code</button>
       </div>
 
-      <div id="player-lookup-status" class="status-banner hidden"></div>
+      <!-- Unfurled Rolled Parchment Status Banner -->
+      <div id="player-lookup-status" class="player-scroll-banner hidden"></div>
 
-      <div id="player-hero-picker" class="stack hidden">
-        <div class="row-between">
-          <span class="eyebrow">Choose Your Hero</span>
-          <span style="font-size:0.74rem;color:var(--text-dim);">Tap a portrait to customize gender &amp; name</span>
+      <!-- Hero Cards + Customization Bar + Shared Table TV Strip -->
+      <div id="player-hero-picker" class="player-picker-stack hidden">
+        <div class="player-subhdr-row">
+          <div class="player-subhdr-left">
+            <span class="player-subhdr-title">Choose Your Hero</span>
+            <span class="player-subhdr-line" aria-hidden="true">
+              <svg viewBox="0 0 240 12" preserveAspectRatio="none" fill="none">
+                <path d="M2 6h6l4-3.5L16 6l-4 3.5L8 6z" fill="currentColor" opacity="0.9"/>
+                <line x1="18" y1="6" x2="238" y2="6" stroke="url(#hqHeroLineGrad)" stroke-width="1.35"/>
+                <defs>
+                  <linearGradient id="hqHeroLineGrad" x1="18" y1="6" x2="238" y2="6" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#c9a056" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#c9a056" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </span>
+          </div>
+          <span class="player-subhdr-hint">Tap a portrait to customize gender &amp; name</span>
         </div>
 
         <div id="player-heroes-grid" class="hero-stage-grid"></div>
 
-        <!-- Personalization & Enter Dashboard Bar -->
-        <div id="hero-launch-bar" class="hero-launch-bar hidden">
-          <div class="row-wrap" style="gap:12px;">
-            <img id="sel-hero-thumb" alt="" style="width:46px;height:46px;border-radius:9px;object-fit:cover;object-position:center 15%;border:2px solid #f0ca6e;background:#1a120c;" />
-            <div>
-              <div class="eyebrow" style="font-size:0.66rem;">Selected Hero</div>
-              <div id="sel-hero-title" class="font-serif-hq" style="font-size:0.98rem;font-weight:800;color:var(--gold-bright);">Hero</div>
+        <!-- Personalization & Enter Hero Dashboard Bar -->
+        <div id="hero-launch-bar" class="player-custom-bar hidden">
+          <div class="player-custom-left">
+            <div class="player-sel-thumb-wrap">
+              <img id="sel-hero-thumb" alt="" />
             </div>
+            <div class="player-sel-meta">
+              <span class="player-sel-eyebrow">Selected Hero</span>
+              <span id="sel-hero-title" class="player-sel-title">Barbarian</span>
+            </div>
+            <span class="player-custom-divider" aria-hidden="true"></span>
             <div class="gender-seg" role="group" aria-label="Portrait Gender">
               <button type="button" id="btn-gender-m" class="active">♂ Male</button>
               <button type="button" id="btn-gender-f">♀ Female</button>
             </div>
-            <input id="player-hero-name" type="text" maxlength="24" class="field-input" style="width:165px;padding:7px 10px;font-size:0.8rem;" placeholder="Hero name..." aria-label="Hero Name" />
+            <input id="player-hero-name" type="text" maxlength="24" class="player-name-input" placeholder="Hero name..." aria-label="Hero Name" />
           </div>
-          <button type="button" id="btn-enter-hero-dash" class="hq-plate-btn hq-plate-crimson">Enter Hero Dashboard →</button>
+          <button type="button" id="btn-enter-hero-dash" class="player-enter-btn">
+            <span id="btn-enter-hero-label">Enter Barbarian Dashboard</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2.5" y1="8" x2="13" y2="8"/><polyline points="8.5 3.5 13 8 8.5 12.5"/></svg>
+          </button>
         </div>
 
-        <!-- Merged Shared Table TV Strip -->
-        <div class="row-between divider-top">
-          <div class="row-wrap" style="gap:10px;font-size:0.78rem;color:var(--text-muted);">
-            <span style="width:32px;height:32px;border-radius:7px;background:#20160f;border:1px solid rgba(186,140,62,0.45);display:inline-flex;align-items:center;justify-content:center;color:#f0ca6e;flex-shrink:0;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-            </span>
-            <span>Setting up a shared TV or tabletop monitor for <strong id="tv-code-label" style="color:var(--gold-bright);">this campaign</strong>?</span>
+        <!-- Bottom Shared Table TV Strip -->
+        <div class="player-tv-footer">
+          <div class="player-tv-parchment">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><line x1="8" y1="20.5" x2="16" y2="20.5"/><line x1="12" y1="17" x2="12" y2="20.5"/></svg>
+            <span>Setting up a shared TV or tabletop monitor for <strong id="tv-code-label">this campaign</strong>?</span>
           </div>
-          <a id="btn-player-open-table" href="player.html" class="hq-plate-btn hq-plate-bronze is-sm">Launch Shared Table Display →</a>
+          <a id="btn-player-open-table" href="player.html" class="player-tv-btn">
+            <span>Launch Shared Table Display</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2.5" y1="8" x2="13" y2="8"/><polyline points="8.5 3.5 13 8 8.5 12.5"/></svg>
+          </a>
         </div>
       </div>
     </section>
@@ -3156,6 +3886,7 @@
       document.body.classList.toggle('is-subview', viewId !== 'view-title');
       document.body.classList.toggle('is-dm-hall', viewId === 'view-dm-hall');
       document.body.classList.toggle('is-dm-forge', viewId === 'view-dm-forge');
+      document.body.classList.toggle('is-player-select', viewId === 'view-player');
       const backBtn = document.getElementById('btn-top-back');
       if (backBtn) backBtn.classList.toggle('hidden', viewId === 'view-title');
       if (viewId === 'view-dm-hall') refreshSavedCampaignsUI();
@@ -3449,6 +4180,129 @@
     let activePlayerHeroes = [];
     let selectedPlayerHeroId = null;
 
+    function setPlayerConnBadge(text, isConnected) {
+      const pill = document.getElementById('player-conn-pill');
+      if (!pill) return;
+      pill.classList.toggle('is-connected', Boolean(isConnected));
+      const txtEl = pill.querySelector('.conn-text');
+      if (txtEl) txtEl.textContent = text;
+      else pill.innerHTML = `<span class="conn-dot"></span><span class="conn-text">${escapeHtml(text)}</span>`;
+    }
+
+    const PLAYER_STAT_ICONS = {
+      bp:  `<svg viewBox="0 0 20 20" aria-hidden="true"><defs><radialGradient id="hqStatHeart" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff7a6b"/><stop offset="55%" stop-color="#d82b24"/><stop offset="100%" stop-color="#7a0f0c"/></radialGradient></defs><path d="M10 17.6S2.2 12.6 2.2 6.9c0-2.7 2.1-4.7 4.6-4.7 1.5 0 2.7.7 3.2 1.8.5-1.1 1.7-1.8 3.2-1.8 2.5 0 4.6 2 4.6 4.7 0 5.7-7.8 10.7-7.8 10.7z" fill="url(#hqStatHeart)" stroke="#2b0a08" stroke-width="1.3"/></svg>`,
+      mp:  `<svg viewBox="0 0 20 20" aria-hidden="true"><defs><radialGradient id="hqStatDrop" cx="38%" cy="35%" r="70%"><stop offset="0%" stop-color="#9fe4ff"/><stop offset="52%" stop-color="#2c8fe6"/><stop offset="100%" stop-color="#113c78"/></radialGradient></defs><path d="M10 1.8C10 1.8 4 9.2 4 13.1c0 3.3 2.7 5.7 6 5.7s6-2.4 6-5.7C16 9.2 10 1.8 10 1.8z" fill="url(#hqStatDrop)" stroke="#0c1d38" stroke-width="1.3"/></svg>`,
+      atk: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 2.4l1.8 1.8-7.4 7.4 1.6 1.6-1.4 1.4-2.1-2.1-3.3 3.3-1.8-1.8 3.3-3.3-2.1-2.1 1.4-1.4 1.6 1.6 7.4-7.4z" fill="#e5edf5" stroke="#24160d" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+      def: `<svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="hqStatShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8eff5"/><stop offset="55%" stop-color="#94a8bc"/><stop offset="100%" stop-color="#4e5f72"/></linearGradient></defs><path d="M10 2L3.5 4.6v5.2c0 4.3 2.8 7.2 6.5 8.6 3.7-1.4 6.5-4.3 6.5-8.6V4.6L10 2z" fill="url(#hqStatShield)" stroke="#1b232d" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+      spd: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.2h5.2l-1.2 6.2 4.8 3.1c.9.6 1.2 1.7.7 2.6-.4.8-1.2 1.3-2.1 1.3H5.2c-1.1 0-2-.9-2-2v-1.2l3.4-2.8.9-7.2z" fill="#e6bc66" stroke="#2d1a09" stroke-width="1.25" stroke-linejoin="round"/><path d="M2.4 7.2l3.8-.8M2 10.2l3.4-.5" stroke="#ffe5a3" stroke-width="1.4" stroke-linecap="round"/></svg>`
+    };
+
+    const PLAYER_HERO_CARD_META = {
+      barbarian: {
+        subtitle: 'HUMAN BARBARIAN',
+        spd: 6,
+        frame: 'bronze',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #a83226 0%, #59140e 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v18h-2V3zm-6.5 2.5C6.8 6.5 9 6.8 11 7v6c-2 .2-4.2.5-6.5 1.5C3.5 12 3.5 8 4.5 5.5zm15 0c1 2.5 1 6.5 0 9-2.3-1-4.5-1.3-6.5-1.5V7c2-.2 4.2-.5 6.5-1.5z"/></svg>`,
+        cardLore: 'A gentle giant and formidable warrior from Solace, wielding unmatched strength and a protective heart to shield his companions on the front lines.'
+      },
+      dwarf: {
+        subtitle: 'DWARF FIGHTER',
+        spd: 4,
+        frame: 'bronze',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #8c5a2b 0%, #42250e 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><path d="M6 15l3 3M18 15l-3 3"/></svg>`,
+        cardLore: 'A stubborn veteran metalsmith and stalwart dwarven warrior whose ancient axe, gruff wisdom, and fierce loyalty never waver in battle.'
+      },
+      elf: {
+        subtitle: 'ELF RANGER',
+        spd: 7,
+        frame: 'forest',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #347d48 0%, #153c20 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18C6 11 11 6 18 6"/><path d="M6 18L18 6"/><path d="M15 4l5 2-2 5"/></svg>`,
+        cardLore: 'A natural leader torn between human and elven worlds, guiding his companions with quiet wisdom, keen senses, and a steady bow.'
+      },
+      wizard: {
+        subtitle: 'HUMAN WIZARD',
+        spd: 5,
+        frame: 'arcane',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #7d40a8 0%, #381557 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6.5c2.6-.9 5.5-.7 7.5.7V19c-2-1.2-4.8-1.4-7.5-.5V6.5zm16 0c-2.6-.9-5.5-.7-7.5.7V19c2-1.2 4.8-1.4 7.5-.5V6.5z"/><circle cx="12" cy="4.2" r="1.4"/></svg>`,
+        cardLore: 'A frail and enigmatic master of the arcane, whose fragile health belies a brilliant mind and dangerous, unyielding pursuit of ancient magic.'
+      },
+      bard: {
+        subtitle: 'ORC BARD',
+        spd: 6,
+        frame: 'arcane',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #7e49a8 0%, #3a1c54 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>`,
+        cardLore: 'A charismatic orcish minstrel who rallies companions with thunderous chords, diagonal rapier thrusts, and restorative ballads.'
+      },
+      druid: {
+        subtitle: 'WOODLAND DRUID',
+        spd: 6,
+        frame: 'forest',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #3e8544 0%, #193e1e 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4C11 4 5 9.5 5 18.5c0 .3.2.5.5.5C14.5 19 20 13 20 5c0-.6-.4-1-1-1zm-9.5 11.5c2-2.6 4.5-5 7.5-7-2.2 2.9-4.5 5.4-7.5 7z"/></svg>`,
+        cardLore: 'Keeper of ancient groves and untamed nature, channeling primal healing, woodland spirits, and the ferocious might of the bear.'
+      },
+      warlock: {
+        subtitle: 'SHADOW WARLOCK',
+        spd: 5,
+        frame: 'arcane',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #733496 0%, #2f1142 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.2L21 9.5l-4.8 4.2 1.4 6.3L12 16.7 6.4 20l1.4-6.3L3 9.5l6.4-1.3L12 2z"/></svg>`,
+        cardLore: 'Wielding forbidden shadow pacts against Zargon himself, blasting monsters from afar and assuming a horned Demonform in battle.'
+      },
+      knight: {
+        subtitle: 'GUARDIAN KNIGHT',
+        spd: 5,
+        frame: 'bronze',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #44658c 0%, #1d314a 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L4 5.5v6.2c0 5 3.4 8.5 8 10.3 4.6-1.8 8-5.3 8-10.3V5.5L12 2zm0 3.2l5 2.2v4.3c0 3.3-2 5.7-5 7-3-1.3-5-3.7-5-7V7.4l5-2.2z"/></svg>`,
+        cardLore: 'Armored paragon of the Elethorn Royal Guard, stepping directly into lethal blows to shield wounded allies and challenge Dread champions.'
+      },
+      rogue: {
+        subtitle: 'ROGUE HEIR',
+        spd: 7,
+        frame: 'arcane',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #524d78 0%, #242138 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.5 3.5l2 2-9.5 9.5 1.8 1.8-1.4 1.4-2.2-2.2-3.5 3.5-1.4-1.4 3.5-3.5-2.2-2.2 1.4-1.4 1.8 1.8 9.7-9.3z"/></svg>`,
+        cardLore: 'A swift heir of shadowed alleys who weaves straight through enemy formations, disarms traps with ease, and strikes twice in a flash.'
+      },
+      monk: {
+        subtitle: 'WANDERING MONK',
+        spd: 7,
+        frame: 'forest',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #b5772a 0%, #57330c 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8"/><circle cx="12" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg>`,
+        cardLore: 'Disciplined pilgrim of the four elemental winds who channels Earth, Fire, Water, and Wind stances into breathtaking martial flurries.'
+      },
+      berserker: {
+        subtitle: 'NORTHERN BERSERKER',
+        spd: 6,
+        frame: 'bronze',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #a82d24 0%, #52110c 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 2.5C15 6 19 8.5 19 13.5a7 7 0 0 1-14 0c0-3 1.7-5.8 4-7.5-.3 2 .4 3.5 1.8 4.2-.6-2.5.2-5.4 1.7-7.7z"/></svg>`,
+        cardLore: 'Painted in woad and laughing at pain, growing deadlier with every wound—trading blood for ferocious extra attacks and unstoppable fury.'
+      },
+      explorer: {
+        subtitle: 'RELIC EXPLORER',
+        spd: 6,
+        frame: 'bronze',
+        medallionBg: 'radial-gradient(circle at 35% 30%, #7a6634 0%, #382c12 100%)',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><polygon points="15.5,8.5 13.2,13.2 8.5,15.5 10.8,10.8" fill="currentColor"/></svg>`,
+        cardLore: 'A seasoned cartographer and relic hunter who reads ancient dungeon drafts, detects hidden traps automatically, and thrives in lethal frontiers.'
+      }
+    };
+
+    const PLAYER_FRAME_ASSETS = {
+      selected: 'assets/portal/player-card-selected.webp?v=1',
+      bronze:   'assets/portal/player-card-bronze.webp?v=1',
+      forest:   'assets/portal/player-card-forest.webp?v=1',
+      arcane:   'assets/portal/player-card-arcane.webp?v=1'
+    };
+
     async function openPlayerLookupForCode(rawCode) {
       const code = normalizeCampaignCode(rawCode);
       if (code.length < 4) {
@@ -3465,13 +4319,10 @@
       document.getElementById('player-quest-badge').textContent = 'Connecting to Zargon…';
       document.getElementById('player-set-label').textContent = '';
 
-      const connPill = document.getElementById('player-conn-pill');
-      connPill.textContent = '● Connecting…';
-      connPill.style.borderColor = 'rgba(235,168,72,0.55)';
-      connPill.style.color = '#ffe3b0';
+      setPlayerConnBadge('Connecting…', false);
 
       const statusEl = document.getElementById('player-lookup-status');
-      statusEl.className = 'status-banner';
+      statusEl.className = 'player-scroll-banner';
       statusEl.textContent = `Connecting to Campaign ${disp}…`;
       statusEl.classList.remove('hidden');
 
@@ -3506,22 +4357,22 @@
       const activeHeroIds = (liveData && Array.isArray(liveData.activeHeroes) && liveData.activeHeroes.length)
         ? liveData.activeHeroes
         : ['barbarian', 'dwarf', 'elf', 'wizard'];
-      activePlayerHeroes = HERO_ROSTER.filter(h => activeHeroIds.includes(h.id));
+      activePlayerHeroes = activeHeroIds
+        .map(id => HERO_ROSTER.find(h => h.id === id))
+        .filter(Boolean);
       if (activePlayerHeroes.length === 0) activePlayerHeroes = HERO_ROSTER.slice(0, 4);
 
       if (liveData) {
-        connPill.textContent = '● Connected';
-        connPill.style.borderColor = 'rgba(107,196,120,0.55)';
-        connPill.style.color = '#c9f4ce';
+        setPlayerConnBadge('Connected', true);
         document.getElementById('player-camp-title').textContent = liveData.campaignName || `Campaign ${disp}`;
         document.getElementById('player-quest-badge').textContent = liveData.questName ? `Current Quest: ${liveData.questName}` : '';
         document.getElementById('player-set-label').textContent = getGameSetLabel(liveData.gameSet || 'base_game');
         statusEl.classList.add('hidden');
       } else {
-        connPill.textContent = '● Waiting for DM';
+        setPlayerConnBadge('Waiting for DM', false);
         document.getElementById('player-quest-badge').textContent = 'Dashboard will sync automatically once Zargon is online.';
-        statusEl.className = 'status-banner warn';
-        statusEl.innerHTML = `Ready to join <strong>${escapeHtml(disp)}</strong>. Pick your Hero below—your sheet will sync live as soon as the Dungeon Master connects.`;
+        statusEl.className = 'player-scroll-banner';
+        statusEl.innerHTML = `<span>Ready to join <strong>${escapeHtml(disp)}</strong>. Pick your Hero below—your sheet will sync live as soon as the Dungeon Master connects.</span>`;
         statusEl.classList.remove('hidden');
       }
 
@@ -3567,36 +4418,68 @@
     function renderPlayerHeroStage() {
       const grid = document.getElementById('player-heroes-grid');
       grid.innerHTML = '';
+      grid.classList.toggle('is-solo', activePlayerHeroes.length === 1);
       const heroBp = (activePlayerLiveData && activePlayerLiveData.heroBp) || null;
-      const heroGold = (activePlayerLiveData && activePlayerLiveData.heroGold) || null;
 
       activePlayerHeroes.forEach(h => {
         const isSel = selectedPlayerHeroId === h.id;
         const g = getPlayerHeroGender(h.id);
         const curBp = (heroBp && typeof heroBp[h.id] === 'number') ? heroBp[h.id] : h.maxBp;
-        const curGold = (heroGold && typeof heroGold[h.id] === 'number') ? heroGold[h.id] : null;
         const displayName = getPlayerHeroName(h.id);
         const avatarSrc = getPortrait(h.id, g, curBp, h.maxBp);
+        const meta = PLAYER_HERO_CARD_META[h.id] || {
+          subtitle: (h.name || 'Hero').toUpperCase(),
+          spd: 6,
+          frame: 'bronze',
+          medallionBg: 'radial-gradient(circle at 35% 30%, #8c5a2b 0%, #42250e 100%)',
+          icon: PLAYER_HERO_CARD_META.barbarian.icon,
+          cardLore: h.lore || h.desc || ''
+        };
+        const frameSrc = isSel ? PLAYER_FRAME_ASSETS.selected : (PLAYER_FRAME_ASSETS[meta.frame] || PLAYER_FRAME_ASSETS.bronze);
 
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'hero-stage-card' + (isSel ? ' selected' : '');
+        card.dataset.heroId = h.id;
         card.innerHTML = `
-          <div class="hero-stage-art">
+          <div class="hero-card-portrait-wrap">
             <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(h.name)}" />
-            <div class="hero-stage-grad"></div>
-            ${isSel ? `<span class="hero-stage-sel-pill">Selected</span>` : ''}
-            <div class="hero-stage-overlay">
-              <div style="font-size:0.66rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#e4b75c;">${escapeHtml(h.origin || 'Hero')}</div>
-              <div class="font-serif-hq" style="font-size:1.05rem;font-weight:800;color:#fff4d6;line-height:1.15;">${escapeHtml(displayName || h.name)}</div>
-              <div style="font-size:0.72rem;color:#cbb899;">${escapeHtml(h.name)}</div>
+          </div>
+          <img src="${frameSrc}" alt="" class="hero-card-frame-img" aria-hidden="true" />
+          <div class="hero-card-medallion" aria-hidden="true">
+            <div class="hero-card-medallion-inner" style="--medallion-bg:${meta.medallionBg};">${meta.icon}</div>
+          </div>
+          <div class="hero-card-name">${escapeHtml(displayName || h.defaultName || h.name)}</div>
+          <div class="hero-card-subtitle">${escapeHtml(meta.subtitle)}</div>
+          ${isSel ? `<span class="hero-card-sel-sash">SELECTED</span>` : ''}
+          <div class="hero-card-shields">
+            <div class="hero-stat-shield is-bp">
+              <span class="hero-stat-icon">${PLAYER_STAT_ICONS.bp}</span>
+              <span class="hero-stat-lbl">BP</span>
+              <span class="hero-stat-val">${curBp}/${h.maxBp}</span>
+            </div>
+            <div class="hero-stat-shield is-mp">
+              <span class="hero-stat-icon">${PLAYER_STAT_ICONS.mp}</span>
+              <span class="hero-stat-lbl">MP</span>
+              <span class="hero-stat-val">${h.mp}</span>
+            </div>
+            <div class="hero-stat-shield is-atk">
+              <span class="hero-stat-icon">${PLAYER_STAT_ICONS.atk}</span>
+              <span class="hero-stat-lbl">ATK</span>
+              <span class="hero-stat-val">${h.atk}A</span>
+            </div>
+            <div class="hero-stat-shield is-def">
+              <span class="hero-stat-icon">${PLAYER_STAT_ICONS.def}</span>
+              <span class="hero-stat-lbl">DEF</span>
+              <span class="hero-stat-val">${h.def}D</span>
+            </div>
+            <div class="hero-stat-shield is-spd">
+              <span class="hero-stat-icon">${PLAYER_STAT_ICONS.spd}</span>
+              <span class="hero-stat-lbl">SPD</span>
+              <span class="hero-stat-val">${meta.spd}</span>
             </div>
           </div>
-          <div class="hero-stage-stats">
-            <span><strong style="color:#ff9c92;">${curBp}/${h.maxBp}</strong> BP</span>
-            <span><strong style="color:#8ad0ff;">${h.mp}</strong> MP</span>
-            ${curGold !== null ? `<span><strong style="color:#ffe28a;">${curGold}g</strong></span>` : `<span><strong style="color:#e6cfa2;">${h.atk}A/${h.def}D</strong></span>`}
-          </div>
+          <div class="hero-card-lore">${escapeHtml(meta.cardLore)}</div>
         `;
         card.addEventListener('click', () => {
           selectedPlayerHeroId = h.id;
@@ -3618,7 +4501,8 @@
       nameInp.placeholder = `Default: ${selHero.defaultName}`;
       document.getElementById('btn-gender-m').classList.toggle('active', g !== 'F');
       document.getElementById('btn-gender-f').classList.toggle('active', g === 'F');
-      document.getElementById('btn-enter-hero-dash').textContent = `Enter ${selHero.name} Dashboard →`;
+      const enterLbl = document.getElementById('btn-enter-hero-label');
+      if (enterLbl) enterLbl.textContent = `Enter ${selHero.name} Dashboard`;
     }
 
     function setSelectedHeroGender(g) {
@@ -3638,7 +4522,7 @@
       const idx = activePlayerHeroes.findIndex(h => h.id === selectedPlayerHeroId);
       const cards = document.querySelectorAll('#player-heroes-grid .hero-stage-card');
       if (idx >= 0 && cards[idx]) {
-        const titleEl = cards[idx].querySelector('.font-serif-hq');
+        const titleEl = cards[idx].querySelector('.hero-card-name');
         if (titleEl) titleEl.textContent = val || activePlayerHeroes[idx].defaultName;
       }
     });
