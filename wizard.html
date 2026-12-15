@@ -4160,25 +4160,29 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       display: block;
-      background-image: url('assets/wizard/orb-empty.webp');
-      background-size: 100% 100%;
+      background-image: url('assets/dm/icon-bp-heart-empty.webp?v=1');
+      background-size: contain;
+      background-position: center;
       background-repeat: no-repeat;
       transition: transform 0.14s ease, filter 0.18s ease;
     }
+    .wiz-ov-mp-orbs .wiz-orb {
+      background-image: url('assets/dm/icon-mp-sapphire-empty.webp?v=1');
+    }
     .wiz-orb.is-bp-filled {
-      background-image: url('assets/wizard/orb-ruby.webp');
+      background-image: url('assets/dm/icon-bp-heart.webp?v=1');
       filter: drop-shadow(0 0 3px rgba(235, 52, 52, 0.55));
     }
     .wiz-orb.is-bp-bonus {
-      background-image: url('assets/wizard/orb-ruby.webp');
+      background-image: url('assets/dm/icon-bp-heart.webp?v=1');
       filter: hue-rotate(30deg) brightness(1.3) drop-shadow(0 0 4px rgba(255, 200, 80, 0.8));
     }
     .wiz-orb.is-mp-filled {
-      background-image: url('assets/wizard/orb-sapphire.webp');
+      background-image: url('assets/dm/icon-mp-sapphire.webp?v=1');
       filter: drop-shadow(0 0 3px rgba(64, 148, 255, 0.55));
     }
     .wiz-orb.is-beyond-max {
-      opacity: 0.58;
+      opacity: 0.55;
     }
 
     /* Transparent interactive hitboxes dead-center over the painted - and + buttons */
@@ -11100,12 +11104,12 @@
       };
     }
 
-    function renderPartyOrbs(cur, max, orbImg) {
+    function renderPartyOrbs(cur, max, orbImg, emptyImg = 'assets/dm/icon-bp-heart-empty.webp?v=1') {
       let html = '';
       const count = Math.max(max, cur, 1);
       for (let i = 0; i < count; i++) {
         const filled = i < cur;
-        html += `<img src="${filled ? orbImg : 'assets/wizard/orb-empty.webp'}" alt="" class="wiz-party-orb ${filled ? '' : 'is-empty'}" />`;
+        html += `<img src="${filled ? orbImg : emptyImg}" alt="" class="wiz-party-orb ${filled ? '' : 'is-empty'}" />`;
       }
       return html;
     }
@@ -11178,14 +11182,14 @@
                 <span>Body Points:</span>
                 <span>${c.curBp} / ${c.maxBp}</span>
               </div>
-              <div class="wiz-party-orbs">${renderPartyOrbs(c.curBp, c.maxBp, 'assets/wizard/orb-ruby.webp')}</div>
+              <div class="wiz-party-orbs">${renderPartyOrbs(c.curBp, c.maxBp, 'assets/dm/icon-bp-heart.webp?v=1', 'assets/dm/icon-bp-heart-empty.webp?v=1')}</div>
             </div>
             <div class="wiz-party-meter">
               <div class="wiz-party-meter-head">
                 <span>Mind Points:</span>
                 <span>${c.curMp} / ${c.maxMp}</span>
               </div>
-              <div class="wiz-party-orbs">${renderPartyOrbs(c.curMp, c.maxMp, 'assets/wizard/orb-sapphire.webp')}</div>
+              <div class="wiz-party-orbs">${renderPartyOrbs(c.curMp, c.maxMp, 'assets/dm/icon-mp-sapphire.webp?v=1', 'assets/dm/icon-mp-sapphire-empty.webp?v=1')}</div>
             </div>
             <div class="wiz-party-meta">
               <div><strong>Attack:</strong> ${c.atk} Dice &nbsp;|&nbsp; <strong>Defend:</strong> ${c.def} Dice</div>

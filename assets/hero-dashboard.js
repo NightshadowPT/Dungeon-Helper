@@ -3948,12 +3948,12 @@
       };
     }
 
-    function renderPartyOrbs(cur, max, orbImg) {
+    function renderPartyOrbs(cur, max, orbImg, emptyImg = 'assets/dm/icon-bp-heart-empty.webp?v=1') {
       let html = '';
       const count = Math.max(max, cur, 1);
       for (let i = 0; i < count; i++) {
         const filled = i < cur;
-        html += `<img src="${filled ? orbImg : 'assets/wizard/orb-empty.webp'}" alt="" class="wiz-party-orb ${filled ? '' : 'is-empty'}" />`;
+        html += `<img src="${filled ? orbImg : emptyImg}" alt="" class="wiz-party-orb ${filled ? '' : 'is-empty'}" />`;
       }
       return html;
     }
@@ -4026,14 +4026,14 @@
                 <span>Body Points:</span>
                 <span>${c.curBp} / ${c.maxBp}</span>
               </div>
-              <div class="wiz-party-orbs">${renderPartyOrbs(c.curBp, c.maxBp, 'assets/wizard/orb-ruby.webp')}</div>
+              <div class="wiz-party-orbs">${renderPartyOrbs(c.curBp, c.maxBp, 'assets/dm/icon-bp-heart.webp?v=1', 'assets/dm/icon-bp-heart-empty.webp?v=1')}</div>
             </div>
             <div class="wiz-party-meter">
               <div class="wiz-party-meter-head">
                 <span>Mind Points:</span>
                 <span>${c.curMp} / ${c.maxMp}</span>
               </div>
-              <div class="wiz-party-orbs">${renderPartyOrbs(c.curMp, c.maxMp, 'assets/wizard/orb-sapphire.webp')}</div>
+              <div class="wiz-party-orbs">${renderPartyOrbs(c.curMp, c.maxMp, 'assets/dm/icon-mp-sapphire.webp?v=1', 'assets/dm/icon-mp-sapphire-empty.webp?v=1')}</div>
             </div>
             <div class="wiz-party-meta">
               <div><strong>Attack:</strong> ${c.atk} Dice &nbsp;|&nbsp; <strong>Defend:</strong> ${c.def} Dice</div>

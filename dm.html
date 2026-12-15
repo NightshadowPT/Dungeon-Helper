@@ -2610,25 +2610,31 @@
       margin: auto;
     }
 
-    /* FIXED Floating Map Zoom & Recenter Controls */
+    /* External DM Map Zoom & Board Fit Controls Bar (Positioned Outside Map Area) */
+    .dm-map-controls-row {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+      margin: -2px 0;
+    }
     #dm-map-nav-controls {
-      position: absolute !important;
-      right: 10px !important;
-      bottom: 10px !important;
-      z-index: 22 !important;
-      display: flex !important;
+      position: relative;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 7px;
+      padding: 3px 7px;
       border-radius: 5px;
-      background: rgba(22, 16, 12, 0.92);
-      border: 1.5px solid rgba(186, 144, 78, 0.62);
-      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(4px);
+      background: rgba(24, 15, 10, 0.90);
+      border: 1.5px solid rgba(186, 144, 78, 0.58);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 224, 160, 0.14);
     }
     #dm-map-nav-controls button {
       min-height: 24px !important;
-      padding: 2px 7px !important;
+      padding: 2px 8px !important;
       font-size: 11px !important;
     }
 
@@ -2747,17 +2753,59 @@
       border: 1.5px solid #c59240;
       background: linear-gradient(180deg, #f8e3a6 0%, #efd284 100%);
       color: #3d2108;
-      padding: 8px 10px;
+      padding: 7px 9px;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 11.5px;
-      line-height: 1.4;
+      line-height: 1.38;
       display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       box-shadow: 0 1px 4px rgba(72, 42, 8, 0.14);
     }
-    .dm-room-prop-card:hover { filter: brightness(1.03); border-color: #9e6b1c; }
+    .dm-room-prop-card.is-searched {
+      border-color: #6b8e58;
+      background: linear-gradient(180deg, #eef2dc 0%, #dde6c5 100%);
+      color: #2c3820;
+    }
+    .dm-room-prop-info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+    }
+    .dm-room-prop-search-btn {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1.5px solid #8a5a18;
+      background: linear-gradient(180deg, #6e4117 0%, #4a290c 100%);
+      color: #fff3d6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 1px 3px rgba(34, 16, 4, 0.35), inset 0 1px 0 rgba(255, 224, 160, 0.25);
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    .dm-room-prop-search-btn:hover { filter: brightness(1.14); transform: translateY(-0.5px); }
+    .dm-room-prop-search-btn.is-done {
+      border-color: #4a7840;
+      background: linear-gradient(180deg, #3c6936 0%, #284a24 100%);
+      color: #e4ffe0;
+    }
 
     /* Green Baize Dice Tray inside Left Wing Dice Bookmark */
     .dm-baize-well {
@@ -3186,9 +3234,6 @@
             <button id="btn-quest-alarm" type="button" class="hidden dm-map-util-btn" style="background:linear-gradient(180deg,#7d1a1a 0%,#4d0e0e 100%);border-color:#e05246;color:#ffe6dc;" title="Trigger or replay this quest's Dungeon Alarm on Player &amp; Hero dashboards">
               🔔 Alarm
             </button>
-            <button id="tool-zargon-view" type="button" class="dm-map-util-btn hq-btn-active" title="Show or hide Zargon's traps &amp; secret doors">
-              🔒 Traps: On
-            </button>
             <button id="btn-board-overflow" type="button" class="dm-map-util-btn" title="Board Reset &amp; Map Help" aria-haspopup="true" aria-expanded="false">
               ⋯
             </button>
@@ -3234,14 +3279,6 @@
         <div class="dm-map-stage-box">
           <div id="grid-map-wrapper" class="relative w-full overflow-hidden bg-[#120d08]" style="aspect-ratio:26/19;">
             <canvas id="dungeon-canvas" class="block w-full h-full cursor-pointer" style="touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
-            <!-- Floating DM Map Zoom & Pan Controls (Fixed & Visible!) -->
-            <div id="dm-map-nav-controls">
-              <button type="button" id="btn-dm-zoom-out" class="hq-btn rounded font-bold" title="Zoom Out (−)">−</button>
-              <span id="dm-zoom-badge" class="px-1.5 text-[11px] font-bold text-[#f3dfb6] tabular-nums select-none">100%</span>
-              <button type="button" id="btn-dm-zoom-in" class="hq-btn rounded font-bold" title="Zoom In (+)">+</button>
-              <button type="button" id="btn-dm-center-heroes" class="hq-btn rounded font-semibold" title="Zoom &amp; Center on Active Heroes">⌖ Heroes</button>
-              <button type="button" id="btn-dm-fit-full" class="hq-btn rounded font-semibold" title="Fit Full Dungeon Board">⊞ Full</button>
-            </div>
             <!-- Rich Desktop Hover Tooltip for Monsters, Heroes, Traps, Props & Doors -->
             <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 w-[250px] rounded-lg bg-[#17120e]/95 border border-[#e3b85e]/75 p-2.5 shadow-2xl text-xs text-[#f5e7cb] backdrop-blur-sm"></div>
           </div>
@@ -3260,6 +3297,16 @@
             <div id="image-canvas-wrap" class="hidden relative w-full">
               <canvas id="custom-map-canvas" class="block w-full h-auto cursor-crosshair" style="touch-action: none;"></canvas>
             </div>
+          </div>
+        </div>
+
+        <!-- EXTERNAL MAP ZOOM & FIT CONTROLS (Outside Map Area) -->
+        <div class="dm-map-controls-row">
+          <div id="dm-map-nav-controls">
+            <button type="button" id="btn-dm-zoom-out" class="hq-btn rounded font-bold" title="Zoom Out (−)">−</button>
+            <span id="dm-zoom-badge" class="px-1.5 text-[11px] font-bold text-[#f3dfb6] tabular-nums select-none">100%</span>
+            <button type="button" id="btn-dm-zoom-in" class="hq-btn rounded font-bold" title="Zoom In (+)">+</button>
+            <button type="button" id="btn-dm-fit-full" class="hq-btn rounded font-semibold" title="Fit Full Dungeon Board">⊞ Full</button>
           </div>
         </div>
 
@@ -3542,7 +3589,7 @@
       <div class="px-5 pt-3 flex flex-wrap items-center justify-between gap-2">
         <div class="treasure-tabs">
           <button type="button" id="tab-treasure-search" class="treasure-tab-btn is-active">🔍 Hero Treasure Search</button>
-          <button type="button" id="tab-treasure-chests" class="treasure-tab-btn">🗝️ Map Chests (<span id="treasure-chest-count">0</span>)</button>
+          <button type="button" id="tab-treasure-chests" class="treasure-tab-btn">🗝️ Chests &amp; Furniture (<span id="treasure-chest-count">0</span>)</button>
         </div>
         <button type="button" id="btn-dismiss-player-treasure" class="hq-btn rounded-lg px-2.5 py-1.5 text-[11px] text-[#cbb899]" title="Close any active treasure animation on player screens">✕ Clear Player Overlay</button>
       </div>
@@ -16372,6 +16419,7 @@
       openedDoors: {},
       revealedSecretDoors: {},
       openedChests: {},
+      searchedFurniture: {},
       trapStates: {},
       lastTreasureEvent: null,
       lastFallenEvent: null,
@@ -16379,6 +16427,8 @@
       treasureTab: 'search',
       treasureHeroId: 'barbarian',
       treasureSelectedChestKey: null,
+      treasureSelectedFurnitureKey: null,
+      treasureSelectedFurniture: null,
       treasureOutcome: 'found',
       customRoomDescs: {},
 
@@ -16505,6 +16555,8 @@
         state.revealedSecretDoors[m.id] = initRevSecret;
       }
       if (!state.openedChests[m.id]) state.openedChests[m.id] = new Set();
+      if (!state.searchedFurniture) state.searchedFurniture = {};
+      if (!state.searchedFurniture[m.id]) state.searchedFurniture[m.id] = new Set();
       if (!state.trapStates[m.id]) state.trapStates[m.id] = {};
       if (!state.heroPositions[m.id]) {
         const ironDoor = (m.doors || []).find(d => d && d.ironEntrance);
@@ -18092,6 +18144,7 @@
             if (state.openedChests[mission.id].has(chestKey)) state.openedChests[mission.id].delete(chestKey);
             else state.openedChests[mission.id].add(chestKey);
             drawDungeonMap();
+            renderRoomInspector();
             showElementSpotlight(mission, element);
           });
           const chestAlarm = getChestAlarmForProp(mission, element.prop);
@@ -18099,6 +18152,19 @@
             addBtn('🚨 Trigger Trap Alarm', false, () => triggerQuestAlarm(mission, chestAlarm, { force: true }));
           }
           addBtn('💎 Treasure Cue', false, () => audio.playTrack('treasure'));
+        } else if (isSearchableFurniture(element.prop)) {
+          const isSearched = isFurnitureSearched(mission.id, element.prop);
+          badgeEl.textContent = isSearched ? '✓ Searched Furniture' : '🔍 Searchable Furniture';
+          badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isSearched ? 'bg-[#3c6e38] text-white' : 'bg-[#9e681b] text-[#fff8e7]'}`;
+          addBtn(isSearched ? '🔍 Search Again for Treasure' : '🔍 Search for Treasure', true, () => {
+            openTreasureModalForFurniture(element.prop);
+          });
+          addBtn(isSearched ? '↺ Mark Unsearched' : '✓ Mark Searched', false, () => {
+            markFurnitureSearched(mission.id, element.prop, !isSearched);
+            drawDungeonMap();
+            renderRoomInspector();
+            showElementSpotlight(mission, element);
+          });
         } else if (element.prop.gold || element.prop.itemId) {
           addBtn('🎁 Reveal & Award Quest Loot', true, () => {
             openTreasureModalForChest(element.prop);
@@ -18344,6 +18410,7 @@
           openedDoors: serializeSetMap(state.openedDoors),
           revealedSecretDoors: serializeSetMap(state.revealedSecretDoors),
           openedChests: serializeSetMap(state.openedChests),
+          searchedFurniture: serializeSetMap(state.searchedFurniture || {}),
           trapStates: JSON.parse(JSON.stringify(state.trapStates)),
           heroPositions: JSON.parse(JSON.stringify(state.heroPositions)),
           heroBp: { ...state.heroBp },
@@ -18396,6 +18463,7 @@
       state.openedDoors = hydrateSets(p.openedDoors);
       state.revealedSecretDoors = hydrateSets(p.revealedSecretDoors);
       state.openedChests = hydrateSets(p.openedChests);
+      state.searchedFurniture = hydrateSets(p.searchedFurniture);
       state.trapStates = p.trapStates ? JSON.parse(JSON.stringify(p.trapStates)) : {};
       state.heroPositions = p.heroPositions ? JSON.parse(JSON.stringify(p.heroPositions)) : {};
       state.heroBp = { ...makeHeroStateMap(h => h.maxBp), ...(p.heroBp || {}) };
@@ -18940,15 +19008,39 @@
       });
 
       propsHere.forEach(p => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dm-room-prop-card';
-        btn.innerHTML = `<span style="flex-shrink:0;opacity:0.85;">🧰</span><span><strong>${p.kind}:</strong> ${p.note}</span>`;
-        btn.addEventListener('click', () => {
+        const searchable = isSearchableFurniture(p);
+        const searched = searchable && isFurnitureSearched(m.id, p);
+        const card = document.createElement('div');
+        card.className = `dm-room-prop-card${searched ? ' is-searched' : ''}`;
+
+        const infoBtn = document.createElement('button');
+        infoBtn.type = 'button';
+        infoBtn.className = 'dm-room-prop-info';
+        infoBtn.innerHTML = `<span style="flex-shrink:0;opacity:0.85;">${p.kind === 'Chest' ? '🗝️' : '🧰'}</span><span><strong>${p.kind}:</strong> ${p.note}</span>`;
+        infoBtn.addEventListener('click', () => {
           showElementSpotlight(m, { kind: 'prop', prop: p });
           if (p.kind === 'Chest') audio.playSfx('chest_open');
         });
-        chipsWrap.appendChild(btn);
+        card.appendChild(infoBtn);
+
+        if (searchable) {
+          const searchBtn = document.createElement('button');
+          searchBtn.type = 'button';
+          searchBtn.className = `dm-room-prop-search-btn${searched ? ' is-done' : ''}`;
+          searchBtn.title = searched
+            ? `${p.kind} already searched — tap to search again`
+            : `Search ${p.kind} for Treasure`;
+          searchBtn.textContent = searched
+            ? (p.kind === 'Chest' ? '✓ Opened' : '✓ Searched')
+            : (p.kind === 'Chest' ? '🗝️ Open' : '🔍 Search');
+          searchBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openTreasureModalForFurniture(p);
+          });
+          card.appendChild(searchBtn);
+        }
+
+        chipsWrap.appendChild(card);
       });
 
       secretDoorsHere.forEach(({ door, idx }) => {
@@ -23320,7 +23412,8 @@
       renderRoomInspector();
       showToast('↺ Reset Hero & Monster positions for this Quest');
     });
-    document.getElementById('tool-zargon-view').addEventListener('click', (e) => {
+    const toolZargonViewBtn = document.getElementById('tool-zargon-view');
+    if (toolZargonViewBtn) toolZargonViewBtn.addEventListener('click', (e) => {
       state.showZargonIcons = !state.showZargonIcons;
       e.currentTarget.textContent = state.showZargonIcons ? '🔒 Traps: On' : '🔓 Traps: Off';
       e.currentTarget.classList.toggle('hq-btn-active', state.showZargonIcons);
@@ -25798,18 +25891,59 @@
       });
     }
 
+    function isSearchableFurniture(prop) {
+      if (!prop || !prop.kind) return false;
+      const nonFurniture = ['Prisoner', 'Marker', 'Stairs', 'Stairway'];
+      return !nonFurniture.includes(prop.kind);
+    }
+
+    function getFurniturePropKey(prop) {
+      if (!prop) return '';
+      return `${prop.x},${prop.y}:${prop.kind || 'Furniture'}`;
+    }
+
+    function isFurnitureSearched(missionId, prop) {
+      if (!missionId || !prop) return false;
+      if (prop.kind === 'Chest' && state.openedChests[missionId]?.has(`${prop.x},${prop.y}`)) return true;
+      return Boolean(state.searchedFurniture && state.searchedFurniture[missionId]?.has(getFurniturePropKey(prop)));
+    }
+
+    function markFurnitureSearched(missionId, prop, searched = true) {
+      if (!missionId || !prop) return;
+      if (!state.searchedFurniture) state.searchedFurniture = {};
+      if (!state.searchedFurniture[missionId]) state.searchedFurniture[missionId] = new Set();
+      const key = getFurniturePropKey(prop);
+      if (searched) state.searchedFurniture[missionId].add(key);
+      else state.searchedFurniture[missionId].delete(key);
+      if (prop.kind === 'Chest') {
+        if (!state.openedChests[missionId]) state.openedChests[missionId] = new Set();
+        const ck = `${prop.x},${prop.y}`;
+        if (searched) state.openedChests[missionId].add(ck);
+        else state.openedChests[missionId].delete(ck);
+      }
+    }
+
     function renderTreasureChestList() {
       const m = getCurrentMission();
       ensureMissionRuntime(m);
       const chests = (m.props || []).filter(p => p.kind === 'Chest');
+      const roomFurniture = (m.props || []).filter(p =>
+        p.kind !== 'Chest' &&
+        isSearchableFurniture(p) &&
+        (!state.selectedZoneId || getZoneId(p.x, p.y) === state.selectedZoneId)
+      );
+      const allFurniture = roomFurniture.length > 0
+        ? roomFurniture
+        : (m.props || []).filter(p => p.kind !== 'Chest' && isSearchableFurniture(p));
+
       const countEl = document.getElementById('treasure-chest-count');
-      if (countEl) countEl.textContent = String(chests.length);
+      if (countEl) countEl.textContent = String(chests.length + allFurniture.length);
       const list = document.getElementById('treasure-chest-list');
       if (!list) return;
       list.innerHTML = '';
 
-      if (chests.length === 0) {
-        list.innerHTML = '<div class="text-xs text-[#9b8c76] italic py-3">No marked Treasure Chests on this Quest map. Use Hero Treasure Search instead!</div>';
+      if (chests.length === 0 && allFurniture.length === 0) {
+        list.innerHTML = '<div class="text-xs text-[#9b8c76] italic py-3">No marked Treasure Chests or Room Furniture on this Quest map. Use Hero Treasure Search instead!</div>';
         return;
       }
 
@@ -25831,9 +25965,32 @@
         `;
         btn.addEventListener('click', () => {
           state.treasureSelectedChestKey = key;
+          state.treasureSelectedFurniture = ch;
+          state.treasureSelectedFurnitureKey = getFurniturePropKey(ch);
           const parsed = parseChestNoteToFields(ch);
           fillTreasureEditor(parsed);
           renderTreasureChestList();
+        });
+        list.appendChild(btn);
+      });
+
+      allFurniture.forEach((prop) => {
+        const fKey = getFurniturePropKey(prop);
+        const isSearched = isFurnitureSearched(m.id, prop);
+        const isSel = state.treasureSelectedFurnitureKey === fKey;
+        const zone = getZoneName(getZoneId(prop.x, prop.y));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'treasure-chest-item' + (isSel ? ' is-selected' : '');
+        btn.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-[#f7e2b5]">🧰 ${prop.kind} — ${zone}</div>
+            <div class="text-[11px] text-[#bda98c] mt-0.5">${prop.note || 'Room Furniture'}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0" style="${isSearched ? 'background:#2a4f2c;color:#c9f7d0;' : 'background:#5c3d18;color:#ffedc2;'}">${isSearched ? '✓ Searched' : '🔍 Search'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          openTreasureModalForFurniture(prop);
         });
         list.appendChild(btn);
       });
@@ -25862,11 +26019,17 @@
       if (isChest) renderTreasureChestList();
     }
 
-    function openTreasureModal(tab = 'search') {
+    function openTreasureModal(tab = 'search', keepFurnitureContext = false) {
+      if (!keepFurnitureContext) {
+        state.treasureSelectedFurniture = null;
+        state.treasureSelectedFurnitureKey = null;
+      }
       populateTreasureItemSelect();
       renderTreasureHeroPills();
       renderTreasureChestList();
-      document.getElementById('treasure-drawn-banner').classList.add('hidden');
+      if (!keepFurnitureContext) {
+        document.getElementById('treasure-drawn-banner').classList.add('hidden');
+      }
       setTreasureTab(tab);
       document.getElementById('dm-treasure-modal').classList.remove('hidden');
     }
@@ -25874,9 +26037,43 @@
     function openTreasureModalForChest(prop) {
       const key = `${prop.x},${prop.y}`;
       state.treasureSelectedChestKey = key;
+      state.treasureSelectedFurniture = prop;
+      state.treasureSelectedFurnitureKey = getFurniturePropKey(prop);
       populateTreasureItemSelect();
       fillTreasureEditor(parseChestNoteToFields(prop));
-      openTreasureModal('chests');
+      openTreasureModal('chests', true);
+    }
+
+    function openTreasureModalForFurniture(prop) {
+      if (!prop) return openTreasureModal('search');
+      if (prop.kind === 'Chest') return openTreasureModalForChest(prop);
+      state.treasureSelectedChestKey = null;
+      state.treasureSelectedFurniture = prop;
+      state.treasureSelectedFurnitureKey = getFurniturePropKey(prop);
+      const zone = getZoneName(getZoneId(prop.x, prop.y));
+      const parsed = parseChestNoteToFields(prop);
+      const hasSpecificLoot = Boolean(parsed.gold > 0 || parsed.itemId || parsed.outcome === 'hazard' || parsed.outcome === 'nothing');
+      populateTreasureItemSelect();
+      if (hasSpecificLoot) {
+        fillTreasureEditor(parsed);
+      } else {
+        fillTreasureEditor({
+          title: `${prop.kind} Search`,
+          gold: 0,
+          itemId: '',
+          icon: '🧰',
+          desc: prop.note || `Searched the ${prop.kind} in ${zone}.`,
+          outcome: 'found'
+        });
+      }
+      openTreasureModal('search', true);
+      const banner = document.getElementById('treasure-drawn-banner');
+      if (banner) {
+        banner.textContent = hasSpecificLoot
+          ? `🧰 Searching ${prop.kind} (${zone}) — Quest loot/note loaded below, or draw a random Treasure Card!`
+          : `🧰 Searching ${prop.kind} (${zone}) — Draw a Treasure Card or customize what the Hero discovers!`;
+        banner.classList.remove('hidden');
+      }
     }
 
     function closeTreasureModal() {
@@ -25912,6 +26109,18 @@
         renderTreasureChestList();
         checkQuestAlarmTriggers(m, { type: 'chest', chestKey: state.treasureSelectedChestKey, outcome });
       }
+      // Mark searched room furniture & log the discovery!
+      if (state.treasureSelectedFurniture) {
+        const fProp = state.treasureSelectedFurniture;
+        markFurnitureSearched(m.id, fProp, true);
+        const fZone = getZoneName(getZoneId(fProp.x, fProp.y));
+        const who = hero ? hero.name : 'Party';
+        if (typeof appendDmLog === 'function') {
+          appendDmLog(`${who} searched ${fProp.kind} (${fZone}): ${title || (outcome === 'nothing' ? 'Nothing Found' : 'Treasure Found!')}`, 'treasure');
+        }
+        state.treasureSelectedFurniture = null;
+        state.treasureSelectedFurnitureKey = null;
+      }
 
       // Play authentic digitized audio on DM Console
       if (mode === 'chest') {
@@ -25943,6 +26152,7 @@
       };
 
       drawDungeonMap();
+      renderRoomInspector();
       syncPlayerDisplay(true, true);
       closeTreasureModal();
       showToast(

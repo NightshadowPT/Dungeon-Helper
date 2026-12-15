@@ -4086,25 +4086,29 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       display: block;
-      background-image: url('../assets/wizard/orb-empty.webp');
-      background-size: 100% 100%;
+      background-image: url('../assets/dm/icon-bp-heart-empty.webp?v=1');
+      background-size: contain;
+      background-position: center;
       background-repeat: no-repeat;
       transition: transform 0.14s ease, filter 0.18s ease;
     }
+    .wiz-ov-mp-orbs .wiz-orb {
+      background-image: url('../assets/dm/icon-mp-sapphire-empty.webp?v=1');
+    }
     .wiz-orb.is-bp-filled {
-      background-image: url('../assets/wizard/orb-ruby.webp');
+      background-image: url('../assets/dm/icon-bp-heart.webp?v=1');
       filter: drop-shadow(0 0 3px rgba(235, 52, 52, 0.55));
     }
     .wiz-orb.is-bp-bonus {
-      background-image: url('../assets/wizard/orb-ruby.webp');
+      background-image: url('../assets/dm/icon-bp-heart.webp?v=1');
       filter: hue-rotate(30deg) brightness(1.3) drop-shadow(0 0 4px rgba(255, 200, 80, 0.8));
     }
     .wiz-orb.is-mp-filled {
-      background-image: url('../assets/wizard/orb-sapphire.webp');
+      background-image: url('../assets/dm/icon-mp-sapphire.webp?v=1');
       filter: drop-shadow(0 0 3px rgba(64, 148, 255, 0.55));
     }
     .wiz-orb.is-beyond-max {
-      opacity: 0.58;
+      opacity: 0.55;
     }
 
     /* Transparent interactive hitboxes dead-center over the painted - and + buttons */
