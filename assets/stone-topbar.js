@@ -71,10 +71,10 @@
     }
 
     const stoneSound = document.getElementById('btn-stone-sound');
-    if (stoneSound) {
+    if (stoneSound && stoneSound.dataset.dmDirectMute !== '1') {
       stoneSound.addEventListener('click', () => {
         // Delegate to DM audio mute if present, or player sound toggle, else toggle local sound pref
-        const dmMute = document.getElementById('btn-toggle-audio');
+        const dmMute = document.getElementById('btn-toggle-audio') || document.getElementById('btn-master-mute');
         const plSound = document.getElementById('btn-sound-toggle');
         if (dmMute && dmMute !== stoneSound) {
           dmMute.click();
