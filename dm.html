@@ -1637,15 +1637,15 @@
     }
     @media (min-width: 1024px) {
       .dm-wing-left {
-        width: 28.2%;
-        flex: 0 0 28.2%;
+        width: 30.0%;
+        flex: 0 0 30.0%;
         transform-origin: right center;
         transform: rotateY(13.5deg);
         z-index: 14;
       }
       .dm-center-col {
-        width: 46.8%;
-        flex: 1 1 46.8%;
+        width: 45.0%;
+        flex: 1 1 45.0%;
         order: 0;
         margin-top: 31px;
         z-index: 12;
@@ -1659,8 +1659,8 @@
       }
     }
     @media (min-width: 1440px) {
-      .dm-wing-left  { width: 27.6%; flex: 0 0 27.6%; }
-      .dm-center-col { width: 47.4%; flex: 1 1 47.4%; }
+      .dm-wing-left  { width: 29.2%; flex: 0 0 29.2%; }
+      .dm-center-col { width: 45.8%; flex: 1 1 45.8%; }
       .dm-wing-right { width: 25.0%; flex: 0 0 25.0%; }
     }
 
@@ -2050,10 +2050,10 @@
       background: linear-gradient(180deg, #f6e8c8 0%, #ecd7ad 100%);
       border: none;
       border-radius: 3px;
-      padding: clamp(5px, 0.9vh, 9px) 9px clamp(5px, 0.9vh, 9px) 8px;
+      padding: clamp(8px, 1.1vh, 10px);
       display: flex;
-      align-items: center;
-      gap: 9px;
+      align-items: stretch;
+      gap: 10px;
       box-shadow: 0 3px 7px rgba(34, 18, 6, 0.38), inset 0 0 14px rgba(84, 52, 18, 0.24);
       transition: box-shadow 0.15s ease, filter 0.15s ease;
     }
@@ -2081,10 +2081,11 @@
       z-index: 2;
     }
 
-    /* Heroes Dashboard Ornate Portrait Frame (Exact Match without M/F Selector) + 3D Popout + Presence Gem */
+    /* Heroes Dashboard Ornate Portrait Frame (Exact 312/372 Aspect Ratio, Equal Margin All Around to Bronze Frame) */
     .dm-hero-portrait-btn {
       position: relative;
-      height: clamp(76px, min(7.6vw, 12.2vh), 112px);
+      align-self: stretch;
+      height: 100%;
       width: auto;
       aspect-ratio: 312 / 372;
       padding: 0;
@@ -2173,7 +2174,7 @@
       justify-content: center;
       text-align: center;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(6.6px, min(0.62vw, 1.02vh), 9px);
+      font-size: clamp(7px, min(0.68vw, 1.12vh), 9.8px);
       font-weight: 800;
       letter-spacing: 0.04em;
       color: #f4e6c8;
@@ -2185,11 +2186,11 @@
       text-overflow: ellipsis;
     }
     .dm-hero-frame-label.is-med {
-      font-size: clamp(5.8px, min(0.54vw, 0.9vh), 7.8px);
+      font-size: clamp(6.2px, min(0.58vw, 0.96vh), 8.4px);
       letter-spacing: 0.025em;
     }
     .dm-hero-frame-label.is-long {
-      font-size: clamp(5px, min(0.46vw, 0.76vh), 6.6px);
+      font-size: clamp(5.2px, min(0.48vw, 0.8vh), 7px);
       letter-spacing: 0.01em;
     }
     /* Bronze-Bezeled Connection Jewel: EMERALD GREEN when connected, RUBY RED when disconnected */
@@ -2197,8 +2198,8 @@
       position: absolute;
       top: -4px;
       left: -4px;
-      width: clamp(17px, min(1.4vw, 2.3vh), 21px);
-      height: clamp(17px, min(1.4vw, 2.3vh), 21px);
+      width: clamp(18px, min(1.5vw, 2.4vh), 22px);
+      height: clamp(18px, min(1.5vw, 2.4vh), 22px);
       object-fit: contain;
       z-index: 7;
       pointer-events: none;
@@ -2214,7 +2215,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 4px;
-      margin-bottom: clamp(2px, 0.45vh, 4px);
+      margin-bottom: clamp(3px, 0.55vh, 6px);
     }
     .dm-hero-identity {
       display: flex;
@@ -2224,7 +2225,7 @@
     }
     .dm-hero-name-main {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(12.5px, min(1.04vw, 1.75vh), 15px);
+      font-size: clamp(13px, min(1.1vw, 1.85vh), 16px);
       font-weight: 800;
       line-height: 1.06;
       letter-spacing: 0.02em;
@@ -2236,9 +2237,9 @@
     }
     .dm-hero-class-sub {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(10.5px, min(0.82vw, 1.38vh), 12px);
+      font-size: clamp(11px, min(0.86vw, 1.45vh), 12.6px);
       font-weight: 500;
-      line-height: 1.12;
+      line-height: 1.14;
       color: #543d25;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2249,15 +2250,15 @@
       align-items: center;
       gap: 3px;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(10.5px, min(0.84vw, 1.4vh), 12.2px);
+      font-size: clamp(11px, min(0.88vw, 1.48vh), 12.8px);
       font-weight: 700;
       color: #493118;
       flex-shrink: 0;
       padding-top: 1px;
     }
     .dm-gold-pouch-img {
-      width: clamp(14px, min(1.2vw, 2.0vh), 18px);
-      height: clamp(14px, min(1.2vw, 2.0vh), 18px);
+      width: clamp(15px, min(1.25vw, 2.1vh), 19px);
+      height: clamp(15px, min(1.25vw, 2.1vh), 19px);
       object-fit: contain;
       flex-shrink: 0;
       display: block;
@@ -2268,24 +2269,24 @@
       position: relative;
       display: flex;
       align-items: center;
-      gap: 3px;
-      padding: clamp(2px, 0.5vh, 5px) 0;
-      min-height: clamp(21px, 2.9vh, 28px);
+      gap: 4px;
+      padding: clamp(3px, 0.65vh, 6px) 0;
+      min-height: clamp(23px, 3.2vh, 31px);
       background: transparent;
     }
     .dm-orb-row.is-bp {
       border-bottom: 1px solid rgba(112, 80, 42, 0.30);
-      padding-bottom: clamp(3px, 0.65vh, 6px);
+      padding-bottom: clamp(4px, 0.8vh, 7px);
     }
     .dm-orb-row.is-mp {
-      padding-top: clamp(3px, 0.65vh, 6px);
+      padding-top: clamp(4px, 0.8vh, 7px);
       padding-bottom: 1px;
     }
     .dm-orb-label {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(10.5px, min(0.86vw, 1.45vh), 12.5px);
+      font-size: clamp(11px, min(0.9vw, 1.5vh), 13px);
       font-weight: 800;
-      width: 19px;
+      width: 20px;
       flex-shrink: 0;
       color: #382413;
     }
@@ -2298,10 +2299,10 @@
       min-width: 0;
       overflow: hidden;
     }
-    /* Uniform Full-Size BP Hearts & MP Sapphires across EVERY Character (Matches Raistlin!) */
+    /* Larger Uniform Full-Size BP Hearts & MP Blue Jewels across EVERY Character */
     .dm-gem-orb-btn {
-      width: clamp(13px, 1.04vw, 15.5px);
-      height: clamp(13px, 1.04vw, 15.5px);
+      width: clamp(14.5px, 1.18vw, 17.5px);
+      height: clamp(14.5px, 1.18vw, 17.5px);
       flex-shrink: 0;
       padding: 0;
       border: none;
@@ -2329,9 +2330,9 @@
     }
     .dm-orb-frac {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(11px, min(0.92vw, 1.55vh), 13.5px);
+      font-size: clamp(11.5px, min(0.96vw, 1.6vh), 14px);
       font-weight: 800;
-      min-width: 22px;
+      min-width: 24px;
       text-align: right;
       flex-shrink: 0;
     }
@@ -2496,18 +2497,18 @@
     }
     .dm-pchip-btn.is-crimson:hover { filter: brightness(1.12); }
 
-    /* Center Map Torn-Edge Riveted Parchment Quest Banner (1-to-1 ref_center_top.png!) */
+    /* Center Map Torn-Edge Riveted Parchment Quest Banner (Cut directly from DM_Dashboard_Mockup_v3!) */
     .dm-map-header {
       position: relative;
       z-index: 20;
       background-color: transparent;
-      background-image: url('assets/dm/dm-quest-strip.webp?v=2');
+      background-image: url('assets/dm/dm-quest-strip.webp?v=3');
       background-position: center;
       background-size: 100% 100%;
       background-repeat: no-repeat;
       border: none;
       border-radius: 0;
-      padding: 9px 22px 8px 24px;
+      padding: 10px 26px 8px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -18668,7 +18669,7 @@
             <span class="dm-hero-frame-label ${portraitLayers.bannerSizeCls}">${portraitLayers.bannerText}</span>
             <img src="${connGemUrl}" alt="" class="dm-hero-conn-gem-img ${connected ? 'is-connected' : 'is-disconnected'}" title="${connected ? 'Player Connected' : 'Not Connected'}" />
           </button>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0;">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:0;">
             <div class="dm-hero-meta-head">
               <div class="dm-hero-identity">
                 <div class="dm-hero-name-main" style="${fallen ? 'color:#8f2424;text-decoration:line-through;' : ''}">${h.name}</div>
