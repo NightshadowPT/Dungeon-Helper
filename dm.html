@@ -1615,7 +1615,6 @@
         padding: 28px clamp(42px, 4.4vw, 72px) 28px;
         perspective: 1620px;
         perspective-origin: 50% 52%;
-        transform-style: preserve-3d;
         overflow: visible;
       }
     }
@@ -1633,6 +1632,7 @@
       min-width: 0;
       min-height: 0;
       position: relative;
+      isolation: isolate;
       order: -1;
     }
     @media (min-width: 1024px) {
@@ -1648,7 +1648,7 @@
         flex: 1 1 48.4%;
         order: 0;
         margin-top: 31px;
-        z-index: 10;
+        z-index: 12;
       }
       .dm-wing-right {
         width: 25.8%;
@@ -1702,7 +1702,7 @@
       }
     }
 
-    /* Oxblood Beveled Stitched-Leather Trifold Panels */
+    /* Worn Distressed Oxblood Beveled Stitched-Leather Trifold Panels */
     .dm-leather-wing,
     .dm-leather-center {
       position: relative;
@@ -1710,65 +1710,68 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 12px 14px 14px;
+      padding: 15px 16px 16px;
       border-radius: 9px;
       background-color: #541c15;
       background-image:
-        radial-gradient(ellipse at 50% 6%, rgba(255, 200, 140, 0.18) 0%, transparent 50%),
-        linear-gradient(180deg, rgba(128, 36, 24, 0.45) 0%, rgba(74, 20, 14, 0.38) 52%, rgba(36, 9, 6, 0.62) 100%),
-        url('assets/dm/dm-leather-bg.webp?v=1');
-      background-size: 100% 100%, 100% 100%, 340px 340px;
-      background-repeat: no-repeat, no-repeat, repeat;
-      border: 2.5px solid #290d09;
+        radial-gradient(ellipse at 50% 8%, rgba(255, 204, 142, 0.12) 0%, transparent 52%),
+        linear-gradient(180deg, rgba(84, 22, 14, 0.18) 0%, rgba(44, 12, 8, 0.14) 52%, rgba(20, 5, 3, 0.34) 100%),
+        url('assets/dm/dm-leather-bg.webp?v=2');
+      background-size: 100% 100%, 100% 100%, 100% 100%;
+      background-repeat: no-repeat, no-repeat, no-repeat;
+      border: 2.5px solid #260b07;
       box-shadow:
         0 24px 52px rgba(0, 0, 0, 0.88),
-        inset 0 0 0 1.5px rgba(196, 134, 82, 0.42),
-        inset 0 0 28px rgba(18, 4, 2, 0.58),
-        inset 0 2px 1px rgba(255, 208, 152, 0.25);
+        inset 0 0 0 1.5px rgba(204, 142, 88, 0.42),
+        inset 0 0 24px rgba(18, 4, 2, 0.52),
+        inset 0 2px 1px rgba(255, 212, 156, 0.22);
     }
-    /* Directional 3D Lighting across Angled Side Flaps */
+    /* Directional 3D Lighting across Worn Angled Side Flaps */
     .dm-wing-left .dm-leather-wing {
       background-image:
-        linear-gradient(90deg, rgba(255, 198, 128, 0.14) 0%, transparent 28%, rgba(12, 2, 1, 0.46) 100%),
-        linear-gradient(180deg, rgba(128, 36, 24, 0.40) 0%, rgba(68, 18, 12, 0.36) 55%, rgba(32, 8, 5, 0.58) 100%),
-        url('assets/dm/dm-leather-bg.webp?v=1');
+        linear-gradient(90deg, rgba(255, 204, 134, 0.12) 0%, transparent 30%, rgba(10, 2, 1, 0.36) 100%),
+        linear-gradient(180deg, rgba(84, 22, 14, 0.16) 0%, rgba(44, 12, 8, 0.12) 55%, rgba(20, 5, 3, 0.32) 100%),
+        url('assets/dm/dm-leather-bg.webp?v=2');
       box-shadow:
         -12px 26px 46px rgba(0, 0, 0, 0.88),
-        inset 2px 0 6px rgba(255, 208, 142, 0.18),
-        inset -10px 0 18px rgba(10, 2, 1, 0.68),
-        inset 0 0 0 1.5px rgba(190, 128, 76, 0.42);
+        inset 2px 0 6px rgba(255, 210, 144, 0.18),
+        inset -10px 0 18px rgba(10, 2, 1, 0.62),
+        inset 0 0 0 1.5px rgba(196, 136, 82, 0.42);
     }
     .dm-wing-right .dm-leather-wing {
       background-image:
-        linear-gradient(270deg, rgba(255, 198, 128, 0.14) 0%, transparent 28%, rgba(12, 2, 1, 0.46) 100%),
-        linear-gradient(180deg, rgba(128, 36, 24, 0.40) 0%, rgba(68, 18, 12, 0.36) 55%, rgba(32, 8, 5, 0.58) 100%),
-        url('assets/dm/dm-leather-bg.webp?v=1');
+        linear-gradient(270deg, rgba(255, 204, 134, 0.12) 0%, transparent 30%, rgba(10, 2, 1, 0.36) 100%),
+        linear-gradient(180deg, rgba(84, 22, 14, 0.16) 0%, rgba(44, 12, 8, 0.12) 55%, rgba(20, 5, 3, 0.32) 100%),
+        url('assets/dm/dm-leather-bg.webp?v=2');
       box-shadow:
         12px 26px 46px rgba(0, 0, 0, 0.88),
-        inset -2px 0 6px rgba(255, 208, 142, 0.18),
-        inset 10px 0 18px rgba(10, 2, 1, 0.68),
-        inset 0 0 0 1.5px rgba(190, 128, 76, 0.42);
+        inset -2px 0 6px rgba(255, 210, 144, 0.18),
+        inset 10px 0 18px rgba(10, 2, 1, 0.62),
+        inset 0 0 0 1.5px rgba(196, 136, 82, 0.42);
     }
-    /* Crisp Double Saddle-Stitching Seam around Leather Panels */
+    /* Bold Chunky 3D Hand-Sewn Leather Saddle Stitching (Matches Reference Mockup!) */
     .dm-leather-wing::after,
     .dm-leather-center::after {
       content: "";
       position: absolute;
-      inset: 6px;
-      border: 1.5px dashed rgba(218, 166, 102, 0.46);
+      inset: 7px;
+      border: 3px dashed #c79458;
       border-radius: 5px;
       pointer-events: none;
       z-index: 3;
-      box-shadow: 0 0 0 1px rgba(24, 6, 4, 0.45);
+      box-shadow:
+        0 0 0 1.5px rgba(18, 4, 2, 0.72),
+        inset 0 0 0 1.5px rgba(18, 4, 2, 0.66);
+      opacity: 0.78;
     }
     .dm-leather-center {
-      padding: 13px 14px 12px;
+      padding: 15px 16px 14px;
       gap: 9px;
       box-shadow:
         0 24px 54px rgba(0, 0, 0, 0.9),
-        inset 0 0 0 1.5px rgba(192, 136, 80, 0.46),
-        inset 0 0 32px rgba(14, 3, 2, 0.65),
-        inset 0 1px 0 rgba(255, 218, 162, 0.25);
+        inset 0 0 0 1.5px rgba(198, 140, 84, 0.46),
+        inset 0 0 28px rgba(14, 3, 2, 0.56),
+        inset 0 1px 0 rgba(255, 218, 162, 0.24);
     }
     @media (min-width: 1024px) {
       .dm-wing-left .dm-leather-wing { border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
@@ -1776,26 +1779,26 @@
       .dm-leather-center { border-radius: 2px; }
     }
 
-    /* Stepped Hammered Antique Brass Corner Plates (1-to-1 Mockup Match) */
+    /* Larger Stepped Hammered Antique Brass Corner Protectors (Matches Reference Scale!) */
     .dm-brass-corner {
       position: absolute;
-      width: 38px;
-      height: 38px;
+      width: clamp(50px, 4.1vw, 64px);
+      height: clamp(50px, 4.1vw, 64px);
       pointer-events: none;
       z-index: 18;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.82));
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.86));
     }
-    .dm-brass-corner.tl { top: -3px; left: -3px; }
-    .dm-brass-corner.tr { top: -3px; right: -3px; transform: scaleX(-1); }
-    .dm-brass-corner.bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
-    .dm-brass-corner.br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
+    .dm-brass-corner.tl { top: -4px; left: -4px; }
+    .dm-brass-corner.tr { top: -4px; right: -4px; transform: scaleX(-1); }
+    .dm-brass-corner.bl { bottom: -4px; left: -4px; transform: scaleY(-1); }
+    .dm-brass-corner.br { bottom: -4px; right: -4px; transform: scale(-1, -1); }
 
     /* Raised Stitched-Leather Bookmark Tabs */
     .dm-bookmark-rail {
       display: flex;
       align-items: flex-end;
       gap: 4px;
-      padding: 0 18px;
+      padding: 0 22px;
       height: 33px;
       margin-bottom: -2px;
       position: relative;
@@ -1871,7 +1874,7 @@
       position: relative;
       z-index: 5;
       text-align: center;
-      padding: 4px 20px 10px;
+      padding: 4px 44px 10px;
       margin-bottom: 4px;
       flex-shrink: 0;
     }
@@ -2123,8 +2126,8 @@
       position: relative;
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 6px;
+      gap: 3px;
+      padding: 3px 5px;
       border-radius: 4px;
       min-height: 25px;
     }
@@ -2136,9 +2139,9 @@
     }
     .dm-orb-label {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
-      width: 17px;
+      width: 16px;
       flex-shrink: 0;
     }
     .dm-orb-row.is-bp .dm-orb-label { color: #82221e; }
@@ -2153,8 +2156,8 @@
       overflow: hidden;
     }
     .dm-gem-orb-btn {
-      width: 13.5px;
-      height: 13.5px;
+      width: clamp(10.5px, 0.85vw, 13px);
+      height: clamp(10.5px, 0.85vw, 13px);
       flex-shrink: 0;
       padding: 0;
       border: none;
@@ -2182,9 +2185,9 @@
     }
     .dm-orb-frac {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
-      min-width: 24px;
+      min-width: 22px;
       text-align: right;
       flex-shrink: 0;
     }
@@ -2347,17 +2350,20 @@
     /* Center Map Torn-Edge Riveted Parchment Quest Banner (1-to-1 ref_center_top.png!) */
     .dm-map-header {
       position: relative;
-      z-index: 6;
-      background: url('assets/dm/dm-quest-strip.webp?v=2') center / 100% 100% no-repeat;
+      z-index: 20;
+      background-color: transparent;
+      background-image: url('assets/dm/dm-quest-strip.webp?v=2');
+      background-position: center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
       border: none;
-      border-radius: 2px;
+      border-radius: 0;
       padding: 9px 22px 8px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.52));
     }
     .dm-map-quest-title {
       margin: 0;
@@ -2443,6 +2449,11 @@
       align-items: center;
       justify-content: center;
     }
+    @media (min-width: 1024px) {
+      .dm-map-stage-box {
+        min-height: 0;
+      }
+    }
     .dm-map-stage-box #grid-map-wrapper {
       width: 100%;
       max-height: 100%;
@@ -2474,7 +2485,7 @@
     /* Bottom 3-Button Stepped Notched Bronze & Crimson Action Plaques (1-to-1 ref_center_bot.png!) */
     .dm-center-action-dock {
       position: relative;
-      z-index: 6;
+      z-index: 20;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
@@ -2484,11 +2495,16 @@
       .dm-center-action-dock { grid-template-columns: 1fr; }
     }
     .dm-brass-cta {
+      position: relative;
       min-height: 45px;
       padding: 8px 16px;
       border: none;
       border-radius: 0;
-      background: url('assets/dm/dm-plaque-bronze.webp?v=2') center / 100% 100% no-repeat;
+      background-color: transparent;
+      background-image: url('assets/dm/dm-plaque-bronze.webp?v=2');
+      background-position: center;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
       color: #f8eed8;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: clamp(10.5px, 0.78vw, 12.5px);
@@ -2501,7 +2517,6 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.68));
       transition: transform 0.12s ease, filter 0.15s ease;
       text-align: center;
       white-space: nowrap;
@@ -2509,18 +2524,19 @@
       text-overflow: ellipsis;
     }
     .dm-brass-cta:hover {
-      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.74)) brightness(1.14);
+      filter: brightness(1.14);
       transform: translateY(-1px);
     }
     .dm-brass-cta:active { transform: scale(0.98); }
     .dm-brass-cta.hq-btn-active,
     .dm-brass-cta.is-gold {
-      background: url('assets/dm/dm-plaque-bronze.webp?v=2') center / 100% 100% no-repeat;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.68)) brightness(1.16) saturate(1.15);
+      background-color: transparent;
+      background-image: url('assets/dm/dm-plaque-bronze.webp?v=2');
       color: #fff9e6;
     }
     .dm-brass-cta.is-crimson {
-      background: url('assets/dm/dm-plaque-crimson.webp?v=2') center / 100% 100% no-repeat;
+      background-color: transparent;
+      background-image: url('assets/dm/dm-plaque-crimson.webp?v=2');
       color: #fff3ea;
     }
 
@@ -18684,7 +18700,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'dm-room-hero-chip';
-          btn.innerHTML = `<span style="opacity:0.75;">⚔</span><span>${h.name} (${state.heroBp[h.id] ?? h.maxBp} BP)</span>`;
+          btn.innerHTML = `<span style="opacity:0.75;">⚔</span><span>${h.name}</span>`;
           btn.addEventListener('click', () => openArmoryModal(h.id));
           chipsWrap.appendChild(btn);
         }
