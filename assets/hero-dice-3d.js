@@ -1369,6 +1369,7 @@
       const initQ = qNormalize([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5]);
       const isHit = (mode === 'attack' && targetFace === 'skull') ||
                     (mode === 'defend' && targetFace === 'white') ||
+                    (mode === 'dm_defend' && targetFace === 'black') ||
                     (mode === 'move');
 
       dice.push({
@@ -1407,12 +1408,17 @@
     const kind = mode === 'move' ? 'move' : 'combat';
     const dieR = computeDieRadius(list.length, w, h);
     const pts = computeFinalLandingPositions(list.length, w, h, dieR);
-    // For 1-3 idle dice, rest neatly on the right side of the felt just like Dice_Tray_Mockup.webp
-    const xOffset = list.length <= 3 ? Math.min(w * 0.24, w * 0.43 - dieR * (list.length * 1.15)) : 0;
+    // For wide Hero console trays, rest 1-3 idle dice neatly on the right; for compact inline DM trays, center them cleanly
+    const xOffset = (w / Math.max(1, h) > 1.8 && list.length <= 3)
+      ? Math.min(w * 0.24, w * 0.43 - dieR * (list.length * 1.15))
+      : 0;
 
     dock.dice = list.map((f, i) => {
       const yaw = (i % 2 === 0 ? -0.18 : 0.22) + (Math.random() - 0.5) * 0.10;
-      const isHit = (mode === 'attack' && f === 'skull') || (mode === 'defend' && f === 'white') || (mode === 'move');
+      const isHit = (mode === 'attack' && f === 'skull') ||
+                    (mode === 'defend' && f === 'white') ||
+                    (mode === 'dm_defend' && f === 'black') ||
+                    (mode === 'move');
       return {
         id: i,
         kind,
@@ -2108,6 +2114,51 @@
         document.addEventListener('DOMContentLoaded', mountDomEnhancements, { once: true });
       } else {
         mountDomEnhancements();
+      }
+    },
+    mountInlineTray(opts) {
+      if (!opts || !opts.canvasEl) return false;
+      dock.initialized = true;
+      dock.trayExpanded = true;
+      dock.trayEl = opts.trayEl || opts.canvasEl.parentElement;
+      dock.canvas = opts.canvasEl;
+      dock.bannerEl = opts.bannerEl || null;
+      dock.countBadgeEl = opts.countBadgeEl || null;
+      dock.callbacks = { ...(dock.callbacks || {}), ...(opts.callbacks || {}) };
+      if (!dock.glEngine && !dock.ctx) {
+        dock.glEngine = createWebGLDiceEngine(dock.canvas);
+        dock.ctx = dock.glEngine ? null : dock.canvas.getContext('2d');
+      }
+      if (!dock._inlineResizeWired) {
+        dock._inlineResizeWired = true;
+        window.addEventListener('resize', () => {
+          if (dock.trayExpanded && dock.canvas && dock.canvas.offsetParent !== null) {
+            renderDiceFrame();
+          }
+        });
+      }
+      updateTrayControlsUI();
+      return true;
+    },
+    rollInline(opts) {
+      if (!dock.canvas) return false;
+      dock.trayExpanded = true;
+      launch3DRoll(opts);
+      return true;
+    },
+    renderIdleInline(mode, faces) {
+      if (!dock.canvas) return false;
+      dock.trayExpanded = true;
+      if (!dock.rolling) {
+        spawnIdlePreviewDice(mode || 'attack', faces || ['skull', 'skull', 'black']);
+      } else {
+        renderDiceFrame();
+      }
+      return true;
+    },
+    refreshInline() {
+      if (dock.canvas && dock.canvas.offsetParent !== null) {
+        renderDiceFrame();
       }
     },
     syncHeroLog,

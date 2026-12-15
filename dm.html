@@ -2703,22 +2703,34 @@
       font-size: 11px !important;
     }
 
-    /* Moved Read Aloud to Heroes Card (Below Map — Aged Parchment inside Party Roster Sculpted Bronze Frame!) */
-    .dm-center-readaloud-card {
+    /* Moved Read Aloud to Heroes Section (Torn-Edge Aged Parchment Sheet Underneath + Inset Sculpted Bronze Frame at 2x Height!) */
+    .dm-center-readaloud-parchment {
       position: relative;
       z-index: 18;
       flex-shrink: 0;
-      color: #24160c;
-      background:
-        linear-gradient(180deg, rgba(248, 236, 206, 0.34) 0%, rgba(235, 214, 170, 0.42) 100%),
-        url('assets/dm/dm-parchment-scroll.webp?v=2') center / 122% 240% no-repeat;
-      border: none;
-      border-radius: 3px;
-      padding: clamp(9px, 1.1vh, 12px) 15px clamp(9px, 1.1vh, 12px) 15px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.62), inset 0 0 18px rgba(96, 63, 24, 0.28);
+      height: clamp(148px, 22.5vh, 208px);
+      padding: clamp(13px, 1.7vh, 18px) clamp(18px, 1.65vw, 24px);
+      background: url('assets/dm/dm-readaloud-parchment.webp?v=1') center / 100% 100% no-repeat;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
       display: flex;
       flex-direction: column;
-      gap: 4px;
+    }
+    .dm-center-readaloud-card {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      color: #24160c;
+      background:
+        radial-gradient(ellipse at 18% 15%, rgba(255, 250, 232, 0.44) 0%, transparent 56%),
+        radial-gradient(ellipse at 85% 88%, rgba(164, 122, 62, 0.18) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(248, 238, 212, 0.82) 0%, rgba(238, 220, 182, 0.86) 100%);
+      border: none;
+      border-radius: 3px;
+      padding: clamp(10px, 1.3vh, 14px) 16px clamp(10px, 1.3vh, 14px) 16px;
+      box-shadow: 0 3px 9px rgba(42, 22, 8, 0.38), inset 0 0 18px rgba(96, 63, 24, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .dm-center-readaloud-card::after {
       content: "";
@@ -2738,8 +2750,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 3px;
+      padding-bottom: 4px;
       border-bottom: 1px solid rgba(128, 92, 46, 0.30);
+      flex-shrink: 0;
     }
     .dm-center-readaloud-title {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -2750,7 +2763,8 @@
       color: #7c2414;
     }
     .dm-center-readaloud-body {
-      max-height: clamp(50px, 8.8vh, 88px);
+      flex: 1 1 0%;
+      min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       padding-right: 4px;
@@ -2762,8 +2776,8 @@
       margin: 0;
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
-      font-size: clamp(11.5px, 0.9vw, 13px);
-      line-height: 1.44;
+      font-size: clamp(12px, 0.96vw, 14px);
+      line-height: 1.5;
       color: #2b180a;
     }
 
@@ -2936,53 +2950,234 @@
       color: #e4ffe0;
     }
 
-    /* Green Baize Dice Tray inside Left Wing Dice Bookmark */
-    .dm-baize-well {
-      border-radius: 10px;
-      padding: 14px 10px;
-      min-height: 175px;
+    /* Hero-Dashboard-Matched 3D Walnut & Emerald-Felt Dice Tray inside Left Wing */
+    .dm-hero-dice-tray {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 688 / 520;
+      max-height: clamp(190px, 31vh, 268px);
+      flex-shrink: 0;
+      container-type: inline-size;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
+      user-select: none;
+    }
+    .dm-hero-dice-tray-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+    }
+    .dm-hero-dice-pit {
+      position: absolute;
+      inset: 21.5% 7% 7.5% 7%;
+      cursor: pointer;
+      overflow: visible;
+      z-index: 6;
+    }
+    .dm-dice-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .dm-d3-tap-hint {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.68rem, 4.4cqw, 0.96rem);
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(214, 198, 128, 0.56);
+      text-shadow: 0 1px 2px rgba(6, 22, 12, 0.88);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 3;
+      transition: opacity 0.22s ease;
+    }
+    .dm-hero-dice-tray.is-rolling-now .dm-d3-tap-hint {
+      opacity: 0.16;
+    }
+    /* Rolled Antique Parchment Result Scroll Banner with Flanking Crimson Ruby Diamonds (Exact Hero Dashboard Asset!) */
+    .dm-dice-3d-banner {
+      position: absolute;
+      left: 50%;
+      top: 5.5%;
+      width: 88%;
+      aspect-ratio: 960 / 133;
+      min-height: 30px;
+      transform: translateX(-50%) translateY(-5px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      background: radial-gradient(ellipse at 50% 42%, #245c3a 0%, #163e26 62%, #0e2919 100%);
-      border: 2.5px solid #8c6332;
-      box-shadow: inset 0 8px 22px rgba(0, 0, 0, 0.78), 0 3px 10px rgba(0, 0, 0, 0.45);
+      gap: 4px;
+      padding: 0 9.5%;
+      background: url('assets/wizard/dice-result-scroll.webp?v=1') center / 100% 100% no-repeat;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+      white-space: nowrap;
+      z-index: 14;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .dm-hq-die {
-      width: 46px;
-      height: 46px;
-      border-radius: 9px;
-      background: linear-gradient(145deg, #fff9ea 0%, #e5d2aa 68%, #c7ad7c 100%);
-      border: 1.5px solid #755934;
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.62), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    .dm-dice-3d-banner.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .dm-dice-3d-banner .wiz-d3-res-star {
+      color: #8a4b08;
+      font-size: 11px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .dm-dice-3d-banner.is-miss .wiz-d3-res-star { color: #8f1d18; }
+    .dm-dice-3d-banner .wiz-d3-res-head {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(9.5px, 3.3cqw, 11.5px);
+      font-weight: 900;
+      color: #241307;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 0 rgba(255, 246, 224, 0.55);
+    }
+    .dm-dice-3d-banner.is-miss .wiz-d3-res-head { color: #47120c; }
+    .dm-dice-3d-banner .wiz-d3-res-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(8.5px, 2.8cqw, 10px);
+      font-weight: 700;
+      color: #3d2410;
+      border-left: 1.5px solid rgba(72, 42, 16, 0.45);
+      padding-left: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Carved Dark Walnut Control Dock Matching Hero Dashboard Bottom Lip */
+    .dm-hero-dice-controls {
+      flex-shrink: 0;
+      border-radius: 6px;
+      padding: 8px 9px;
+      background: linear-gradient(180deg, #3c2213 0%, #24130a 100%);
+      border: 1.5px solid #8c6434;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 164, 0.2), 0 4px 10px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dm-d3-stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(186, 144, 78, 0.28);
+    }
+    .dm-d3-stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+    .dm-d3-dice-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #e8d3a8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    }
+    .dm-d3-step-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid rgba(196, 154, 88, 0.72);
+      border-radius: 3px;
+      background: linear-gradient(180deg, #4b2d18 0%, #26140a 100%);
+      color: #f8e4b6;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      animation: dmPopDie 0.22s ease-out;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 160, 0.22), 0 1px 3px rgba(0, 0, 0, 0.85);
+      transition: filter 0.14s ease, transform 0.08s ease;
     }
-    .dm-hq-die img {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      display: block;
-    }
-    .dm-hq-die.is-black {
-      background: linear-gradient(145deg, #f3e4c3 0%, #d4be92 70%, #b59a69 100%);
-    }
-    .dm-hq-die.is-move {
-      background: linear-gradient(145deg, #b82924 0%, #7d1512 68%, #520c0a 100%);
-      border-color: #eab36c;
-      color: #fff6dc;
-      font-family: Georgia, serif;
-      font-size: 21px;
+    .dm-d3-step-btn:hover { filter: brightness(1.25); border-color: #f0ca7d; }
+    .dm-d3-step-btn:active { transform: scale(0.94); }
+    .dm-d3-count {
+      min-width: 28px;
+      height: 24px;
+      padding: 0 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #160c06 0%, #24140a 100%);
+      border: 1px solid rgba(182, 142, 82, 0.65);
+      border-radius: 3px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.88);
+      font-family: 'Inter', 'Cinzel', sans-serif;
+      font-size: 13px;
       font-weight: 900;
+      color: #fff6e0;
+      line-height: 1;
     }
-    @keyframes dmPopDie {
-      0% { transform: scale(0.66) rotate(-16deg); opacity: 0.35; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    .dm-d3-mode-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cfb789;
+      opacity: 0.9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* Hero Dashboard Ornate Beveled Walnut (Idle) & Glowing Antique-Gold (Active) Roll Buttons */
+    .dm-d3-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .dm-d3-roll-btn {
+      position: relative;
+      height: 36px;
+      padding: 0 8px;
+      border: none;
+      background: transparent url('assets/wizard/btn-roll-idle.webp?v=2') center / 100% 100% no-repeat;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ead8b8;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+      transition: filter 0.14s ease, transform 0.08s ease, color 0.14s ease;
+    }
+    .dm-d3-roll-btn:hover {
+      filter: brightness(1.16) drop-shadow(0 2px 6px rgba(235, 184, 86, 0.38));
+      color: #fff6de;
+      transform: translateY(-1px);
+    }
+    .dm-d3-roll-btn:active { transform: translateY(1px) scale(0.985); }
+    .dm-d3-roll-btn.is-active {
+      background-image: url('assets/wizard/btn-roll-active.webp?v=2');
+      color: #fffaf0;
+      text-shadow: 0 1px 3px rgba(56, 26, 4, 0.96), 0 0 8px rgba(255, 224, 140, 0.35);
+      filter: drop-shadow(0 0 6px rgba(240, 184, 72, 0.5)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
     }
 
     /* Compact Audio Grid & Wrapped SFX Category Pills (Zero horizontal scrollbar!) */
@@ -3302,43 +3497,36 @@
             </div>
           </div>
 
-          <!-- LEFT TAB 3: GREEN-BAIZE ZARGON DICE TRAY -->
-          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0;gap:9px;">
-            <div class="dm-baize-well">
-              <div id="dm-dice-context" class="text-[11px] font-bold uppercase tracking-widest" style="color:#b9e2c7;">
-                Zargon Combat Dice
-              </div>
-              <div id="dice-results" class="flex flex-wrap items-center justify-center gap-2 min-h-[54px]">
-                <span class="text-xs text-[#cde8d6]/80 text-center px-2">Roll Combat Dice for Skulls, White Shields &amp; Black Shields</span>
-              </div>
-              <div id="dice-summary" class="text-xs font-bold text-[#fff3d4] text-center px-3 py-1 rounded-full" style="background:rgba(12,33,20,0.88);border:1px solid rgba(214,164,78,0.55);">
-                Ready to roll
+          <!-- LEFT TAB 3: HERO-STYLE 3D WALNUT & EMERALD-FELT DICE TRAY -->
+          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0;gap:8px;overflow:hidden;">
+            <div id="dm-hero-dice-tray" class="dm-hero-dice-tray">
+              <img src="assets/dm/dm-dice-tray-well.webp?v=1" alt="" class="dm-hero-dice-tray-art" aria-hidden="true" />
+              <div id="dm-dice-3d-banner" class="dm-dice-3d-banner" aria-live="polite"></div>
+              <div id="dm-hero-dice-pit" class="dm-hero-dice-pit" title="Tap felt to roll 3D dice" role="button" tabindex="0">
+                <div class="dm-d3-tap-hint">TAP TO ROLL</div>
+                <canvas id="dm-dice-3d-canvas" class="dm-dice-3d-canvas"></canvas>
               </div>
             </div>
 
-            <div class="dm-parchment-pane is-subcard" style="flex:0 0 auto;gap:8px;">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider" style="color:#5c3518;">Combat Dice Count</span>
-                <span class="text-[11px] font-semibold" style="color:#6e4a24;">HeroQuest d6</span>
+            <div class="dm-hero-dice-controls">
+              <div class="dm-d3-stepper-row">
+                <div class="dm-d3-stepper-group" title="Adjust number of dice">
+                  <span class="dm-d3-dice-label">DICE:</span>
+                  <button type="button" id="btn-dm-d3-minus" class="dm-d3-step-btn" aria-label="Remove die">−</button>
+                  <span id="dm-d3-count" class="dm-d3-count">3</span>
+                  <button type="button" id="btn-dm-d3-plus" class="dm-d3-step-btn" aria-label="Add die">+</button>
+                </div>
+                <span id="dm-dice-context" class="dm-d3-mode-tag">Combat Dice</span>
               </div>
-              <div class="dm-dice-grid-6">
-                <button data-dice="1" type="button" class="dice-count-btn dm-pchip-btn justify-center">1</button>
-                <button data-dice="2" type="button" class="dice-count-btn dm-pchip-btn justify-center">2</button>
-                <button data-dice="3" type="button" class="dice-count-btn dm-pchip-btn is-crimson hq-btn-active justify-center">3</button>
-                <button data-dice="4" type="button" class="dice-count-btn dm-pchip-btn justify-center">4</button>
-                <button data-dice="5" type="button" class="dice-count-btn dm-pchip-btn justify-center">5</button>
-                <button data-dice="6" type="button" class="dice-count-btn dm-pchip-btn justify-center">6</button>
-              </div>
-              <button id="btn-roll-combat-dice" type="button" class="dm-brass-cta is-crimson w-full">
-                Roll <span id="dice-count-label">3</span> Combat Dice
-              </button>
-              <div class="grid grid-cols-2 gap-1.5 pt-1" style="border-top:1px solid rgba(155,122,73,0.42);">
-                <button id="btn-roll-move-2d6" type="button" class="dm-pchip-btn justify-center">🥾 Roll 2d6</button>
-                <button id="btn-roll-trap-1d" type="button" class="dm-pchip-btn justify-center">⚠️ 1d Trap Check</button>
+              <div class="dm-d3-btn-grid">
+                <button id="btn-roll-combat-dice" type="button" class="dm-d3-roll-btn is-active" data-dm-roll-mode="attack">ATTACK</button>
+                <button id="btn-roll-defend-dice" type="button" class="dm-d3-roll-btn" data-dm-roll-mode="dm_defend">DEFEND</button>
+                <button id="btn-roll-move-2d6" type="button" class="dm-d3-roll-btn" data-dm-roll-mode="move">MOVEMENT</button>
+                <button id="btn-roll-trap-1d" type="button" class="dm-d3-roll-btn" data-dm-roll-mode="trap">1D TRAP</button>
               </div>
             </div>
 
-            <div class="dm-parchment-pane is-subcard" style="min-height:86px;padding:9px;gap:5px;">
+            <div class="dm-parchment-pane is-subcard" style="flex:1 1 0%;min-height:70px;padding:8px 9px;gap:4px;overflow-y:auto;">
               <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:#6e4a24;">Recent Rolls</div>
               <ul id="dm-recent-rolls-list" class="space-y-1 text-[11px] font-mono" style="color:#382213;">
                 <li style="color:#785836;font-style:italic;">No rolls yet this session.</li>
@@ -3441,22 +3629,14 @@
           </div>
         </div>
 
-        <!-- READ ALOUD TO HEROES (Warm Parchment Framed in Party Roster Sculpted Bronze) -->
-        <div class="dm-center-readaloud-card" aria-label="Read Aloud to Heroes">
-          <div class="dm-center-readaloud-head">
-            <span class="dm-center-readaloud-title">Read Aloud to Heroes</span>
-            <button id="btn-edit-room-desc" type="button" class="dm-pchip-btn" style="padding:2px 7px;font-size:10.5px;">
-              ✎ Edit
-            </button>
-          </div>
-          <div class="dm-center-readaloud-body">
-            <p id="room-description-text"></p>
-          </div>
-          <div id="room-description-editor" class="hidden space-y-2 pt-1">
-            <textarea id="room-description-input" rows="3" class="w-full rounded-lg border border-[#8f6c3c] bg-[#fffaf0] p-2 text-xs text-[#241911] font-serif-hq focus:outline-none focus:border-[#7d1d1d]"></textarea>
-            <div class="flex justify-end gap-2">
-              <button id="btn-cancel-room-edit" type="button" class="rounded-lg px-3 py-1 text-xs font-semibold bg-[#d8c49e] text-[#2b1c10] cursor-pointer">Cancel</button>
-              <button id="btn-save-room-edit" type="button" class="rounded-lg px-3.5 py-1 text-xs font-bold bg-[#6b1d1d] text-[#fff2d6] cursor-pointer">Save</button>
+        <!-- READ ALOUD TO HEROES (Torn-Edge Parchment Sheet Underneath + Inset Sculpted Bronze Frame) -->
+        <div class="dm-center-readaloud-parchment" aria-label="Read Aloud to Heroes">
+          <div class="dm-center-readaloud-card">
+            <div class="dm-center-readaloud-head">
+              <span class="dm-center-readaloud-title">Read Aloud to Heroes</span>
+            </div>
+            <div class="dm-center-readaloud-body">
+              <p id="room-description-text"></p>
             </div>
           </div>
         </div>
@@ -3988,8 +4168,8 @@
       <!-- Clean Gameplay Action Bar -->
       <div class="stone-panel rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-1.5">
         <button id="mc-btn-phase" class="hidden hq-btn hq-btn-active rounded-lg px-3 text-xs font-bold">⚡ Advance Phase</button>
-        <button id="mc-btn-roll-atk" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(224,96,82,0.7);color:#ffdcd3;background:linear-gradient(180deg,#6e1b19 0%,#44100f 100%);" title="Roll this monster's Attack Dice in Zargon's Dice Tray">⚔️ Roll Atk</button>
-        <button id="mc-btn-roll-def" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(214,164,78,0.65);color:#fff0cc;background:linear-gradient(180deg,#5b3a17 0%,#3a240e 100%);" title="Roll this monster's Defend Dice in Zargon's Dice Tray">🛡️ Roll Def</button>
+        <button id="mc-btn-roll-atk" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(224,96,82,0.7);color:#ffdcd3;background:linear-gradient(180deg,#6e1b19 0%,#44100f 100%);" title="Roll this monster's Attack Dice in Dice Tray">⚔️ Roll Atk</button>
+        <button id="mc-btn-roll-def" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(214,164,78,0.65);color:#fff0cc;background:linear-gradient(180deg,#5b3a17 0%,#3a240e 100%);" title="Roll this monster's Defend Dice in Dice Tray">🛡️ Roll Def</button>
         <button id="mc-btn-sfx" class="hq-btn rounded-lg px-3 text-xs font-semibold">🔊 Sound</button>
         <button id="mc-btn-defeat" class="hq-btn rounded-lg px-3 text-xs font-semibold">💀 Mark Defeated</button>
         <button id="mc-btn-close" class="hq-btn rounded-lg px-3 text-xs font-semibold">✕ Close</button>
@@ -4400,6 +4580,7 @@
   <script src="heroes/roster.js?v=5"></script>
   <script src="assets/hero-npcs.js?v=1"></script>
   <script src="assets/hq-qr.js?v=1"></script>
+  <script src="assets/hero-dice-3d.js?v=8"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -19052,9 +19233,13 @@
       const sel = document.getElementById('room-jump-select');
       if (sel && sel.value !== zoneId) sel.value = zoneId;
 
-      document.getElementById('room-description-text').textContent = getRoomDescription(m, zoneId);
-      document.getElementById('room-description-editor').classList.add('hidden');
-      document.getElementById('room-description-text').classList.remove('hidden');
+      const descTextEl = document.getElementById('room-description-text');
+      if (descTextEl) {
+        descTextEl.textContent = getRoomDescription(m, zoneId);
+        descTextEl.classList.remove('hidden');
+      }
+      const descEditorEl = document.getElementById('room-description-editor');
+      if (descEditorEl) descEditorEl.classList.add('hidden');
 
       const chipsWrap = document.getElementById('room-contents-chips');
       chipsWrap.innerHTML = '';
@@ -19096,7 +19281,7 @@
         const infoBtn = document.createElement('button');
         infoBtn.type = 'button';
         infoBtn.className = `dm-room-mon-chip${isDead ? ' is-dead' : ''}`;
-        infoBtn.innerHTML = `<span>${MONSTER_ICONS[mon.type] || '👹'}</span><span>${mon.label || mon.type}</span><span style="opacity:0.88;font-size:11px;">${curBp}/${st.bp} BP</span>`;
+        infoBtn.innerHTML = `<span>${mon.label || mon.type}</span><span style="opacity:0.88;font-size:11px;">${curBp}/${st.bp} BP</span>`;
         infoBtn.addEventListener('click', () => {
           showElementSpotlight(m, { kind: 'monster', monster: mon, stats: st });
           openMonsterCard(m, mon);
@@ -23010,10 +23195,13 @@
       });
       const leftStage = document.getElementById('dm-left-parchment-stage');
       if (leftStage) leftStage.classList.toggle('is-dark-stage', tab === 'dice');
-      const titleMap = { party: 'Party Roster', monsters: 'Active Monsters', dice: "Zargon's Dice Tray" };
+      const titleMap = { party: 'Party Roster', monsters: 'Active Monsters', dice: 'Dice Tray' };
       const titleEl = document.getElementById('dm-left-title');
       if (titleEl) titleEl.textContent = titleMap[tab] || 'Party Roster';
       if (tab === 'monsters') renderMonsterTracker();
+      if (tab === 'dice') {
+        requestAnimationFrame(() => ensureDm3DDiceTray(true));
+      }
     }
 
     function dmSwitchRightTab(tab) {
@@ -23291,19 +23479,47 @@
       });
     }
 
-    const SKULL_DIE_SVG = '<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><path d="M18 4C11.2 4 6.5 8.8 6.5 15c0 3.7 1.8 6.8 4.4 8.6V28c0 1.4 1.1 2.5 2.5 2.5h9.2c1.4 0 2.5-1.1 2.5-2.5v-4.4c2.6-1.8 4.4-4.9 4.4-8.6C29.5 8.8 24.8 4 18 4z" fill="#2c190e"/><circle cx="13.5" cy="15.2" r="2.7" fill="#f7ebd0"/><circle cx="22.5" cy="15.2" r="2.7" fill="#f7ebd0"/><path d="M18 18.2l-1.7 3.4h3.4L18 18.2z" fill="#f7ebd0"/><rect x="13.2" y="25" width="2" height="4.2" rx="0.8" fill="#f7ebd0"/><rect x="17" y="25" width="2" height="4.2" rx="0.8" fill="#f7ebd0"/><rect x="20.8" y="25" width="2" height="4.2" rx="0.8" fill="#f7ebd0"/></svg>';
-    const WHITE_SHIELD_SVG = '<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><path d="M18 3.5L6 8v9.2c0 7.8 5.1 13.7 12 15.8 6.9-2.1 12-8 12-15.8V8L18 3.5z" fill="#fffaf0" stroke="#2f1c0f" stroke-width="2.4"/><path d="M18 7.2L9.2 10.6v6.6c0 5.7 3.6 10.1 8.8 11.8 5.2-1.7 8.8-6.1 8.8-11.8v-6.6L18 7.2z" fill="none" stroke="#8a6534" stroke-width="1.3"/><path d="M18 10v16M11.5 16.5h13" stroke="#2f1c0f" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    const BLACK_SHIELD_SVG = '<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><path d="M18 3.5L6 8v9.2c0 7.8 5.1 13.7 12 15.8 6.9-2.1 12-8 12-15.8V8L18 3.5z" fill="#1d140f" stroke="#5c4224" stroke-width="2.2"/><path d="M18 8.5c-3.3 0-5.8 2.4-5.8 5.6 0 2 1 3.7 2.5 4.7v2.8h6.6v-2.8c1.5-1 2.5-2.7 2.5-4.7 0-3.2-2.5-5.6-5.8-5.6z" fill="#e8d4aa"/><circle cx="15.7" cy="13.8" r="1.4" fill="#1d140f"/><circle cx="20.3" cy="13.8" r="1.4" fill="#1d140f"/></svg>';
+    let dmDiceMode = 'attack';
+    let dm3DTrayMounted = false;
+    let dmLastRolledFaces = ['skull', 'skull', 'black'];
+    let dmLastRolledMode = 'attack';
+
+    function setDmDiceMode(mode) {
+      dmDiceMode = mode || 'attack';
+      document.querySelectorAll('[data-dm-roll-mode]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.dmRollMode === dmDiceMode);
+      });
+    }
+
+    function ensureDm3DDiceTray(renderIdle = false) {
+      if (!window.HeroDockExperience || typeof window.HeroDockExperience.mountInlineTray !== 'function') return false;
+      const canvasEl = document.getElementById('dm-dice-3d-canvas');
+      if (!canvasEl) return false;
+      if (!dm3DTrayMounted) {
+        dm3DTrayMounted = window.HeroDockExperience.mountInlineTray({
+          trayEl: document.getElementById('dm-hero-dice-tray'),
+          canvasEl,
+          bannerEl: document.getElementById('dm-dice-3d-banner'),
+          countBadgeEl: document.getElementById('dm-d3-count'),
+          callbacks: {
+            getRollCount: () => state.diceCount || 3,
+            adjustDiceCount: (_m, delta) => updateDiceCountUI((state.diceCount || 3) + delta),
+            triggerRoll: () => triggerDmCurrentDiceRoll()
+          }
+        });
+      }
+      if (dm3DTrayMounted && renderIdle) {
+        window.HeroDockExperience.renderIdleInline(dmLastRolledMode, dmLastRolledFaces);
+      }
+      return dm3DTrayMounted;
+    }
 
     function updateDiceCountUI(n) {
-      state.diceCount = Math.max(1, Math.min(6, Number(n) || 3));
+      state.diceCount = Math.max(1, Math.min(10, Number(n) || 3));
+      const countEl = document.getElementById('dm-d3-count');
+      if (countEl) countEl.textContent = String(state.diceCount);
       const lbl = document.getElementById('dice-count-label');
       if (lbl) lbl.textContent = state.diceCount;
-      document.querySelectorAll('.dice-count-btn').forEach(b => {
-        const active = Number(b.dataset.dice) === state.diceCount;
-        b.classList.toggle('hq-btn-active', active);
-        b.classList.toggle('is-crimson', active);
-      });
     }
 
     function pushRecentRoll(line) {
@@ -23317,58 +23533,104 @@
       }
     }
 
-    function rollHeroQuestDice(count, contextLabel = 'Zargon Combat Roll') {
+    function triggerDmCurrentDiceRoll() {
+      if (dmDiceMode === 'move') {
+        rollMovement2d6();
+      } else if (dmDiceMode === 'trap') {
+        rollHeroQuestDice(1, 'Trap Check', 'attack');
+        setDmDiceMode('trap');
+      } else if (dmDiceMode === 'dm_defend') {
+        rollHeroQuestDice(state.diceCount, 'Defend Roll', 'dm_defend');
+      } else {
+        rollHeroQuestDice(state.diceCount, 'Attack Roll', 'attack');
+      }
+    }
+
+    function rollHeroQuestDice(count, contextLabel = 'Attack Roll', mode = 'attack') {
       const n = Math.max(1, Math.min(10, Number(count) || 3));
-      const faces = [
-        { type: 'skull', label: 'Skull', html: SKULL_DIE_SVG, cls: '' },
-        { type: 'skull', label: 'Skull', html: SKULL_DIE_SVG, cls: '' },
-        { type: 'skull', label: 'Skull', html: SKULL_DIE_SVG, cls: '' },
-        { type: 'white', label: 'White Shield', html: WHITE_SHIELD_SVG, cls: '' },
-        { type: 'white', label: 'White Shield', html: WHITE_SHIELD_SVG, cls: '' },
-        { type: 'black', label: 'Black Shield', html: BLACK_SHIELD_SVG, cls: ' is-black' }
-      ];
+      const facesPool = ['skull', 'skull', 'skull', 'white', 'white', 'black'];
       const results = [];
-      for (let i = 0; i < n; i++) results.push(faces[Math.floor(Math.random() * 6)]);
+      for (let i = 0; i < n; i++) results.push(facesPool[Math.floor(Math.random() * 6)]);
+
+      const isDefend = mode === 'dm_defend' || mode === 'defend';
+      const isTrap = mode === 'trap' || /trap/i.test(contextLabel);
+      setDmDiceMode(isTrap ? 'trap' : (isDefend ? 'dm_defend' : 'attack'));
 
       const ctxEl = document.getElementById('dm-dice-context');
       if (ctxEl) ctxEl.textContent = contextLabel;
-      const wrap = document.getElementById('dice-results');
-      if (wrap) {
-        wrap.innerHTML = '';
-        results.forEach(r => {
-          const die = document.createElement('div');
-          die.className = 'dm-hq-die' + r.cls;
-          die.title = r.label;
-          die.innerHTML = r.html;
-          wrap.appendChild(die);
-        });
+
+      const skulls = results.filter(r => r === 'skull').length;
+      const white = results.filter(r => r === 'white').length;
+      const black = results.filter(r => r === 'black').length;
+      const summary = `${skulls} Skull${skulls !== 1 ? 's' : ''} • ${white} White • ${black} Black`;
+
+      let headline, detail, isMiss;
+      if (isTrap) {
+        headline = skulls > 0 ? 'SKULL! TRAP HITS' : 'SAFE! NO SKULL';
+        detail = `${white}W • ${black}B`;
+        isMiss = skulls === 0;
+      } else if (isDefend) {
+        headline = `${black} BLACK SHIELD${black !== 1 ? 'S' : ''}`;
+        detail = `${skulls}S • ${white}W`;
+        isMiss = black === 0;
+      } else {
+        headline = `${skulls} SKULL${skulls !== 1 ? 'S' : ''}`;
+        detail = `${white}W • ${black}B`;
+        isMiss = skulls === 0;
       }
 
-      const skulls = results.filter(r => r.type === 'skull').length;
-      const white = results.filter(r => r.type === 'white').length;
-      const black = results.filter(r => r.type === 'black').length;
-      const summary = `${skulls} Skull${skulls !== 1 ? 's' : ''} • ${white} White • ${black} Black`;
-      const sumEl = document.getElementById('dice-summary');
-      if (sumEl) sumEl.textContent = summary;
-      pushRecentRoll(`${n}d ${contextLabel}: ${summary}`);
-      appendDmLog(`🎲 ${contextLabel} (${n}d): ${summary}`, 'combat');
+      dmLastRolledFaces = results.slice();
+      dmLastRolledMode = isDefend ? 'dm_defend' : 'attack';
+
+      const finishLog = () => {
+        pushRecentRoll(`${n}d ${contextLabel}: ${summary}`);
+        appendDmLog(`🎲 ${contextLabel} (${n}d): ${summary}`, 'combat');
+      };
+
+      if (ensureDm3DDiceTray(false) && window.HeroDockExperience && typeof window.HeroDockExperience.rollInline === 'function') {
+        window.HeroDockExperience.rollInline({
+          mode: isDefend ? 'dm_defend' : 'attack',
+          count: n,
+          results,
+          headline,
+          detail,
+          isMiss,
+          onComplete: finishLog
+        });
+      } else {
+        finishLog();
+      }
     }
 
     function rollMovement2d6() {
       const d1 = 1 + Math.floor(Math.random() * 6);
       const d2 = 1 + Math.floor(Math.random() * 6);
       const total = d1 + d2;
+      setDmDiceMode('move');
       const ctxEl = document.getElementById('dm-dice-context');
-      if (ctxEl) ctxEl.textContent = '2d6 Movement Roll';
-      const wrap = document.getElementById('dice-results');
-      if (wrap) {
-        wrap.innerHTML = `<div class="dm-hq-die is-move">${d1}</div><div class="dm-hq-die is-move">${d2}</div>`;
+      if (ctxEl) ctxEl.textContent = '2d6 Movement';
+
+      dmLastRolledFaces = [d1, d2];
+      dmLastRolledMode = 'move';
+
+      const finishLog = () => {
+        pushRecentRoll(`2d6 Move → ${total} (${d1}+${d2})`);
+        appendDmLog(`🥾 Rolled 2d6 Movement: ${total} (${d1}+${d2})`, 'map');
+      };
+
+      if (ensureDm3DDiceTray(false) && window.HeroDockExperience && typeof window.HeroDockExperience.rollInline === 'function') {
+        window.HeroDockExperience.rollInline({
+          mode: 'move',
+          count: 2,
+          results: [d1, d2],
+          headline: `${total} SQUARES`,
+          detail: `${d1} + ${d2}`,
+          isMiss: false,
+          onComplete: finishLog
+        });
+      } else {
+        finishLog();
       }
-      const summary = `Total: ${total} Squares (${d1} + ${d2})`;
-      const sumEl = document.getElementById('dice-summary');
-      if (sumEl) sumEl.textContent = summary;
-      pushRecentRoll(`2d6 Move → ${total} (${d1}+${d2})`);
-      appendDmLog(`🥾 Zargon rolled 2d6: ${total} (${d1}+${d2})`, 'map');
     }
 
     /*************************************************************************
@@ -23618,24 +23880,39 @@
     const toggleRoomFogBtn = document.getElementById('btn-toggle-room-fog');
     if (toggleRoomFogBtn) toggleRoomFogBtn.addEventListener('click', toggleSelectedZoneFog);
     document.getElementById('btn-toolbar-toggle-fog').addEventListener('click', toggleSelectedZoneFog);
-    document.getElementById('btn-edit-room-desc').addEventListener('click', () => {
-      const m = getCurrentMission();
-      document.getElementById('room-description-input').value = getRoomDescription(m, state.selectedZoneId);
-      document.getElementById('room-description-text').classList.add('hidden');
-      document.getElementById('room-description-editor').classList.remove('hidden');
-    });
-    document.getElementById('btn-cancel-room-edit').addEventListener('click', () => {
-      document.getElementById('room-description-editor').classList.add('hidden');
-      document.getElementById('room-description-text').classList.remove('hidden');
-    });
-    document.getElementById('btn-save-room-edit').addEventListener('click', () => {
-      const m = getCurrentMission();
-      const val = document.getElementById('room-description-input').value.trim();
-      state.customRoomDescs[`${m.id}:${state.selectedZoneId}`] = val;
-      try { localStorage.setItem('hq_custom_room_descs', JSON.stringify(state.customRoomDescs)); } catch (e) {}
-      renderRoomInspector();
-      showToast(`Saved description for ${getZoneName(state.selectedZoneId)}`);
-    });
+    const editRoomDescBtn = document.getElementById('btn-edit-room-desc');
+    if (editRoomDescBtn) {
+      editRoomDescBtn.addEventListener('click', () => {
+        const m = getCurrentMission();
+        const inp = document.getElementById('room-description-input');
+        const txt = document.getElementById('room-description-text');
+        const ed = document.getElementById('room-description-editor');
+        if (inp) inp.value = getRoomDescription(m, state.selectedZoneId);
+        if (txt) txt.classList.add('hidden');
+        if (ed) ed.classList.remove('hidden');
+      });
+    }
+    const cancelRoomEditBtn = document.getElementById('btn-cancel-room-edit');
+    if (cancelRoomEditBtn) {
+      cancelRoomEditBtn.addEventListener('click', () => {
+        const ed = document.getElementById('room-description-editor');
+        const txt = document.getElementById('room-description-text');
+        if (ed) ed.classList.add('hidden');
+        if (txt) txt.classList.remove('hidden');
+      });
+    }
+    const saveRoomEditBtn = document.getElementById('btn-save-room-edit');
+    if (saveRoomEditBtn) {
+      saveRoomEditBtn.addEventListener('click', () => {
+        const m = getCurrentMission();
+        const inp = document.getElementById('room-description-input');
+        const val = inp ? inp.value.trim() : '';
+        state.customRoomDescs[`${m.id}:${state.selectedZoneId}`] = val;
+        try { localStorage.setItem('hq_custom_room_descs', JSON.stringify(state.customRoomDescs)); } catch (e) {}
+        renderRoomInspector();
+        showToast(`Saved description for ${getZoneName(state.selectedZoneId)}`);
+      });
+    }
 
     document.getElementById('img-tool-fog').addEventListener('click', () => {
       state.imgTool = 'fog';
@@ -23949,17 +24226,30 @@
       renderMonsterTracker();
       appendDmLog('Cleared defeated extra tracked monsters', 'combat');
     });
-    document.querySelectorAll('.dice-count-btn').forEach(btn => {
-      btn.addEventListener('click', () => updateDiceCountUI(Number(btn.dataset.dice)));
-    });
-    document.getElementById('btn-roll-combat-dice').addEventListener('click', () => rollHeroQuestDice(state.diceCount, 'Zargon Combat Roll'));
+    const dmDiceMinusBtn = document.getElementById('btn-dm-d3-minus');
+    if (dmDiceMinusBtn) dmDiceMinusBtn.addEventListener('click', () => updateDiceCountUI((state.diceCount || 3) - 1));
+    const dmDicePlusBtn = document.getElementById('btn-dm-d3-plus');
+    if (dmDicePlusBtn) dmDicePlusBtn.addEventListener('click', () => updateDiceCountUI((state.diceCount || 3) + 1));
+    const dmDicePitEl = document.getElementById('dm-hero-dice-pit');
+    if (dmDicePitEl) {
+      dmDicePitEl.addEventListener('click', () => triggerDmCurrentDiceRoll());
+      dmDicePitEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerDmCurrentDiceRoll();
+        }
+      });
+    }
+    const rollCombatBtn = document.getElementById('btn-roll-combat-dice');
+    if (rollCombatBtn) rollCombatBtn.addEventListener('click', () => rollHeroQuestDice(state.diceCount, 'Attack Roll', 'attack'));
+    const rollDefendBtn = document.getElementById('btn-roll-defend-dice');
+    if (rollDefendBtn) rollDefendBtn.addEventListener('click', () => rollHeroQuestDice(state.diceCount, 'Defend Roll', 'dm_defend'));
     const rollMove2d6Btn = document.getElementById('btn-roll-move-2d6');
     if (rollMove2d6Btn) rollMove2d6Btn.addEventListener('click', rollMovement2d6);
     const rollTrap1dBtn = document.getElementById('btn-roll-trap-1d');
     if (rollTrap1dBtn) {
       rollTrap1dBtn.addEventListener('click', () => {
-        updateDiceCountUI(1);
-        rollHeroQuestDice(1, 'Trap Check');
+        rollHeroQuestDice(1, 'Trap Check', 'trap');
       });
     }
 
@@ -24016,8 +24306,8 @@
         const label = `${ctx.monster.label || ctx.monster.type} Attack`;
         closeMonsterCard();
         dmSwitchLeftTab('dice');
-        updateDiceCountUI(Math.min(6, diceNum));
-        rollHeroQuestDice(diceNum, label);
+        updateDiceCountUI(Math.min(10, diceNum));
+        setTimeout(() => rollHeroQuestDice(diceNum, label, 'attack'), 70);
       });
     }
     const mcRollDefBtn = document.getElementById('mc-btn-roll-def');
@@ -24030,8 +24320,8 @@
         const label = `${ctx.monster.label || ctx.monster.type} Defend`;
         closeMonsterCard();
         dmSwitchLeftTab('dice');
-        updateDiceCountUI(Math.min(6, diceNum));
-        rollHeroQuestDice(diceNum, label);
+        updateDiceCountUI(Math.min(10, diceNum));
+        setTimeout(() => rollHeroQuestDice(diceNum, label, 'dm_defend'), 70);
       });
     }
     document.getElementById('mc-btn-sfx').addEventListener('click', () => {
