@@ -716,7 +716,7 @@
     #monster-card-dialog {
       width: 100%;
       max-width: 390px;
-      max-height: 94vh;
+      margin: auto 0;
     }
     @keyframes hqCardPop {
       from { opacity: 0; transform: scale(0.92) translateY(8px); }
@@ -3410,39 +3410,59 @@
     .dm-map-room-status.is-blocked  { background: rgba(72, 62, 56, 0.9); color: #d6c8bc; border: 1px solid rgba(154, 136, 122, 0.5); }
 
     /* Hero Dashboard 4K Monster Card Graphics (1-to-1 Match with Hero's Dashboard .wiz-tcard!) */
+    .dm-mc-card-slot {
+      --mc-w: min(86vw, 344px, 44vh);
+      display: block;
+      width: var(--mc-w);
+      height: calc(var(--mc-w) * 1.5);
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
     .wiz-tcard {
       position: relative;
-      width: min(86vw, 344px, calc(66vh * 2 / 3));
+      display: block;
+      width: 100%;
+      height: 100%;
       aspect-ratio: 2 / 3;
-      margin: 0 auto;
       container-type: inline-size;
+      isolation: isolate;
+      overflow: hidden;
       border-radius: 3.4cqw;
       cursor: pointer;
       user-select: none;
-      filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
-      transition: transform 0.16s ease, filter 0.18s ease;
-      flex-shrink: 0;
+      background: #171009;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.88), 0 6px 16px rgba(0, 0, 0, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.18s ease;
     }
     .wiz-tcard:hover {
       transform: translateY(-2px);
-      filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 14px rgba(235, 190, 96, 0.26));
+      box-shadow: 0 28px 52px rgba(0, 0, 0, 0.92), 0 0 18px rgba(235, 190, 96, 0.28);
     }
     .wiz-tcard-art-win {
       position: absolute;
-      left: 10.6%;
       top: 19.1%;
-      width: 78.8%;
-      height: 39.6%;
+      right: 10.6%;
+      bottom: 41.3%;
+      left: 10.6%;
       z-index: 1;
       overflow: hidden;
-      background: #171009;
+      background-color: #171009;
+      background-position: center 20%;
+      background-size: cover;
+      background-repeat: no-repeat;
     }
     .wiz-tcard-art-win img {
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
       object-fit: cover;
       object-position: center 20%;
-      display: block;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
       user-select: none;
       pointer-events: none;
     }
@@ -3450,8 +3470,10 @@
       position: absolute;
       inset: 0;
       z-index: 2;
-      width: 100%;
-      height: 100%;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
       object-fit: fill;
       display: block;
       pointer-events: none;
@@ -3460,9 +3482,9 @@
     .wiz-tcard-title {
       position: absolute;
       top: 7.3%;
+      right: 26.5%;
+      bottom: 86.3%;
       left: 26.5%;
-      width: 47.0%;
-      height: 6.4%;
       z-index: 3;
       display: flex;
       align-items: center;
@@ -3504,10 +3526,10 @@
     }
     .wiz-tcard-stats {
       position: absolute;
-      left: 10.3%;
       top: 66.8%;
-      width: 79.4%;
-      height: 9.0%;
+      right: 10.3%;
+      bottom: 24.2%;
+      left: 10.3%;
       padding-top: 1.45cqw;
       z-index: 3;
       display: grid;
@@ -3550,10 +3572,10 @@
     }
     .wiz-tcard-lore {
       position: absolute;
-      left: 11.2%;
       top: 80.5%;
-      width: 77.6%;
-      height: 14.0%;
+      right: 11.2%;
+      bottom: 5.5%;
+      left: 11.2%;
       z-index: 3;
       display: flex;
       flex-direction: column;
@@ -4593,45 +4615,47 @@
   </div>
 
   <!-- HERO DASHBOARD 4K MONSTER CARD MODAL + DM LIVE BP & COMBAT CONTROLS -->
-  <div id="monster-card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div id="monster-card-dialog" class="hq-card-modal-anim w-full max-w-[390px] flex flex-col items-center gap-2.5 max-h-[96vh] overflow-y-auto">
-      <div id="mc-tcard" class="wiz-tcard" role="button" tabindex="0" aria-label="Monster card — click to hear monster cry" title="Click card to play monster cry">
-        <div id="mc-art-frame" class="wiz-tcard-art-win">
-          <img id="mc-art-img" src="" alt="Monster artwork" />
-          <div id="mc-defeated-stamp" class="hq-defeated-stamp hidden">
-            <span>DEFEATED</span>
+  <div id="monster-card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto">
+    <div id="monster-card-dialog" class="hq-card-modal-anim w-full max-w-[390px] flex flex-col items-center gap-2.5">
+      <div class="dm-mc-card-slot">
+        <div id="mc-tcard" class="wiz-tcard" role="button" tabindex="0" aria-label="Monster card — click to hear monster cry" title="Click card to play monster cry">
+          <div id="mc-art-frame" class="wiz-tcard-art-win">
+            <img id="mc-art-img" src="assets/monsters/orc.webp?v=5" alt="Monster artwork" loading="eager" />
+            <div id="mc-defeated-stamp" class="hq-defeated-stamp hidden">
+              <span>DEFEATED</span>
+            </div>
           </div>
-        </div>
-        <img class="wiz-tcard-shell" src="assets/wizard/monster-card-shell.webp" alt="" />
-        <div id="mc-title" class="wiz-tcard-title">MONSTER</div>
-        <div id="mc-subtitle" class="wiz-tcard-subtitle-pill hidden"></div>
-        <div id="mc-stats-table" class="wiz-tcard-stats">
-          <div class="wiz-tcard-stat">
-            <span id="mc-stat-move" class="wiz-tcard-stat-num">6</span>
+          <img class="wiz-tcard-shell" src="assets/wizard/monster-card-shell.webp?v=2" alt="" loading="eager" />
+          <div id="mc-title" class="wiz-tcard-title">MONSTER</div>
+          <div id="mc-subtitle" class="wiz-tcard-subtitle-pill hidden"></div>
+          <div id="mc-stats-table" class="wiz-tcard-stats">
+            <div class="wiz-tcard-stat">
+              <span id="mc-stat-move" class="wiz-tcard-stat-num">6</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span id="mc-stat-atk" class="wiz-tcard-stat-num">3</span>
+              <span id="mc-stat-atk-sub" class="wiz-tcard-stat-sub">DICE</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span id="mc-stat-def" class="wiz-tcard-stat-num">2</span>
+              <span id="mc-stat-def-sub" class="wiz-tcard-stat-sub">DICE</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span id="mc-stat-body" class="wiz-tcard-stat-num">1</span>
+            </div>
+            <div class="wiz-tcard-stat">
+              <span id="mc-stat-mind" class="wiz-tcard-stat-num">2</span>
+            </div>
           </div>
-          <div class="wiz-tcard-stat">
-            <span id="mc-stat-atk" class="wiz-tcard-stat-num">3</span>
-            <span id="mc-stat-atk-sub" class="wiz-tcard-stat-sub">DICE</span>
+          <div class="wiz-tcard-lore">
+            <p id="mc-flavor-tagline" class="wiz-tcard-tagline"></p>
+            <p id="mc-flavor" class="wiz-tcard-body"></p>
           </div>
-          <div class="wiz-tcard-stat">
-            <span id="mc-stat-def" class="wiz-tcard-stat-num">2</span>
-            <span id="mc-stat-def-sub" class="wiz-tcard-stat-sub">DICE</span>
-          </div>
-          <div class="wiz-tcard-stat">
-            <span id="mc-stat-body" class="wiz-tcard-stat-num">1</span>
-          </div>
-          <div class="wiz-tcard-stat">
-            <span id="mc-stat-mind" class="wiz-tcard-stat-num">2</span>
-          </div>
-        </div>
-        <div class="wiz-tcard-lore">
-          <p id="mc-flavor-tagline" class="wiz-tcard-tagline"></p>
-          <p id="mc-flavor" class="wiz-tcard-body"></p>
         </div>
       </div>
 
       <!-- DM Live Body Points Tracker & Gameplay Action Bar -->
-      <div class="dm-mc-controls-panel w-full max-w-[366px]">
+      <div class="dm-mc-controls-panel w-full" style="max-width:366px;">
         <div id="mc-hp-tracker" class="hq-card-hp-tracker">
           <div class="hq-card-hp-head">
             <span class="hq-card-hp-label">❤️ Body Points Tracker</span>
@@ -18376,11 +18400,72 @@
       return '';
     }
 
+    const DM_MONSTER_ART_ALIASES = {
+      'goblin': 'assets/monsters/goblin.webp?v=5',
+      'orc': 'assets/monsters/orc.webp?v=5',
+      'abomination': 'assets/monsters/abomination.webp?v=5',
+      'fimir': 'assets/monsters/abomination.webp?v=5',
+      'skeleton': 'assets/monsters/skeleton.webp?v=5',
+      'zombie': 'assets/monsters/zombie.webp?v=5',
+      'mummy': 'assets/monsters/mummy.webp?v=5',
+      'dread warrior': 'assets/monsters/dread_warrior.webp?v=5',
+      'chaos warrior': 'assets/monsters/dread_warrior.webp?v=5',
+      'gargoyle': 'assets/monsters/gargoyle.webp?v=5',
+      'dread boss': 'assets/monsters/dread_sorcerer.webp?v=5',
+      'dread sorcerer': 'assets/monsters/dread_sorcerer.webp?v=5',
+      'guardian of grin': 'assets/monsters/stone_golem.webp?v=5',
+      'crag guardian': 'assets/monsters/stone_golem.webp?v=5',
+      'stone golem': 'assets/monsters/stone_golem.webp?v=5',
+      'ogre': 'assets/monsters/ogre.webp?v=5',
+      'ogre warrior': 'assets/monsters/ogre.webp?v=5',
+      'ogre champion': 'assets/monsters/ogre_champion.webp?v=5',
+      'ogre chieftain': 'assets/monsters/ogre_chieftain.webp?v=5',
+      'ogre commander': 'assets/monsters/ogre_chieftain.webp?v=5',
+      'ogre lord': 'assets/monsters/ogre_lord.webp?v=5',
+      'ice gremlin': 'assets/monsters/ice_gremlin.webp?v=5',
+      'yeti': 'assets/monsters/yeti.webp?v=5',
+      'polar war bear': 'assets/monsters/polar_war_bear.webp?v=5',
+      'polar warbear': 'assets/monsters/polar_war_bear.webp?v=5',
+      'frozen horror': 'assets/monsters/frozen_horror.webp?v=5',
+      'giant wolf': 'assets/monsters/giant_wolf.webp?v=5',
+      'elven warrior': 'assets/monsters/elven_warrior.webp?v=5',
+      'elven archer': 'assets/monsters/elven_archer.webp?v=5',
+      'elven swordsman': 'assets/monsters/elven_swordsman.webp?v=5',
+      'elven striker': 'assets/monsters/elven_swordsman.webp?v=5',
+      'specter': 'assets/monsters/specter.webp?v=5',
+      'magus guard': 'assets/monsters/magus_guard.webp?v=5',
+      'dread cultist': 'assets/monsters/dread_cultist.webp?v=5',
+      'doomguard': 'assets/monsters/doomguard.webp?v=5',
+      'werewolf': 'assets/monsters/werewolf.webp?v=5',
+      'witch lord': 'assets/monsters/witch_lord.webp?v=5',
+      'dread wraith': 'assets/monsters/wraith.webp?v=5',
+      'wraith': 'assets/monsters/wraith.webp?v=5',
+      'death mist': 'assets/monsters/ghost.webp?v=5',
+      'bellthor': 'assets/monsters/dread_gargoyle.webp?v=5',
+      'kessandria': 'assets/monsters/banshee.webp?v=5',
+      'skulmar': 'assets/monsters/lich.webp?v=5',
+      'dwarven king skeleton': 'assets/monsters/lich.webp?v=5',
+      'gragor': 'assets/monsters/chaos_sorcerer.webp?v=5',
+      'ograk': 'assets/monsters/orc_warlord.webp?v=5',
+      'borokk': 'assets/monsters/chaos_champion.webp?v=5',
+      'high alchemist': 'assets/monsters/high_mage.webp?v=5'
+    };
+
     function getMonsterArtUrl(monsterType) {
-      if (state.customMonsterCards[monsterType]) return state.customMonsterCards[monsterType];
-      if (typeof EMBEDDED_MONSTER_ART !== 'undefined' && EMBEDDED_MONSTER_ART[monsterType]) {
-        return EMBEDDED_MONSTER_ART[monsterType];
+      if (!monsterType) return '';
+      const raw = String(monsterType).trim();
+      const lower = raw.toLowerCase();
+      if (state.customMonsterCards) {
+        if (state.customMonsterCards[raw]) return state.customMonsterCards[raw];
+        const ck = Object.keys(state.customMonsterCards).find(k => k.toLowerCase() === lower);
+        if (ck && state.customMonsterCards[ck]) return state.customMonsterCards[ck];
       }
+      if (typeof EMBEDDED_MONSTER_ART !== 'undefined') {
+        if (EMBEDDED_MONSTER_ART[raw]) return EMBEDDED_MONSTER_ART[raw];
+        const ek = Object.keys(EMBEDDED_MONSTER_ART).find(k => k.toLowerCase() === lower);
+        if (ek && EMBEDDED_MONSTER_ART[ek]) return EMBEDDED_MONSTER_ART[ek];
+      }
+      if (DM_MONSTER_ART_ALIASES[lower]) return DM_MONSTER_ART_ALIASES[lower];
       return '';
     }
 
@@ -18565,8 +18650,20 @@
       titleEl.classList.toggle('is-med', displayTitle.length > 10 && displayTitle.length <= 15);
       if (tcardEl) tcardEl.setAttribute('aria-label', `${displayTitle} monster card — click to hear monster cry`);
 
+      const modalEl = document.getElementById('monster-card-modal');
+      if (modalEl) modalEl.classList.remove('hidden');
+
       artFrame.classList.toggle('is-custom-scan', hasCustom);
-      artImg.src = getMonsterArtUrl(monster.type);
+      const artUrl = getMonsterArtUrl(monster.type) || getMonsterArtUrl(monster.label) || 'assets/monsters/orc.webp?v=5';
+      artImg.onerror = () => {
+        if (artImg.dataset.fallbackApplied) return;
+        artImg.dataset.fallbackApplied = '1';
+        artImg.src = 'assets/monsters/orc.webp?v=5';
+        artFrame.style.backgroundImage = 'url("assets/monsters/orc.webp?v=5")';
+      };
+      delete artImg.dataset.fallbackApplied;
+      artFrame.style.backgroundImage = artUrl ? `url("${artUrl.replace(/"/g, '\\"')}")` : '';
+      artImg.src = artUrl;
       artImg.alt = `${displayTitle} monster card artwork`;
       stampEl.classList.toggle('hidden', !dead);
 
@@ -18645,7 +18742,6 @@
           phaseBtn.classList.add('hidden');
         }
       }
-      document.getElementById('monster-card-modal').classList.remove('hidden');
     }
 
     function closeMonsterCard() {
