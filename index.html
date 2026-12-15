@@ -769,6 +769,42 @@
     .hq-code-tray:focus-within {
       filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.4 * var(--u)) rgba(34, 18, 6, 0.45)) drop-shadow(0 0 calc(0.55 * var(--u)) rgba(226, 178, 86, 0.45));
     }
+    .hq-code-tray.is-checking {
+      filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.42 * var(--u)) rgba(34, 18, 6, 0.5)) drop-shadow(0 0 calc(0.65 * var(--u)) rgba(235, 190, 88, 0.72));
+      opacity: 0.92;
+    }
+    .hq-code-tray.is-error {
+      filter: drop-shadow(0 calc(0.18 * var(--u)) calc(0.42 * var(--u)) rgba(60, 10, 10, 0.65)) drop-shadow(0 0 calc(0.75 * var(--u)) rgba(208, 48, 42, 0.85));
+      animation: hqTrayShake 0.36s ease-in-out;
+    }
+    @keyframes hqTrayShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+    .title-join-status {
+      max-width: calc(31.2 * var(--u));
+      padding: calc(0.38 * var(--u)) calc(0.85 * var(--u));
+      border-radius: calc(0.42 * var(--u));
+      font-size: calc(0.82 * var(--u));
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      border: 1.5px solid transparent;
+    }
+    .title-join-status.is-checking {
+      color: #4f2f0d;
+      background: rgba(236, 206, 142, 0.65);
+      border-color: rgba(162, 114, 42, 0.6);
+    }
+    .title-join-status.is-error {
+      color: #7a1412;
+      background: rgba(246, 208, 202, 0.88);
+      border-color: rgba(176, 40, 34, 0.72);
+      box-shadow: 0 2px 6px rgba(122, 20, 18, 0.14);
+    }
     .hq-code-prefix {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: calc(1.74 * var(--u));
@@ -3570,7 +3606,8 @@
               <input type="text" maxlength="1" class="hq-code-slot" data-idx="2" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Game code character 3" placeholder="•" />
               <input type="text" maxlength="1" class="hq-code-slot" data-idx="3" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Game code character 4" placeholder="•" />
             </div>
-            <div class="parchment-hint">Auto-connects on 4th character (or paste full code / link)</div>
+            <div id="title-join-hint" class="parchment-hint">Auto-connects on 4th character (or paste full code / link)</div>
+            <div id="title-join-status" class="title-join-status hidden" role="alert" aria-live="polite"></div>
             <button type="button" id="btn-open-qr-scanner" class="hq-plate-btn hq-plate-brass title-btn-qr">
               <svg viewBox="0 0 21 21" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
                 <path fill-rule="evenodd" d="M0 0h7v7H0V0zm1.5 1.5v4h4v-4h-4zM14 0h7v7h-7V0zm1.5 1.5v4h4v-4h-4zM0 14h7v7H0v-7zm1.5 1.5v4h4v-4h-4z"/>
@@ -4186,8 +4223,13 @@
 
     async function fetchCloudLatest(topic) {
       if (!window.location.protocol.startsWith('http')) return null;
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
       try {
-        const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`, { cache: 'no-store' });
+        const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`, {
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined
+        });
         if (!res.ok) return null;
         const txt = await res.text();
         const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
@@ -4204,6 +4246,8 @@
         return latest;
       } catch (e) {
         return null;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
 
@@ -4354,11 +4398,44 @@
 
     // Segmented 4-char HQ-____ code input (auto-lookup on 4th char + paste support)
     const codeSlots = Array.from(document.querySelectorAll('#title-code-box .hq-code-slot'));
+    const titleCodeBox = document.getElementById('title-code-box');
+    const titleJoinHint = document.getElementById('title-join-hint');
+    const titleJoinStatus = document.getElementById('title-join-status');
+    let playerLookupSeq = 0;
+
+    function setTitleJoinStatus(mode, message) {
+      if (titleCodeBox) {
+        titleCodeBox.classList.remove('is-checking', 'is-error');
+        if (mode === 'checking') {
+          titleCodeBox.classList.add('is-checking');
+        } else if (mode === 'error') {
+          void titleCodeBox.offsetWidth; // restart shake animation if repeated
+          titleCodeBox.classList.add('is-error');
+        }
+      }
+      if (!titleJoinStatus || !titleJoinHint) return;
+      if (!mode || !message) {
+        titleJoinStatus.className = 'title-join-status hidden';
+        titleJoinStatus.textContent = '';
+        titleJoinHint.classList.remove('hidden');
+        return;
+      }
+      titleJoinHint.classList.add('hidden');
+      titleJoinStatus.className = 'title-join-status ' + (mode === 'error' ? 'is-error' : 'is-checking');
+      titleJoinStatus.textContent = message;
+    }
+
     function readSlotsCode() {
       return codeSlots.map(s => (s.value || '').trim().toUpperCase()).join('');
     }
     function clearCodeSlots() {
       codeSlots.forEach(s => { s.value = ''; });
+      setTitleJoinStatus('', '');
+    }
+    function fillCodeSlotsFromCode(code) {
+      const c = normalizeCampaignCode(code);
+      const suffix = c.startsWith('HQ') ? c.slice(2, 6) : c.slice(0, 4);
+      for (let i = 0; i < codeSlots.length; i++) codeSlots[i].value = suffix[i] || '';
     }
     function handleSlotAutoJoin() {
       const suffix = readSlotsCode();
@@ -4370,13 +4447,17 @@
       slot.addEventListener('input', (e) => {
         const clean = String(e.target.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         e.target.value = clean.slice(-1);
+        setTitleJoinStatus('', '');
         if (e.target.value && idx < codeSlots.length - 1) codeSlots[idx + 1].focus();
         handleSlotAutoJoin();
       });
       slot.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !slot.value && idx > 0) {
-          codeSlots[idx - 1].focus();
-          codeSlots[idx - 1].value = '';
+        if (e.key === 'Backspace') {
+          setTitleJoinStatus('', '');
+          if (!slot.value && idx > 0) {
+            codeSlots[idx - 1].focus();
+            codeSlots[idx - 1].value = '';
+          }
         } else if (e.key === 'Enter') {
           handleSlotAutoJoin();
         }
@@ -4385,8 +4466,7 @@
         e.preventDefault();
         const raw = (e.clipboardData || window.clipboardData).getData('text');
         const extracted = window.HQ_QR ? window.HQ_QR.extractCampaignCodeFromScan(raw) : normalizeCampaignCode(raw);
-        const suffix = extracted.startsWith('HQ') ? extracted.slice(2, 6) : extracted.slice(0, 4);
-        for (let i = 0; i < 4; i++) codeSlots[i].value = suffix[i] || '';
+        fillCodeSlotsFromCode(extracted);
         if (extracted.length >= 4) openPlayerLookupForCode(extracted);
       });
     });
@@ -4520,78 +4600,124 @@
       arcane:   'assets/portal/player-card-arcane.webp?v=2'
     };
 
+    function normalizeCampaignRecordToLiveData(camp, code, disp) {
+      if (!camp || typeof camp !== 'object') return null;
+      return {
+        campaignCode: code,
+        campaignDisplayCode: camp.displayCode || disp,
+        campaignName: camp.name || `Campaign ${disp}`,
+        gameSet: camp.gameSet || 'base_game',
+        questName: camp.currentQuestName || 'Active Quest',
+        activeHeroes: Array.isArray(camp.activeHeroes) ? camp.activeHeroes : null,
+        heroNames: camp.heroNames || {},
+        heroBp: (camp.snapshot && camp.snapshot.payload && camp.snapshot.payload.heroBp) || null,
+        heroGold: (camp.snapshot && camp.snapshot.payload && camp.snapshot.payload.heroGold) || null
+      };
+    }
+
     async function openPlayerLookupForCode(rawCode) {
       const code = normalizeCampaignCode(rawCode);
       if (code.length < 4) {
+        setTitleJoinStatus('error', 'Enter a valid 4-character Game Code (e.g. HQ-7K4M).');
         showToast('Enter a valid 4-character Game Code (e.g. HQ-7K4M).');
         return;
       }
-      activePlayerCode = code;
+
+      const seq = ++playerLookupSeq;
       const disp = formatCampaignCode(code);
+      fillCodeSlotsFromCode(code);
+
+      // Keep the player on the Title screen while checking whether the game code exists
+      if (currentView !== 'view-title') showView('view-title');
+      setTitleJoinStatus('checking', `Checking for game ${disp}…`);
+
+      let liveData = null;
+
+      // 1. Check live cloud state and cloud campaign backup in parallel (when served over HTTP/HTTPS)
+      if (window.location.protocol.startsWith('http')) {
+        const [cloudLive, cloudCamp] = await Promise.all([
+          fetchCloudLatest('nightshadow-hq-' + code.toLowerCase()),
+          fetchCloudLatest('nightshadow-hq-' + code.toLowerCase() + '-campaign')
+        ]);
+        if (seq !== playerLookupSeq) return;
+        if (cloudLive && typeof cloudLive === 'object') {
+          liveData = cloudLive;
+        } else if (cloudCamp && typeof cloudCamp === 'object' && (cloudCamp.code || cloudCamp.name || cloudCamp.activeHeroes)) {
+          liveData = normalizeCampaignRecordToLiveData(cloudCamp, code, disp);
+        }
+      }
+
+      // 2. Fallback to local live state on the same device
+      if (!liveData) {
+        try {
+          const raw = localStorage.getItem('nightshadow_live_state_' + code);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') liveData = parsed;
+          }
+        } catch (e) {}
+      }
+
+      // 3. Fallback to local IndexedDB campaign record
+      if (!liveData) {
+        const localCamp = await PortalDB.get('campaigns', code);
+        if (seq !== playerLookupSeq) return;
+        if (localCamp) {
+          liveData = normalizeCampaignRecordToLiveData(localCamp, code, disp);
+        }
+      }
+
+      // 4. Fallback to localStorage campaign record backup
+      if (!liveData) {
+        try {
+          const raw = localStorage.getItem('nightshadow_campaign_data_' + code);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              liveData = normalizeCampaignRecordToLiveData(parsed, code, disp);
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (seq !== playerLookupSeq) return;
+
+      // Block progression if no existing game was found for this code
+      if (!liveData) {
+        const errMsg = `No game found with code ${disp}. Check the code with Zargon and try again.`;
+        setTitleJoinStatus('error', errMsg);
+        showToast(`No game found with code ${disp}.`);
+        if (codeSlots.length) {
+          const focusSlot = codeSlots[codeSlots.length - 1];
+          try { focusSlot.focus(); focusSlot.select(); } catch (e) {}
+        }
+        return;
+      }
+
+      // Valid existing game found — proceed to the character selection screen
+      setTitleJoinStatus('', '');
+      activePlayerCode = code;
+      activePlayerLiveData = liveData;
       showView('view-player');
 
       document.getElementById('player-code-pill').textContent = disp;
       document.getElementById('tv-code-label').textContent = disp;
-      document.getElementById('player-camp-title').textContent = `Campaign ${disp}`;
-      document.getElementById('player-quest-badge').textContent = 'Connecting to Zargon…';
-      document.getElementById('player-set-label').textContent = '';
+      document.getElementById('player-camp-title').textContent = liveData.campaignName || `Campaign ${disp}`;
+      document.getElementById('player-quest-badge').textContent = liveData.questName ? `Current Quest: ${liveData.questName}` : '';
+      document.getElementById('player-set-label').textContent = getGameSetLabel(liveData.gameSet || 'base_game');
 
-      setPlayerConnBadge('Connecting…', false);
+      setPlayerConnBadge('Connected', true);
 
       const statusEl = document.getElementById('player-lookup-status');
-      statusEl.className = 'player-scroll-banner';
-      statusEl.textContent = `Connecting to Campaign ${disp}…`;
-      statusEl.classList.remove('hidden');
+      statusEl.classList.add('hidden');
 
-      let liveData = null;
-      if (window.location.protocol.startsWith('http')) {
-        liveData = await fetchCloudLatest('nightshadow-hq-' + code.toLowerCase());
-      }
-      if (!liveData) {
-        try {
-          const raw = localStorage.getItem('nightshadow_live_state_' + code);
-          if (raw) liveData = JSON.parse(raw);
-        } catch (e) {}
-      }
-      if (!liveData) {
-        const localCamp = await PortalDB.get('campaigns', code);
-        if (localCamp) {
-          liveData = {
-            campaignCode: code,
-            campaignDisplayCode: localCamp.displayCode || disp,
-            campaignName: localCamp.name,
-            gameSet: localCamp.gameSet || 'base_game',
-            questName: localCamp.currentQuestName || 'Active Quest',
-            activeHeroes: localCamp.activeHeroes,
-            heroNames: localCamp.heroNames || {},
-            heroBp: (localCamp.snapshot && localCamp.snapshot.payload && localCamp.snapshot.payload.heroBp) || null,
-            heroGold: (localCamp.snapshot && localCamp.snapshot.payload && localCamp.snapshot.payload.heroGold) || null
-          };
-        }
-      }
-
-      activePlayerLiveData = liveData;
-      const activeHeroIds = (liveData && Array.isArray(liveData.activeHeroes) && liveData.activeHeroes.length)
+      const activeHeroIds = (Array.isArray(liveData.activeHeroes) && liveData.activeHeroes.length)
         ? liveData.activeHeroes
         : ['barbarian', 'dwarf', 'elf', 'wizard'];
       activePlayerHeroes = activeHeroIds
         .map(id => HERO_ROSTER.find(h => h.id === id))
         .filter(Boolean);
       if (activePlayerHeroes.length === 0) activePlayerHeroes = HERO_ROSTER.slice(0, 4);
-
-      if (liveData) {
-        setPlayerConnBadge('Connected', true);
-        document.getElementById('player-camp-title').textContent = liveData.campaignName || `Campaign ${disp}`;
-        document.getElementById('player-quest-badge').textContent = liveData.questName ? `Current Quest: ${liveData.questName}` : '';
-        document.getElementById('player-set-label').textContent = getGameSetLabel(liveData.gameSet || 'base_game');
-        statusEl.classList.add('hidden');
-      } else {
-        setPlayerConnBadge('Waiting for DM', false);
-        document.getElementById('player-quest-badge').textContent = 'Dashboard will sync automatically once Zargon is online.';
-        statusEl.className = 'player-scroll-banner';
-        statusEl.innerHTML = `<span>Ready to join <strong>${escapeHtml(disp)}</strong>. Pick your Hero below—your sheet will sync live as soon as the Dungeon Master connects.</span>`;
-        statusEl.classList.remove('hidden');
-      }
 
       const prevSess = window.HQ_QR ? window.HQ_QR.getLastSession() : null;
       if (prevSess && prevSess.heroId && activePlayerHeroes.some(h => h.id === prevSess.heroId)) {

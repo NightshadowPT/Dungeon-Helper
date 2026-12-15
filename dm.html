@@ -434,12 +434,12 @@
     select.hq-select:focus { outline: none; border-color: var(--brass-bright); }
     /* ==================== TRIFOLD DM SCREEN & TABLETOP LAYOUT ==================== */
     body.dm-trifold-body {
-      background-color: #16100c;
+      background-color: #161412;
       background-image:
-        radial-gradient(circle at 6% 24%, rgba(255, 176, 74, 0.16) 0%, transparent 28%),
-        radial-gradient(circle at 94% 22%, rgba(255, 168, 68, 0.16) 0%, transparent 28%),
-        radial-gradient(ellipse at 50% 0%, rgba(126, 84, 40, 0.18) 0%, transparent 60%),
-        url('assets/wizard/wood-table-bg.webp');
+        radial-gradient(circle at 3% 26%, rgba(255, 188, 86, 0.24) 0%, transparent 22%),
+        radial-gradient(circle at 97% 25%, rgba(255, 182, 82, 0.24) 0%, transparent 22%),
+        radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.56) 100%),
+        url('assets/dm/dm-table-stone-bg.webp?v=1');
       background-size: auto, auto, auto, cover;
       background-position: center;
       background-attachment: fixed;
@@ -1529,45 +1529,65 @@
     .treasure-cta-draw:hover { filter: brightness(1.14); }
 
     /* ============================================================================
-       TRIFOLD DUNGEON MASTER SCREEN — TABLETOP VISUAL SUITE (Purge-Safe CSS)
-       Harmonized with Hero Dashboards (wizard.html) & Campaign Portal (index.html)
+       TRIFOLD DUNGEON MASTER SCREEN — 1-TO-1 TABLETOP GRAPHICAL SUITE
+       Modular high-res assets harmonized with Hero Dashboards & Portal
        ============================================================================ */
-    .dm-table-candles {
+    .dm-table-props {
       position: fixed;
       inset: 0;
-      z-index: 1;
+      z-index: 2;
       pointer-events: none;
       overflow: hidden;
+      user-select: none;
     }
     .dm-candle-glow-l,
     .dm-candle-glow-r {
       position: fixed;
-      top: 56px;
-      width: 240px;
-      height: 240px;
+      top: 12vh;
+      width: 260px;
+      height: 260px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 198, 96, 0.32) 0%, rgba(235, 140, 44, 0.12) 45%, transparent 72%);
+      background: radial-gradient(circle, rgba(255, 206, 108, 0.42) 0%, rgba(242, 150, 48, 0.18) 44%, transparent 74%);
       mix-blend-mode: screen;
-      animation: dmCandleFlicker 3.8s ease-in-out infinite alternate;
+      animation: dmCandleFlicker 3.6s ease-in-out infinite alternate;
     }
-    .dm-candle-glow-l { left: -70px; }
-    .dm-candle-glow-r { right: -70px; animation-delay: 1.4s; }
-    .dm-candle-prop-r {
+    .dm-candle-glow-l { left: -90px; }
+    .dm-candle-glow-r { right: -90px; animation-delay: 1.3s; }
+
+    .dm-table-candle-l,
+    .dm-table-candle-r {
       position: fixed;
-      right: 6px;
-      top: 54px;
-      width: 145px;
+      top: clamp(110px, 16vh, 180px);
+      width: clamp(68px, 6.2vw, 96px);
       height: auto;
-      opacity: 0.72;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.86));
       display: none;
     }
-    @media (min-width: 1520px) {
-      .dm-candle-prop-r { display: block; }
+    .dm-table-candle-l { left: clamp(-30px, -1.6vw, -10px); }
+    .dm-table-candle-r { right: clamp(-30px, -1.6vw, -10px); }
+
+    .dm-table-die {
+      position: fixed;
+      width: clamp(38px, 3.6vw, 56px);
+      height: auto;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85));
+      display: none;
+    }
+    .dm-die-l1 { left: clamp(-4px, 0.25vw, 10px); bottom: 19vh; transform: rotate(-16deg); }
+    .dm-die-l2 { left: clamp(-2px, 0.35vw, 12px); bottom: 10vh; transform: rotate(14deg); }
+    .dm-die-r1 { right: clamp(-4px, 0.35vw, 12px); top: 40vh; transform: rotate(18deg); width: clamp(34px, 3.2vw, 48px); }
+    .dm-die-r2 { right: clamp(-4px, 0.25vw, 10px); bottom: 26vh; transform: rotate(-12deg); }
+    .dm-die-r3 { right: clamp(-6px, 0.2vw, 8px); bottom: 17vh; transform: rotate(-28deg); width: clamp(36px, 3.3vw, 50px); }
+    .dm-die-r4 { right: clamp(-2px, 0.4vw, 12px); bottom: 8vh; transform: rotate(10deg); }
+
+    @media (min-width: 1200px) {
+      .dm-table-candle-l,
+      .dm-table-candle-r,
+      .dm-table-die { display: block; }
     }
     @keyframes dmCandleFlicker {
       0% { opacity: 0.78; transform: scale(0.96); }
-      50% { opacity: 1; transform: scale(1.04); }
+      50% { opacity: 1; transform: scale(1.05); }
       100% { opacity: 0.86; transform: scale(0.99); }
     }
 
@@ -1578,7 +1598,7 @@
       width: 100%;
       max-width: 1760px;
       margin: 0 auto;
-      padding: 20px 12px 14px;
+      padding: 18px 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -1590,7 +1610,7 @@
         flex-direction: row;
         align-items: stretch;
         gap: 0;
-        padding: 22px 16px 14px;
+        padding: 18px clamp(16px, 3.5vw, 54px) 16px;
         overflow: hidden;
       }
     }
@@ -1611,35 +1631,55 @@
       order: -1;
     }
     @media (min-width: 1024px) {
-      .dm-wing-left  { width: 25.5%; flex: 0 0 25.5%; }
-      .dm-center-col { width: 48%; flex: 1 1 48%; order: 0; margin-top: 32px; }
-      .dm-wing-right { width: 26.5%; flex: 0 0 26.5%; }
+      .dm-wing-left  { width: 25.2%; flex: 0 0 25.2%; }
+      .dm-center-col { width: 49.6%; flex: 1 1 49.6%; order: 0; margin-top: 32px; }
+      .dm-wing-right { width: 25.2%; flex: 0 0 25.2%; }
     }
     @media (min-width: 1440px) {
-      .dm-wing-left  { width: 24.5%; flex: 0 0 24.5%; }
-      .dm-center-col { width: 50%; flex: 1 1 50%; }
-      .dm-wing-right { width: 25.5%; flex: 0 0 25.5%; }
+      .dm-wing-left  { width: 24.4%; flex: 0 0 24.4%; }
+      .dm-center-col { width: 51.2%; flex: 1 1 51.2%; }
+      .dm-wing-right { width: 24.4%; flex: 0 0 24.4%; }
     }
 
-    /* Trifold Vertical Fold Hinges */
+    /* Trifold Vertical Leather Spine Hinges (Physical Fold Seam!) */
     .dm-trifold-hinge {
       display: none;
     }
     @media (min-width: 1024px) {
       .dm-trifold-hinge {
         display: block;
-        width: 10px;
-        flex: 0 0 10px;
+        width: 14px;
+        flex: 0 0 14px;
         margin-top: 34px;
         margin-bottom: 2px;
-        background: linear-gradient(90deg, #120805 0%, #4e2819 36%, #24110a 62%, #0e0604 100%);
-        box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.88), 0 10px 20px rgba(0, 0, 0, 0.65);
+        background:
+          linear-gradient(90deg,
+            #120504 0%,
+            #421610 18%,
+            #1c0806 42%,
+            #0b0302 50%,
+            #210907 60%,
+            #4c1a13 82%,
+            #140605 100%);
+        border-top: 1px solid rgba(196, 146, 86, 0.35);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.85);
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.92), 0 14px 26px rgba(0, 0, 0, 0.72);
         position: relative;
-        z-index: 8;
+        z-index: 12;
+      }
+      .dm-trifold-hinge::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: 50%;
+        width: 1px;
+        background: rgba(0, 0, 0, 0.92);
+        box-shadow: 1px 0 0 rgba(196, 136, 94, 0.16);
       }
     }
 
-    /* Leather Panels (Wings + Center Board) */
+    /* Oxblood Stitched-Leather Trifold Panels */
     .dm-leather-wing,
     .dm-leather-center {
       position: relative;
@@ -1647,73 +1687,90 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 11px;
-      border-radius: 12px;
-      background:
-        radial-gradient(circle at 22% 8%, rgba(255, 206, 138, 0.08) 0%, transparent 45%),
-        linear-gradient(180deg, #5b3120 0%, #432215 52%, #32180e 100%);
-      border: 2px solid #8c5e33;
+      padding: 12px 13px 13px;
+      border-radius: 10px;
+      background-color: #4b1d17;
+      background-image:
+        radial-gradient(ellipse at 50% 8%, rgba(255, 198, 134, 0.14) 0%, transparent 52%),
+        linear-gradient(180deg, rgba(112, 34, 24, 0.42) 0%, rgba(56, 17, 13, 0.38) 54%, rgba(30, 8, 6, 0.62) 100%),
+        url('assets/dm/dm-leather-bg.webp?v=1');
+      background-size: 100% 100%, 100% 100%, 340px 340px;
+      background-repeat: no-repeat, no-repeat, repeat;
+      border: 2px solid #2b0f0b;
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.78),
-        inset 0 0 0 2px rgba(22, 9, 5, 0.62),
-        inset 0 1px 0 rgba(255, 222, 166, 0.22);
+        0 20px 44px rgba(0, 0, 0, 0.84),
+        inset 0 0 0 1.5px rgba(178, 126, 74, 0.42),
+        inset 0 0 26px rgba(16, 4, 2, 0.62),
+        inset 0 1px 0 rgba(255, 214, 158, 0.24);
+    }
+    /* Fine Warm Tan Saddle-Stitching Perimeter Seam */
+    .dm-leather-wing::after,
+    .dm-leather-center::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1.5px dashed rgba(219, 172, 108, 0.38);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 3;
     }
     .dm-leather-center {
-      background:
-        radial-gradient(circle at 50% 6%, rgba(255, 212, 148, 0.07) 0%, transparent 50%),
-        linear-gradient(180deg, #532c1d 0%, #3d1e13 55%, #2e160d 100%);
-      border-color: #9b6b3a;
+      padding: 13px 14px 12px;
       gap: 9px;
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.86),
+        inset 0 0 0 1.5px rgba(186, 134, 78, 0.46),
+        inset 0 0 30px rgba(14, 4, 2, 0.66),
+        inset 0 1px 0 rgba(255, 218, 162, 0.26);
     }
     @media (min-width: 1024px) {
-      .dm-wing-left .dm-leather-wing { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-      .dm-wing-right .dm-leather-wing { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
-      .dm-leather-center { border-radius: 4px; }
+      .dm-wing-left .dm-leather-wing { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+      .dm-wing-right .dm-leather-wing { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+      .dm-leather-center { border-radius: 3px; }
     }
 
-    /* Sculpted Antique Brass Corner Clasps */
+    /* Hammered Riveted Antique Brass Corner Brackets (Exact Mockup Match) */
     .dm-brass-corner {
       position: absolute;
-      width: 24px;
-      height: 24px;
+      width: 36px;
+      height: 36px;
       pointer-events: none;
-      z-index: 6;
-      opacity: 0.9;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+      z-index: 15;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.78));
     }
-    .dm-brass-corner.tl { top: 2px; left: 2px; }
-    .dm-brass-corner.tr { top: 2px; right: 2px; transform: scaleX(-1); }
-    .dm-brass-corner.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
-    .dm-brass-corner.br { bottom: 2px; right: 2px; transform: scale(-1, -1); }
+    .dm-brass-corner.tl { top: -3px; left: -3px; }
+    .dm-brass-corner.tr { top: -3px; right: -3px; transform: scaleX(-1); }
+    .dm-brass-corner.bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
+    .dm-brass-corner.br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
 
-    /* Raised Leather Bookmark Tabs (Hero Tome Pattern) */
+    /* Raised Stitched-Leather Bookmark Tabs (Real Raster Leather Assets!) */
     .dm-bookmark-rail {
       display: flex;
       align-items: flex-end;
       gap: 4px;
-      padding: 0 10px;
+      padding: 0 16px;
       height: 34px;
       margin-bottom: -2px;
       position: relative;
-      z-index: 14;
+      z-index: 16;
       flex-shrink: 0;
     }
     .dm-bookmark-tab {
       position: relative;
       flex: 1 1 0%;
       min-width: 0;
-      height: 31px;
-      padding: 0 7px;
-      border-radius: 9px 9px 0 0;
-      border: 1.5px solid #865a31;
-      border-bottom: none;
-      background: linear-gradient(180deg, #4b2a1c 0%, #2f180f 100%);
-      color: #d8c098;
-      font-family: Georgia, "Palatino Linotype", serif;
-      font-size: 11px;
+      height: 29px;
+      padding: 2px 6px 0;
+      border: none;
+      border-radius: 6px 6px 0 0;
+      background: url('assets/dm/dm-tab-inactive.webp?v=1') center / 100% 100% no-repeat;
+      color: #d7c3a2;
+      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      font-size: clamp(9.5px, 0.72vw, 11.5px);
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1721,36 +1778,35 @@
       white-space: nowrap;
       cursor: pointer;
       transform: translateY(3px);
-      box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 224, 166, 0.16);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+      filter: drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.6));
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, color 0.16s ease;
     }
     .dm-bookmark-tab:hover:not(.is-active) {
       transform: translateY(0);
-      color: #fff2d4;
-      border-color: #ce9b4a;
+      color: #fff4da;
+      filter: drop-shadow(0 -3px 7px rgba(0, 0, 0, 0.7)) brightness(1.16);
     }
     .dm-bookmark-tab.is-active {
       transform: translateY(-2px);
-      height: 34px;
-      z-index: 16;
-      background: linear-gradient(180deg, #7f3822 0%, #5b2b1a 100%);
-      border-color: #f2c46a;
-      color: #fff8e2;
-      box-shadow: 0 -4px 14px rgba(242, 196, 106, 0.3), inset 0 1px 0 rgba(255, 240, 196, 0.38);
+      height: 33px;
+      z-index: 18;
+      background: url('assets/dm/dm-tab-active.webp?v=1') center / 100% 100% no-repeat;
+      color: #fff6e0;
+      filter: drop-shadow(0 -3px 8px rgba(0, 0, 0, 0.76));
     }
     .dm-tab-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
       border-radius: 999px;
-      background: #8f2222;
-      border: 1px solid rgba(255, 218, 160, 0.5);
-      color: #fff3da;
+      background: #911c1c;
+      border: 1px solid rgba(255, 224, 168, 0.65);
+      color: #fff4dc;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       line-height: 1;
     }
@@ -1763,51 +1819,87 @@
       flex-shrink: 0;
     }
 
-    /* Wing Title Header */
+    /* Wing Title Header directly on Oxblood Leather */
     .dm-wing-heading {
+      position: relative;
+      z-index: 5;
       text-align: center;
-      padding: 2px 18px 7px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(214, 164, 78, 0.36);
+      padding: 4px 20px 10px;
+      margin-bottom: 4px;
       flex-shrink: 0;
     }
     .dm-wing-heading h2 {
       margin: 0;
-      font-family: Georgia, "Palatino Linotype", serif;
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
+      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      font-size: clamp(13px, 1.05vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #f7e1b2;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+      color: #f6e7c8;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
     }
 
-    /* Warm Aged Parchment Wing Surface */
+    /* Brass-Pinned Deckled Parchment Scroll Stage */
+    .dm-parchment-stage {
+      position: relative;
+      z-index: 6;
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: url('assets/dm/dm-parchment-scroll.webp?v=1') center / 100% 100% no-repeat;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.68));
+      padding: 25px 14px 14px;
+    }
+    .dm-parchment-stage.is-dark-stage {
+      background: none;
+      filter: none;
+      padding: 2px 0 0;
+    }
+    .dm-parchment-stage.is-dark-stage .dm-parchment-clasp {
+      display: none;
+    }
+    .dm-parchment-clasp {
+      position: absolute;
+      top: -15px;
+      width: 19px;
+      height: auto;
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.72));
+    }
+    .dm-parchment-clasp.is-left  { left: 17px; }
+    .dm-parchment-clasp.is-right { right: 17px; }
+
+    /* Transparent Scrollable Interior over the Deckled Parchment Asset */
     .dm-parchment-pane {
       flex: 1 1 0%;
       min-height: 0;
-      border-radius: 8px;
-      padding: 10px;
+      padding: 2px 3px 4px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(255, 251, 236, 0.62) 0%, transparent 42%),
-        radial-gradient(circle at 88% 86%, rgba(173, 134, 78, 0.28) 0%, transparent 46%),
-        linear-gradient(180deg, #f1e3c2 0%, #e2ce9f 100%);
+      background: transparent;
       color: #29190e;
+      border: none;
+      box-shadow: none;
+    }
+    .dm-parchment-pane.is-subcard {
+      border-radius: 8px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(246, 234, 204, 0.96) 0%, rgba(230, 210, 168, 0.96) 100%);
       border: 1.5px solid #9c7b4a;
-      box-shadow: inset 0 0 24px rgba(96, 63, 24, 0.22), 0 4px 12px rgba(0, 0, 0, 0.42);
+      box-shadow: inset 0 0 18px rgba(96, 63, 24, 0.16), 0 3px 8px rgba(0, 0, 0, 0.32);
     }
     .dm-parchment-pane.hidden,
     .dm-dark-pane.hidden {
       display: none !important;
     }
-    .dm-parchment-pane::-webkit-scrollbar { width: 6px; }
-    .dm-parchment-pane::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.1); border-radius: 4px; }
-    .dm-parchment-pane::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.55); border-radius: 4px; }
+    .dm-parchment-pane::-webkit-scrollbar { width: 5px; }
+    .dm-parchment-pane::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
+    .dm-parchment-pane::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.48); border-radius: 4px; }
 
     /* Dark Leather Audio Pane */
     .dm-dark-pane {
@@ -1820,37 +1912,207 @@
       gap: 10px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      background: linear-gradient(180deg, #1f1611 0%, #15100c 100%);
-      border: 1.5px solid rgba(201, 155, 66, 0.42);
-      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, #1d1410 0%, #130d0a 100%);
+      border: 1.5px solid rgba(201, 155, 66, 0.46);
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.58);
     }
 
-    /* Parchment Inner Subcards (Party Heroes & Active Monsters) */
+    /* 1-to-1 Party Roster Hero Cards & Monster Cards on Parchment */
     .dm-actor-card {
-      background: rgba(255, 249, 234, 0.72);
-      border: 1px solid rgba(139, 102, 54, 0.52);
-      border-radius: 9px;
-      padding: 8px;
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.88) 0%, rgba(243, 230, 198, 0.82) 100%);
+      border: 1.5px solid #c3a16a;
+      border-radius: 7px;
+      padding: 7px 8px;
       display: flex;
       align-items: center;
       gap: 9px;
-      box-shadow: 0 2px 5px rgba(56, 34, 14, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 2px 5px rgba(56, 34, 14, 0.16);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .dm-actor-card:hover {
+      border-color: #9e6c28;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 3px 9px rgba(56, 34, 14, 0.24);
     }
     .dm-actor-card.is-dead {
-      opacity: 0.6;
-      background: rgba(226, 212, 184, 0.65);
+      opacity: 0.62;
+      background: rgba(226, 212, 184, 0.72);
     }
     .dm-actor-card.is-shock {
       border-color: #7c3aed;
-      background: rgba(242, 232, 255, 0.85);
+      background: rgba(242, 232, 255, 0.88);
     }
 
-    /* Clickable Framed Actor Portrait (Hero -> Hybrid Card+Armory, Monster -> Card) */
+    /* Ornate Antique Bronze Framed Portrait + Live Emerald LED Gem */
+    .dm-hero-portrait-btn {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      padding: 5px;
+      border: none;
+      background: transparent;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .dm-hero-portrait-btn:hover {
+      transform: scale(1.06);
+      filter: brightness(1.08) drop-shadow(0 0 6px rgba(242, 194, 96, 0.55));
+    }
+    .dm-hero-portrait-img-clip {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1d140e;
+      display: block;
+      border-radius: 2px;
+    }
+    .dm-hero-portrait-img-clip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .dm-hero-portrait-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 2px 4px rgba(28, 14, 4, 0.55));
+    }
+    .dm-hero-live-led {
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      z-index: 5;
+      background: radial-gradient(circle at 35% 30%, #a2ffbe 0%, #34c759 55%, #126928 100%);
+      border: 1.5px solid #16331a;
+      box-shadow: 0 0 5px rgba(58, 224, 102, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+    }
+    .dm-hero-live-led.is-fallen {
+      background: radial-gradient(circle at 35% 30%, #ff968a 0%, #cc2b22 55%, #69100c 100%);
+      border-color: #3d0a08;
+      box-shadow: 0 0 5px rgba(224, 58, 48, 0.8);
+    }
+
+    /* Ruby BP & Sapphire MP Gem Orb Tracks (Exact 1-to-1 Match!) */
+    .dm-orb-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      min-height: 22px;
+    }
+    .dm-orb-row.is-bp {
+      background: rgba(212, 118, 108, 0.24);
+      border: 1px solid rgba(186, 94, 84, 0.22);
+    }
+    .dm-orb-row.is-mp {
+      background: rgba(124, 162, 206, 0.26);
+      border: 1px solid rgba(84, 126, 174, 0.24);
+    }
+    .dm-orb-label {
+      font-size: 10px;
+      font-weight: 800;
+      width: 16px;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+    .dm-orb-row.is-bp .dm-orb-label { color: #8c2320; }
+    .dm-orb-row.is-mp .dm-orb-label { color: #1e4b7d; }
+    .dm-orb-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 1.5px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .dm-gem-orb-btn {
+      width: 12.5px;
+      height: 12.5px;
+      flex-shrink: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .dm-gem-orb-btn:hover {
+      transform: scale(1.22);
+      filter: brightness(1.15);
+    }
+    .dm-gem-orb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+    }
+    .dm-gem-orb-btn.is-empty img {
+      filter: grayscale(1) brightness(0.42) contrast(1.15);
+      opacity: 0.48;
+    }
+    .dm-orb-frac {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      min-width: 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .dm-orb-row.is-bp .dm-orb-frac { color: #9c201d; }
+    .dm-orb-row.is-mp .dm-orb-frac { color: #1e4675; }
+
+    /* Compact Hover Steppers on Orb Rows (Zero Visual Clutter at Rest!) */
+    .dm-orb-hover-steps {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .dm-actor-card:hover .dm-orb-hover-steps,
+    .dm-actor-card:focus-within .dm-orb-hover-steps {
+      display: inline-flex;
+    }
+    .dm-mini-step {
+      width: 17px;
+      height: 17px;
+      border-radius: 3px;
+      border: 1px solid rgba(110, 68, 28, 0.65);
+      background: linear-gradient(180deg, #5e381e 0%, #3d2211 100%);
+      color: #fff0d0;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .dm-mini-step:hover { filter: brightness(1.18); }
+    .dm-mini-step.is-dmg { background: linear-gradient(180deg, #91201d 0%, #611210 100%); border-color: #d9786a; }
+    .dm-mini-step.is-mp  { background: linear-gradient(180deg, #275182 0%, #193557 100%); border-color: #79a7db; }
+
+    /* Monster Portraits (Monsters Tab) */
     .dm-actor-portrait {
       position: relative;
       width: 52px;
       height: 52px;
-      border-radius: 9px;
+      border-radius: 7px;
       border: 2px solid #9a6c30;
       background: #231710;
       padding: 0;
@@ -1888,12 +2150,8 @@
       line-height: 1.2;
       pointer-events: none;
     }
-    .dm-actor-portrait:hover .dm-actor-portrait-tag {
-      background: rgba(122, 64, 18, 0.95);
-      color: #fff8e2;
-    }
 
-    /* Parchment Compact Steppers & Bars */
+    /* Parchment Compact Steppers & Bars (Monsters Tab) */
     .dm-bar-track {
       flex: 1;
       height: 7px;
@@ -1932,9 +2190,9 @@
     .dm-pstep-btn.is-mp  { background: linear-gradient(180deg, #254873 0%, #19314f 100%); border-color: #79a7db; }
     .dm-pchip-btn {
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: 5px;
       border: 1px solid #9b7a49;
-      background: linear-gradient(180deg, #efe0bc 0%, #dcc593 100%);
+      background: linear-gradient(180deg, #f3e6c8 0%, #e0ca9b 100%);
       color: #2b170b;
       font-size: 11px;
       font-weight: 700;
@@ -1943,7 +2201,7 @@
       align-items: center;
       gap: 4px;
     }
-    .dm-pchip-btn:hover { background: linear-gradient(180deg, #f7ebd0 0%, #e6d1a3 100%); border-color: #6e4618; }
+    .dm-pchip-btn:hover { background: linear-gradient(180deg, #f9f0db 0%, #ead6ab 100%); border-color: #6e4618; }
     .dm-pchip-btn.is-crimson {
       background: linear-gradient(180deg, #7d201d 0%, #541311 100%);
       border-color: #c96858;
@@ -1951,51 +2209,74 @@
     }
     .dm-pchip-btn.is-crimson:hover { filter: brightness(1.12); }
 
-    /* Center Map Parchment Header & Overflow Menu */
+    /* Center Map Aged-Parchment Quest Banner with Brass Studs */
     .dm-map-header {
-      background: linear-gradient(180deg, #f2e4c4 0%, #e2ce9f 100%);
+      position: relative;
+      z-index: 6;
+      background:
+        radial-gradient(circle at 12% 40%, rgba(255, 252, 240, 0.55) 0%, transparent 45%),
+        linear-gradient(180deg, #f3e5c5 0%, #e4cf9f 100%);
       border: 1.5px solid #9b7a49;
-      border-radius: 8px;
-      padding: 6px 11px;
+      border-radius: 5px;
+      padding: 7px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
-      box-shadow: inset 0 0 14px rgba(96, 63, 24, 0.16), 0 2px 8px rgba(0, 0, 0, 0.35);
+      box-shadow:
+        inset 0 0 14px rgba(102, 66, 22, 0.22),
+        0 3px 9px rgba(0, 0, 0, 0.48);
     }
+    .dm-map-header::before,
+    .dm-map-header::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f5d68e 0%, #9b7032 65%, #4a3110 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    .dm-map-header::before { left: 5px; }
+    .dm-map-header::after  { right: 5px; }
     .dm-map-quest-title {
       margin: 0;
-      font-family: Georgia, "Palatino Linotype", serif;
-      font-size: clamp(12.5px, 1.05vw, 15px);
+      padding-left: 4px;
+      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      font-size: clamp(11.5px, 0.96vw, 14.5px);
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.045em;
       text-transform: uppercase;
-      color: #2e170b;
+      color: #31190c;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       min-width: 0;
     }
     .dm-map-util-btn {
-      padding: 5px 9px;
-      border-radius: 6px;
-      border: 1px solid #8f6c3c;
-      background: linear-gradient(180deg, #e7d4aa 0%, #d3ba85 100%);
-      color: #2b180c;
-      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1.5px solid #8a6432;
+      background: linear-gradient(180deg, #52341b 0%, #342010 100%);
+      color: #f6e7c4;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 160, 0.22), 0 2px 4px rgba(0, 0, 0, 0.36);
     }
-    .dm-map-util-btn:hover { filter: brightness(1.06); }
+    .dm-map-util-btn:hover { filter: brightness(1.14); border-color: #d9a954; }
     .dm-map-util-btn.hq-btn-active {
-      background: linear-gradient(180deg, #5e3819 0%, #3d230f 100%);
+      background: linear-gradient(180deg, #5c391b 0%, #3a220e 100%);
       border-color: #c99648;
-      color: #ffefc8;
+      color: #fff2ce;
     }
     .dm-overflow-menu {
       position: absolute;
@@ -2030,16 +2311,18 @@
     }
     .dm-overflow-item:hover { background: rgba(201, 155, 66, 0.2); color: #fff8e6; }
 
-    /* Center Map Viewport Stage */
+    /* Center Map Recessed Carved Frame (All existing #grid-map-wrapper & canvas code untouched!) */
     .dm-map-stage-box {
       position: relative;
+      z-index: 5;
       flex: 1 1 0%;
       min-height: 280px;
-      border-radius: 8px;
+      border-radius: 5px;
       overflow: hidden;
-      border: 2px solid #926938;
-      background: #120d08;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.45);
+      border: 2.5px solid #26120a;
+      outline: 1px solid rgba(196, 146, 78, 0.55);
+      background: #0e0a07;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85), 0 5px 14px rgba(0, 0, 0, 0.58);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2050,7 +2333,7 @@
       margin: auto;
     }
 
-    /* FIXED Floating Map Zoom & Recenter Controls (Explicit positioning — purge-safe!) */
+    /* FIXED Floating Map Zoom & Recenter Controls */
     #dm-map-nav-controls {
       position: absolute !important;
       right: 10px !important;
@@ -2059,82 +2342,121 @@
       display: flex !important;
       align-items: center;
       gap: 4px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      background: rgba(23, 17, 12, 0.92);
-      border: 1.5px solid rgba(214, 164, 78, 0.72);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(22, 16, 12, 0.9);
+      border: 1.5px solid rgba(196, 150, 74, 0.65);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(4px);
     }
     #dm-map-nav-controls button {
-      min-height: 26px !important;
+      min-height: 24px !important;
       padding: 2px 7px !important;
       font-size: 11px !important;
     }
 
-    /* Bottom 3-Button Sculpted Brass Action Dock under Center Map (Hero Armory removed) */
+    /* Bottom 3-Button Riveted Bronze & Crimson Brass Plaques (Real Portal/DM Assets!) */
     .dm-center-action-dock {
+      position: relative;
+      z-index: 6;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      gap: 9px;
       flex-shrink: 0;
     }
     @media (max-width: 639px) {
       .dm-center-action-dock { grid-template-columns: 1fr; }
     }
     .dm-brass-cta {
-      min-height: 42px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1.5px solid #c69648;
-      background: linear-gradient(180deg, #5d4026 0%, #3d2817 100%);
-      color: #fdf0d2;
-      font-family: Georgia, "Palatino Linotype", serif;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 4px;
+      background: url('assets/portal/btn-bronze.webp?v=1') center / 100% 100% no-repeat;
+      color: #f8ecd0;
+      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      font-size: clamp(10.5px, 0.78vw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.055em;
       text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 236, 186, 0.26), 0 3px 9px rgba(0, 0, 0, 0.55);
-      transition: transform 0.12s ease, border-color 0.15s ease, filter 0.15s ease;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+      transition: transform 0.12s ease, filter 0.15s ease;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .dm-brass-cta:hover {
-      border-color: #f6ce76;
-      filter: brightness(1.12);
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72)) brightness(1.14);
       transform: translateY(-1px);
     }
     .dm-brass-cta:active { transform: scale(0.98); }
     .dm-brass-cta.hq-btn-active,
     .dm-brass-cta.is-gold {
-      background: linear-gradient(180deg, #8e5d22 0%, #5b3912 100%);
-      border-color: #f6cf74;
+      background: url('assets/portal/btn-amber.webp?v=1') center / 100% 100% no-repeat;
       color: #fff9e6;
     }
     .dm-brass-cta.is-crimson {
-      background: linear-gradient(180deg, #802320 0%, #4f1312 100%);
-      border-color: #e47d64;
-      color: #ffece4;
+      background: url('assets/portal/btn-crimson.webp?v=1') center / 100% 100% no-repeat;
+      color: #fff2e6;
     }
 
-    /* FIXED Room Fog Status Badge (Explicit purge-safe high contrast!) */
+    /* FIXED Room Fog Status Badge (Crisp Emerald Revealed Pill matching Mockup!) */
     .dm-fog-badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
     }
-    .dm-fog-badge.is-revealed { background: #2f6b2f; color: #fff8e7; }
+    .dm-fog-badge.is-revealed { background: #1e7c38; color: #fffcf0; }
     .dm-fog-badge.is-hidden   { background: #5a422a; color: #f8e7c4; }
     .dm-fog-badge.is-blocked  { background: #752222; color: #ffdbd6; }
+
+    /* Room Details Parchment Hero Chips & Golden-Ochre Prop Cards */
+    .dm-room-hero-chip {
+      border-radius: 5px;
+      border: 1px solid #b58d52;
+      background: linear-gradient(180deg, #fbf3df 0%, #eedbb2 100%);
+      color: #361c0c;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(48, 28, 8, 0.16);
+    }
+    .dm-room-hero-chip:hover { filter: brightness(1.04); border-color: #7d4e18; }
+    .dm-room-prop-card {
+      width: 100%;
+      text-align: left;
+      border-radius: 6px;
+      border: 1.5px solid #c99742;
+      background: linear-gradient(180deg, #f8e4a8 0%, #efd286 100%);
+      color: #42240a;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(72, 42, 8, 0.16);
+    }
+    .dm-room-prop-card:hover { filter: brightness(1.04); border-color: #9e6b1c; }
 
     /* Green Baize Dice Tray inside Left Wing Dice Bookmark */
     .dm-baize-well {
@@ -2368,11 +2690,18 @@
   </style>
 </head>
 <body class="antialiased dm-trifold-body">
-  <!-- AMBIENT CANDLELIT TABLETOP LAYER (Strictly z-index: 1 behind the Trifold Screen) -->
-  <div class="dm-table-candles" aria-hidden="true">
+  <!-- LAYERED STONE TABLETOP PROPS (Candles, Flickering Glow & HeroQuest Dice — z-index: 2 behind Trifold Screen) -->
+  <div class="dm-table-props" aria-hidden="true">
     <div class="dm-candle-glow-l"></div>
     <div class="dm-candle-glow-r"></div>
-    <img src="assets/wizard/table-candles.webp?v=2" alt="" class="dm-candle-prop-r" />
+    <img src="assets/dm/dm-candle-left.webp?v=1" alt="" class="dm-table-candle-l" />
+    <img src="assets/dm/dm-candle-right.webp?v=1" alt="" class="dm-table-candle-r" />
+    <img src="assets/dm/dm-die-skull.webp?v=1" alt="" class="dm-table-die dm-die-l1" />
+    <img src="assets/dm/dm-die-wshield.webp?v=1" alt="" class="dm-table-die dm-die-l2" />
+    <img src="assets/dm/dm-die-red.webp?v=1" alt="" class="dm-table-die dm-die-r1" />
+    <img src="assets/dm/dm-die-wshield.webp?v=1" alt="" class="dm-table-die dm-die-r2" />
+    <img src="assets/dm/dm-die-red.webp?v=1" alt="" class="dm-table-die dm-die-r3" />
+    <img src="assets/dm/dm-die-bshield.webp?v=1" alt="" class="dm-table-die dm-die-r4" />
   </div>
 
   <!-- UNIFIED CARVED STONE & TWIN-DRAGON TOP BANNER (Hero-Dashboard Parity) -->
@@ -2388,7 +2717,6 @@
         <button id="btn-campaign-code-pill" type="button" class="hq-stone-btn" title="Campaign Code, QR Invite, Shared Table Display &amp; Party Roster (Auto-Saved)">
           <span id="dm-autosave-dot" class="hq-sync-dot" title="Campaign live sync &amp; auto-save active"></span>
           <span class="hq-sync-txt font-mono" id="dm-header-campaign-code">HQ-NEW</span>
-          <span class="hidden lg:inline text-[10px] opacity-80">• LIVE SYNC</span>
         </button>
       </div>
       <div class="hq-stone-side">
@@ -2414,131 +2742,132 @@
     <section class="dm-wing-col dm-wing-left" aria-label="Party, Monsters &amp; Dice Wing">
       <nav class="dm-bookmark-rail" role="tablist" aria-label="Left Wing Bookmarks">
         <button type="button" class="dm-bookmark-tab is-active" data-dm-left-tab="party" role="tab" aria-selected="true">
-          <span>🛡️</span><span>Party</span>
+          <span>Party</span>
         </button>
         <button type="button" class="dm-bookmark-tab" data-dm-left-tab="monsters" role="tab" aria-selected="false">
-          <span>💀</span><span>Monsters</span>
+          <span>Monsters</span>
           <span id="drawer-monster-badge" class="dm-tab-badge">0</span>
         </button>
         <button type="button" class="dm-bookmark-tab" data-dm-left-tab="dice" role="tab" aria-selected="false">
-          <span>🎲</span><span>Dice</span>
+          <span>Dice</span>
         </button>
       </nav>
 
       <div class="dm-leather-wing">
-        <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="dm-brass-corner tl" aria-hidden="true" />
-        <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="dm-brass-corner bl" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner tl" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner bl" aria-hidden="true" />
 
         <div class="dm-wing-heading">
-          <h2 id="dm-left-title">The Party Roster</h2>
+          <h2 id="dm-left-title">Party Roster</h2>
         </div>
 
-        <!-- LEFT TAB 1: PARTY ROSTER (Hero Portrait opens Hybrid Hero Card & Armory!) -->
-        <div id="dm-left-party" class="dm-parchment-pane">
-          <div style="font-size:11px;color:#6b4827;font-style:italic;padding:0 2px;">
-            Tap any hero portrait for Hero Card &amp; Armory.
-          </div>
+        <div id="dm-left-parchment-stage" class="dm-parchment-stage">
+          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-left" aria-hidden="true" />
+          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-right" aria-hidden="true" />
 
-          <div id="elethorn-party-tokens" class="hidden rounded-lg p-2 border flex flex-wrap items-center justify-between gap-2" style="background:rgba(76,34,112,0.16);border-color:rgba(122,58,168,0.45);">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold" style="color:#5c2808;" title="Award +1 after each Dread Moon quest.">🏅 Rep</span>
-              <button id="btn-rep-minus" type="button" class="dm-pstep-btn">−</button>
-              <span id="val-rep-tokens" class="font-mono text-xs font-bold text-[#2b150a] w-5 text-center">0</span>
-              <button id="btn-rep-plus" type="button" class="dm-pstep-btn">+</button>
+          <!-- LEFT TAB 1: PARTY ROSTER (Hero Portrait opens Hybrid Hero Card & Armory!) -->
+          <div id="dm-left-party" class="dm-parchment-pane">
+            <div id="elethorn-party-tokens" class="hidden rounded-lg p-2 border flex flex-wrap items-center justify-between gap-2" style="background:rgba(76,34,112,0.16);border-color:rgba(122,58,168,0.45);">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold" style="color:#5c2808;" title="Award +1 after each Dread Moon quest.">🏅 Rep</span>
+                <button id="btn-rep-minus" type="button" class="dm-pstep-btn">−</button>
+                <span id="val-rep-tokens" class="font-mono text-xs font-bold text-[#2b150a] w-5 text-center">0</span>
+                <button id="btn-rep-plus" type="button" class="dm-pstep-btn">+</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold" style="color:#1e4075;" title="Sacred Lunar Charms of Elethorn">🌙 Charms</span>
+                <button id="btn-lunar-minus" type="button" class="dm-pstep-btn is-mp">−</button>
+                <span id="val-lunar-charms" class="font-mono text-xs font-bold text-[#1e355e] w-5 text-center">0</span>
+                <button id="btn-lunar-plus" type="button" class="dm-pstep-btn is-mp">+</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-bold" style="color:#1e4075;" title="Sacred Lunar Charms of Elethorn">🌙 Charms</span>
-              <button id="btn-lunar-minus" type="button" class="dm-pstep-btn is-mp">−</button>
-              <span id="val-lunar-charms" class="font-mono text-xs font-bold text-[#1e355e] w-5 text-center">0</span>
-              <button id="btn-lunar-plus" type="button" class="dm-pstep-btn is-mp">+</button>
-            </div>
-          </div>
 
-          <div id="hero-bp-list" class="flex flex-col gap-2"></div>
+            <div id="hero-bp-list" class="flex flex-col gap-2"></div>
 
-          <div class="mt-auto pt-2 flex items-center justify-between gap-2" style="border-top:1px solid rgba(155,122,73,0.48);">
-            <span class="text-[11px] font-semibold" style="color:#5e3e20;">Live Synced Party</span>
-            <button id="btn-heal-heroes" type="button" class="dm-pchip-btn">↺ Reset Full BP</button>
-          </div>
-        </div>
-
-        <!-- LEFT TAB 2: ACTIVE MONSTERS (Portrait opens Monster Card; Monster Sounds live here!) -->
-        <div id="dm-left-monsters" class="dm-parchment-pane hidden">
-          <div class="flex items-center justify-between gap-1.5 pb-1.5" style="border-bottom:1px solid rgba(155,122,73,0.45);">
-            <button id="btn-monsters-play-all" type="button" class="dm-pchip-btn is-crimson" title="Play staggered sounds for all revealed active monsters">
-              🔊 Play All
-            </button>
-            <button id="btn-clear-dead" type="button" class="dm-pchip-btn">Clear Defeated</button>
-          </div>
-
-          <div style="font-size:11px;color:#6b4827;font-style:italic;padding:0 2px;">
-            Tap any monster portrait to open its Card.
-          </div>
-
-          <!-- Auto-populated Revealed Map Monsters -->
-          <div id="dm-revealed-monsters-list" class="flex flex-col gap-2"></div>
-
-          <!-- Manually Tracked / Extra Monsters -->
-          <div id="monster-tracker-list" class="flex flex-col gap-2"></div>
-
-          <!-- Quick-Add Extra Monster Tracker Chips -->
-          <div class="mt-auto pt-2 space-y-1.5" style="border-top:1px solid rgba(155,122,73,0.48);">
-            <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:#5c3718;">Quick Track Extra Monster</div>
-            <div class="flex flex-wrap gap-1">
-              <button data-add-monster="Goblin" type="button" class="quick-monster-btn dm-pchip-btn">+ Goblin</button>
-              <button data-add-monster="Orc" type="button" class="quick-monster-btn dm-pchip-btn">+ Orc</button>
-              <button data-add-monster="Skeleton" type="button" class="quick-monster-btn dm-pchip-btn">+ Skeleton</button>
-              <button data-add-monster="Zombie" type="button" class="quick-monster-btn dm-pchip-btn">+ Zombie</button>
-              <button data-add-monster="Mummy" type="button" class="quick-monster-btn dm-pchip-btn">+ Mummy</button>
-              <button data-add-monster="Abomination" type="button" class="quick-monster-btn dm-pchip-btn">+ Abom.</button>
-              <button data-add-monster="Dread Warrior" type="button" class="quick-monster-btn dm-pchip-btn">+ Dread</button>
-              <button data-add-monster="Gargoyle" type="button" class="quick-monster-btn dm-pchip-btn">+ Gargoyle</button>
-              <button data-add-monster="Dread Boss" type="button" class="quick-monster-btn dm-pchip-btn is-crimson">+ Boss</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- LEFT TAB 3: GREEN-BAIZE ZARGON DICE TRAY -->
-        <div id="dm-left-dice" class="dm-parchment-pane hidden" style="background:transparent;border:none;box-shadow:none;padding:0;gap:9px;">
-          <div class="dm-baize-well">
-            <div id="dm-dice-context" class="text-[11px] font-bold uppercase tracking-widest" style="color:#b9e2c7;">
-              Zargon Combat Dice
-            </div>
-            <div id="dice-results" class="flex flex-wrap items-center justify-center gap-2 min-h-[54px]">
-              <span class="text-xs text-[#cde8d6]/80 text-center px-2">Roll Combat Dice for Skulls, White Shields &amp; Black Shields</span>
-            </div>
-            <div id="dice-summary" class="text-xs font-bold text-[#fff3d4] text-center px-3 py-1 rounded-full" style="background:rgba(12,33,20,0.88);border:1px solid rgba(214,164,78,0.55);">
-              Ready to roll
+            <div class="flex items-center justify-between gap-2" style="margin-top:auto;padding-top:8px;border-top:1px solid rgba(155,122,73,0.42);">
+              <span class="text-[11px] font-semibold" style="color:#5e3e20;">Live Synced Party</span>
+              <button id="btn-heal-heroes" type="button" class="dm-pchip-btn" style="padding:2px 7px;font-size:10.5px;">↺ Full BP</button>
             </div>
           </div>
 
-          <div class="dm-parchment-pane" style="flex:0 0 auto;padding:10px;gap:8px;">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider" style="color:#5c3518;">Combat Dice Count</span>
-              <span class="text-[11px] font-semibold" style="color:#6e4a24;">HeroQuest d6</span>
+          <!-- LEFT TAB 2: ACTIVE MONSTERS (Portrait opens Monster Card; Monster Sounds live here!) -->
+          <div id="dm-left-monsters" class="dm-parchment-pane hidden">
+            <div class="flex items-center justify-between gap-1.5 pb-1.5" style="border-bottom:1px solid rgba(155,122,73,0.45);">
+              <button id="btn-monsters-play-all" type="button" class="dm-pchip-btn is-crimson" title="Play staggered sounds for all revealed active monsters">
+                🔊 Play All
+              </button>
+              <button id="btn-clear-dead" type="button" class="dm-pchip-btn">Clear Defeated</button>
             </div>
-            <div class="dm-dice-grid-6">
-              <button data-dice="1" type="button" class="dice-count-btn dm-pchip-btn justify-center">1</button>
-              <button data-dice="2" type="button" class="dice-count-btn dm-pchip-btn justify-center">2</button>
-              <button data-dice="3" type="button" class="dice-count-btn dm-pchip-btn is-crimson hq-btn-active justify-center">3</button>
-              <button data-dice="4" type="button" class="dice-count-btn dm-pchip-btn justify-center">4</button>
-              <button data-dice="5" type="button" class="dice-count-btn dm-pchip-btn justify-center">5</button>
-              <button data-dice="6" type="button" class="dice-count-btn dm-pchip-btn justify-center">6</button>
+
+            <div style="font-size:11px;color:#6b4827;font-style:italic;padding:0 2px;">
+              Tap any monster portrait to open its Card.
             </div>
-            <button id="btn-roll-combat-dice" type="button" class="dm-brass-cta is-crimson w-full">
-              🎲 Roll <span id="dice-count-label">3</span> Combat Dice
-            </button>
-            <div class="grid grid-cols-2 gap-1.5 pt-1" style="border-top:1px solid rgba(155,122,73,0.42);">
-              <button id="btn-roll-move-2d6" type="button" class="dm-pchip-btn justify-center">🥾 Roll 2d6</button>
-              <button id="btn-roll-trap-1d" type="button" class="dm-pchip-btn justify-center">⚠️ 1d Trap Check</button>
+
+            <!-- Auto-populated Revealed Map Monsters -->
+            <div id="dm-revealed-monsters-list" class="flex flex-col gap-2"></div>
+
+            <!-- Manually Tracked / Extra Monsters -->
+            <div id="monster-tracker-list" class="flex flex-col gap-2"></div>
+
+            <!-- Quick-Add Extra Monster Tracker Chips -->
+            <div class="mt-auto pt-2 space-y-1.5" style="border-top:1px solid rgba(155,122,73,0.48);">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:#5c3718;">Quick Track Extra Monster</div>
+              <div class="flex flex-wrap gap-1">
+                <button data-add-monster="Goblin" type="button" class="quick-monster-btn dm-pchip-btn">+ Goblin</button>
+                <button data-add-monster="Orc" type="button" class="quick-monster-btn dm-pchip-btn">+ Orc</button>
+                <button data-add-monster="Skeleton" type="button" class="quick-monster-btn dm-pchip-btn">+ Skeleton</button>
+                <button data-add-monster="Zombie" type="button" class="quick-monster-btn dm-pchip-btn">+ Zombie</button>
+                <button data-add-monster="Mummy" type="button" class="quick-monster-btn dm-pchip-btn">+ Mummy</button>
+                <button data-add-monster="Abomination" type="button" class="quick-monster-btn dm-pchip-btn">+ Abom.</button>
+                <button data-add-monster="Dread Warrior" type="button" class="quick-monster-btn dm-pchip-btn">+ Dread</button>
+                <button data-add-monster="Gargoyle" type="button" class="quick-monster-btn dm-pchip-btn">+ Gargoyle</button>
+                <button data-add-monster="Dread Boss" type="button" class="quick-monster-btn dm-pchip-btn is-crimson">+ Boss</button>
+              </div>
             </div>
           </div>
 
-          <div class="dm-parchment-pane" style="min-height:86px;padding:9px;gap:5px;">
-            <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:#6e4a24;">Recent Rolls</div>
-            <ul id="dm-recent-rolls-list" class="space-y-1 text-[11px] font-mono" style="color:#382213;">
-              <li style="color:#785836;font-style:italic;">No rolls yet this session.</li>
-            </ul>
+          <!-- LEFT TAB 3: GREEN-BAIZE ZARGON DICE TRAY -->
+          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0;gap:9px;">
+            <div class="dm-baize-well">
+              <div id="dm-dice-context" class="text-[11px] font-bold uppercase tracking-widest" style="color:#b9e2c7;">
+                Zargon Combat Dice
+              </div>
+              <div id="dice-results" class="flex flex-wrap items-center justify-center gap-2 min-h-[54px]">
+                <span class="text-xs text-[#cde8d6]/80 text-center px-2">Roll Combat Dice for Skulls, White Shields &amp; Black Shields</span>
+              </div>
+              <div id="dice-summary" class="text-xs font-bold text-[#fff3d4] text-center px-3 py-1 rounded-full" style="background:rgba(12,33,20,0.88);border:1px solid rgba(214,164,78,0.55);">
+                Ready to roll
+              </div>
+            </div>
+
+            <div class="dm-parchment-pane is-subcard" style="flex:0 0 auto;gap:8px;">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider" style="color:#5c3518;">Combat Dice Count</span>
+                <span class="text-[11px] font-semibold" style="color:#6e4a24;">HeroQuest d6</span>
+              </div>
+              <div class="dm-dice-grid-6">
+                <button data-dice="1" type="button" class="dice-count-btn dm-pchip-btn justify-center">1</button>
+                <button data-dice="2" type="button" class="dice-count-btn dm-pchip-btn justify-center">2</button>
+                <button data-dice="3" type="button" class="dice-count-btn dm-pchip-btn is-crimson hq-btn-active justify-center">3</button>
+                <button data-dice="4" type="button" class="dice-count-btn dm-pchip-btn justify-center">4</button>
+                <button data-dice="5" type="button" class="dice-count-btn dm-pchip-btn justify-center">5</button>
+                <button data-dice="6" type="button" class="dice-count-btn dm-pchip-btn justify-center">6</button>
+              </div>
+              <button id="btn-roll-combat-dice" type="button" class="dm-brass-cta is-crimson w-full">
+                Roll <span id="dice-count-label">3</span> Combat Dice
+              </button>
+              <div class="grid grid-cols-2 gap-1.5 pt-1" style="border-top:1px solid rgba(155,122,73,0.42);">
+                <button id="btn-roll-move-2d6" type="button" class="dm-pchip-btn justify-center">🥾 Roll 2d6</button>
+                <button id="btn-roll-trap-1d" type="button" class="dm-pchip-btn justify-center">⚠️ 1d Trap Check</button>
+              </div>
+            </div>
+
+            <div class="dm-parchment-pane is-subcard" style="min-height:86px;padding:9px;gap:5px;">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:#6e4a24;">Recent Rolls</div>
+              <ul id="dm-recent-rolls-list" class="space-y-1 text-[11px] font-mono" style="color:#382213;">
+                <li style="color:#785836;font-style:italic;">No rolls yet this session.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -2635,16 +2964,17 @@
           </div>
         </div>
 
-        <!-- 3-BUTTON SCULPTED BRASS ACTION DOCK (Hero Armory removed — opened via Hero Portraits) -->
+        <!-- 3-BUTTON RIVETED BRONZE & CRIMSON ACTION DOCK -->
         <div class="dm-center-action-dock">
-          <button id="btn-toolbar-toggle-fog" type="button" class="dm-brass-cta is-gold hq-btn-active" title="Reveal or Hide Fog of War on the currently selected room or corridor">
-            👁 Reveal Selected
+          <button id="btn-toolbar-toggle-fog" type="button" class="dm-brass-cta" title="Reveal or Hide Fog of War on the currently selected room or corridor">
+            Reveal Selected
           </button>
           <button id="btn-open-spawn-monsters" type="button" class="dm-brass-cta is-crimson" title="Introduce one or more monsters anywhere on the board with a Surprise Attack! alert">
-            👹 + Spawn Monster
+            + Spawn Monster
           </button>
           <button id="btn-open-treasure" type="button" class="dm-brass-cta" title="Reveal Map Chests or Hero Treasure Search results to all Players">
-            💎 Search Treasure
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <span>Search Treasure</span>
           </button>
         </div>
       </div>
@@ -2656,229 +2986,232 @@
     <section class="dm-wing-col dm-wing-right" aria-label="Room, Quest, Audio &amp; Log Wing">
       <nav class="dm-bookmark-rail" role="tablist" aria-label="Right Wing Bookmarks">
         <button type="button" class="dm-bookmark-tab is-active" data-dm-right-tab="room" role="tab" aria-selected="true">
-          <span>🕯️</span><span>Room</span>
+          <span>Room</span>
         </button>
         <button type="button" class="dm-bookmark-tab" data-dm-right-tab="quest" role="tab" aria-selected="false">
-          <span>📜</span><span>Quest</span>
+          <span>Quest</span>
         </button>
         <button type="button" class="dm-bookmark-tab" data-dm-right-tab="audio" role="tab" aria-selected="false">
-          <span>🎵</span><span>Audio</span>
+          <span>Audio</span>
         </button>
         <button type="button" class="dm-bookmark-tab" data-dm-right-tab="log" role="tab" aria-selected="false">
-          <span>📖</span><span>Log</span>
+          <span>Log</span>
           <span id="dm-log-unread-dot" class="dm-log-unread-dot hidden"></span>
         </button>
       </nav>
 
       <div class="dm-leather-wing">
-        <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="dm-brass-corner tr" aria-hidden="true" />
-        <img src="assets/wizard/openbook-corner-brass.webp?v=1" alt="" class="dm-brass-corner br" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner tr" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner br" aria-hidden="true" />
 
         <div class="dm-wing-heading">
-          <h2 id="dm-right-title">Room Inspector &amp; Narration</h2>
+          <h2 id="dm-right-title">Room Details</h2>
         </div>
 
-        <!-- RIGHT TAB 1: ROOM INSPECTOR (Clean Narration + Contents + Element Spotlight; Monster Sounds removed!) -->
-        <div id="dm-right-room" class="dm-parchment-pane">
-          <div id="room-inspector-card" class="flex flex-col gap-3 flex-1">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2" style="border-bottom:1px solid rgba(155,122,73,0.52);">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 id="room-title" class="font-serif-hq text-base font-bold text-[#3b1c12] leading-tight">Entry Stairwell</h3>
+        <div id="dm-right-parchment-stage" class="dm-parchment-stage">
+          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-left" aria-hidden="true" />
+          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-right" aria-hidden="true" />
+
+          <!-- RIGHT TAB 1: ROOM DETAILS (Narration + Contents + Element Spotlight) -->
+          <div id="dm-right-room" class="dm-parchment-pane">
+            <div id="room-inspector-card" class="flex flex-col gap-3 flex-1">
+              <div class="flex flex-col gap-1.5 pb-2" style="border-bottom:1px solid rgba(155,122,73,0.45);">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 id="room-title" class="font-serif-hq text-base font-bold text-[#2b1509] leading-tight">Entry Stairwell</h3>
                   <span id="room-fog-badge" class="dm-fog-badge is-revealed">Revealed</span>
                 </div>
+                <select id="room-jump-select" class="w-full rounded border border-[#a88c5d] bg-[#fbf4e4] text-[#2b1c10] text-xs font-semibold px-2.5 py-1.5 shadow-inner" aria-label="Jump to room"></select>
               </div>
-              <select id="room-jump-select" class="rounded-lg border border-[#a38758] bg-[#f7edd6] text-[#2b1c10] text-xs font-semibold px-2 py-1.5 max-w-[165px]" aria-label="Jump to room"></select>
-            </div>
 
-            <!-- Read Aloud to Heroes -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#78481d]">Read Aloud to Heroes</span>
-                <button id="btn-edit-room-desc" type="button" class="text-xs font-semibold text-[#6e3a12] hover:text-[#2a1204] underline cursor-pointer px-1">
-                  ✏️ Edit
-                </button>
-              </div>
-              <p id="room-description-text" class="font-serif-hq italic text-sm text-[#24160c] leading-relaxed bg-[#fbf4e4]/90 p-3 rounded-lg border border-[#c8ae82]"></p>
-              <div id="room-description-editor" class="hidden space-y-2">
-                <textarea id="room-description-input" rows="4" class="w-full rounded-lg border border-[#8f6c3c] bg-[#fffaf0] p-2.5 text-sm text-[#241911] font-serif-hq focus:outline-none focus:border-[#7d1d1d]"></textarea>
-                <div class="flex justify-end gap-2">
-                  <button id="btn-cancel-room-edit" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#d8c49e] text-[#2b1c10] cursor-pointer">Cancel</button>
-                  <button id="btn-save-room-edit" type="button" class="rounded-lg px-3.5 py-1.5 text-xs font-bold bg-[#6b1d1d] text-[#fff2d6] cursor-pointer">Save</button>
+              <!-- Read Aloud to Heroes -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#82321c]">Read Aloud to Heroes</span>
+                  <button id="btn-edit-room-desc" type="button" class="dm-pchip-btn" style="padding:2px 7px;font-size:10.5px;">
+                    ✎ Edit
+                  </button>
+                </div>
+                <p id="room-description-text" class="font-serif-hq italic text-xs sm:text-[13px] text-[#28160c] leading-relaxed bg-[#ebe0c4]/65 p-3 rounded border border-[#c8ae82]"></p>
+                <div id="room-description-editor" class="hidden space-y-2">
+                  <textarea id="room-description-input" rows="4" class="w-full rounded-lg border border-[#8f6c3c] bg-[#fffaf0] p-2.5 text-sm text-[#241911] font-serif-hq focus:outline-none focus:border-[#7d1d1d]"></textarea>
+                  <div class="flex justify-end gap-2">
+                    <button id="btn-cancel-room-edit" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#d8c49e] text-[#2b1c10] cursor-pointer">Cancel</button>
+                    <button id="btn-save-room-edit" type="button" class="rounded-lg px-3.5 py-1.5 text-xs font-bold bg-[#6b1d1d] text-[#fff2d6] cursor-pointer">Save</button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Inside This Area -->
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#7d1d1d]">Inside This Area</div>
-              <div id="room-contents-chips" class="flex flex-wrap gap-1.5"></div>
-            </div>
+              <!-- Inside This Area -->
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#82321c]">Inside This Area</div>
+                <div id="room-contents-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
 
-            <!-- CLICKED / TAPPED MAP ELEMENT SPOTLIGHT (Traps, Doors, Furniture, Heroes, Monsters) -->
-            <div id="element-spotlight" class="hidden rounded-xl bg-[#211711] border border-[#e3b85e]/65 p-3 space-y-2 shadow-lg text-[#f5e7cb] mt-auto">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <img id="spot-portrait-img" src="" alt="" class="hidden w-12 h-12 rounded-lg object-cover border border-[#c99b42]/60 shrink-0" />
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span id="spot-icon" class="text-base leading-none">👹</span>
-                      <h4 id="spot-title" class="font-serif-hq text-sm font-bold text-[#f6e4bc]">Element Name</h4>
-                      <span id="spot-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7d1f1f] text-[#fff2d6]">Monster</span>
+              <!-- CLICKED / TAPPED MAP ELEMENT SPOTLIGHT (Traps, Doors, Furniture, Heroes, Monsters) -->
+              <div id="element-spotlight" class="hidden rounded-xl bg-[#211711] border border-[#e3b85e]/65 p-3 space-y-2 shadow-lg text-[#f5e7cb] mt-auto">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <img id="spot-portrait-img" src="" alt="" class="hidden w-12 h-12 rounded-lg object-cover border border-[#c99b42]/60 shrink-0" />
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="spot-icon" class="text-base leading-none">👹</span>
+                        <h4 id="spot-title" class="font-serif-hq text-sm font-bold text-[#f6e4bc]">Element Name</h4>
+                        <span id="spot-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7d1f1f] text-[#fff2d6]">Monster</span>
+                      </div>
+                      <p id="spot-desc" class="text-xs text-[#d6c7ad] mt-1 leading-relaxed"></p>
                     </div>
-                    <p id="spot-desc" class="text-xs text-[#d6c7ad] mt-1 leading-relaxed"></p>
                   </div>
+                  <button id="btn-close-spotlight" type="button" class="text-xs text-[#9b8c76] hover:text-[#fff] px-1.5 py-0.5 cursor-pointer">✕</button>
                 </div>
-                <button id="btn-close-spotlight" type="button" class="text-xs text-[#9b8c76] hover:text-[#fff] px-1.5 py-0.5 cursor-pointer">✕</button>
+                <div id="spot-stats" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="spot-actions" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
               </div>
-              <div id="spot-stats" class="flex flex-wrap items-center gap-1.5"></div>
-              <div id="spot-actions" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
             </div>
           </div>
-        </div>
 
-        <!-- RIGHT TAB 2: QUEST BRIEFING, SECRET NOTES & TABLE SCRATCHPAD -->
-        <div id="dm-right-quest" class="dm-parchment-pane hidden">
-          <div class="pb-2" style="border-bottom:1px solid rgba(155,122,73,0.5);">
-            <h3 id="quest-scroll-title" class="font-serif-hq text-sm font-bold text-[#3b1c12]">Quest Briefing &amp; Zargon Notes</h3>
-            <div id="quest-meta-badges" class="flex flex-wrap items-center gap-1.5 mt-1.5"></div>
+          <!-- RIGHT TAB 2: QUEST BRIEFING, SECRET NOTES & TABLE SCRATCHPAD -->
+          <div id="dm-right-quest" class="dm-parchment-pane hidden">
+            <div class="pb-2" style="border-bottom:1px solid rgba(155,122,73,0.5);">
+              <h3 id="quest-scroll-title" class="font-serif-hq text-sm font-bold text-[#3b1c12]">Quest Briefing &amp; Zargon Notes</h3>
+              <div id="quest-meta-badges" class="flex flex-wrap items-center gap-1.5 mt-1.5"></div>
+            </div>
+
+            <div id="quest-briefing-body" class="space-y-3 flex-1 flex flex-col">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#78481d] mb-1">Mentor's Quest Intro (Read Aloud)</div>
+                <p id="quest-intro-text" class="font-serif-hq italic text-xs sm:text-sm text-[#24160c] leading-relaxed bg-[#fbf4e4]/90 p-2.5 rounded-lg border border-[#c8ae82]"></p>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#7d1d1d]">Zargon's Secret Notes</span>
+                  <span id="notes-saved-indicator" class="text-[11px] font-bold text-[#2f6b2f] opacity-0 transition-opacity">Saved ✓</span>
+                </div>
+                <textarea id="quest-zargon-notes" rows="4" class="w-full rounded-lg border border-[#a88855] bg-[#fffaf0] p-2.5 text-xs sm:text-sm text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Write wandering monster rules, custom treasure, or quest twists..."></textarea>
+              </div>
+
+              <div id="expansion-rules-box" class="hidden rounded-lg bg-[#162230] border border-[#7ec8f2]/45 p-2.5 space-y-2 text-[#e2f2ff]"></div>
+
+              <div class="mt-auto">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#5c3718]">🕯️ General Table Notes</span>
+                  <span class="text-[10.5px] font-semibold text-[#6b4c28]">Auto-saved</span>
+                </div>
+                <textarea id="global-scratchpad" rows="3" class="w-full rounded-lg bg-[#fffaf0] border border-[#a88855] p-2 text-xs text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Track wandering monsters, campaign twists, or next session ideas..."></textarea>
+              </div>
+            </div>
           </div>
 
-          <div id="quest-briefing-body" class="space-y-3 flex-1 flex flex-col">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#78481d] mb-1">Mentor's Quest Intro (Read Aloud)</div>
-              <p id="quest-intro-text" class="font-serif-hq italic text-xs sm:text-sm text-[#24160c] leading-relaxed bg-[#fbf4e4]/90 p-2.5 rounded-lg border border-[#c8ae82]"></p>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#7d1d1d]">Zargon's Secret Notes</span>
-                <span id="notes-saved-indicator" class="text-[11px] font-bold text-[#2f6b2f] opacity-0 transition-opacity">Saved ✓</span>
-              </div>
-              <textarea id="quest-zargon-notes" rows="4" class="w-full rounded-lg border border-[#a88855] bg-[#fffaf0] p-2.5 text-xs sm:text-sm text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Write wandering monster rules, custom treasure, or quest twists..."></textarea>
-            </div>
-
-            <div id="expansion-rules-box" class="hidden rounded-lg bg-[#162230] border border-[#7ec8f2]/45 p-2.5 space-y-2 text-[#e2f2ff]"></div>
-
-            <div class="mt-auto">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#5c3718]">🕯️ General Table Notes</span>
-                <span class="text-[10.5px] font-semibold text-[#6b4c28]">Auto-saved</span>
-              </div>
-              <textarea id="global-scratchpad" rows="3" class="w-full rounded-lg bg-[#fffaf0] border border-[#a88855] p-2 text-xs text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Track wandering monsters, campaign twists, or next session ideas..."></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- RIGHT TAB 3: AMBIENT MUSIC, LEITMOTIFS & SOUND EFFECTS (Exploration bar removed!) -->
-        <div id="dm-right-audio" class="dm-dark-pane hidden">
-          <div id="pane-audio" class="flex flex-col gap-3">
-            <!-- Music Header + Volume -->
-            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[rgba(201,155,66,0.22)]">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm">🎻</span>
-                <span class="font-serif-hq text-xs font-bold tracking-wider uppercase text-[#f3dfb8]">Ambient Music</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] text-[#a99a84]">Vol</span>
-                <input id="music-volume" type="range" min="0" max="100" value="72" class="hq-slider w-20" aria-label="Music Volume" />
-              </div>
-            </div>
-
-            <!-- Compact Now Playing & Transport Bar -->
-            <div class="rounded-lg bg-[#120d0a] border border-[rgba(201,155,66,0.24)] px-2.5 py-2 flex flex-col gap-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <div id="now-playing-eq" class="flex items-end gap-0.5 h-4 eq-paused shrink-0">
-                    <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
-                  </div>
-                  <div class="min-w-0">
-                    <div id="now-playing-title" class="text-xs font-semibold text-[#f3dfb8] truncate">Ready — tap an ambient mood</div>
-                    <div id="now-playing-source" class="text-[10.5px] text-[#9b8c76] truncate">8 Adaptive Moods • Offline &amp; YouTube</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button id="btn-music-pause" type="button" class="hq-btn rounded-lg w-8 text-xs" style="min-height:30px;" title="Pause / Resume">⏸</button>
-                  <button id="btn-music-stop" type="button" class="hq-btn rounded-lg w-8 text-xs" style="min-height:30px;" title="Smooth Fade Out">⏹</button>
-                </div>
-              </div>
-              <div id="yt-music-dock" class="hidden flex items-center gap-2 pt-2 border-t border-[rgba(201,155,66,0.16)]">
-                <div id="yt-music-frame-wrap" style="width:120px;height:68px;" class="rounded-md overflow-hidden border border-[rgba(201,155,66,0.35)] bg-black shrink-0"></div>
-                <div class="min-w-0 flex-1 text-[10.5px] text-[#c7b79e] space-y-1">
-                  <div id="yt-music-title" class="font-semibold text-[#f3dfb8] truncate">▶ Playing via YouTube</div>
-                  <div id="yt-music-help" class="text-[#9b8c76] leading-snug">Tap video once if browser pauses autoplay.</div>
-                  <div class="flex flex-wrap items-center gap-1">
-                    <a id="yt-music-open-link" href="https://www.youtube.com/watch?v=7wBzL62Va1k" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-[#2a1f14] border border-[rgba(201,155,66,0.38)] text-[#f2d08a] text-[10px] font-semibold">↗ YT</a>
-                    <button id="yt-music-offline-btn" type="button" class="px-1.5 py-0.5 rounded bg-[#241b15] border border-[rgba(201,155,66,0.28)] text-[#d6c7ad] text-[10px] font-semibold cursor-pointer">🎵 Offline</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Compact iMUSE Adaptive Controls -->
-            <div id="muse-controls-bar" class="hidden rounded-lg bg-[#19130f] border border-[rgba(201,155,66,0.22)] px-2 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[10.5px]">
-              <div class="flex items-center gap-1">
-                <span class="uppercase text-[#a99a84]">Var:</span>
-                <button id="btn-muse-v0" type="button" class="muse-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.28)] bg-[#241b15] text-[#e6d5b8] font-bold cursor-pointer">1</button>
-                <button id="btn-muse-v1" type="button" class="muse-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.28)] bg-[#241b15] text-[#e6d5b8] font-bold cursor-pointer">2</button>
-                <button id="btn-muse-v2" type="button" class="muse-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.28)] bg-[#241b15] text-[#e6d5b8] font-bold cursor-pointer">3</button>
-                <button id="btn-muse-shuffle" type="button" class="px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.35)] bg-[#2e2219] text-[#f4d48e] font-bold cursor-pointer">🎲</button>
-              </div>
-              <div class="flex items-center gap-1">
-                <button id="btn-muse-int-low" type="button" class="muse-int-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.25)] bg-[#241b15] text-[#cbb89b] font-semibold cursor-pointer">Low</button>
-                <button id="btn-muse-int-med" type="button" class="muse-int-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.25)] bg-[#241b15] text-[#cbb89b] font-semibold cursor-pointer">Med</button>
-                <button id="btn-muse-int-high" type="button" class="muse-int-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.25)] bg-[#241b15] text-[#cbb89b] font-semibold cursor-pointer">High</button>
-              </div>
-            </div>
-
-            <!-- 8 Adaptive Ambient Moods -->
-            <div id="mood-grid" class="grid grid-cols-2 gap-1.5"></div>
-
-            <!-- Leitmotifs & Cues -->
-            <div class="pt-2 border-t border-[rgba(201,155,66,0.2)] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-serif-hq text-[11px] font-bold tracking-wider uppercase text-[#e6cca0]">🎺 Leitmotifs</span>
-                <span class="text-[10px] text-[#a99a84]">Auto-Resumes</span>
-              </div>
-              <div id="leitmotif-grid" class="grid grid-cols-2 gap-1.5"></div>
-            </div>
-
-            <!-- Sound Effects Board -->
-            <div class="pt-2 border-t border-[rgba(201,155,66,0.22)] space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-serif-hq text-xs font-bold tracking-wider uppercase text-[#f3dfb8]">⚡ Sound Effects</span>
+          <!-- RIGHT TAB 3: AMBIENT MUSIC, LEITMOTIFS & SOUND EFFECTS -->
+          <div id="dm-right-audio" class="dm-dark-pane hidden">
+            <div id="pane-audio" class="flex flex-col gap-3">
+              <!-- Music Header + Volume -->
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[rgba(201,155,66,0.22)]">
                 <div class="flex items-center gap-1.5">
+                  <span class="text-sm">🎻</span>
+                  <span class="font-serif-hq text-xs font-bold tracking-wider uppercase text-[#f3dfb8]">Ambient Music</span>
+                </div>
+                <div class="flex items-center gap-2">
                   <span class="text-[11px] text-[#a99a84]">Vol</span>
-                  <input id="sfx-volume" type="range" min="0" max="100" value="85" class="hq-slider w-16" aria-label="Sound Effects Volume" />
+                  <input id="music-volume" type="range" min="0" max="100" value="72" class="hq-slider w-20" aria-label="Music Volume" />
                 </div>
               </div>
 
-              <div id="yt-sfx-dock" class="hidden rounded-lg bg-[#14100d] border border-[rgba(201,155,66,0.28)] px-2 py-1.5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <div id="yt-sfx-frame-wrap" class="w-16 h-10 rounded overflow-hidden border border-[rgba(201,155,66,0.3)] bg-black shrink-0"></div>
-                  <div id="yt-sfx-title" class="text-[11px] font-semibold text-[#f3dfb8] truncate">▶ YouTube SFX</div>
+              <!-- Compact Now Playing & Transport Bar -->
+              <div class="rounded-lg bg-[#120d0a] border border-[rgba(201,155,66,0.24)] px-2.5 py-2 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div id="now-playing-eq" class="flex items-end gap-0.5 h-4 eq-paused shrink-0">
+                      <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                    </div>
+                    <div class="min-w-0">
+                      <div id="now-playing-title" class="text-xs font-semibold text-[#f3dfb8] truncate">Ready — tap an ambient mood</div>
+                      <div id="now-playing-source" class="text-[10.5px] text-[#9b8c76] truncate">8 Adaptive Moods • Offline &amp; YouTube</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button id="btn-music-pause" type="button" class="hq-btn rounded-lg w-8 text-xs" style="min-height:30px;" title="Pause / Resume">⏸</button>
+                    <button id="btn-music-stop" type="button" class="hq-btn rounded-lg w-8 text-xs" style="min-height:30px;" title="Smooth Fade Out">⏹</button>
+                  </div>
                 </div>
-                <button id="btn-stop-yt-sfx" type="button" class="hq-btn rounded px-2 text-xs shrink-0" style="min-height:28px;">⏹</button>
+                <div id="yt-music-dock" class="hidden flex items-center gap-2 pt-2 border-t border-[rgba(201,155,66,0.16)]">
+                  <div id="yt-music-frame-wrap" style="width:120px;height:68px;" class="rounded-md overflow-hidden border border-[rgba(201,155,66,0.35)] bg-black shrink-0"></div>
+                  <div class="min-w-0 flex-1 text-[10.5px] text-[#c7b79e] space-y-1">
+                    <div id="yt-music-title" class="font-semibold text-[#f3dfb8] truncate">▶ Playing via YouTube</div>
+                    <div id="yt-music-help" class="text-[#9b8c76] leading-snug">Tap video once if browser pauses autoplay.</div>
+                    <div class="flex flex-wrap items-center gap-1">
+                      <a id="yt-music-open-link" href="https://www.youtube.com/watch?v=7wBzL62Va1k" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-[#2a1f14] border border-[rgba(201,155,66,0.38)] text-[#f2d08a] text-[10px] font-semibold">↗ YT</a>
+                      <button id="yt-music-offline-btn" type="button" class="px-1.5 py-0.5 rounded bg-[#241b15] border border-[rgba(201,155,66,0.28)] text-[#d6c7ad] text-[10px] font-semibold cursor-pointer">🎵 Offline</button>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div id="sfx-categories" class="flex flex-wrap items-center gap-1"></div>
-              <div id="sfx-grid" class="grid grid-cols-2 gap-1.5"></div>
-            </div>
-          </div>
-        </div>
+              <!-- Compact iMUSE Adaptive Controls -->
+              <div id="muse-controls-bar" class="hidden rounded-lg bg-[#19130f] border border-[rgba(201,155,66,0.22)] px-2 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[10.5px]">
+                <div class="flex items-center gap-1">
+                  <span class="uppercase text-[#a99a84]">Var:</span>
+                  <button id="btn-muse-v0" type="button" class="muse-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.28)] bg-[#241b15] text-[#e6d5b8] font-bold cursor-pointer">1</button>
+                  <button id="btn-muse-v1" type="button" class="muse-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.28)] bg-[#241b15] text-[#e6d5b8] font-bold cursor-pointer">2</button>
+                  <button id="btn-muse-v2" type="button" class="muse-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.28)] bg-[#241b15] text-[#e6d5b8] font-bold cursor-pointer">3</button>
+                  <button id="btn-muse-shuffle" type="button" class="px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.35)] bg-[#2e2219] text-[#f4d48e] font-bold cursor-pointer">🎲</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button id="btn-muse-int-low" type="button" class="muse-int-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.25)] bg-[#241b15] text-[#cbb89b] font-semibold cursor-pointer">Low</button>
+                  <button id="btn-muse-int-med" type="button" class="muse-int-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.25)] bg-[#241b15] text-[#cbb89b] font-semibold cursor-pointer">Med</button>
+                  <button id="btn-muse-int-high" type="button" class="muse-int-pill px-1.5 py-0.5 rounded border border-[rgba(201,155,66,0.25)] bg-[#241b15] text-[#cbb89b] font-semibold cursor-pointer">High</button>
+                </div>
+              </div>
 
-        <!-- RIGHT TAB 4: LIVE HERO & DUNGEON LOG -->
-        <div id="dm-right-log" class="dm-parchment-pane hidden">
-          <div class="flex items-center justify-between gap-1.5 pb-2" style="border-bottom:1px solid rgba(155,122,73,0.48);">
-            <div class="flex flex-wrap items-center gap-1">
-              <button type="button" data-log-filter="all" class="dm-log-filter-btn is-active">All</button>
-              <button type="button" data-log-filter="combat" class="dm-log-filter-btn">Combat</button>
-              <button type="button" data-log-filter="loot" class="dm-log-filter-btn">Loot</button>
-              <button type="button" data-log-filter="map" class="dm-log-filter-btn">Map</button>
+              <!-- 8 Adaptive Ambient Moods -->
+              <div id="mood-grid" class="grid grid-cols-2 gap-1.5"></div>
+
+              <!-- Leitmotifs & Cues -->
+              <div class="pt-2 border-t border-[rgba(201,155,66,0.2)] space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif-hq text-[11px] font-bold tracking-wider uppercase text-[#e6cca0]">🎺 Leitmotifs</span>
+                  <span class="text-[10px] text-[#a99a84]">Auto-Resumes</span>
+                </div>
+                <div id="leitmotif-grid" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
+
+              <!-- Sound Effects Board -->
+              <div class="pt-2 border-t border-[rgba(201,155,66,0.22)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif-hq text-xs font-bold tracking-wider uppercase text-[#f3dfb8]">⚡ Sound Effects</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] text-[#a99a84]">Vol</span>
+                    <input id="sfx-volume" type="range" min="0" max="100" value="85" class="hq-slider w-16" aria-label="Sound Effects Volume" />
+                  </div>
+                </div>
+
+                <div id="yt-sfx-dock" class="hidden rounded-lg bg-[#14100d] border border-[rgba(201,155,66,0.28)] px-2 py-1.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div id="yt-sfx-frame-wrap" class="w-16 h-10 rounded overflow-hidden border border-[rgba(201,155,66,0.3)] bg-black shrink-0"></div>
+                    <div id="yt-sfx-title" class="text-[11px] font-semibold text-[#f3dfb8] truncate">▶ YouTube SFX</div>
+                  </div>
+                  <button id="btn-stop-yt-sfx" type="button" class="hq-btn rounded px-2 text-xs shrink-0" style="min-height:28px;">⏹</button>
+                </div>
+
+                <div id="sfx-categories" class="flex flex-wrap items-center gap-1"></div>
+                <div id="sfx-grid" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
             </div>
-            <button id="btn-clear-dm-log" type="button" class="text-[11px] font-semibold underline cursor-pointer" style="color:#6e3a12;" title="Clear session log">Clear</button>
           </div>
-          <ul id="dm-hero-log-list" class="flex-1 overflow-y-auto space-y-0.5 pr-1"></ul>
+
+          <!-- RIGHT TAB 4: LIVE HERO & DUNGEON LOG -->
+          <div id="dm-right-log" class="dm-parchment-pane hidden">
+            <div class="flex items-center justify-between gap-1.5 pb-2" style="border-bottom:1px solid rgba(155,122,73,0.48);">
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" data-log-filter="all" class="dm-log-filter-btn is-active">All</button>
+                <button type="button" data-log-filter="combat" class="dm-log-filter-btn">Combat</button>
+                <button type="button" data-log-filter="loot" class="dm-log-filter-btn">Loot</button>
+                <button type="button" data-log-filter="map" class="dm-log-filter-btn">Map</button>
+              </div>
+              <button id="btn-clear-dm-log" type="button" class="text-[11px] font-semibold underline cursor-pointer" style="color:#6e3a12;" title="Clear session log">Clear</button>
+            </div>
+            <ul id="dm-hero-log-list" class="flex-1 overflow-y-auto space-y-0.5 pr-1"></ul>
+          </div>
         </div>
       </div>
     </section>
@@ -17963,34 +18296,51 @@
       const list = document.getElementById('hero-bp-list');
       if (!list) return;
       list.innerHTML = '';
+      const goldCoinsSvg = `<svg width="13" height="13" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><ellipse cx="7.5" cy="14" rx="5.5" ry="2.4" fill="#b87e22" stroke="#5e3a08" stroke-width="1"/><ellipse cx="7.5" cy="11.5" rx="5.5" ry="2.4" fill="#d9a13b" stroke="#5e3a08" stroke-width="1"/><ellipse cx="7.5" cy="9" rx="5.5" ry="2.4" fill="#f2c45a" stroke="#6b440a" stroke-width="1"/><ellipse cx="13.2" cy="15.2" rx="4.8" ry="2.1" fill="#c78e2b" stroke="#5e3a08" stroke-width="1"/><ellipse cx="13.2" cy="13" rx="4.8" ry="2.1" fill="#f5cc66" stroke="#6b440a" stroke-width="1"/></svg>`;
       getActiveCampaignHeroes().forEach(h => {
         const isDisguised = Boolean(allowDisguise && state.heroDisguised && state.heroDisguised[h.id]);
         const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
         const bp = state.heroBp[h.id] ?? eff.maxBp;
         const mp = state.heroMp[h.id] ?? eff.mp;
-        const bpPct = Math.max(0, Math.min(100, Math.round((bp / Math.max(1, eff.maxBp)) * 100)));
-        const mpPct = Math.max(0, Math.min(100, Math.round((mp / Math.max(1, eff.mp)) * 100)));
+        const maxBpShown = Math.max(eff.maxBp, bp, 1);
+        const maxMpShown = Math.max(eff.mp, mp, 1);
         const fallen = bp <= 0;
         const inShock = !fallen && mp <= 0;
         const heroPhoto = getHeroArtUrl(h.id);
+
+        let bpOrbsHtml = '';
+        for (let i = 1; i <= maxBpShown; i++) {
+          const filled = i <= bp;
+          bpOrbsHtml += `<button type="button" class="dm-gem-orb-btn hbp-orb${filled ? '' : ' is-empty'}" data-val="${i}" title="Set ${h.name} BP to ${filled && i === bp ? i - 1 : i}/${eff.maxBp}"><img src="assets/wizard/orb-ruby.webp" alt="" /></button>`;
+        }
+        let mpOrbsHtml = '';
+        for (let i = 1; i <= maxMpShown; i++) {
+          const filled = i <= mp;
+          mpOrbsHtml += `<button type="button" class="dm-gem-orb-btn hmp-orb${filled ? '' : ' is-empty'}" data-val="${i}" title="Set ${h.name} MP to ${filled && i === mp ? i - 1 : i}/${eff.mp}"><img src="assets/wizard/orb-sapphire.webp" alt="" /></button>`;
+        }
+
         const row = document.createElement('div');
         row.className = `dm-actor-card${fallen ? ' is-dead' : (inShock ? ' is-shock' : '')}`;
         row.innerHTML = `
-          <button type="button" class="hbp-portrait dm-actor-portrait" title="Tap portrait to open ${h.name}'s Hero Card &amp; Armory" style="border-color:${h.color};">
-            ${heroPhoto
-              ? `<img src="${heroPhoto}" alt="${h.name}" />`
-              : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:${h.color};color:#fff;font-size:20px;font-weight:800;">${h.icon || h.short}</span>`
-            }
-            <span class="dm-actor-portrait-tag">Sheet</span>
+          <button type="button" class="hbp-portrait dm-hero-portrait-btn" title="Tap portrait to open ${h.name}'s Hero Card &amp; Armory">
+            <span class="dm-hero-portrait-img-clip">
+              ${heroPhoto
+                ? `<img src="${heroPhoto}" alt="${h.name}" />`
+                : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:${h.color};color:#fff;font-size:20px;font-weight:800;">${h.icon || h.short}</span>`
+              }
+            </span>
+            <img src="assets/dm/dm-hero-frame.webp?v=1" alt="" class="dm-hero-portrait-frame" aria-hidden="true" />
+            <span class="dm-hero-live-led${fallen ? ' is-fallen' : ''}" title="${fallen ? 'Fallen' : 'Live Synced'}"></span>
           </button>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;">
-              <div class="font-serif-hq" style="font-size:13px;font-weight:800;color:${fallen ? '#8f2424' : '#2b150a'};${fallen ? 'text-decoration:line-through;' : ''}overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                ${h.name} <span style="font-family:sans-serif;font-size:10px;font-weight:600;color:#6e4b26;">(${h.className})</span>
+              <div style="font-size:13px;font-weight:800;color:${fallen ? '#8f2424' : '#261409'};${fallen ? 'text-decoration:line-through;' : ''}overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                ${h.name} <span style="font-size:11px;font-weight:500;color:#66492a;">(${h.className})</span>
               </div>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-                ${fallen ? `<button type="button" class="hbp-fallen-replay dm-pstep-btn is-dmg" title="Replay ${h.name}'s Fallen Cinematic">💀</button>` : ''}
-                <span style="font-size:11px;font-weight:800;color:#6e4612;">🪙 ${state.heroGold[h.id] || 0}g</span>
+                ${fallen ? `<button type="button" class="hbp-fallen-replay dm-mini-step is-dmg" title="Replay ${h.name}'s Fallen Cinematic">💀</button>` : ''}
+                ${allowDisguise ? `<button type="button" class="hdisg-toggle dm-mini-step" title="Toggle Disguise Token for ${h.name}" style="width:auto;padding:0 4px;font-size:9.5px;">🎭</button>` : ''}
+                <span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#5c3a10;">${goldCoinsSvg}${state.heroGold[h.id] || 0}g</span>
               </div>
             </div>
             ${(inShock || isDisguised) ? `
@@ -17999,20 +18349,23 @@
                 ${isDisguised ? `<span style="font-size:9px;padding:1px 5px;border-radius:999px;background:#1f4852;color:#b8f2ff;font-weight:700;">🎭 DISGUISED</span>` : ''}
               </div>
             ` : ''}
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;">
-              <span style="width:18px;font-weight:800;color:#7d1d1d;">BP</span>
-              <div class="dm-bar-track"><div class="dm-bar-fill-bp" style="width:${bpPct}%;"></div></div>
-              <span class="font-mono" style="min-width:28px;text-align:right;font-weight:800;color:${fallen ? '#9c2222' : '#2b150a'};">${bp}/${eff.maxBp}</span>
-              <button type="button" class="hbp-minus dm-pstep-btn is-dmg" title="−1 Body Point">−</button>
-              <button type="button" class="hbp-plus dm-pstep-btn" title="+1 Body Point">+</button>
+            <div class="dm-orb-row is-bp">
+              <span class="dm-orb-label">BP</span>
+              <div class="dm-orb-strip">${bpOrbsHtml}</div>
+              <div class="dm-orb-hover-steps">
+                <button type="button" class="hbp-minus dm-mini-step is-dmg" title="−1 Body Point">−</button>
+                <button type="button" class="hbp-plus dm-mini-step" title="+1 Body Point">+</button>
+              </div>
+              <span class="dm-orb-frac">${bp}/${eff.maxBp}</span>
             </div>
-            <div style="display:flex;align-items:center;gap:5px;font-size:11px;">
-              <span style="width:18px;font-weight:800;color:#1e4a80;">MP</span>
-              <div class="dm-bar-track"><div class="dm-bar-fill-mp" style="width:${mpPct}%;"></div></div>
-              <span class="font-mono" style="min-width:28px;text-align:right;font-weight:800;color:${inShock ? '#6e289c' : '#1d3c66'};">${mp}/${eff.mp}</span>
-              <button type="button" class="hmp-minus dm-pstep-btn is-mp" title="−1 Mind Point">−</button>
-              <button type="button" class="hmp-plus dm-pstep-btn is-mp" title="+1 Mind Point">+</button>
-              ${allowDisguise ? `<button type="button" class="hdisg-toggle dm-pstep-btn" title="Toggle Disguise Token for ${h.name}" style="width:auto;padding:0 5px;font-size:10px;">🎭</button>` : ''}
+            <div class="dm-orb-row is-mp">
+              <span class="dm-orb-label">MP</span>
+              <div class="dm-orb-strip">${mpOrbsHtml}</div>
+              <div class="dm-orb-hover-steps">
+                <button type="button" class="hmp-minus dm-mini-step is-mp" title="−1 Mind Point">−</button>
+                <button type="button" class="hmp-plus dm-mini-step is-mp" title="+1 Mind Point">+</button>
+              </div>
+              <span class="dm-orb-frac">${mp}/${eff.mp}</span>
             </div>
           </div>
         `;
@@ -18024,6 +18377,25 @@
           });
         }
         row.querySelector('.hbp-portrait').addEventListener('click', () => openArmoryModal(h.id));
+        row.querySelectorAll('.hbp-orb').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clickedVal = parseInt(btn.dataset.val, 10) || 1;
+            const cur = state.heroBp[h.id] ?? eff.maxBp;
+            const next = clickedVal === cur ? Math.max(0, cur - 1) : clickedVal;
+            state.heroBp[h.id] = next;
+            if (typeof appendDmLog === 'function') appendDmLog(`${h.name} BP set to ${next}/${eff.maxBp}`, 'combat');
+            renderHeroBpTracker();
+            syncPlayerDisplay(false, true);
+          });
+        });
+        row.querySelectorAll('.hmp-orb').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clickedVal = parseInt(btn.dataset.val, 10) || 1;
+            const cur = state.heroMp[h.id] ?? eff.mp;
+            const target = clickedVal === cur ? Math.max(0, cur - 1) : clickedVal;
+            adjustHeroMp(h.id, target - cur);
+          });
+        });
         row.querySelector('.hbp-minus').addEventListener('click', () => {
           const next = Math.max(0, (state.heroBp[h.id] ?? eff.maxBp) - 1);
           state.heroBp[h.id] = next;
@@ -18122,15 +18494,15 @@
 
       let fogBtnText;
       if (isBlockedRoom) {
-        fogBtnText = '🪨 Solid Rock';
+        fogBtnText = 'Solid Rock';
       } else if (isCorBlocked) {
-        fogBtnText = '🚫 Out of Sight';
+        fogBtnText = 'Out of Sight';
       } else if (!isRoom) {
         fogBtnText = corStats.hidden > 0
-          ? `👁 Reveal Sight (${corStats.hidden} sq)`
-          : `☁ Hide Sight (${corStats.revealed} sq)`;
+          ? `Reveal Sight (${corStats.hidden} sq)`
+          : `Hide Sight (${corStats.revealed} sq)`;
       } else {
-        fogBtnText = isRevealed ? `☁ Hide ${getZoneName(zoneId)}` : `👁 Reveal ${getZoneName(zoneId)}`;
+        fogBtnText = isRevealed ? `Hide ${getZoneName(zoneId)}` : `Reveal ${getZoneName(zoneId)}`;
       }
 
       const roomFogBtn = document.getElementById('btn-toggle-room-fog');
@@ -18164,9 +18536,9 @@
         const pos = hPos[h.id];
         if (pos && getZoneId(pos.x, pos.y) === zoneId) {
           const btn = document.createElement('button');
-          btn.className = 'rounded-lg px-2.5 py-1.5 text-xs font-bold text-white flex items-center gap-1 shadow-sm cursor-pointer';
-          btn.style.backgroundColor = h.color;
-          btn.textContent = `${h.icon} ${h.name} (${state.heroBp[h.id] ?? h.maxBp} BP)`;
+          btn.type = 'button';
+          btn.className = 'dm-room-hero-chip';
+          btn.innerHTML = `<span style="opacity:0.75;">⚔</span><span>${h.name} (${state.heroBp[h.id] ?? h.maxBp} BP)</span>`;
           btn.addEventListener('click', () => openArmoryModal(h.id));
           chipsWrap.appendChild(btn);
         }
@@ -18231,8 +18603,9 @@
 
       propsHere.forEach(p => {
         const btn = document.createElement('button');
-        btn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold bg-[#9e681b] border border-[#613d0b] text-[#fff8e7] hover:bg-[#b57a24] flex items-center gap-1.5 cursor-pointer min-h-[38px]';
-        btn.innerHTML = `<span>🧰</span><span>${p.kind}: ${p.note}</span>`;
+        btn.type = 'button';
+        btn.className = 'dm-room-prop-card';
+        btn.innerHTML = `<span style="flex-shrink:0;opacity:0.85;">🧰</span><span><strong>${p.kind}:</strong> ${p.note}</span>`;
         btn.addEventListener('click', () => {
           showElementSpotlight(m, { kind: 'prop', prop: p });
           if (p.kind === 'Chest') audio.playSfx('chest_open');
@@ -22141,9 +22514,11 @@
         const pane = document.getElementById('dm-left-' + k);
         if (pane) pane.classList.toggle('hidden', k !== tab);
       });
-      const titleMap = { party: 'The Party Roster', monsters: 'Active Monsters', dice: "Zargon's Dice Tray" };
+      const leftStage = document.getElementById('dm-left-parchment-stage');
+      if (leftStage) leftStage.classList.toggle('is-dark-stage', tab === 'dice');
+      const titleMap = { party: 'Party Roster', monsters: 'Active Monsters', dice: "Zargon's Dice Tray" };
       const titleEl = document.getElementById('dm-left-title');
-      if (titleEl) titleEl.textContent = titleMap[tab] || 'The Party Roster';
+      if (titleEl) titleEl.textContent = titleMap[tab] || 'Party Roster';
       if (tab === 'monsters') renderMonsterTracker();
     }
 
@@ -22158,19 +22533,21 @@
         const pane = document.getElementById('dm-right-' + k);
         if (pane) pane.classList.toggle('hidden', k !== tab);
       });
+      const rightStage = document.getElementById('dm-right-parchment-stage');
+      if (rightStage) rightStage.classList.toggle('is-dark-stage', tab === 'audio');
       if (tab === 'log') {
         const dot = document.getElementById('dm-log-unread-dot');
         if (dot) dot.classList.add('hidden');
         renderDmHeroLog();
       }
       const titleMap = {
-        room: 'Room Inspector & Narration',
-        quest: 'Quest Scroll & Secret Notes',
-        audio: 'Music, Cues & Soundboard',
-        log: 'Hero & Dungeon Log'
+        room: 'Room Details',
+        quest: 'Quest Scroll',
+        audio: 'Soundboard',
+        log: 'Dungeon Log'
       };
       const titleEl = document.getElementById('dm-right-title');
-      if (titleEl) titleEl.textContent = titleMap[tab] || 'Room Inspector & Narration';
+      if (titleEl) titleEl.textContent = titleMap[tab] || 'Room Details';
     }
 
     function appendDmLog(text, cat = 'system') {
