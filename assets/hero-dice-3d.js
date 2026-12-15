@@ -1325,15 +1325,19 @@
       elapsed: 0
     };
 
-    // Hide previous result banner while dice fly!
+    // Hide previous result banner while dice fly (or show rolling status in inline parchment box)
     if (dock.bannerEl) {
       dock.bannerEl.classList.remove('is-visible', 'is-miss', 'is-move');
-      dock.bannerEl.innerHTML = '';
+      dock.bannerEl.innerHTML = dock.isInline
+        ? '<span class="dm-dice-res-rolling">Rolling dice…</span>'
+        : '';
     }
     updateTrayControlsUI();
 
     const { w, h } = getTrayArenaDims();
-    const dieR = computeDieRadius(count, w, h);
+    const dieR = dock.isInline
+      ? Math.max(16, Math.min(25, Math.min(w / Math.max(9.2, count * 2.15), h * 0.19)))
+      : computeDieRadius(count, w, h);
     const kind = mode === 'move' ? 'move' : 'combat';
 
     // Pre-warm 512px textures cleanly
@@ -1344,7 +1348,7 @@
     }
 
     const halfW = w * 0.44;
-    const halfH = h * 0.37;
+    const halfH = dock.isInline ? h * 0.34 : h * 0.37;
     const dice = [];
     for (let i = 0; i < count; i++) {
       const targetFace = results[i];
@@ -1352,14 +1356,24 @@
       const targetQ = getTargetQuatForFace(kind, targetFace, finalYaw);
 
       // Launch from front-left edge angled briskly toward the right/back raised wooden rim!
-      const startX = -halfW * (0.86 + Math.random() * 0.14) - i * dieR * 0.45;
-      const startY = halfH * (0.28 + ((i % 3) - 1) * 0.26) + (Math.random() - 0.5) * 14;
-      const startZ = dieR * (2.2 + Math.random() * 1.4);
+      const startX = -halfW * (0.84 + Math.random() * 0.14) - i * dieR * 0.42;
+      const startY = dock.isInline
+        ? halfH * (0.38 + ((i % 3) - 1) * 0.22) + (Math.random() - 0.5) * 10
+        : halfH * (0.28 + ((i % 3) - 1) * 0.26) + (Math.random() - 0.5) * 14;
+      const startZ = dock.isInline
+        ? dieR * (1.45 + Math.random() * 0.7)
+        : dieR * (2.2 + Math.random() * 1.4);
 
-      // Aim strongly toward the right/top wooden tray wall so dice slam off the edge dramatically!
-      const vx = (w * (1.28 + Math.random() * 0.58));
-      const vy = (-h * (0.65 + Math.random() * 0.72)) + (i - (count - 1) * 0.5) * 24;
-      const vz = 165 + Math.random() * 155;
+      // Aim briskly toward the right/top wooden tray wall without ever clipping above the top camera edge!
+      const vx = dock.isInline
+        ? (w * (1.12 + Math.random() * 0.46))
+        : (w * (1.28 + Math.random() * 0.58));
+      const vy = dock.isInline
+        ? (-h * (0.36 + Math.random() * 0.42)) + (i - (count - 1) * 0.5) * 18
+        : (-h * (0.65 + Math.random() * 0.72)) + (i - (count - 1) * 0.5) * 24;
+      const vz = dock.isInline
+        ? (105 + Math.random() * 95)
+        : (165 + Math.random() * 155);
 
       // Energetic 3-axis tumble spin
       const wx = (Math.random() > 0.5 ? 1 : -1) * (11 + Math.random() * 10);
@@ -1406,12 +1420,15 @@
     const { w, h } = getTrayArenaDims();
     const list = (Array.isArray(faces) && faces.length) ? faces : ['skull', 'skull'];
     const kind = mode === 'move' ? 'move' : 'combat';
-    const dieR = computeDieRadius(list.length, w, h);
+    const dieR = dock.isInline
+      ? Math.max(16, Math.min(25, Math.min(w / Math.max(9.2, list.length * 2.15), h * 0.19)))
+      : computeDieRadius(list.length, w, h);
     const pts = computeFinalLandingPositions(list.length, w, h, dieR);
-    // For wide Hero console trays, rest 1-3 idle dice neatly on the right; for compact inline DM trays, center them cleanly
+    // For wide Hero console trays, rest 1-3 idle dice neatly on the right; for compact inline DM trays, center them cleanly below TAP TO ROLL
     const xOffset = (w / Math.max(1, h) > 1.8 && list.length <= 3)
       ? Math.min(w * 0.24, w * 0.43 - dieR * (list.length * 1.15))
       : 0;
+    const yOffset = dock.isInline ? Math.round(h * 0.08) : 0;
 
     dock.dice = list.map((f, i) => {
       const yaw = (i % 2 === 0 ? -0.18 : 0.22) + (Math.random() - 0.5) * 0.10;
@@ -1427,7 +1444,7 @@
         r: dieR,
         delay: 0,
         x: Math.max(-w * 0.42 + dieR, Math.min(w * 0.42 - dieR, pts[i][0] + xOffset)),
-        y: pts[i][1] + (i % 2 === 0 ? 6 : -8),
+        y: pts[i][1] + yOffset + (i % 2 === 0 ? 5 : -6),
         z: dieR,
         vx: 0, vy: 0, vz: 0,
         q: getTargetQuatForFace(kind, f, yaw),
@@ -1529,7 +1546,7 @@
       // Raised Oak Tray Wall Collisions (Right, Left, Back, Front!)
       const minX = -halfW + d.r;
       const maxX = halfW - d.r;
-      const minY = -halfH + d.r;
+      const minY = dock.isInline ? (-halfH + d.r * 1.55) : (-halfH + d.r);
       const maxY = halfH - d.r;
       let hitWall = false;
       let wallImpactSpeed = 0;
@@ -1539,7 +1556,9 @@
         wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(d.vx));
         d.vx = -Math.abs(d.vx) * 0.66;
         d.vy += (Math.random() - 0.5) * 90;
-        d.vz = Math.max(d.vz, 45 + Math.random() * 55);
+        d.vz = dock.isInline
+          ? Math.min(115, Math.max(d.vz, 32 + Math.random() * 36))
+          : Math.max(d.vz, 45 + Math.random() * 55);
         d.wy -= Math.abs(d.vx) / d.r * 0.45;
         d.wz += (Math.random() - 0.5) * 10;
         hitWall = true;
@@ -1556,7 +1575,9 @@
         wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(d.vy));
         d.vy = Math.abs(d.vy) * 0.56;
         d.vx *= 0.88;
-        d.vz = Math.max(d.vz, 42 + Math.random() * 50);
+        d.vz = dock.isInline
+          ? Math.min(105, Math.max(d.vz, 28 + Math.random() * 34))
+          : Math.max(d.vz, 42 + Math.random() * 50);
         d.wx += Math.abs(d.vy) / d.r * 0.45;
         hitWall = true;
       } else if (d.y > maxY) {
@@ -2119,6 +2140,7 @@
     mountInlineTray(opts) {
       if (!opts || !opts.canvasEl) return false;
       dock.initialized = true;
+      dock.isInline = true;
       dock.trayExpanded = true;
       dock.trayEl = opts.trayEl || opts.canvasEl.parentElement;
       dock.canvas = opts.canvasEl;

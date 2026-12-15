@@ -1766,8 +1766,8 @@
       opacity: 0.78;
     }
     .dm-leather-center {
-      padding: 15px 16px 14px;
-      gap: 9px;
+      padding: 11px 14px 12px;
+      gap: 6px;
       box-shadow:
         0 24px 54px rgba(0, 0, 0, 0.9),
         inset 0 0 0 1.5px rgba(198, 140, 84, 0.46),
@@ -2588,23 +2588,23 @@
     }
     .dm-overflow-item:hover { background: rgba(201, 155, 66, 0.2); color: #fff8e6; }
 
-    /* Center Map Soft-Edge Atmospheric Mist Stage (Preserves exact 26x19 #grid-map-wrapper scrolling/zooming!) */
+    /* Center Map Thin All-Around Atmospheric Mist Stage (Preserves exact 26x19 #grid-map-wrapper scrolling/zooming!) */
     @keyframes dmMistDriftA {
       0%   { background-position: 0px 0px, 0px 0px; }
       100% { background-position: 512px -280px, -512px 280px; }
     }
     @keyframes dmMistDriftB {
-      0%   { background-position: 0px 0px; opacity: 0.48; }
-      50%  { background-position: -360px 220px; opacity: 0.64; }
-      100% { background-position: -720px 440px; opacity: 0.48; }
+      0%   { background-position: 0px 0px; opacity: 0.34; }
+      50%  { background-position: -320px 190px; opacity: 0.48; }
+      100% { background-position: -640px 380px; opacity: 0.34; }
     }
     .dm-map-stage-box {
       position: relative;
       z-index: 5;
       flex: 1 1 0%;
-      min-height: 220px;
-      border-radius: 10px;
-      overflow: hidden;
+      min-height: 240px;
+      padding: 6px;
+      overflow: visible;
       border: none;
       outline: none;
       background: transparent;
@@ -2613,66 +2613,85 @@
       align-items: center;
       justify-content: center;
     }
+    .dm-map-mist-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 26 / 19;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     @media (min-width: 1024px) {
       .dm-map-stage-box {
         min-height: 0;
+        container-type: size;
+      }
+      .dm-map-mist-frame {
+        width: min(100cqw, calc(100cqh * 26 / 19));
+        height: min(100cqh, calc(100cqw * 19 / 26));
+        aspect-ratio: auto;
       }
     }
-    /* Living counter-drifting dungeon mist backdrop behind the map, softly feathered into leather */
+    /* Slim moving mist halo hugging ALL 4 sides of the exact 26x19 map perimeter */
     .dm-map-mist-bg {
       position: absolute;
-      inset: 0;
+      inset: -7px;
       z-index: 1;
       pointer-events: none;
+      opacity: 0.72;
       background-color: #16100b;
       background-image:
         url('assets/wizard/map/fog-mist-wisp.webp?v=2'),
         url('assets/wizard/map/fog-mist-base.webp?v=2');
-      background-size: 460px 460px, 512px 512px;
+      background-size: 420px 420px, 480px 480px;
       background-repeat: repeat, repeat;
       animation: dmMistDriftA 52s linear infinite;
       -webkit-mask-image:
-        linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%),
-        linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%);
+        linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 4.5%, black 95.5%, transparent 100%);
       -webkit-mask-composite: source-in;
       mask-image:
-        linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%),
-        linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%);
+        linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 4.5%, black 95.5%, transparent 100%);
       mask-composite: intersect;
     }
     .dm-map-stage-box #grid-map-wrapper {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-height: 100%;
-      margin: auto;
+      height: 100%;
       background: transparent !important;
     }
-    /* Soft feathered perimeter on the 26x19 dungeon canvas so edges melt gently into moving mist */
+    /* Delicate thin feathered edge on all 4 sides of the dungeon canvas */
     #dungeon-canvas {
       -webkit-mask-image:
-        linear-gradient(to right, transparent 0%, black 4.6%, black 95.4%, transparent 100%),
-        linear-gradient(to bottom, transparent 0%, black 6.2%, black 93.8%, transparent 100%);
+        linear-gradient(to right, transparent 0%, black 1.9%, black 98.1%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 2.4%, black 97.6%, transparent 100%);
       -webkit-mask-composite: source-in;
       mask-image:
-        linear-gradient(to right, transparent 0%, black 4.6%, black 95.4%, transparent 100%),
-        linear-gradient(to bottom, transparent 0%, black 6.2%, black 93.8%, transparent 100%);
+        linear-gradient(to right, transparent 0%, black 1.9%, black 98.1%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 2.4%, black 97.6%, transparent 100%);
       mask-composite: intersect;
     }
-    /* Soft moving perimeter mist veil creeping gently along the outer edges of the map */
+    /* Thin moving smoke wisp veil hugging all 4 sides (top, bottom, left, right) evenly */
     .dm-map-mist-edge {
       position: absolute;
-      inset: 0;
+      inset: -4px;
       z-index: 4;
       pointer-events: none;
       background-image: url('assets/wizard/map/fog-mist-wisp.webp?v=2');
-      background-size: 420px 420px;
+      background-size: 380px 380px;
       background-repeat: repeat;
       animation: dmMistDriftB 40s ease-in-out infinite;
       -webkit-mask-image:
-        radial-gradient(ellipse 84% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.78) 84%, transparent 100%);
+        linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 2.2%, rgba(0, 0, 0, 0.32) 4.4%, transparent 6.8%, transparent 93.2%, rgba(0, 0, 0, 0.32) 95.6%, rgba(0, 0, 0, 0.85) 97.8%, transparent 100%),
+        linear-gradient(to right,  transparent 0%, rgba(0, 0, 0, 0.85) 1.8%, rgba(0, 0, 0, 0.32) 3.6%, transparent 5.6%, transparent 94.4%, rgba(0, 0, 0, 0.32) 96.4%, rgba(0, 0, 0, 0.85) 98.2%, transparent 100%);
+      -webkit-mask-composite: source-over;
       mask-image:
-        radial-gradient(ellipse 84% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.78) 84%, transparent 100%);
+        linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 2.2%, rgba(0, 0, 0, 0.32) 4.4%, transparent 6.8%, transparent 93.2%, rgba(0, 0, 0, 0.32) 95.6%, rgba(0, 0, 0, 0.85) 97.8%, transparent 100%),
+        linear-gradient(to right,  transparent 0%, rgba(0, 0, 0, 0.85) 1.8%, rgba(0, 0, 0, 0.32) 3.6%, transparent 5.6%, transparent 94.4%, rgba(0, 0, 0, 0.32) 96.4%, rgba(0, 0, 0, 0.85) 98.2%, transparent 100%);
+      mask-composite: add;
     }
 
     /* External DM Map Zoom & Board Fit Controls Bar (Positioned Outside Map Area) */
@@ -2684,38 +2703,39 @@
       justify-content: flex-end;
       gap: 6px;
       flex-shrink: 0;
-      margin: -3px 0 -1px;
+      margin: -4px 0 -2px;
     }
     #dm-map-nav-controls {
       position: relative;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 7px;
+      padding: 2px 7px;
       border-radius: 5px;
       background: rgba(24, 15, 10, 0.90);
       border: 1.5px solid rgba(186, 144, 78, 0.58);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 224, 160, 0.14);
     }
     #dm-map-nav-controls button {
-      min-height: 24px !important;
-      padding: 2px 8px !important;
+      min-height: 22px !important;
+      padding: 1px 7px !important;
       font-size: 11px !important;
     }
 
-    /* Moved Read Aloud to Heroes Section (Torn-Edge Aged Parchment Sheet Underneath + Inset Sculpted Bronze Frame at 2x Height!) */
+    /* Moved Read Aloud to Heroes Section (Torn-Edge Aged Parchment Sheet Underneath + Inset Sculpted Bronze Frame!) */
     .dm-center-readaloud-parchment {
       position: relative;
       z-index: 18;
       flex-shrink: 0;
-      height: clamp(148px, 22.5vh, 208px);
-      padding: clamp(13px, 1.7vh, 18px) clamp(18px, 1.65vw, 24px);
+      height: clamp(128px, 18.2vh, 168px);
+      padding: clamp(11px, 1.4vh, 16px) clamp(16px, 1.5vw, 22px);
       background: url('assets/dm/dm-readaloud-parchment.webp?v=1') center / 100% 100% no-repeat;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
       display: flex;
       flex-direction: column;
     }
-    .dm-center-readaloud-card {
+    .dm-center-readaloud-card,
+    .dm-bronze-note-card {
       position: relative;
       flex: 1 1 0%;
       min-height: 0;
@@ -2723,16 +2743,17 @@
       background:
         radial-gradient(ellipse at 18% 15%, rgba(255, 250, 232, 0.44) 0%, transparent 56%),
         radial-gradient(ellipse at 85% 88%, rgba(164, 122, 62, 0.18) 0%, transparent 55%),
-        linear-gradient(180deg, rgba(248, 238, 212, 0.82) 0%, rgba(238, 220, 182, 0.86) 100%);
+        linear-gradient(180deg, rgba(248, 238, 212, 0.84) 0%, rgba(238, 220, 182, 0.88) 100%);
       border: none;
       border-radius: 3px;
-      padding: clamp(10px, 1.3vh, 14px) 16px clamp(10px, 1.3vh, 14px) 16px;
-      box-shadow: 0 3px 9px rgba(42, 22, 8, 0.38), inset 0 0 18px rgba(96, 63, 24, 0.22);
+      padding: clamp(9px, 1.15vh, 13px) 15px clamp(9px, 1.15vh, 13px) 15px;
+      box-shadow: 0 3px 9px rgba(42, 22, 8, 0.36), inset 0 0 18px rgba(96, 63, 24, 0.22);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
-    .dm-center-readaloud-card::after {
+    .dm-center-readaloud-card::after,
+    .dm-bronze-note-card::after {
       content: "";
       position: absolute;
       inset: -3px;
@@ -2741,9 +2762,42 @@
       border: 24px solid transparent;
       border-image: url('assets/dm/dm-card-frame-9slice.webp?v=1') 118 / 24px / 0 stretch;
     }
-    .dm-center-readaloud-card > * {
+    .dm-center-readaloud-card > *,
+    .dm-bronze-note-card > * {
       position: relative;
       z-index: 2;
+    }
+    .dm-bronze-note-card {
+      flex: 0 0 auto;
+      margin: 2px 3px;
+    }
+    .dm-bronze-note-card.is-quest-intro .dm-quest-intro-body {
+      max-height: clamp(82px, 13vh, 126px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 3px;
+    }
+    .dm-bronze-note-card.is-secret-notes {
+      flex: 1 1 auto;
+      min-height: clamp(200px, 31vh, 300px);
+    }
+    .dm-bronze-note-card.is-secret-notes textarea {
+      flex: 1 1 0%;
+      min-height: 158px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 2px 2px 2px 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: #24160c;
+      resize: vertical;
+      outline: none;
+    }
+    .dm-bronze-note-card.is-secret-notes textarea::placeholder {
+      color: #7d6140;
+      font-style: italic;
     }
     .dm-center-readaloud-head {
       display: flex;
@@ -2769,15 +2823,18 @@
       overscroll-behavior: contain;
       padding-right: 4px;
     }
-    .dm-center-readaloud-body::-webkit-scrollbar { width: 4px; }
-    .dm-center-readaloud-body::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
-    .dm-center-readaloud-body::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.45); border-radius: 4px; }
+    .dm-center-readaloud-body::-webkit-scrollbar,
+    .dm-quest-intro-body::-webkit-scrollbar { width: 4px; }
+    .dm-center-readaloud-body::-webkit-scrollbar-track,
+    .dm-quest-intro-body::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
+    .dm-center-readaloud-body::-webkit-scrollbar-thumb,
+    .dm-quest-intro-body::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.45); border-radius: 4px; }
     .dm-center-readaloud-body p {
       margin: 0;
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
-      font-size: clamp(12px, 0.96vw, 14px);
-      line-height: 1.5;
+      font-size: clamp(12px, 0.96vw, 13.5px);
+      line-height: 1.48;
       color: #2b180a;
     }
 
@@ -2950,12 +3007,14 @@
       color: #e4ffe0;
     }
 
+    .dm-map-mist-frame:has(#grid-map-wrapper.hidden) { display: none; }
+
     /* Hero-Dashboard-Matched 3D Walnut & Emerald-Felt Dice Tray inside Left Wing */
     .dm-hero-dice-tray {
       position: relative;
       width: 100%;
-      aspect-ratio: 688 / 520;
-      max-height: clamp(190px, 31vh, 268px);
+      aspect-ratio: 688 / 500;
+      max-height: clamp(174px, 27.5vh, 240px);
       flex-shrink: 0;
       container-type: inline-size;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
@@ -2972,7 +3031,7 @@
     }
     .dm-hero-dice-pit {
       position: absolute;
-      inset: 21.5% 7% 7.5% 7%;
+      inset: 5.5% 5.8% 5.8% 5.8%;
       cursor: pointer;
       overflow: visible;
       z-index: 6;
@@ -2983,76 +3042,92 @@
       height: 100%;
       pointer-events: none;
     }
+    /* High-contrast TAP TO ROLL label anchored cleanly at the TOP of the emerald green felt (>11:1 contrast) */
     .dm-d3-tap-hint {
       position: absolute;
       left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%);
+      top: 7px;
+      transform: translateX(-50%);
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(5, 22, 12, 0.56);
+      border: 1px solid rgba(235, 204, 132, 0.38);
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.68rem, 4.4cqw, 0.96rem);
-      font-weight: 700;
-      letter-spacing: 0.09em;
+      font-size: clamp(0.66rem, 3.8cqw, 0.84rem);
+      font-weight: 800;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
-      color: rgba(214, 198, 128, 0.56);
-      text-shadow: 0 1px 2px rgba(6, 22, 12, 0.88);
+      color: #faedc6;
+      text-shadow: 0 1px 2px rgba(2, 10, 5, 0.96);
       pointer-events: none;
       white-space: nowrap;
-      z-index: 3;
+      z-index: 8;
       transition: opacity 0.22s ease;
     }
     .dm-hero-dice-tray.is-rolling-now .dm-d3-tap-hint {
-      opacity: 0.16;
+      opacity: 0.35;
     }
-    /* Rolled Antique Parchment Result Scroll Banner with Flanking Crimson Ruby Diamonds (Exact Hero Dashboard Asset!) */
-    .dm-dice-3d-banner {
-      position: absolute;
-      left: 50%;
-      top: 5.5%;
-      width: 88%;
-      aspect-ratio: 960 / 133;
-      min-height: 30px;
-      transform: translateX(-50%) translateY(-5px) scale(0.95);
-      opacity: 0;
-      pointer-events: none;
+    /* Dedicated Small Aged Parchment Result Strip Directly Below the Green Dice Tray */
+    .dm-dice-result-parchment {
+      position: relative;
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(255, 251, 236, 0.45) 0%, transparent 60%),
+        linear-gradient(180deg, #f6e7c5 0%, #ead3a4 100%);
+      border: 1.5px solid #9a723d;
+      box-shadow:
+        inset 0 0 12px rgba(102, 66, 24, 0.24),
+        inset 0 1px 0 rgba(255, 248, 226, 0.65),
+        0 3px 8px rgba(0, 0, 0, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 0 9.5%;
-      background: url('assets/wizard/dice-result-scroll.webp?v=1') center / 100% 100% no-repeat;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+      gap: 6px;
       white-space: nowrap;
-      z-index: 14;
-      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .dm-dice-3d-banner.is-visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
+    .dm-dice-result-parchment.is-visible {
+      border-color: #c89643;
+      box-shadow:
+        inset 0 0 12px rgba(102, 66, 24, 0.24),
+        0 0 8px rgba(218, 168, 76, 0.28),
+        0 3px 8px rgba(0, 0, 0, 0.52);
     }
-    .dm-dice-3d-banner .wiz-d3-res-star {
-      color: #8a4b08;
-      font-size: 11px;
+    .dm-dice-res-idle,
+    .dm-dice-res-rolling {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5b3b1c;
+    }
+    .dm-dice-result-parchment .wiz-d3-res-star {
+      color: #9e5209;
+      font-size: 12px;
       line-height: 1;
       flex-shrink: 0;
     }
-    .dm-dice-3d-banner.is-miss .wiz-d3-res-star { color: #8f1d18; }
-    .dm-dice-3d-banner .wiz-d3-res-head {
+    .dm-dice-result-parchment.is-miss .wiz-d3-res-star { color: #8f1d18; }
+    .dm-dice-result-parchment .wiz-d3-res-head {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(9.5px, 3.3cqw, 11.5px);
+      font-size: 12.5px;
       font-weight: 900;
       color: #241307;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
-      text-shadow: 0 1px 0 rgba(255, 246, 224, 0.55);
     }
-    .dm-dice-3d-banner.is-miss .wiz-d3-res-head { color: #47120c; }
-    .dm-dice-3d-banner .wiz-d3-res-sub {
+    .dm-dice-result-parchment.is-miss .wiz-d3-res-head { color: #6b1810; }
+    .dm-dice-result-parchment .wiz-d3-res-sub {
       font-family: 'Inter', sans-serif;
-      font-size: clamp(8.5px, 2.8cqw, 10px);
+      font-size: 11px;
       font-weight: 700;
-      color: #3d2410;
-      border-left: 1.5px solid rgba(72, 42, 16, 0.45);
-      padding-left: 5px;
+      color: #462a13;
+      border-left: 1.5px solid rgba(92, 56, 22, 0.42);
+      padding-left: 7px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -3498,14 +3573,18 @@
           </div>
 
           <!-- LEFT TAB 3: HERO-STYLE 3D WALNUT & EMERALD-FELT DICE TRAY -->
-          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0;gap:8px;overflow:hidden;">
+          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0;gap:7px;overflow:hidden;">
             <div id="dm-hero-dice-tray" class="dm-hero-dice-tray">
               <img src="assets/dm/dm-dice-tray-well.webp?v=1" alt="" class="dm-hero-dice-tray-art" aria-hidden="true" />
-              <div id="dm-dice-3d-banner" class="dm-dice-3d-banner" aria-live="polite"></div>
               <div id="dm-hero-dice-pit" class="dm-hero-dice-pit" title="Tap felt to roll 3D dice" role="button" tabindex="0">
                 <div class="dm-d3-tap-hint">TAP TO ROLL</div>
                 <canvas id="dm-dice-3d-canvas" class="dm-dice-3d-canvas"></canvas>
               </div>
+            </div>
+
+            <!-- Small Aged Parchment Result Plaque Below Green Dice Tray -->
+            <div id="dm-dice-3d-banner" class="dm-dice-result-parchment" aria-live="polite">
+              <span class="dm-dice-res-idle">Tap felt or a button to roll</span>
             </div>
 
             <div class="dm-hero-dice-controls">
@@ -3594,13 +3673,15 @@
 
         <!-- PRESERVED MAP CANVAS VIEWPORT (Exact 26x19 Grid & Custom Map Canvas untouched!) -->
         <div class="dm-map-stage-box">
-          <div class="dm-map-mist-bg" aria-hidden="true"></div>
-          <div id="grid-map-wrapper" class="relative w-full overflow-hidden bg-[#120d08]" style="aspect-ratio:26/19;">
-            <canvas id="dungeon-canvas" class="block w-full h-full cursor-pointer" style="touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
-            <!-- Rich Desktop Hover Tooltip for Monsters, Heroes, Traps, Props & Doors -->
-            <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 w-[250px] rounded-lg bg-[#17120e]/95 border border-[#e3b85e]/75 p-2.5 shadow-2xl text-xs text-[#f5e7cb] backdrop-blur-sm"></div>
+          <div class="dm-map-mist-frame">
+            <div class="dm-map-mist-bg" aria-hidden="true"></div>
+            <div id="grid-map-wrapper" class="relative w-full h-full overflow-hidden bg-[#120d08]">
+              <canvas id="dungeon-canvas" class="block w-full h-full cursor-pointer" style="touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
+              <!-- Rich Desktop Hover Tooltip for Monsters, Heroes, Traps, Props & Doors -->
+              <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 w-[250px] rounded-lg bg-[#17120e]/95 border border-[#e3b85e]/75 p-2.5 shadow-2xl text-xs text-[#f5e7cb] backdrop-blur-sm"></div>
+            </div>
+            <div class="dm-map-mist-edge" aria-hidden="true"></div>
           </div>
-          <div class="dm-map-mist-edge" aria-hidden="true"></div>
 
           <div id="image-map-wrapper" class="hidden relative w-full min-h-[340px] flex items-center justify-center bg-[#15110e]">
             <div id="image-empty-state" class="text-center p-8 max-w-sm">
@@ -3735,33 +3816,37 @@
 
           <!-- RIGHT TAB 2: QUEST BRIEFING, SECRET NOTES & TABLE SCRATCHPAD -->
           <div id="dm-right-quest" class="dm-parchment-pane hidden">
-            <div class="pb-2" style="border-bottom:1px solid rgba(155,122,73,0.5);">
+            <div class="pb-1.5" style="border-bottom:1px solid rgba(155,122,73,0.45);flex-shrink:0;">
               <h3 id="quest-scroll-title" class="font-serif-hq text-sm font-bold text-[#3b1c12]">Quest Briefing &amp; Zargon Notes</h3>
-              <div id="quest-meta-badges" class="flex flex-wrap items-center gap-1.5 mt-1.5"></div>
+              <div id="quest-meta-badges" class="flex flex-wrap items-center gap-1.5 mt-1"></div>
             </div>
 
-            <div id="quest-briefing-body" class="space-y-3 flex-1 flex flex-col">
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#78481d] mb-1">Mentor's Quest Intro (Read Aloud)</div>
-                <p id="quest-intro-text" class="font-serif-hq italic text-xs sm:text-sm text-[#24160c] leading-relaxed bg-[#fbf4e4]/90 p-2.5 rounded-lg border border-[#c8ae82]"></p>
+            <div id="quest-briefing-body" class="flex-1 flex flex-col gap-3 min-h-0">
+              <div class="dm-bronze-note-card is-quest-intro">
+                <div class="dm-center-readaloud-head">
+                  <span class="dm-center-readaloud-title">Mentor's Quest Intro (Read Aloud)</span>
+                </div>
+                <div class="dm-quest-intro-body">
+                  <p id="quest-intro-text" class="font-serif-hq italic text-xs sm:text-[13px] text-[#24160c] leading-relaxed m-0"></p>
+                </div>
               </div>
 
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#7d1d1d]">Zargon's Secret Notes</span>
+              <div class="dm-bronze-note-card is-secret-notes">
+                <div class="dm-center-readaloud-head">
+                  <span class="dm-center-readaloud-title">Zargon's Secret Notes</span>
                   <span id="notes-saved-indicator" class="text-[11px] font-bold text-[#2f6b2f] opacity-0 transition-opacity">Saved ✓</span>
                 </div>
-                <textarea id="quest-zargon-notes" rows="4" class="w-full rounded-lg border border-[#a88855] bg-[#fffaf0] p-2.5 text-xs sm:text-sm text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Write wandering monster rules, custom treasure, or quest twists..."></textarea>
+                <textarea id="quest-zargon-notes" rows="8" placeholder="Write wandering monster rules, custom treasure, or quest twists..."></textarea>
               </div>
 
               <div id="expansion-rules-box" class="hidden rounded-lg bg-[#162230] border border-[#7ec8f2]/45 p-2.5 space-y-2 text-[#e2f2ff]"></div>
 
-              <div class="mt-auto">
+              <div class="shrink-0">
                 <div class="flex items-center justify-between mb-1">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#5c3718]">🕯️ General Table Notes</span>
                   <span class="text-[10.5px] font-semibold text-[#6b4c28]">Auto-saved</span>
                 </div>
-                <textarea id="global-scratchpad" rows="3" class="w-full rounded-lg bg-[#fffaf0] border border-[#a88855] p-2 text-xs text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Track wandering monsters, campaign twists, or next session ideas..."></textarea>
+                <textarea id="global-scratchpad" rows="2" class="w-full rounded-lg bg-[#fffaf0] border border-[#a88855] p-2 text-xs text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Track wandering monsters, campaign twists, or next session ideas..."></textarea>
               </div>
             </div>
           </div>
@@ -4580,7 +4665,7 @@
   <script src="heroes/roster.js?v=5"></script>
   <script src="assets/hero-npcs.js?v=1"></script>
   <script src="assets/hq-qr.js?v=1"></script>
-  <script src="assets/hero-dice-3d.js?v=8"></script>
+  <script src="assets/hero-dice-3d.js?v=9"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
