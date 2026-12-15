@@ -1612,7 +1612,7 @@
         flex-direction: row;
         align-items: stretch;
         gap: 0;
-        padding: 28px clamp(42px, 4.4vw, 72px) 28px;
+        padding: 10px clamp(18px, 2.0vw, 38px) 10px;
         perspective: 1620px;
         perspective-origin: 50% 52%;
         overflow: visible;
@@ -1637,31 +1637,31 @@
     }
     @media (min-width: 1024px) {
       .dm-wing-left {
-        width: 30.0%;
-        flex: 0 0 30.0%;
+        width: 26.5%;
+        flex: 0 0 26.5%;
         transform-origin: right center;
         transform: rotateY(13.5deg);
         z-index: 14;
       }
       .dm-center-col {
-        width: 45.0%;
-        flex: 1 1 45.0%;
+        width: 51.0%;
+        flex: 1 1 51.0%;
         order: 0;
-        margin-top: 31px;
+        margin-top: 26px;
         z-index: 12;
       }
       .dm-wing-right {
-        width: 25.0%;
-        flex: 0 0 25.0%;
+        width: 22.5%;
+        flex: 0 0 22.5%;
         transform-origin: left center;
         transform: rotateY(-13.5deg);
         z-index: 14;
       }
     }
     @media (min-width: 1440px) {
-      .dm-wing-left  { width: 29.2%; flex: 0 0 29.2%; }
-      .dm-center-col { width: 45.8%; flex: 1 1 45.8%; }
-      .dm-wing-right { width: 25.0%; flex: 0 0 25.0%; }
+      .dm-wing-left  { width: 26.2%; flex: 0 0 26.2%; }
+      .dm-center-col { width: 51.6%; flex: 1 1 51.6%; }
+      .dm-wing-right { width: 22.2%; flex: 0 0 22.2%; }
     }
 
     /* Trifold Vertical Leather Spine Hinges (Physical Deep Fold Seam) */
@@ -1673,7 +1673,7 @@
         display: block;
         width: 12px;
         flex: 0 0 12px;
-        margin-top: 33px;
+        margin-top: 28px;
         margin-bottom: 2px;
         background:
           linear-gradient(90deg,
@@ -1766,8 +1766,8 @@
       opacity: 0.78;
     }
     .dm-leather-center {
-      padding: 11px 14px 12px;
-      gap: 6px;
+      padding: 9px 12px 10px;
+      gap: 5px;
       box-shadow:
         0 24px 54px rgba(0, 0, 0, 0.9),
         inset 0 0 0 1.5px rgba(198, 140, 84, 0.46),
@@ -2502,30 +2502,32 @@
     }
     .dm-pchip-btn.is-crimson:hover { filter: brightness(1.12); }
 
-    /* Center Map Torn-Edge Riveted Parchment Quest Banner (Cut directly from DM_Dashboard_Mockup_v3!) */
+    /* Center Map Torn-Edge Riveted Parchment Quest Banner (Enlarged with Authentic Torn Top & Bottom Parchment!) */
     .dm-map-header {
       position: relative;
       z-index: 20;
       background-color: transparent;
-      background-image: url('assets/dm/dm-quest-strip.webp?v=3');
+      background-image: url('assets/dm/dm-quest-strip.webp?v=4');
       background-position: center;
       background-size: 100% 100%;
       background-repeat: no-repeat;
       border: none;
       border-radius: 0;
-      padding: 10px 26px 8px 26px;
+      min-height: clamp(50px, 6.0vh, 62px);
+      padding: 12px 30px 14px 30px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.56));
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
     }
     .dm-map-quest-title {
       margin: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(11.5px, 0.96vw, 14.5px);
+      font-size: clamp(13px, 1.12vw, 17px);
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.025em;
       text-transform: uppercase;
       color: #281509;
       overflow: hidden;
@@ -2727,8 +2729,8 @@
       position: relative;
       z-index: 18;
       flex-shrink: 0;
-      height: clamp(128px, 18.2vh, 168px);
-      padding: clamp(11px, 1.4vh, 16px) clamp(16px, 1.5vw, 22px);
+      height: clamp(114px, 15.2vh, 144px);
+      padding: clamp(10px, 1.25vh, 14px) clamp(15px, 1.4vw, 20px);
       background: url('assets/dm/dm-readaloud-parchment.webp?v=1') center / 100% 100% no-repeat;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
       display: flex;
@@ -3013,8 +3015,8 @@
     .dm-hero-dice-tray {
       position: relative;
       width: 100%;
-      aspect-ratio: 688 / 500;
-      max-height: clamp(174px, 27.5vh, 240px);
+      aspect-ratio: 688 / 480;
+      max-height: clamp(146px, 22.5vh, 198px);
       flex-shrink: 0;
       container-type: inline-size;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
@@ -3046,14 +3048,14 @@
     .dm-d3-tap-hint {
       position: absolute;
       left: 50%;
-      top: 7px;
+      top: 6px;
       transform: translateX(-50%);
       padding: 2px 10px;
       border-radius: 999px;
       background: rgba(5, 22, 12, 0.56);
       border: 1px solid rgba(235, 204, 132, 0.38);
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(0.66rem, 3.8cqw, 0.84rem);
+      font-size: clamp(0.64rem, 3.6cqw, 0.80rem);
       font-weight: 800;
       letter-spacing: 0.10em;
       text-transform: uppercase;
@@ -3071,8 +3073,8 @@
     .dm-dice-result-parchment {
       position: relative;
       flex-shrink: 0;
-      min-height: 36px;
-      padding: 6px 10px;
+      min-height: 32px;
+      padding: 4px 10px;
       border-radius: 5px;
       background:
         radial-gradient(ellipse at 20% 20%, rgba(255, 251, 236, 0.45) 0%, transparent 60%),
@@ -3101,20 +3103,20 @@
     .dm-dice-res-rolling {
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #5b3b1c;
     }
     .dm-dice-result-parchment .wiz-d3-res-star {
       color: #9e5209;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1;
       flex-shrink: 0;
     }
     .dm-dice-result-parchment.is-miss .wiz-d3-res-star { color: #8f1d18; }
     .dm-dice-result-parchment .wiz-d3-res-head {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 900;
       color: #241307;
       letter-spacing: 0.03em;
@@ -3123,7 +3125,7 @@
     .dm-dice-result-parchment.is-miss .wiz-d3-res-head { color: #6b1810; }
     .dm-dice-result-parchment .wiz-d3-res-sub {
       font-family: 'Inter', sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #462a13;
       border-left: 1.5px solid rgba(92, 56, 22, 0.42);
@@ -3136,46 +3138,46 @@
     .dm-hero-dice-controls {
       flex-shrink: 0;
       border-radius: 6px;
-      padding: 8px 9px;
+      padding: 6px 8px;
       background: linear-gradient(180deg, #3c2213 0%, #24130a 100%);
       border: 1.5px solid #8c6434;
       box-shadow: inset 0 1px 0 rgba(255, 224, 164, 0.2), 0 4px 10px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
     }
     .dm-d3-stepper-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 6px;
+      gap: 6px;
+      padding-bottom: 5px;
       border-bottom: 1px solid rgba(186, 144, 78, 0.28);
     }
     .dm-d3-stepper-group {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       user-select: none;
     }
     .dm-d3-dice-label {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.06em;
       color: #e8d3a8;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
     }
     .dm-d3-step-btn {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       padding: 0;
       border: 1px solid rgba(196, 154, 88, 0.72);
       border-radius: 3px;
       background: linear-gradient(180deg, #4b2d18 0%, #26140a 100%);
       color: #f8e4b6;
       font-family: 'Inter', sans-serif;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1;
       cursor: pointer;
@@ -3188,9 +3190,9 @@
     .dm-d3-step-btn:hover { filter: brightness(1.25); border-color: #f0ca7d; }
     .dm-d3-step-btn:active { transform: scale(0.94); }
     .dm-d3-count {
-      min-width: 28px;
-      height: 24px;
-      padding: 0 6px;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -3199,19 +3201,19 @@
       border-radius: 3px;
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.88);
       font-family: 'Inter', 'Cinzel', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       color: #fff6e0;
       line-height: 1;
     }
     .dm-d3-mode-tag {
       font-family: 'Inter', sans-serif;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #cfb789;
-      opacity: 0.9;
+      opacity: 0.92;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -3220,16 +3222,20 @@
     .dm-d3-btn-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
     }
-    .dm-d3-roll-btn {
+    button.dm-d3-roll-btn {
       position: relative;
-      height: 36px;
-      padding: 0 8px;
+      height: 31px;
+      padding: 0 6px;
       border: none;
-      background: transparent url('assets/wizard/btn-roll-idle.webp?v=2') center / 100% 100% no-repeat;
+      background-color: transparent !important;
+      background-image: url('assets/wizard/btn-roll-idle.webp?v=2') !important;
+      background-position: center !important;
+      background-size: 100% 100% !important;
+      background-repeat: no-repeat !important;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -3242,18 +3248,126 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
       transition: filter 0.14s ease, transform 0.08s ease, color 0.14s ease;
     }
-    .dm-d3-roll-btn:hover {
+    button.dm-d3-roll-btn:hover {
       filter: brightness(1.16) drop-shadow(0 2px 6px rgba(235, 184, 86, 0.38));
       color: #fff6de;
       transform: translateY(-1px);
     }
-    .dm-d3-roll-btn:active { transform: translateY(1px) scale(0.985); }
-    .dm-d3-roll-btn.is-active {
-      background-image: url('assets/wizard/btn-roll-active.webp?v=2');
+    button.dm-d3-roll-btn:active { transform: translateY(1px) scale(0.985); }
+    button.dm-d3-roll-btn.is-active {
+      background-image: url('assets/wizard/btn-roll-active.webp?v=2') !important;
       color: #fffaf0;
       text-shadow: 0 1px 3px rgba(56, 26, 4, 0.96), 0 0 8px rgba(255, 224, 140, 0.35);
       filter: drop-shadow(0 0 6px rgba(240, 184, 72, 0.5)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
     }
+
+    /* Torn-Edge Aged Parchment Sheets on the Dice Flap (Dice Type Selector Table + Recent Rolls) */
+    .dm-dice-parchment-sheet {
+      position: relative;
+      background: url('assets/dm/dm-readaloud-parchment.webp?v=1') center / 100% 100% no-repeat;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.54));
+      padding: 10px 13px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: #24160c;
+    }
+    .dm-dice-parchment-sheet.is-type-sheet {
+      flex: 0 0 auto;
+    }
+    .dm-dice-parchment-sheet.is-rolls-sheet {
+      flex: 1 1 0%;
+      min-height: 82px;
+      overflow: hidden;
+    }
+    .dm-dice-sheet-title {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7c2414;
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(128, 92, 46, 0.30);
+      flex-shrink: 0;
+    }
+    .dm-dice-type-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 3px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+    }
+    .dm-dice-type-table th {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b431e;
+      padding: 0 4px 2px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .dm-dice-type-table th:first-child { text-align: left; padding-left: 6px; }
+    .dm-dice-type-row {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .dm-dice-type-row td {
+      padding: 4px 4px;
+      text-align: center;
+      font-weight: 700;
+      color: #2b180a;
+      background: rgba(255, 250, 236, 0.45);
+      border-top: 1px solid rgba(154, 118, 68, 0.35);
+      border-bottom: 1px solid rgba(154, 118, 68, 0.35);
+    }
+    .dm-dice-type-row td:first-child {
+      text-align: left;
+      padding-left: 6px;
+      border-left: 1px solid rgba(154, 118, 68, 0.35);
+      border-radius: 4px 0 0 4px;
+      white-space: nowrap;
+    }
+    .dm-dice-type-row td:last-child {
+      border-right: 1px solid rgba(154, 118, 68, 0.35);
+      border-radius: 0 4px 4px 0;
+    }
+    .dm-dice-type-row:hover td {
+      background: rgba(255, 246, 214, 0.78);
+    }
+    .dm-dice-type-row.is-selected td {
+      background: linear-gradient(180deg, rgba(242, 206, 128, 0.65) 0%, rgba(224, 179, 92, 0.58) 100%);
+      border-color: #8a5514;
+      color: #1f0e05;
+      font-weight: 800;
+    }
+    .dm-dice-type-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dm-dice-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(36, 22, 12, 0.75);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .dm-dice-swatch.is-regular { background: linear-gradient(145deg, #fbf4e2 0%, #dcc8a0 100%); }
+    .dm-dice-swatch.is-black   { background: linear-gradient(145deg, #433f3d 0%, #151313 100%); }
+    .dm-dice-swatch.is-green   { background: linear-gradient(145deg, #3a9158 0%, #164426 100%); }
+    .dm-dice-rolls-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+    }
+    .dm-dice-rolls-scroll::-webkit-scrollbar { width: 4px; }
+    .dm-dice-rolls-scroll::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
+    .dm-dice-rolls-scroll::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.45); border-radius: 4px; }
 
     /* Compact Audio Grid & Wrapped SFX Category Pills (Zero horizontal scrollbar!) */
     #dm-right-audio .mood-card {
@@ -3573,7 +3687,7 @@
           </div>
 
           <!-- LEFT TAB 3: HERO-STYLE 3D WALNUT & EMERALD-FELT DICE TRAY -->
-          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0;gap:7px;overflow:hidden;">
+          <div id="dm-left-dice" class="dm-parchment-pane hidden" style="padding:0 1px 2px;gap:6px;overflow-y:auto;">
             <div id="dm-hero-dice-tray" class="dm-hero-dice-tray">
               <img src="assets/dm/dm-dice-tray-well.webp?v=1" alt="" class="dm-hero-dice-tray-art" aria-hidden="true" />
               <div id="dm-hero-dice-pit" class="dm-hero-dice-pit" title="Tap felt to roll 3D dice" role="button" tabindex="0">
@@ -3595,7 +3709,7 @@
                   <span id="dm-d3-count" class="dm-d3-count">3</span>
                   <button type="button" id="btn-dm-d3-plus" class="dm-d3-step-btn" aria-label="Add die">+</button>
                 </div>
-                <span id="dm-dice-context" class="dm-d3-mode-tag">Combat Dice</span>
+                <span id="dm-dice-context" class="dm-d3-mode-tag">Regular Dice</span>
               </div>
               <div class="dm-d3-btn-grid">
                 <button id="btn-roll-combat-dice" type="button" class="dm-d3-roll-btn is-active" data-dm-roll-mode="attack">ATTACK</button>
@@ -3605,11 +3719,49 @@
               </div>
             </div>
 
-            <div class="dm-parchment-pane is-subcard" style="flex:1 1 0%;min-height:70px;padding:8px 9px;gap:4px;overflow-y:auto;">
-              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:#6e4a24;">Recent Rolls</div>
-              <ul id="dm-recent-rolls-list" class="space-y-1 text-[11px] font-mono" style="color:#382213;">
-                <li style="color:#785836;font-style:italic;">No rolls yet this session.</li>
-              </ul>
+            <!-- Parchment Section: Dice Type Selector & Face Counts Table -->
+            <div class="dm-dice-parchment-sheet is-type-sheet" role="radiogroup" aria-label="Select Combat Dice Type">
+              <div class="dm-dice-sheet-title">Dice Type</div>
+              <table class="dm-dice-type-table">
+                <thead>
+                  <tr>
+                    <th>Dice</th>
+                    <th title="Skulls">Skull</th>
+                    <th title="White Shields">W. Shield</th>
+                    <th title="Black Shields">B. Shield</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="dm-dice-type-row is-selected" data-dm-dice-type="regular" role="radio" aria-checked="true" tabindex="0">
+                    <td><span class="dm-dice-type-name"><span class="dm-dice-swatch is-regular"></span>Regular Dice</span></td>
+                    <td>3</td>
+                    <td>2</td>
+                    <td>1</td>
+                  </tr>
+                  <tr class="dm-dice-type-row" data-dm-dice-type="black" role="radio" aria-checked="false" tabindex="0">
+                    <td><span class="dm-dice-type-name"><span class="dm-dice-swatch is-black"></span>Black Dice</span></td>
+                    <td>4</td>
+                    <td>1</td>
+                    <td>1</td>
+                  </tr>
+                  <tr class="dm-dice-type-row" data-dm-dice-type="green" role="radio" aria-checked="false" tabindex="0">
+                    <td><span class="dm-dice-type-name"><span class="dm-dice-swatch is-green"></span>Green Dice</span></td>
+                    <td>2</td>
+                    <td>3</td>
+                    <td>1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Parchment Section: Recent Rolls -->
+            <div class="dm-dice-parchment-sheet is-rolls-sheet">
+              <div class="dm-dice-sheet-title">Recent Rolls</div>
+              <div class="dm-dice-rolls-scroll">
+                <ul id="dm-recent-rolls-list" class="space-y-1 text-[10.5px] font-mono" style="color:#382213;">
+                  <li style="color:#785836;font-style:italic;">No rolls yet this session.</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -4665,7 +4817,7 @@
   <script src="heroes/roster.js?v=5"></script>
   <script src="assets/hero-npcs.js?v=1"></script>
   <script src="assets/hq-qr.js?v=1"></script>
-  <script src="assets/hero-dice-3d.js?v=9"></script>
+  <script src="assets/hero-dice-3d.js?v=10"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -23576,6 +23728,28 @@
       });
     }
 
+    const DM_DICE_TYPES = {
+      regular: { label: 'Regular Dice', shortLabel: 'Regular', faces: ['skull', 'skull', 'skull', 'white', 'white', 'black'] },
+      black:   { label: 'Black Dice',   shortLabel: 'Black',   faces: ['skull', 'skull', 'skull', 'skull', 'white', 'black'] },
+      green:   { label: 'Green Dice',   shortLabel: 'Green',   faces: ['skull', 'skull', 'white', 'white', 'white', 'black'] }
+    };
+    let dmDiceType = 'regular';
+
+    function setDmDiceType(type) {
+      dmDiceType = DM_DICE_TYPES[type] ? type : 'regular';
+      document.querySelectorAll('[data-dm-dice-type]').forEach(row => {
+        const on = row.dataset.dmDiceType === dmDiceType;
+        row.classList.toggle('is-selected', on);
+        row.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      const ctxEl = document.getElementById('dm-dice-context');
+      if (ctxEl) ctxEl.textContent = DM_DICE_TYPES[dmDiceType].label;
+      if (dm3DTrayMounted && window.HeroDockExperience && typeof window.HeroDockExperience.renderIdleInline === 'function') {
+        const previewFaces = dmLastRolledMode === 'move' ? ['skull', 'skull', 'black'] : dmLastRolledFaces;
+        window.HeroDockExperience.renderIdleInline(dmLastRolledMode === 'move' ? 'attack' : dmLastRolledMode, previewFaces, dmDiceType);
+      }
+    }
+
     function ensureDm3DDiceTray(renderIdle = false) {
       if (!window.HeroDockExperience || typeof window.HeroDockExperience.mountInlineTray !== 'function') return false;
       const canvasEl = document.getElementById('dm-dice-3d-canvas');
@@ -23594,7 +23768,7 @@
         });
       }
       if (dm3DTrayMounted && renderIdle) {
-        window.HeroDockExperience.renderIdleInline(dmLastRolledMode, dmLastRolledFaces);
+        window.HeroDockExperience.renderIdleInline(dmLastRolledMode, dmLastRolledFaces, dmDiceType);
       }
       return dm3DTrayMounted;
     }
@@ -23609,7 +23783,7 @@
 
     function pushRecentRoll(line) {
       dmRecentRolls.unshift(line);
-      if (dmRecentRolls.length > 6) dmRecentRolls.length = 6;
+      if (dmRecentRolls.length > 8) dmRecentRolls.length = 8;
       const ul = document.getElementById('dm-recent-rolls-list');
       if (ul) {
         ul.innerHTML = dmRecentRolls.map((r, i) =>
@@ -23633,7 +23807,8 @@
 
     function rollHeroQuestDice(count, contextLabel = 'Attack Roll', mode = 'attack') {
       const n = Math.max(1, Math.min(10, Number(count) || 3));
-      const facesPool = ['skull', 'skull', 'skull', 'white', 'white', 'black'];
+      const dieCfg = DM_DICE_TYPES[dmDiceType] || DM_DICE_TYPES.regular;
+      const facesPool = dieCfg.faces;
       const results = [];
       for (let i = 0; i < n; i++) results.push(facesPool[Math.floor(Math.random() * 6)]);
 
@@ -23642,7 +23817,7 @@
       setDmDiceMode(isTrap ? 'trap' : (isDefend ? 'dm_defend' : 'attack'));
 
       const ctxEl = document.getElementById('dm-dice-context');
-      if (ctxEl) ctxEl.textContent = contextLabel;
+      if (ctxEl) ctxEl.textContent = `${dieCfg.shortLabel} • ${contextLabel}`;
 
       const skulls = results.filter(r => r === 'skull').length;
       const white = results.filter(r => r === 'white').length;
@@ -23667,14 +23842,16 @@
       dmLastRolledFaces = results.slice();
       dmLastRolledMode = isDefend ? 'dm_defend' : 'attack';
 
+      const typePrefix = dmDiceType === 'regular' ? '' : `[${dieCfg.shortLabel}] `;
       const finishLog = () => {
-        pushRecentRoll(`${n}d ${contextLabel}: ${summary}`);
-        appendDmLog(`🎲 ${contextLabel} (${n}d): ${summary}`, 'combat');
+        pushRecentRoll(`${n}d ${typePrefix}${contextLabel}: ${summary}`);
+        appendDmLog(`🎲 ${typePrefix}${contextLabel} (${n}d): ${summary}`, 'combat');
       };
 
       if (ensureDm3DDiceTray(false) && window.HeroDockExperience && typeof window.HeroDockExperience.rollInline === 'function') {
         window.HeroDockExperience.rollInline({
           mode: isDefend ? 'dm_defend' : 'attack',
+          dieStyle: dmDiceType,
           count: n,
           results,
           headline,
@@ -24337,6 +24514,15 @@
         rollHeroQuestDice(1, 'Trap Check', 'trap');
       });
     }
+    document.querySelectorAll('[data-dm-dice-type]').forEach(row => {
+      row.addEventListener('click', () => setDmDiceType(row.dataset.dmDiceType));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setDmDiceType(row.dataset.dmDiceType);
+        }
+      });
+    });
 
     document.getElementById('confirm-new-quest').addEventListener('click', () => {
       const nameInput = document.getElementById('new-quest-name');

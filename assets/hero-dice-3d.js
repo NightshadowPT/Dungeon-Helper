@@ -428,18 +428,104 @@
     });
   }
 
+  function createColoredStoneFaceBase(size, seed, variant) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const sc = size / 256;
+
+    const bg = ctx.createRadialGradient(size * 0.42, size * 0.36, size * 0.06, size * 0.5, size * 0.5, size * 0.84);
+    if (variant === 'black') {
+      bg.addColorStop(0, '#3e3a38');
+      bg.addColorStop(0.52, '#242120');
+      bg.addColorStop(0.84, '#151313');
+      bg.addColorStop(1, '#0c0a0a');
+    } else {
+      bg.addColorStop(0, '#368a54');
+      bg.addColorStop(0.52, '#22643a');
+      bg.addColorStop(0.84, '#154426');
+      bg.addColorStop(1, '#0d2e19');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    let s = seed * 8191 + 7919;
+    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+
+    for (let i = 0; i < 28; i++) {
+      const cx = rnd() * size, cy = rnd() * size;
+      const rad = size * (0.08 + rnd() * 0.18);
+      const mg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      if (variant === 'black') {
+        mg.addColorStop(0, i % 2 === 0 ? 'rgba(92, 84, 76, 0.18)' : 'rgba(6, 5, 5, 0.34)');
+        mg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        mg.addColorStop(0, i % 2 === 0 ? 'rgba(98, 198, 134, 0.18)' : 'rgba(6, 28, 14, 0.30)');
+        mg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+    }
+
+    for (let i = 0; i < 65; i++) {
+      ctx.fillStyle = variant === 'black'
+        ? (i % 2 === 0 ? 'rgba(232, 212, 168, 0.08)' : 'rgba(2, 2, 2, 0.20)')
+        : (i % 2 === 0 ? 'rgba(218, 246, 224, 0.09)' : 'rgba(5, 24, 12, 0.18)');
+      ctx.beginPath();
+      ctx.arc(rnd() * size, rnd() * size, (0.9 + rnd() * 1.6) * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return { c, ctx };
+  }
+
+  function drawDarkDieBlackShieldHalo(ctx, S) {
+    // Crisp warm-gold outer crest outline so the Black Shield pops unmistakably on Black & Green dice!
+    ctx.save();
+    ctx.translate(S * 0.5, S * 0.5);
+    const sc = (S / 256) * 0.82;
+    ctx.scale(sc, sc);
+    ctx.beginPath();
+    ctx.moveTo(0, -94);
+    ctx.quadraticCurveTo(42, -75, 82, -80);
+    ctx.bezierCurveTo(87, 10, 61, 67, 0, 100);
+    ctx.bezierCurveTo(-61, 67, -87, 10, -82, -80);
+    ctx.quadraticCurveTo(-42, -75, 0, -94);
+    ctx.closePath();
+    ctx.strokeStyle = '#e5c47a';
+    ctx.lineWidth = 7.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const COMBAT_FACE_LAYOUTS = {
+    combat:       ['skull', 'skull', 'skull', 'white', 'white', 'black'], // Regular Dice: 3 Skulls, 2 White Shields, 1 Black Shield
+    combat_black: ['skull', 'skull', 'skull', 'skull', 'white', 'black'], // Black Dice:   4 Skulls, 1 White Shield,  1 Black Shield
+    combat_green: ['skull', 'skull', 'white', 'white', 'white', 'black']  // Green Dice:   2 Skulls, 3 White Shields, 1 Black Shield
+  };
+
   function renderSingleFaceCanvas(kind, faceIdx, size) {
     const cf = CUBE_FACES[faceIdx];
-    const seed = (faceIdx + 1) * 19 + (kind === 'move' ? 103 : 7);
+    const seed = (faceIdx + 1) * 19 + (kind === 'move' ? 103 : (kind === 'combat_black' ? 41 : (kind === 'combat_green' ? 67 : 7)));
     if (kind === 'move') {
       const { c, ctx } = createCrimsonFaceBase(size, seed);
       drawMovementPips(ctx, size, cf.move);
       return c;
     }
-    const { c, ctx } = createIvoryFaceBase(size, seed);
-    if (cf.combat === 'skull') drawHeroQuestSkull(ctx, size);
-    else if (cf.combat === 'white') drawHeroQuestWhiteShield(ctx, size);
-    else drawHeroQuestBlackShield(ctx, size);
+    const layout = COMBAT_FACE_LAYOUTS[kind] || COMBAT_FACE_LAYOUTS.combat;
+    const faceType = layout[faceIdx] || cf.combat;
+    const isDark = kind === 'combat_black' || kind === 'combat_green';
+    const { c, ctx } = isDark
+      ? createColoredStoneFaceBase(size, seed, kind === 'combat_black' ? 'black' : 'green')
+      : createIvoryFaceBase(size, seed);
+    if (faceType === 'skull') {
+      drawHeroQuestSkull(ctx, size);
+    } else if (faceType === 'white') {
+      drawHeroQuestWhiteShield(ctx, size);
+    } else {
+      if (isDark) drawDarkDieBlackShieldHalo(ctx, size);
+      drawHeroQuestBlackShield(ctx, size);
+    }
     return c;
   }
 
@@ -520,9 +606,12 @@
       const f = CUBE_FACES.find(cf => cf.move === Number(faceVal));
       faceIndex = f ? f.idx : 0;
     } else {
-      const matches = CUBE_FACES.filter(cf => cf.combat === faceVal);
-      const chosen = matches[Math.floor(Math.random() * matches.length)] || CUBE_FACES[0];
-      faceIndex = chosen.idx;
+      const layout = COMBAT_FACE_LAYOUTS[kind] || COMBAT_FACE_LAYOUTS.combat;
+      const matches = [];
+      for (let i = 0; i < layout.length; i++) {
+        if (layout[i] === faceVal) matches.push(i);
+      }
+      faceIndex = matches.length ? matches[Math.floor(Math.random() * matches.length)] : 0;
     }
     const qUp = FACE_UP_QUATS[faceIndex];
     const qYaw = qFromAxisAngle(0, 0, 1, yawRad);
@@ -866,8 +955,17 @@
       return tex;
     }
 
-    const combatTex = createAtlasTexture('combat');
-    const moveTex = createAtlasTexture('move');
+    const atlasTextures = {
+      combat: createAtlasTexture('combat'),
+      move: createAtlasTexture('move')
+    };
+    function getAtlasTexture(kind) {
+      const k = kind || 'combat';
+      if (!atlasTextures[k]) {
+        atlasTextures[k] = createAtlasTexture(k);
+      }
+      return atlasTextures[k];
+    }
 
     const dieLoc = {
       aPos: gl.getAttribLocation(dieProg, 'aPos'),
@@ -949,7 +1047,7 @@
           // Tight grounded ambient-occlusion contact shadow directly under the die base when resting on felt!
           if (hAbove < d.r * 0.85) {
             const aoFade = 1.0 - (hAbove / (d.r * 0.85));
-            gl.uniform3f(quadLoc.uWorldCenter, d.x + 1.0, d.y + 3.0, 0.06);
+            gl.uniform3f(quadLoc.uWorldCenter, d.x + 1.0, d.y + 1.5, 0.04);
             gl.uniform1f(quadLoc.uScaleX, d.r * 1.18);
             gl.uniform1f(quadLoc.uScaleY, d.r * 1.14);
             gl.uniform1f(quadLoc.uRot, yaw);
@@ -1005,12 +1103,12 @@
 
         for (let i = 0; i < diceList.length; i++) {
           const d = diceList[i];
-          const isMove = d.kind === 'move';
-          gl.bindTexture(gl.TEXTURE_2D, isMove ? moveTex : combatTex);
+          const isPolished = d.kind !== 'combat';
+          gl.bindTexture(gl.TEXTURE_2D, getAtlasTexture(d.kind));
           gl.uniform3f(dieLoc.uDiePos, d.x, d.y, d.z);
           gl.uniform4f(dieLoc.uDieQuat, d.q[0], d.q[1], d.q[2], d.q[3]);
           gl.uniform1f(dieLoc.uDieRadius, d.r);
-          gl.uniform1f(dieLoc.uIsMarble, isMove ? 1.0 : 0.0);
+          gl.uniform1f(dieLoc.uIsMarble, isPolished ? 1.0 : 0.0);
           gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
         }
 
@@ -1305,8 +1403,15 @@
     return Math.max(18, Math.min(29, Math.min(w / Math.max(9.0, count * 2.1), h * 0.22)));
   }
 
+  function resolveDiceKind(mode, dieStyle) {
+    if (mode === 'move') return 'move';
+    if (dieStyle === 'black') return 'combat_black';
+    if (dieStyle === 'green') return 'combat_green';
+    return 'combat';
+  }
+
   function launch3DRoll(opts) {
-    const { mode, count, results, onComplete, headline, detail, isMiss, potionNote } = opts;
+    const { mode, count, results, onComplete, headline, detail, isMiss, potionNote, dieStyle } = opts;
     dock.lastMode = mode;
     dock.lastCount = count;
     dock.particles = [];
@@ -1338,7 +1443,7 @@
     const dieR = dock.isInline
       ? Math.max(16, Math.min(25, Math.min(w / Math.max(9.2, count * 2.15), h * 0.19)))
       : computeDieRadius(count, w, h);
-    const kind = mode === 'move' ? 'move' : 'combat';
+    const kind = resolveDiceKind(mode, dieStyle);
 
     // Pre-warm 512px textures cleanly
     if (kind === 'move') {
@@ -1415,11 +1520,11 @@
     startDiceLoop();
   }
 
-  function spawnIdlePreviewDice(mode, faces) {
+  function spawnIdlePreviewDice(mode, faces, dieStyle) {
     if (dock.rolling) return;
     const { w, h } = getTrayArenaDims();
     const list = (Array.isArray(faces) && faces.length) ? faces : ['skull', 'skull'];
-    const kind = mode === 'move' ? 'move' : 'combat';
+    const kind = resolveDiceKind(mode, dieStyle);
     const dieR = dock.isInline
       ? Math.max(16, Math.min(25, Math.min(w / Math.max(9.2, list.length * 2.15), h * 0.19)))
       : computeDieRadius(list.length, w, h);
@@ -2168,11 +2273,11 @@
       launch3DRoll(opts);
       return true;
     },
-    renderIdleInline(mode, faces) {
+    renderIdleInline(mode, faces, dieStyle) {
       if (!dock.canvas) return false;
       dock.trayExpanded = true;
       if (!dock.rolling) {
-        spawnIdlePreviewDice(mode || 'attack', faces || ['skull', 'skull', 'black']);
+        spawnIdlePreviewDice(mode || 'attack', faces || ['skull', 'skull', 'black'], dieStyle || 'regular');
       } else {
         renderDiceFrame();
       }
