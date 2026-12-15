@@ -1612,9 +1612,9 @@
         flex-direction: row;
         align-items: stretch;
         gap: 0;
-        padding: 10px clamp(18px, 2.0vw, 38px) 10px;
+        padding: clamp(30px, 4.2vh, 52px) clamp(18px, 2.0vw, 38px) clamp(14px, 1.8vh, 22px);
         perspective: 1620px;
-        perspective-origin: 50% 52%;
+        perspective-origin: 50% 50%;
         overflow: visible;
       }
     }
@@ -2696,16 +2696,16 @@
       mask-composite: add;
     }
 
-    /* External DM Map Zoom & Board Fit Controls Bar (Positioned Outside Map Area) */
+    /* Selected Room Nameplate + External DM Map Zoom & Board Fit Controls Bar (Positioned Outside Map Area) */
     .dm-map-controls-row {
       position: relative;
       z-index: 20;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
       flex-shrink: 0;
-      margin: -4px 0 -2px;
+      margin: -2px 0 -1px;
     }
     #dm-map-nav-controls {
       position: relative;
@@ -2717,6 +2717,7 @@
       background: rgba(24, 15, 10, 0.90);
       border: 1.5px solid rgba(186, 144, 78, 0.58);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 224, 160, 0.14);
+      flex-shrink: 0;
     }
     #dm-map-nav-controls button {
       min-height: 22px !important;
@@ -2729,7 +2730,7 @@
       position: relative;
       z-index: 18;
       flex-shrink: 0;
-      height: clamp(114px, 15.2vh, 144px);
+      height: clamp(148px, 19.8vh, 184px);
       padding: clamp(10px, 1.25vh, 14px) clamp(15px, 1.4vw, 20px);
       background: url('assets/dm/dm-readaloud-parchment.webp?v=1') center / 100% 100% no-repeat;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
@@ -3369,6 +3370,252 @@
     .dm-dice-rolls-scroll::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
     .dm-dice-rolls-scroll::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.45); border-radius: 4px; }
 
+    /* Selected Room Nameplate directly under the DM Map (left of zoom controls) */
+    .dm-map-selected-room {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      max-width: 62%;
+      padding: 3px 10px;
+      border-radius: 5px;
+      background: rgba(24, 15, 10, 0.90);
+      border: 1.5px solid rgba(186, 144, 78, 0.58);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 224, 160, 0.14);
+    }
+    .dm-map-room-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(10.5px, 0.86vw, 12.5px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f8e6bd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .dm-map-room-status {
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .dm-map-room-status.is-revealed { background: rgba(34, 118, 62, 0.85); color: #e2ffe9; border: 1px solid rgba(102, 224, 138, 0.55); }
+    .dm-map-room-status.is-hidden   { background: rgba(96, 62, 28, 0.88); color: #ffe7bd; border: 1px solid rgba(212, 166, 92, 0.55); }
+    .dm-map-room-status.is-blocked  { background: rgba(72, 62, 56, 0.9); color: #d6c8bc; border: 1px solid rgba(154, 136, 122, 0.5); }
+
+    /* Hero Dashboard 4K Monster Card Graphics (1-to-1 Match with Hero's Dashboard .wiz-tcard!) */
+    .wiz-tcard {
+      position: relative;
+      width: min(86vw, 344px, calc(66vh * 2 / 3));
+      aspect-ratio: 2 / 3;
+      margin: 0 auto;
+      container-type: inline-size;
+      border-radius: 3.4cqw;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+      transition: transform 0.16s ease, filter 0.18s ease;
+      flex-shrink: 0;
+    }
+    .wiz-tcard:hover {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 14px rgba(235, 190, 96, 0.26));
+    }
+    .wiz-tcard-art-win {
+      position: absolute;
+      left: 10.6%;
+      top: 19.1%;
+      width: 78.8%;
+      height: 39.6%;
+      z-index: 1;
+      overflow: hidden;
+      background: #171009;
+    }
+    .wiz-tcard-art-win img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+    .wiz-tcard-shell {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+    .wiz-tcard-title {
+      position: absolute;
+      top: 7.3%;
+      left: 26.5%;
+      width: 47.0%;
+      height: 6.4%;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 7.4cqw;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #2b190a;
+      font-variant: small-caps;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      text-shadow: 0 1px 0 rgba(255, 244, 218, 0.45);
+    }
+    .wiz-tcard-title.is-med  { font-size: 4.55cqw; letter-spacing: 0.02em; }
+    .wiz-tcard-title.is-long { font-size: 3.85cqw; letter-spacing: 0.01em; }
+    .wiz-tcard-subtitle-pill {
+      position: absolute;
+      top: 14.3%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(46, 18, 10, 0.88);
+      border: 1px solid rgba(226, 182, 98, 0.65);
+      font-family: 'Inter', sans-serif;
+      font-size: 2.7cqw;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffebc2;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .wiz-tcard-stats {
+      position: absolute;
+      left: 10.3%;
+      top: 66.8%;
+      width: 79.4%;
+      height: 9.0%;
+      padding-top: 1.45cqw;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: start;
+      pointer-events: none;
+    }
+    .wiz-tcard-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      line-height: 1;
+      color: #26170b;
+    }
+    .wiz-tcard-stat-num {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 6.4cqw;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+    .wiz-tcard-stat-num.is-frac {
+      font-size: 4.8cqw;
+      line-height: 1.18;
+      color: #8a1d15;
+    }
+    .wiz-tcard-stat-num.is-compact {
+      font-size: 4.6cqw;
+      line-height: 1.18;
+    }
+    .wiz-tcard-stat-sub {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 2.55cqw;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-top: 0.55cqw;
+      color: #2c1b0e;
+    }
+    .wiz-tcard-lore {
+      position: absolute;
+      left: 11.2%;
+      top: 80.5%;
+      width: 77.6%;
+      height: 14.0%;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4cqw;
+      text-align: center;
+      color: #231409;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .wiz-tcard-tagline {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 3.55cqw;
+      font-weight: 500;
+      line-height: 1.24;
+      color: #231409;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .wiz-tcard-body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 3.15cqw;
+      font-weight: 500;
+      line-height: 1.26;
+      color: #26160a;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .dm-mc-controls-panel {
+      background: linear-gradient(180deg, #2a1810 0%, #190e09 100%);
+      border: 1.5px solid rgba(196, 152, 82, 0.58);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 224, 160, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dm-mc-controls-panel .hq-card-hp-tracker {
+      background: linear-gradient(180deg, rgba(44, 24, 15, 0.92) 0%, rgba(28, 15, 10, 0.96) 100%);
+      border: 1px solid rgba(204, 156, 82, 0.42);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+      padding: 6px 9px;
+      gap: 5px;
+    }
+    .dm-mc-controls-panel .hq-card-hp-label { color: #e8cfa0; }
+    .dm-mc-controls-panel .hq-card-hp-readout { color: #ff8e7a; }
+    .dm-mc-controls-panel .hq-card-hp-readout.is-dead { color: #9c8c7c; }
+    .dm-mc-controls-panel .hq-hp-btn {
+      width: 30px;
+      height: 28px;
+      font-size: 1rem;
+    }
+
     /* Compact Audio Grid & Wrapped SFX Category Pills (Zero horizontal scrollbar!) */
     #dm-right-audio .mood-card {
       min-height: 46px;
@@ -3852,8 +4099,12 @@
           </div>
         </div>
 
-        <!-- EXTERNAL MAP ZOOM & FIT CONTROLS (Outside Map Area) -->
+        <!-- SELECTED ROOM NAMEPLATE + EXTERNAL MAP ZOOM & FIT CONTROLS (Outside Map Area) -->
         <div class="dm-map-controls-row">
+          <div id="dm-map-selected-room" class="dm-map-selected-room" title="Currently selected room or corridor on the map">
+            <span id="dm-map-room-name" class="dm-map-room-name">SW Storeroom</span>
+            <span id="dm-map-room-status" class="dm-map-room-status is-revealed">Revealed</span>
+          </div>
           <div id="dm-map-nav-controls">
             <button type="button" id="btn-dm-zoom-out" class="hq-btn rounded font-bold" title="Zoom Out (−)">−</button>
             <span id="dm-zoom-badge" class="px-1.5 text-[11px] font-bold text-[#f3dfb6] tabular-nums select-none">100%</span>
@@ -4341,75 +4592,66 @@
     </div>
   </div>
 
-  <!-- CLASSIC TABLETOP MONSTER CARD MODAL (Clean gameplay actions; artwork uploads moved to Backoffice) -->
+  <!-- HERO DASHBOARD 4K MONSTER CARD MODAL + DM LIVE BP & COMBAT CONTROLS -->
   <div id="monster-card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div id="monster-card-dialog" class="hq-card-modal-anim w-full max-w-[390px] flex flex-col gap-3 max-h-[94vh] overflow-y-auto">
-      <div class="hq-monster-card">
-        <div class="hq-card-inner">
-          <div id="mc-banner" class="hq-card-banner">
-            <div id="mc-title" class="hq-card-title">MONSTER</div>
-            <div id="mc-subtitle" class="hq-card-subtitle hidden"></div>
+    <div id="monster-card-dialog" class="hq-card-modal-anim w-full max-w-[390px] flex flex-col items-center gap-2.5 max-h-[96vh] overflow-y-auto">
+      <div id="mc-tcard" class="wiz-tcard" role="button" tabindex="0" aria-label="Monster card — click to hear monster cry" title="Click card to play monster cry">
+        <div id="mc-art-frame" class="wiz-tcard-art-win">
+          <img id="mc-art-img" src="" alt="Monster artwork" />
+          <div id="mc-defeated-stamp" class="hq-defeated-stamp hidden">
+            <span>DEFEATED</span>
           </div>
-
-          <div id="mc-art-frame" class="hq-card-art-frame">
-            <img id="mc-art-img" src="" alt="Monster artwork" />
-            <div id="mc-defeated-stamp" class="hq-defeated-stamp hidden">
-              <span>DEFEATED</span>
-            </div>
+        </div>
+        <img class="wiz-tcard-shell" src="assets/wizard/monster-card-shell.webp" alt="" />
+        <div id="mc-title" class="wiz-tcard-title">MONSTER</div>
+        <div id="mc-subtitle" class="wiz-tcard-subtitle-pill hidden"></div>
+        <div id="mc-stats-table" class="wiz-tcard-stats">
+          <div class="wiz-tcard-stat">
+            <span id="mc-stat-move" class="wiz-tcard-stat-num">6</span>
           </div>
-
-          <div id="mc-stats-table" class="hq-card-stats-table">
-            <div class="hq-card-stats-row">
-              <div class="hq-card-stat-cell">
-                <div class="hq-card-stat-label">Movement</div>
-                <div id="mc-stat-move" class="hq-card-stat-val">6</div>
-              </div>
-              <div class="hq-card-stat-cell">
-                <div class="hq-card-stat-label">Attack Dice</div>
-                <div id="mc-stat-atk" class="hq-card-stat-val">3</div>
-              </div>
-              <div class="hq-card-stat-cell">
-                <div class="hq-card-stat-label">Defend Dice</div>
-                <div id="mc-stat-def" class="hq-card-stat-val">2</div>
-              </div>
-            </div>
-            <div class="hq-card-stats-row bottom-row">
-              <div class="hq-card-stat-cell">
-                <div class="hq-card-stat-label">Body Points</div>
-                <div id="mc-stat-body" class="hq-card-stat-val is-body">1</div>
-              </div>
-              <div class="hq-card-stat-cell">
-                <div class="hq-card-stat-label">Mind Points</div>
-                <div id="mc-stat-mind" class="hq-card-stat-val is-mind">2</div>
-              </div>
-            </div>
+          <div class="wiz-tcard-stat">
+            <span id="mc-stat-atk" class="wiz-tcard-stat-num">3</span>
+            <span id="mc-stat-atk-sub" class="wiz-tcard-stat-sub">DICE</span>
           </div>
-
-          <!-- Inline Live Body Points Tracker right inside the Monster Card -->
-          <div id="mc-hp-tracker" class="hq-card-hp-tracker">
-            <div class="hq-card-hp-head">
-              <span class="hq-card-hp-label">❤️ Body Points Tracker</span>
-              <span id="mc-hp-readout" class="hq-card-hp-readout">1 / 1 BP</span>
-            </div>
-            <div class="hq-card-hp-controls">
-              <button id="mc-bp-minus" type="button" class="hq-hp-btn" title="Deal 1 damage (−1 BP)">−</button>
-              <div id="mc-bp-pips" class="hq-hp-pips"></div>
-              <button id="mc-bp-plus" type="button" class="hq-hp-btn" title="Restore 1 Body Point (+1 BP)">+</button>
-            </div>
+          <div class="wiz-tcard-stat">
+            <span id="mc-stat-def" class="wiz-tcard-stat-num">2</span>
+            <span id="mc-stat-def-sub" class="wiz-tcard-stat-sub">DICE</span>
           </div>
-
-          <div id="mc-flavor" class="hq-card-flavor"></div>
+          <div class="wiz-tcard-stat">
+            <span id="mc-stat-body" class="wiz-tcard-stat-num">1</span>
+          </div>
+          <div class="wiz-tcard-stat">
+            <span id="mc-stat-mind" class="wiz-tcard-stat-num">2</span>
+          </div>
+        </div>
+        <div class="wiz-tcard-lore">
+          <p id="mc-flavor-tagline" class="wiz-tcard-tagline"></p>
+          <p id="mc-flavor" class="wiz-tcard-body"></p>
         </div>
       </div>
 
-      <!-- Clean Gameplay Action Bar -->
-      <div class="stone-panel rounded-xl p-2.5 flex flex-wrap items-center justify-center gap-1.5">
-        <button id="mc-btn-phase" class="hidden hq-btn hq-btn-active rounded-lg px-3 text-xs font-bold">⚡ Advance Phase</button>
-        <button id="mc-btn-roll-atk" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(224,96,82,0.7);color:#ffdcd3;background:linear-gradient(180deg,#6e1b19 0%,#44100f 100%);" title="Roll this monster's Attack Dice in Dice Tray">⚔️ Roll Atk</button>
-        <button id="mc-btn-roll-def" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(214,164,78,0.65);color:#fff0cc;background:linear-gradient(180deg,#5b3a17 0%,#3a240e 100%);" title="Roll this monster's Defend Dice in Dice Tray">🛡️ Roll Def</button>
-        <button id="mc-btn-sfx" class="hq-btn rounded-lg px-3 text-xs font-semibold">🔊 Sound</button>
-        <button id="mc-btn-defeat" class="hq-btn rounded-lg px-3 text-xs font-semibold">💀 Mark Defeated</button>
-        <button id="mc-btn-close" class="hq-btn rounded-lg px-3 text-xs font-semibold">✕ Close</button>
+      <!-- DM Live Body Points Tracker & Gameplay Action Bar -->
+      <div class="dm-mc-controls-panel w-full max-w-[366px]">
+        <div id="mc-hp-tracker" class="hq-card-hp-tracker">
+          <div class="hq-card-hp-head">
+            <span class="hq-card-hp-label">❤️ Body Points Tracker</span>
+            <span id="mc-hp-readout" class="hq-card-hp-readout">1 / 1 BP</span>
+          </div>
+          <div class="hq-card-hp-controls">
+            <button id="mc-bp-minus" type="button" class="hq-hp-btn" title="Deal 1 damage (−1 BP)">−</button>
+            <div id="mc-bp-pips" class="hq-hp-pips"></div>
+            <button id="mc-bp-plus" type="button" class="hq-hp-btn" title="Restore 1 Body Point (+1 BP)">+</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button id="mc-btn-phase" class="hidden hq-btn hq-btn-active rounded-lg px-3 text-xs font-bold">⚡ Advance Phase</button>
+          <button id="mc-btn-roll-atk" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(224,96,82,0.7);color:#ffdcd3;background:linear-gradient(180deg,#6e1b19 0%,#44100f 100%);" title="Roll this monster's Attack Dice in Dice Tray">⚔️ Roll Atk</button>
+          <button id="mc-btn-roll-def" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(214,164,78,0.65);color:#fff0cc;background:linear-gradient(180deg,#5b3a17 0%,#3a240e 100%);" title="Roll this monster's Defend Dice in Dice Tray">🛡️ Roll Def</button>
+          <button id="mc-btn-sfx" class="hq-btn rounded-lg px-3 text-xs font-semibold">🔊 Sound</button>
+          <button id="mc-btn-defeat" class="hq-btn rounded-lg px-3 text-xs font-semibold">💀 Mark Defeated</button>
+          <button id="mc-btn-close" class="hq-btn rounded-lg px-3 text-xs font-semibold">✕ Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -18218,6 +18460,69 @@
       showElementSpotlight(mission, { kind: 'monster', monster, stats });
     }
 
+    const DM_MONSTER_CARD_LORE = {
+      'goblin': {
+        tagline: 'A fast, wicked greenskin skirmisher lurking in the shadows.',
+        body: 'Cunning raiders of Zargon\'s horde that dart through doorways and strike in ambushes.'
+      },
+      'orc': {
+        tagline: 'A vicious, aggressive raider wielding a heavy blade.',
+        body: 'Savage, brutal warriors of Zargon\'s horde that rely on raw strength and aggressive ambush.'
+      },
+      'skeleton': {
+        tagline: 'A rattling undead warrior raised by Dread sorcery.',
+        body: 'Tireless servants of the dark realms that advance relentlessly with rusted scythes.'
+      },
+      'zombie': {
+        tagline: 'A relentless shambling corpse driven by dark magic.',
+        body: 'Slow yet eerily resilient undead whose deadened flesh shrugs off glancing blows.'
+      },
+      'mummy': {
+        tagline: 'An ancient tomb guardian wrapped in cursed linen.',
+        body: 'Slow, resilient, and terrifyingly strong protectors bound to guard Zargon\'s crypts.'
+      },
+      'abomination': {
+        tagline: 'A heavy-scaled amphibious brute of the deep swamps.',
+        body: 'Ferocious, hulking shock troopers of Zargon feared for their savagery in close quarters.'
+      },
+      'dread warrior': {
+        tagline: 'An elite black-plated champion sworn to Zargon.',
+        body: 'Heavily armored killers of the Dread legions who shatter hero lines in close combat.'
+      },
+      'gargoyle': {
+        tagline: 'A living stone statue awakened by dark sorcery.',
+        body: 'Towering guardians nearly impervious to steel, wielding devastating blades and whips.'
+      },
+      'dread boss': {
+        tagline: 'A supreme commander of Zargon\'s Dread legions.',
+        body: 'Formidable masters of war and dark sorcery who direct the monsters of the dungeon.'
+      }
+    };
+
+    function getDmTemplateMonsterLore(type, desc) {
+      const k = String(type || '').trim().toLowerCase();
+      if (DM_MONSTER_CARD_LORE[k]) return DM_MONSTER_CARD_LORE[k];
+      const clean = String(desc || '').replace(/\s+/g, ' ').trim();
+      if (!clean) {
+        return {
+          tagline: 'A dangerous foe serving the forces of Dread.',
+          body: 'Recorded among the creatures haunting Zargon\'s ancient corridors.'
+        };
+      }
+      const parts = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return { tagline: parts[0], body: parts.slice(1).join(' ') };
+      }
+      const dashSplit = clean.split(/\s*[—–;]\s*/).filter(Boolean);
+      if (dashSplit.length >= 2) {
+        const t = dashSplit[0].endsWith('.') ? dashSplit[0] : `${dashSplit[0]}.`;
+        const bRaw = dashSplit.slice(1).join('. ');
+        const b = bRaw.charAt(0).toUpperCase() + bRaw.slice(1) + (/[.!?]$/.test(bRaw) ? '' : '.');
+        return { tagline: t, body: b };
+      }
+      return { tagline: clean, body: 'A fearsome creature allied with Zargon\'s dark forces.' };
+    }
+
     function openMonsterCard(mission, monster) {
       if (!monster) return;
       const stats = getMonsterEffectiveStats(monster, mission.id);
@@ -18230,21 +18535,23 @@
       const dead = curBp <= 0;
       const hasCustom = Boolean(state.customMonsterCards[monster.type]);
 
-      const bannerEl = document.getElementById('mc-banner');
+      const tcardEl = document.getElementById('mc-tcard');
       const titleEl = document.getElementById('mc-title');
       const subEl = document.getElementById('mc-subtitle');
       const artFrame = document.getElementById('mc-art-frame');
       const artImg = document.getElementById('mc-art-img');
       const stampEl = document.getElementById('mc-defeated-stamp');
 
-      bannerEl.classList.toggle('is-boss', Boolean(stats.isBoss));
+      if (tcardEl) tcardEl.classList.toggle('is-boss', Boolean(stats.isBoss));
+
       const phaseTag = stats.phaseCount > 1 ? ` • Phase ${stats.phaseIndex + 1}/${stats.phaseCount}` : '';
+      let displayTitle;
       if (monster.label && monster.label !== monster.type) {
-        titleEl.textContent = monster.label;
+        displayTitle = String(monster.label).trim();
         subEl.textContent = `${monster.type}${stats.isBoss ? ' • Quest Boss' : ''}${phaseTag}`;
         subEl.classList.remove('hidden');
       } else {
-        titleEl.textContent = getMonsterDisplayName(mission, monster);
+        displayTitle = String(getMonsterDisplayName(mission, monster) || monster.type || 'Monster').trim();
         if (stats.isBoss || phaseTag) {
           subEl.textContent = `${stats.isBoss ? 'Quest Boss' : ''}${phaseTag}`.replace(/^\s*•\s*/, '');
           subEl.classList.remove('hidden');
@@ -18253,20 +18560,59 @@
           subEl.classList.add('hidden');
         }
       }
+      titleEl.textContent = displayTitle;
+      titleEl.classList.toggle('is-long', displayTitle.length > 15);
+      titleEl.classList.toggle('is-med', displayTitle.length > 10 && displayTitle.length <= 15);
+      if (tcardEl) tcardEl.setAttribute('aria-label', `${displayTitle} monster card — click to hear monster cry`);
 
       artFrame.classList.toggle('is-custom-scan', hasCustom);
       artImg.src = getMonsterArtUrl(monster.type);
-      artImg.alt = `${monster.label || monster.type} monster card artwork`;
+      artImg.alt = `${displayTitle} monster card artwork`;
       stampEl.classList.toggle('hidden', !dead);
 
-      document.getElementById('mc-stat-move').textContent = stats.move;
-      document.getElementById('mc-stat-atk').textContent = stats.atkLabel || stats.atk;
-      document.getElementById('mc-stat-def').textContent = stats.defLabel || stats.def;
-      document.getElementById('mc-stat-body').textContent = curBp === maxBp ? `${maxBp}` : `${curBp}/${maxBp}`;
-      document.getElementById('mc-stat-mind').textContent = stats.mp;
-      document.getElementById('mc-flavor').textContent = stats.desc;
+      const fmtDice = (rawNum, rawLabel) => {
+        const txt = (rawLabel && String(rawLabel).trim()) ? String(rawLabel).trim() : String(rawNum ?? '?');
+        const numeric = Number(txt);
+        const sub = (Number.isFinite(numeric) && numeric === 1) ? 'DIE' : 'DICE';
+        return { num: txt, sub, compact: txt.length > 2 };
+      };
+      const moveVal = String(stats.move ?? '?');
+      const atkFmt = fmtDice(stats.atk, stats.atkLabel);
+      const defFmt = fmtDice(stats.def, stats.defLabel);
+      const isWounded = curBp !== maxBp;
+      const bpVal = isWounded ? `${curBp}/${maxBp}` : `${maxBp}`;
+      const mpVal = String(stats.mp ?? '?');
 
-      // Render Inline Live Body Points Tracker inside the card
+      const moveEl = document.getElementById('mc-stat-move');
+      moveEl.textContent = moveVal;
+      moveEl.className = 'wiz-tcard-stat-num' + (moveVal.length > 2 ? ' is-compact' : '');
+
+      const atkEl = document.getElementById('mc-stat-atk');
+      atkEl.textContent = atkFmt.num;
+      atkEl.className = 'wiz-tcard-stat-num' + (atkFmt.compact ? ' is-compact' : '');
+      const atkSubEl = document.getElementById('mc-stat-atk-sub');
+      if (atkSubEl) atkSubEl.textContent = atkFmt.sub;
+
+      const defEl = document.getElementById('mc-stat-def');
+      defEl.textContent = defFmt.num;
+      defEl.className = 'wiz-tcard-stat-num' + (defFmt.compact ? ' is-compact' : '');
+      const defSubEl = document.getElementById('mc-stat-def-sub');
+      if (defSubEl) defSubEl.textContent = defFmt.sub;
+
+      const bodyEl = document.getElementById('mc-stat-body');
+      bodyEl.textContent = bpVal;
+      bodyEl.className = 'wiz-tcard-stat-num' + (isWounded ? ' is-frac' : (bpVal.length > 2 ? ' is-compact' : ''));
+
+      const mindEl = document.getElementById('mc-stat-mind');
+      mindEl.textContent = mpVal;
+      mindEl.className = 'wiz-tcard-stat-num' + (mpVal.length > 2 ? ' is-compact' : '');
+
+      const lore = getDmTemplateMonsterLore(monster.type, stats.desc);
+      const tagEl = document.getElementById('mc-flavor-tagline');
+      if (tagEl) tagEl.textContent = lore.tagline;
+      document.getElementById('mc-flavor').textContent = lore.body;
+
+      // Render Inline Live Body Points Tracker below the 4K Monster Card
       const readoutEl = document.getElementById('mc-hp-readout');
       const canAdvance = hasNextMonsterPhase(monster, mission.id);
       readoutEl.textContent = dead
@@ -19426,17 +19772,32 @@
         ? (!isBlockedRoom && state.revealedZones[m.id].has(zoneId))
         : (!isCorEmpty && corStats.hidden === 0 && corStats.revealed > 0);
 
-      document.getElementById('room-title').textContent = getZoneName(zoneId);
+      const zoneName = getZoneName(zoneId);
+      document.getElementById('room-title').textContent = zoneName;
 
       const badge = document.getElementById('room-fog-badge');
+      let fogStatusLabel;
       if (isBlockedRoom) {
-        badge.textContent = '🪨 Solid Rock';
+        fogStatusLabel = '🪨 Solid Rock';
       } else if (!isRoom && !isCorEmpty && corStats.hidden > 0 && corStats.revealed > 0) {
-        badge.textContent = `👁 ${corStats.hidden} sq Hidden`;
+        fogStatusLabel = `👁 ${corStats.hidden} sq Hidden`;
       } else {
-        badge.textContent = isRevealed ? 'Revealed' : 'Hidden in Fog';
+        fogStatusLabel = isRevealed ? 'Revealed' : 'Hidden in Fog';
       }
-      badge.className = 'dm-fog-badge ' + (isRevealed ? 'is-revealed' : (isBlockedRoom ? 'is-blocked' : 'is-hidden'));
+      const fogStatusStateCls = isRevealed ? 'is-revealed' : (isBlockedRoom ? 'is-blocked' : 'is-hidden');
+      badge.textContent = fogStatusLabel;
+      badge.className = 'dm-fog-badge ' + fogStatusStateCls;
+
+      const mapRoomNameEl = document.getElementById('dm-map-room-name');
+      if (mapRoomNameEl) {
+        mapRoomNameEl.textContent = zoneName;
+        mapRoomNameEl.title = zoneName;
+      }
+      const mapRoomStatusEl = document.getElementById('dm-map-room-status');
+      if (mapRoomStatusEl) {
+        mapRoomStatusEl.textContent = isBlockedRoom ? 'Solid Rock' : (isRevealed ? 'Revealed' : (!isRoom && !isCorEmpty && corStats.hidden > 0 && corStats.revealed > 0 ? `${corStats.hidden} sq Hidden` : 'Hidden'));
+        mapRoomStatusEl.className = 'dm-map-room-status ' + fogStatusStateCls;
+      }
 
       let fogBtnText;
       if (isBlockedRoom) {
@@ -24595,12 +24956,23 @@
         setTimeout(() => rollHeroQuestDice(diceNum, label, 'dm_defend'), 70);
       });
     }
-    document.getElementById('mc-btn-sfx').addEventListener('click', () => {
+    function playActiveMonsterCardSfx() {
       const ctx = state.activeCardContext;
       if (!ctx) return;
       const stats = getMonsterEffectiveStats(ctx.monster);
       audio.playSfx((stats && stats.sfx) || 'sfx_orc');
-    });
+    }
+    document.getElementById('mc-btn-sfx').addEventListener('click', playActiveMonsterCardSfx);
+    const mcTcardEl = document.getElementById('mc-tcard');
+    if (mcTcardEl) {
+      mcTcardEl.addEventListener('click', playActiveMonsterCardSfx);
+      mcTcardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          playActiveMonsterCardSfx();
+        }
+      });
+    }
     document.getElementById('mc-bp-minus').addEventListener('click', () => {
       const ctx = state.activeCardContext;
       if (!ctx) return;
