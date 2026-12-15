@@ -1890,8 +1890,9 @@
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.88);
     }
 
-    /* Left Wing ONLY: 1-to-1 Hanging Antique-Bronze Heraldic Nameplate Plaque (DM_Dashboard_Mockup_v3) */
-    .dm-wing-left .dm-wing-heading {
+    /* Both Side Wings: 1-to-1 Hanging Antique-Bronze Heraldic Nameplate Plaque (DM_Dashboard_Mockup_v3) */
+    .dm-wing-left .dm-wing-heading,
+    .dm-wing-right .dm-wing-heading {
       padding: 0 10px;
       margin: -22px 0 4px;
       display: flex;
@@ -1913,7 +1914,8 @@
       display: block;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.72));
     }
-    .dm-wing-left .dm-wing-heading h2 {
+    .dm-wing-left .dm-wing-heading h2,
+    .dm-wing-right .dm-wing-heading h2 {
       position: absolute;
       top: 64.2%;
       left: 50%;
@@ -1921,9 +1923,9 @@
       width: 65%;
       text-align: center;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(12.5px, 1.04vw, 15.5px);
+      font-size: clamp(12px, 1.0vw, 15px);
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.055em;
       color: #ead7b2;
       text-shadow: 0 1px 2px rgba(15, 6, 2, 0.94);
       white-space: nowrap;
@@ -1932,6 +1934,9 @@
     }
     .dm-wing-left .dm-parchment-stage {
       padding: clamp(16px, 2.2vh, 20px) 9px clamp(10px, 1.8vh, 16px);
+    }
+    .dm-wing-right .dm-parchment-stage {
+      padding: clamp(18px, 2.4vh, 24px) 13px 13px;
     }
     #dm-left-party {
       padding: 2px 2px clamp(6px, 1.8vh, 16px);
@@ -2583,18 +2588,27 @@
     }
     .dm-overflow-item:hover { background: rgba(201, 155, 66, 0.2); color: #fff8e6; }
 
-    /* Center Map Recessed Carved Frame (All existing #grid-map-wrapper & canvas code untouched!) */
+    /* Center Map Soft-Edge Atmospheric Mist Stage (Preserves exact 26x19 #grid-map-wrapper scrolling/zooming!) */
+    @keyframes dmMistDriftA {
+      0%   { background-position: 0px 0px, 0px 0px; }
+      100% { background-position: 512px -280px, -512px 280px; }
+    }
+    @keyframes dmMistDriftB {
+      0%   { background-position: 0px 0px; opacity: 0.48; }
+      50%  { background-position: -360px 220px; opacity: 0.64; }
+      100% { background-position: -720px 440px; opacity: 0.48; }
+    }
     .dm-map-stage-box {
       position: relative;
       z-index: 5;
       flex: 1 1 0%;
-      min-height: 280px;
-      border-radius: 3px;
+      min-height: 220px;
+      border-radius: 10px;
       overflow: hidden;
-      border: 2.5px solid #241008;
-      outline: 1px solid rgba(196, 146, 78, 0.52);
-      background: #0e0a07;
-      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85), 0 5px 14px rgba(0, 0, 0, 0.58);
+      border: none;
+      outline: none;
+      background: transparent;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2604,10 +2618,61 @@
         min-height: 0;
       }
     }
+    /* Living counter-drifting dungeon mist backdrop behind the map, softly feathered into leather */
+    .dm-map-mist-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-color: #16100b;
+      background-image:
+        url('assets/wizard/map/fog-mist-wisp.webp?v=2'),
+        url('assets/wizard/map/fog-mist-base.webp?v=2');
+      background-size: 460px 460px, 512px 512px;
+      background-repeat: repeat, repeat;
+      animation: dmMistDriftA 52s linear infinite;
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%);
+      mask-composite: intersect;
+    }
     .dm-map-stage-box #grid-map-wrapper {
+      position: relative;
+      z-index: 2;
       width: 100%;
       max-height: 100%;
       margin: auto;
+      background: transparent !important;
+    }
+    /* Soft feathered perimeter on the 26x19 dungeon canvas so edges melt gently into moving mist */
+    #dungeon-canvas {
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, black 4.6%, black 95.4%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 6.2%, black 93.8%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent 0%, black 4.6%, black 95.4%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 6.2%, black 93.8%, transparent 100%);
+      mask-composite: intersect;
+    }
+    /* Soft moving perimeter mist veil creeping gently along the outer edges of the map */
+    .dm-map-mist-edge {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background-image: url('assets/wizard/map/fog-mist-wisp.webp?v=2');
+      background-size: 420px 420px;
+      background-repeat: repeat;
+      animation: dmMistDriftB 40s ease-in-out infinite;
+      -webkit-mask-image:
+        radial-gradient(ellipse 84% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.78) 84%, transparent 100%);
+      mask-image:
+        radial-gradient(ellipse 84% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.78) 84%, transparent 100%);
     }
 
     /* External DM Map Zoom & Board Fit Controls Bar (Positioned Outside Map Area) */
@@ -2619,7 +2684,7 @@
       justify-content: flex-end;
       gap: 6px;
       flex-shrink: 0;
-      margin: -2px 0;
+      margin: -3px 0 -1px;
     }
     #dm-map-nav-controls {
       position: relative;
@@ -2636,6 +2701,70 @@
       min-height: 24px !important;
       padding: 2px 8px !important;
       font-size: 11px !important;
+    }
+
+    /* Moved Read Aloud to Heroes Card (Below Map — Aged Parchment inside Party Roster Sculpted Bronze Frame!) */
+    .dm-center-readaloud-card {
+      position: relative;
+      z-index: 18;
+      flex-shrink: 0;
+      color: #24160c;
+      background:
+        linear-gradient(180deg, rgba(248, 236, 206, 0.34) 0%, rgba(235, 214, 170, 0.42) 100%),
+        url('assets/dm/dm-parchment-scroll.webp?v=2') center / 122% 240% no-repeat;
+      border: none;
+      border-radius: 3px;
+      padding: clamp(9px, 1.1vh, 12px) 15px clamp(9px, 1.1vh, 12px) 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.62), inset 0 0 18px rgba(96, 63, 24, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dm-center-readaloud-card::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      pointer-events: none;
+      z-index: 4;
+      border: 24px solid transparent;
+      border-image: url('assets/dm/dm-card-frame-9slice.webp?v=1') 118 / 24px / 0 stretch;
+    }
+    .dm-center-readaloud-card > * {
+      position: relative;
+      z-index: 2;
+    }
+    .dm-center-readaloud-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(128, 92, 46, 0.30);
+    }
+    .dm-center-readaloud-title {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7c2414;
+    }
+    .dm-center-readaloud-body {
+      max-height: clamp(50px, 8.8vh, 88px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+    .dm-center-readaloud-body::-webkit-scrollbar { width: 4px; }
+    .dm-center-readaloud-body::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
+    .dm-center-readaloud-body::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.45); border-radius: 4px; }
+    .dm-center-readaloud-body p {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(11.5px, 0.9vw, 13px);
+      line-height: 1.44;
+      color: #2b180a;
     }
 
     /* Bottom 3-Button Stepped Notched Bronze & Crimson Action Plaques (1-to-1 ref_center_bot.png!) */
@@ -3277,11 +3406,13 @@
 
         <!-- PRESERVED MAP CANVAS VIEWPORT (Exact 26x19 Grid & Custom Map Canvas untouched!) -->
         <div class="dm-map-stage-box">
+          <div class="dm-map-mist-bg" aria-hidden="true"></div>
           <div id="grid-map-wrapper" class="relative w-full overflow-hidden bg-[#120d08]" style="aspect-ratio:26/19;">
             <canvas id="dungeon-canvas" class="block w-full h-full cursor-pointer" style="touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
             <!-- Rich Desktop Hover Tooltip for Monsters, Heroes, Traps, Props & Doors -->
             <div id="map-hover-tooltip" class="hidden pointer-events-none absolute z-20 w-[250px] rounded-lg bg-[#17120e]/95 border border-[#e3b85e]/75 p-2.5 shadow-2xl text-xs text-[#f5e7cb] backdrop-blur-sm"></div>
           </div>
+          <div class="dm-map-mist-edge" aria-hidden="true"></div>
 
           <div id="image-map-wrapper" class="hidden relative w-full min-h-[340px] flex items-center justify-center bg-[#15110e]">
             <div id="image-empty-state" class="text-center p-8 max-w-sm">
@@ -3307,6 +3438,26 @@
             <span id="dm-zoom-badge" class="px-1.5 text-[11px] font-bold text-[#f3dfb6] tabular-nums select-none">100%</span>
             <button type="button" id="btn-dm-zoom-in" class="hq-btn rounded font-bold" title="Zoom In (+)">+</button>
             <button type="button" id="btn-dm-fit-full" class="hq-btn rounded font-semibold" title="Fit Full Dungeon Board">⊞ Full</button>
+          </div>
+        </div>
+
+        <!-- READ ALOUD TO HEROES (Warm Parchment Framed in Party Roster Sculpted Bronze) -->
+        <div class="dm-center-readaloud-card" aria-label="Read Aloud to Heroes">
+          <div class="dm-center-readaloud-head">
+            <span class="dm-center-readaloud-title">Read Aloud to Heroes</span>
+            <button id="btn-edit-room-desc" type="button" class="dm-pchip-btn" style="padding:2px 7px;font-size:10.5px;">
+              ✎ Edit
+            </button>
+          </div>
+          <div class="dm-center-readaloud-body">
+            <p id="room-description-text"></p>
+          </div>
+          <div id="room-description-editor" class="hidden space-y-2 pt-1">
+            <textarea id="room-description-input" rows="3" class="w-full rounded-lg border border-[#8f6c3c] bg-[#fffaf0] p-2 text-xs text-[#241911] font-serif-hq focus:outline-none focus:border-[#7d1d1d]"></textarea>
+            <div class="flex justify-end gap-2">
+              <button id="btn-cancel-room-edit" type="button" class="rounded-lg px-3 py-1 text-xs font-semibold bg-[#d8c49e] text-[#2b1c10] cursor-pointer">Cancel</button>
+              <button id="btn-save-room-edit" type="button" class="rounded-lg px-3.5 py-1 text-xs font-bold bg-[#6b1d1d] text-[#fff2d6] cursor-pointer">Save</button>
+            </div>
           </div>
         </div>
 
@@ -3351,7 +3502,10 @@
         <img src="assets/dm/dm-brass-corner.webp?v=2" alt="" class="dm-brass-corner br" aria-hidden="true" />
 
         <div class="dm-wing-heading">
-          <h2 id="dm-right-title">Room Details</h2>
+          <div class="dm-roster-plaque-wrap">
+            <img src="assets/dm/dm-roster-plaque.webp?v=1" alt="" class="dm-roster-plaque-img" aria-hidden="true" />
+            <h2 id="dm-right-title">Room Details</h2>
+          </div>
         </div>
 
         <div id="dm-right-parchment-stage" class="dm-parchment-stage">
@@ -3360,7 +3514,7 @@
           <span class="dm-parchment-pin-stud is-bl" aria-hidden="true"></span>
           <span class="dm-parchment-pin-stud is-br" aria-hidden="true"></span>
 
-          <!-- RIGHT TAB 1: ROOM DETAILS (Narration + Contents + Element Spotlight) -->
+          <!-- RIGHT TAB 1: ROOM DETAILS (Room Selector + Contents + Element Spotlight) -->
           <div id="dm-right-room" class="dm-parchment-pane">
             <div id="room-inspector-card" class="flex flex-col gap-3 flex-1">
               <div class="flex flex-col gap-1.5 pb-1.5">
@@ -3369,30 +3523,6 @@
                   <span id="room-fog-badge" class="dm-fog-badge is-revealed">Revealed</span>
                 </div>
                 <select id="room-jump-select" class="w-full rounded border border-[#947d5a] bg-[#faf3e2] text-[#24160c] text-xs font-semibold px-2.5 py-1.5 shadow-inner" aria-label="Jump to room"></select>
-              </div>
-
-              <!-- Read Aloud to Heroes -->
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#8a331d]">Read Aloud to Heroes</span>
-                  <button id="btn-edit-room-desc" type="button" class="dm-pchip-btn" style="padding:2px 7px;font-size:10.5px;">
-                    ✎ Edit
-                  </button>
-                </div>
-                <div class="dm-readaloud-ornate">
-                  <svg class="dm-filigree-svg" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">
-                    <rect x="2" y="2" width="236" height="116" rx="2" fill="none" stroke="#c3aa7d" stroke-width="1"/>
-                    <path d="M2 12 C8 12 12 8 12 2 M228 2 C228 8 232 12 238 12 M2 108 C8 108 12 112 12 118 M228 118 C228 112 232 108 238 108" fill="none" stroke="#a68a5c" stroke-width="1.2"/>
-                  </svg>
-                  <p id="room-description-text"></p>
-                </div>
-                <div id="room-description-editor" class="hidden space-y-2">
-                  <textarea id="room-description-input" rows="4" class="w-full rounded-lg border border-[#8f6c3c] bg-[#fffaf0] p-2.5 text-sm text-[#241911] font-serif-hq focus:outline-none focus:border-[#7d1d1d]"></textarea>
-                  <div class="flex justify-end gap-2">
-                    <button id="btn-cancel-room-edit" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#d8c49e] text-[#2b1c10] cursor-pointer">Cancel</button>
-                    <button id="btn-save-room-edit" type="button" class="rounded-lg px-3.5 py-1.5 text-xs font-bold bg-[#6b1d1d] text-[#fff2d6] cursor-pointer">Save</button>
-                  </div>
-                </div>
               </div>
 
               <!-- Inside This Area -->
@@ -17441,16 +17571,12 @@
           ? isCellRevealed(mission, col, row)
           : state.revealedZones[mission.id]?.has(zoneId);
         if (isCor) {
-          const heroLOS = getHeroCorridorLOSData(mission);
-          const inLos = heroLOS.unionSet.has(`${col},${row}`);
           const status = isRev
             ? 'Revealed • Click to select sightline'
-            : (inLos
-                ? '👁 In Hero Line of Sight • Click to select for reveal'
-                : '🚫 Out of Hero Line of Sight • Move a hero into sightline first');
+            : 'Hidden in Fog • Click to select sightline';
           return `
             <div class="font-serif-hq font-bold text-[#f3dfb8]">${getZoneName(zoneId)}</div>
-            <div class="text-[11px] ${(!isRev && !inLos) ? 'text-[#f09a8a]' : 'text-[#b8a78e]'} mt-0.5">${status}</div>
+            <div class="text-[11px] text-[#b8a78e] mt-0.5">${status}</div>
           `;
         }
         return `
@@ -18877,36 +19003,32 @@
       const isRoom = BOARD_ROOMS.some(r => r.id === zoneId);
       const isBlockedRoom = isRoom && isRoomBlockedForMission(m, zoneId);
       const corStats = !isRoom ? getSelectedCorridorStats(m) : null;
-      const isCorBlocked = !isRoom && (state.selectedCorridorBlocked || !corStats || corStats.total === 0);
+      const isCorEmpty = !isRoom && (!corStats || corStats.total === 0);
       const isRevealed = isRoom
         ? (!isBlockedRoom && state.revealedZones[m.id].has(zoneId))
-        : (!isCorBlocked && corStats.hidden === 0 && corStats.revealed > 0);
+        : (!isCorEmpty && corStats.hidden === 0 && corStats.revealed > 0);
 
-      document.getElementById('room-title').textContent = !isRoom && !isCorBlocked
-        ? `${getZoneName(zoneId)} (Line of Sight)`
-        : getZoneName(zoneId);
+      document.getElementById('room-title').textContent = getZoneName(zoneId);
 
       const badge = document.getElementById('room-fog-badge');
       if (isBlockedRoom) {
         badge.textContent = '🪨 Solid Rock';
-      } else if (isCorBlocked) {
-        badge.textContent = '🚫 Out of Sight';
-      } else if (!isRoom && corStats.hidden > 0 && corStats.revealed > 0) {
-        badge.textContent = `👁 ${corStats.hidden} sq Ready`;
+      } else if (!isRoom && !isCorEmpty && corStats.hidden > 0 && corStats.revealed > 0) {
+        badge.textContent = `👁 ${corStats.hidden} sq Hidden`;
       } else {
         badge.textContent = isRevealed ? 'Revealed' : 'Hidden in Fog';
       }
-      badge.className = 'dm-fog-badge ' + (isRevealed ? 'is-revealed' : (isCorBlocked || isBlockedRoom ? 'is-blocked' : 'is-hidden'));
+      badge.className = 'dm-fog-badge ' + (isRevealed ? 'is-revealed' : (isBlockedRoom ? 'is-blocked' : 'is-hidden'));
 
       let fogBtnText;
       if (isBlockedRoom) {
         fogBtnText = 'Solid Rock';
-      } else if (isCorBlocked) {
-        fogBtnText = 'Out of Sight';
-      } else if (!isRoom) {
+      } else if (!isRoom && !isCorEmpty) {
         fogBtnText = corStats.hidden > 0
-          ? `Reveal Sight (${corStats.hidden} sq)`
-          : `Hide Sight (${corStats.revealed} sq)`;
+          ? `Reveal Corridor (${corStats.hidden} sq)`
+          : `Hide Corridor (${corStats.revealed} sq)`;
+      } else if (!isRoom) {
+        fogBtnText = `Reveal ${getZoneName(zoneId)}`;
       } else {
         fogBtnText = isRevealed ? `Hide ${getZoneName(zoneId)}` : `Reveal ${getZoneName(zoneId)}`;
       }
@@ -18914,17 +19036,17 @@
       const roomFogBtn = document.getElementById('btn-toggle-room-fog');
       if (roomFogBtn) {
         roomFogBtn.textContent = fogBtnText;
-        roomFogBtn.disabled = isBlockedRoom || isCorBlocked;
-        roomFogBtn.style.opacity = (isBlockedRoom || isCorBlocked) ? '0.55' : '1';
+        roomFogBtn.disabled = isBlockedRoom;
+        roomFogBtn.style.opacity = isBlockedRoom ? '0.55' : '1';
       }
 
       const tbFogBtn = document.getElementById('btn-toolbar-toggle-fog');
       if (tbFogBtn) {
         tbFogBtn.textContent = fogBtnText;
-        tbFogBtn.disabled = isBlockedRoom || isCorBlocked;
-        tbFogBtn.style.opacity = (isBlockedRoom || isCorBlocked) ? '0.55' : '1';
-        tbFogBtn.classList.toggle('hq-btn-active', !isRevealed && !isBlockedRoom && !isCorBlocked);
-        tbFogBtn.classList.toggle('is-gold', !isRevealed && !isBlockedRoom && !isCorBlocked);
+        tbFogBtn.disabled = isBlockedRoom;
+        tbFogBtn.style.opacity = isBlockedRoom ? '0.55' : '1';
+        tbFogBtn.classList.toggle('hq-btn-active', !isRevealed && !isBlockedRoom);
+        tbFogBtn.classList.toggle('is-gold', !isRevealed && !isBlockedRoom);
       }
 
       const sel = document.getElementById('room-jump-select');
@@ -21366,41 +21488,17 @@
         dCtx.restore();
       });
 
-      // DM Fog of War overlay: slight darkening ONLY (no opaque mist!) so DM can clearly read unrevealed rooms, items & monsters
+      // DM Fog of War overlay: slight darkening ONLY (no opaque mist or Hero Out-of-Sight overlay) so DM can clearly read unrevealed rooms, items & monsters
       if (!isTournament) {
-      const heroCorridorLOS = getHeroCorridorLOSData(m);
-      for (let r = 0; r < BOARD_ROWS; r++) {
-        for (let c = 0; c < BOARD_COLS; c++) {
-          if (isSquareSolidRock(m, c, r)) continue;
-          if (!isCellRevealed(m, c, r)) {
-            dCtx.fillStyle = 'rgba(10, 7, 5, 0.42)';
-            dCtx.fillRect(c * T, r * T, T, T);
-            // Subtle emerald glint on unrevealed corridor squares currently within Hero Line of Sight!
-            if (isCorridorCell(c, r) && heroCorridorLOS.unionSet.has(`${c},${r}`)) {
-              dCtx.fillStyle = 'rgba(116, 226, 168, 0.16)';
-              dCtx.fillRect(c * T + 1, r * T + 1, T - 2, T - 2);
+        for (let r = 0; r < BOARD_ROWS; r++) {
+          for (let c = 0; c < BOARD_COLS; c++) {
+            if (isSquareSolidRock(m, c, r)) continue;
+            if (!isCellRevealed(m, c, r)) {
+              dCtx.fillStyle = 'rgba(10, 7, 5, 0.42)';
+              dCtx.fillRect(c * T, r * T, T, T);
             }
           }
         }
-      }
-
-      // Live Corridor Line-of-Sight preview while dragging a Hero onto a corridor square!
-      if (drag && drag.token.kind === 'hero' && isCorridorCell(drag.targetCol, drag.targetRow) && !isSquareImpassable(m, drag.targetCol, drag.targetRow)) {
-        const previewCells = computeCorridorLOSCells(m, drag.targetCol, drag.targetRow);
-        dCtx.save();
-        dCtx.fillStyle = 'rgba(116, 226, 168, 0.22)';
-        dCtx.strokeStyle = 'rgba(146, 245, 194, 0.78)';
-        dCtx.lineWidth = 1.6;
-        previewCells.forEach(k => {
-          const [pc, pr] = k.split(',').map(Number);
-          dCtx.fillRect(pc * T + 1, pr * T + 1, T - 2, T - 2);
-          if (!previewCells.has(`${pc},${pr - 1}`)) { dCtx.beginPath(); dCtx.moveTo(pc * T + 1, pr * T + 1); dCtx.lineTo((pc + 1) * T - 1, pr * T + 1); dCtx.stroke(); }
-          if (!previewCells.has(`${pc},${pr + 1}`)) { dCtx.beginPath(); dCtx.moveTo(pc * T + 1, (pr + 1) * T - 1); dCtx.lineTo((pc + 1) * T - 1, (pr + 1) * T - 1); dCtx.stroke(); }
-          if (!previewCells.has(`${pc - 1},${pr}`)) { dCtx.beginPath(); dCtx.moveTo(pc * T + 1, pr * T + 1); dCtx.lineTo(pc * T + 1, (pr + 1) * T - 1); dCtx.stroke(); }
-          if (!previewCells.has(`${pc + 1},${pr}`)) { dCtx.beginPath(); dCtx.moveTo((pc + 1) * T - 1, pr * T + 1); dCtx.lineTo((pc + 1) * T - 1, (pr + 1) * T - 1); dCtx.stroke(); }
-        });
-        dCtx.restore();
-      }
       }
 
       // Golden selection highlight around currently inspected Room OR Line-of-Sight Corridor cells
@@ -21756,48 +21854,14 @@
         return false;
       }
       const key = `${col},${row}`;
-      const heroLOS = getHeroCorridorLOSData(m);
-      const hPos = state.heroPositions[m.id] || {};
-      const heroStandingHere = HEROES.some(h => hPos[h.id] && hPos[h.id].x === col && hPos[h.id].y === row);
-      const inHeroLOS = heroStandingHere || heroLOS.unionSet.has(key);
-      const alreadyRev = isCellRevealed(m, col, row);
-
-      if (inHeroLOS) {
-        const localLos = computeCorridorLOSCells(m, col, row);
-        const sel = new Set();
-        if (heroStandingHere) {
-          localLos.forEach(k => sel.add(k));
-        } else {
-          // Only allow selecting corridor cells that are BOTH along this straight sightline AND in Hero Line of Sight!
-          localLos.forEach(k => { if (heroLOS.unionSet.has(k)) sel.add(k); });
-          if (sel.size === 0) sel.add(key);
-        }
-        state.selectedZoneId = getZoneId(col, row);
-        state.selectedCorridorCells = sel;
-        state.selectedCorridorBlocked = false;
-        return true;
-      } else if (alreadyRev) {
-        // Already revealed corridor square out of current Hero LOS: allow selecting revealed cells on this sightline to hide if needed
-        const localLos = computeCorridorLOSCells(m, col, row);
-        const sel = new Set();
-        localLos.forEach(k => {
-          const [cx, cy] = k.split(',').map(Number);
-          if (isCellRevealed(m, cx, cy)) sel.add(k);
-        });
-        state.selectedZoneId = getZoneId(col, row);
-        state.selectedCorridorCells = sel.size > 0 ? sel : new Set([key]);
-        state.selectedCorridorBlocked = false;
-        return true;
-      } else {
-        // Unrevealed corridor square NOT in Hero Line of Sight -> NOT selectable for revealing!
-        state.selectedZoneId = getZoneId(col, row);
-        state.selectedCorridorCells = new Set();
-        state.selectedCorridorBlocked = true;
-        if (!silent) {
-          showToast('👁 Out of Hero Line of Sight — move a hero into sightline to reveal this corridor.');
-        }
-        return false;
-      }
+      const localLos = computeCorridorLOSCells(m, col, row);
+      const sel = new Set();
+      localLos.forEach(k => sel.add(k));
+      if (sel.size === 0) sel.add(key);
+      state.selectedZoneId = getZoneId(col, row);
+      state.selectedCorridorCells = sel;
+      state.selectedCorridorBlocked = false;
+      return true;
     }
 
     function handleDungeonTap(m, col, row, px, py) {
@@ -21812,7 +21876,7 @@
         state.selectedCorridorCells = null;
         state.selectedCorridorBlocked = false;
       } else {
-        // Corridor tap: restrict revealable selection strictly to Hero Line of Sight!
+        // Corridor tap: select full straight sightline freely (Out-of-Sight disabled on DM map)
         selectCorridorSightlineAt(m, col, row, { silent: Boolean(element) });
       }
 
@@ -23461,18 +23525,17 @@
         state.selectedCorridorCells = null;
         state.selectedCorridorBlocked = false;
       } else {
-        // Only select cells in this corridor arm that are currently in Hero Line of Sight (or already revealed)
-        const heroLOS = getHeroCorridorLOSData(m);
+        // Select all non-solid-rock cells in this corridor arm freely (Out-of-Sight disabled on DM map)
         const sel = new Set();
         for (let r = 0; r < BOARD_ROWS; r++) {
           for (let c = 0; c < BOARD_COLS; c++) {
             if (isCorridorCell(c, r) && !isSquareSolidRock(m, c, r) && getZoneId(c, r) === val) {
-              if (heroLOS.unionSet.has(`${c},${r}`) || isCellRevealed(m, c, r)) sel.add(`${c},${r}`);
+              sel.add(`${c},${r}`);
             }
           }
         }
         state.selectedCorridorCells = sel;
-        state.selectedCorridorBlocked = (sel.size === 0);
+        state.selectedCorridorBlocked = false;
       }
       drawDungeonMap();
       renderRoomInspector();
@@ -23485,18 +23548,25 @@
 
       const isRoom = BOARD_ROOMS.some(r => r.id === z);
       if (!isRoom) {
-        // Corridor Fog toggle operates strictly on selected Line-of-Sight corridor cells!
-        if (state.selectedCorridorBlocked || !state.selectedCorridorCells || state.selectedCorridorCells.size === 0) {
-          showToast('👁 Out of Hero Line of Sight — move a hero into sightline to reveal this corridor.');
-          return;
+        // Corridor Fog toggle operates freely on selected corridor cells (Out-of-Sight disabled on DM map)
+        if (!state.selectedCorridorCells || state.selectedCorridorCells.size === 0) {
+          const fallbackSel = new Set();
+          for (let r = 0; r < BOARD_ROWS; r++) {
+            for (let c = 0; c < BOARD_COLS; c++) {
+              if (isCorridorCell(c, r) && !isSquareSolidRock(m, c, r) && getZoneId(c, r) === z) {
+                fallbackSel.add(`${c},${r}`);
+              }
+            }
+          }
+          state.selectedCorridorCells = fallbackSel;
+          state.selectedCorridorBlocked = false;
         }
+        if (!state.selectedCorridorCells || state.selectedCorridorCells.size === 0) return;
+
         const stats = getSelectedCorridorStats(m);
         if (stats.hidden > 0) {
-          // Reveal ONLY the selected cells that are within Hero Line of Sight!
-          const heroLOS = getHeroCorridorLOSData(m);
           let count = 0;
           state.selectedCorridorCells.forEach(k => {
-            if (!heroLOS.unionSet.has(k)) return;
             const [cx, cy] = k.split(',').map(Number);
             if (!isCellRevealed(m, cx, cy)) {
               state.revealedZones[m.id].add(`C:${cx},${cy}`);
@@ -23504,9 +23574,7 @@
             }
           });
           if (count > 0) {
-            showToast(`👁 Revealed Corridor Line of Sight (${count} sq)`);
-          } else {
-            showToast('👁 Out of Hero Line of Sight — move a hero into sightline first.');
+            showToast(`👁 Revealed Corridor (${count} sq)`);
           }
         } else {
           // All selected corridor cells are already revealed -> hide them cleanly
@@ -23515,7 +23583,7 @@
           state.selectedCorridorCells.forEach(k => {
             if (state.revealedZones[m.id].delete(`C:${k}`)) count++;
           });
-          showToast(`☁️ Hidden Corridor Sightline (${count} sq)`);
+          showToast(`☁️ Hidden Corridor (${count} sq)`);
         }
         drawDungeonMap();
         renderRoomInspector();
