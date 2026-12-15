@@ -1529,8 +1529,10 @@
     .treasure-cta-draw:hover { filter: brightness(1.14); }
 
     /* ============================================================================
-       TRIFOLD DUNGEON MASTER SCREEN — 1-TO-1 TABLETOP GRAPHICAL SUITE
-       Modular high-res assets harmonized with Hero Dashboards & Portal
+       TRIFOLD DUNGEON MASTER SCREEN — FAITHFUL 1-TO-1 3D TABLETOP REPRODUCTION
+       Matches DM_Dashboard_Mockup_v2.webp (angled 3D side flaps, ornate filigree
+       Hero Cards, live green/red connection gems, riveted torn parchment strip,
+       and stepped notched antique bronze/crimson action plaques)
        ============================================================================ */
     .dm-table-props {
       position: fixed;
@@ -1543,55 +1545,55 @@
     .dm-candle-glow-l,
     .dm-candle-glow-r {
       position: fixed;
-      top: 12vh;
-      width: 260px;
-      height: 260px;
+      top: 16vh;
+      width: 280px;
+      height: 280px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 206, 108, 0.42) 0%, rgba(242, 150, 48, 0.18) 44%, transparent 74%);
+      background: radial-gradient(circle, rgba(255, 208, 110, 0.48) 0%, rgba(242, 152, 48, 0.20) 44%, transparent 74%);
       mix-blend-mode: screen;
       animation: dmCandleFlicker 3.6s ease-in-out infinite alternate;
     }
-    .dm-candle-glow-l { left: -90px; }
-    .dm-candle-glow-r { right: -90px; animation-delay: 1.3s; }
+    .dm-candle-glow-l { left: -95px; }
+    .dm-candle-glow-r { right: -95px; animation-delay: 1.3s; }
 
     .dm-table-candle-l,
     .dm-table-candle-r {
       position: fixed;
-      top: clamp(110px, 16vh, 180px);
-      width: clamp(68px, 6.2vw, 96px);
+      top: clamp(135px, 20vh, 210px);
+      width: clamp(66px, 5.8vw, 92px);
       height: auto;
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.86));
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.88));
       display: none;
     }
-    .dm-table-candle-l { left: clamp(-30px, -1.6vw, -10px); }
-    .dm-table-candle-r { right: clamp(-30px, -1.6vw, -10px); }
+    .dm-table-candle-l { left: clamp(-28px, -1.6vw, -8px); }
+    .dm-table-candle-r { right: clamp(-28px, -1.6vw, -8px); }
 
     .dm-table-die {
       position: fixed;
-      width: clamp(38px, 3.6vw, 56px);
+      width: clamp(36px, 3.3vw, 52px);
       height: auto;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.88));
       display: none;
     }
-    .dm-die-l1 { left: clamp(-4px, 0.25vw, 10px); bottom: 19vh; transform: rotate(-16deg); }
-    .dm-die-l2 { left: clamp(-2px, 0.35vw, 12px); bottom: 10vh; transform: rotate(14deg); }
-    .dm-die-r1 { right: clamp(-4px, 0.35vw, 12px); top: 40vh; transform: rotate(18deg); width: clamp(34px, 3.2vw, 48px); }
-    .dm-die-r2 { right: clamp(-4px, 0.25vw, 10px); bottom: 26vh; transform: rotate(-12deg); }
-    .dm-die-r3 { right: clamp(-6px, 0.2vw, 8px); bottom: 17vh; transform: rotate(-28deg); width: clamp(36px, 3.3vw, 50px); }
-    .dm-die-r4 { right: clamp(-2px, 0.4vw, 12px); bottom: 8vh; transform: rotate(10deg); }
+    .dm-die-l1 { left: clamp(-2px, 0.2vw, 10px); bottom: 20vh; transform: rotate(-16deg); }
+    .dm-die-l2 { left: clamp(-2px, 0.25vw, 10px); bottom: 11vh; transform: rotate(14deg); }
+    .dm-die-r1 { right: clamp(-4px, 0.2vw, 8px); top: 41vh; transform: rotate(18deg); width: clamp(34px, 3.1vw, 48px); }
+    .dm-die-r2 { right: clamp(-4px, 0.2vw, 8px); bottom: 26vh; transform: rotate(-12deg); }
+    .dm-die-r3 { right: clamp(-6px, 0.15vw, 6px); bottom: 17vh; transform: rotate(-28deg); width: clamp(35px, 3.2vw, 49px); }
+    .dm-die-r4 { right: clamp(-2px, 0.25vw, 10px); bottom: 8vh; transform: rotate(10deg); }
 
-    @media (min-width: 1200px) {
+    @media (min-width: 1180px) {
       .dm-table-candle-l,
       .dm-table-candle-r,
       .dm-table-die { display: block; }
     }
     @keyframes dmCandleFlicker {
-      0% { opacity: 0.78; transform: scale(0.96); }
+      0% { opacity: 0.80; transform: scale(0.96); }
       50% { opacity: 1; transform: scale(1.05); }
       100% { opacity: 0.86; transform: scale(0.99); }
     }
 
-    /* Main 3-Panel Trifold Stage */
+    /* Main 3-Panel Perspective-Angled Trifold Stage */
     #app-main.dm-trifold-stage {
       position: relative;
       z-index: 10;
@@ -1610,8 +1612,11 @@
         flex-direction: row;
         align-items: stretch;
         gap: 0;
-        padding: 18px clamp(16px, 3.5vw, 54px) 16px;
-        overflow: hidden;
+        padding: 28px clamp(42px, 4.4vw, 72px) 28px;
+        perspective: 1620px;
+        perspective-origin: 50% 52%;
+        transform-style: preserve-3d;
+        overflow: visible;
       }
     }
 
@@ -1631,41 +1636,59 @@
       order: -1;
     }
     @media (min-width: 1024px) {
-      .dm-wing-left  { width: 25.2%; flex: 0 0 25.2%; }
-      .dm-center-col { width: 49.6%; flex: 1 1 49.6%; order: 0; margin-top: 32px; }
-      .dm-wing-right { width: 25.2%; flex: 0 0 25.2%; }
+      .dm-wing-left {
+        width: 25.8%;
+        flex: 0 0 25.8%;
+        transform-origin: right center;
+        transform: rotateY(13.5deg);
+        z-index: 14;
+      }
+      .dm-center-col {
+        width: 48.4%;
+        flex: 1 1 48.4%;
+        order: 0;
+        margin-top: 31px;
+        z-index: 10;
+      }
+      .dm-wing-right {
+        width: 25.8%;
+        flex: 0 0 25.8%;
+        transform-origin: left center;
+        transform: rotateY(-13.5deg);
+        z-index: 14;
+      }
     }
     @media (min-width: 1440px) {
-      .dm-wing-left  { width: 24.4%; flex: 0 0 24.4%; }
-      .dm-center-col { width: 51.2%; flex: 1 1 51.2%; }
-      .dm-wing-right { width: 24.4%; flex: 0 0 24.4%; }
+      .dm-wing-left  { width: 25.0%; flex: 0 0 25.0%; }
+      .dm-center-col { width: 50.0%; flex: 1 1 50.0%; }
+      .dm-wing-right { width: 25.0%; flex: 0 0 25.0%; }
     }
 
-    /* Trifold Vertical Leather Spine Hinges (Physical Fold Seam!) */
+    /* Trifold Vertical Leather Spine Hinges (Physical Deep Fold Seam) */
     .dm-trifold-hinge {
       display: none;
     }
     @media (min-width: 1024px) {
       .dm-trifold-hinge {
         display: block;
-        width: 14px;
-        flex: 0 0 14px;
-        margin-top: 34px;
+        width: 12px;
+        flex: 0 0 12px;
+        margin-top: 33px;
         margin-bottom: 2px;
         background:
           linear-gradient(90deg,
-            #120504 0%,
-            #421610 18%,
-            #1c0806 42%,
-            #0b0302 50%,
-            #210907 60%,
-            #4c1a13 82%,
-            #140605 100%);
+            #0e0302 0%,
+            #4a1811 22%,
+            #260a07 46%,
+            #090201 52%,
+            #2b0b08 62%,
+            #531c14 82%,
+            #110403 100%);
         border-top: 1px solid rgba(196, 146, 86, 0.35);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.85);
-        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.92), 0 14px 26px rgba(0, 0, 0, 0.72);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.95), 0 16px 28px rgba(0, 0, 0, 0.78);
         position: relative;
-        z-index: 12;
+        z-index: 16;
       }
       .dm-trifold-hinge::before {
         content: "";
@@ -1673,13 +1696,13 @@
         top: 6px;
         bottom: 6px;
         left: 50%;
-        width: 1px;
-        background: rgba(0, 0, 0, 0.92);
-        box-shadow: 1px 0 0 rgba(196, 136, 94, 0.16);
+        width: 1.5px;
+        background: rgba(0, 0, 0, 0.95);
+        box-shadow: 1px 0 0 rgba(204, 142, 96, 0.18);
       }
     }
 
-    /* Oxblood Stitched-Leather Trifold Panels */
+    /* Oxblood Beveled Stitched-Leather Trifold Panels */
     .dm-leather-wing,
     .dm-leather-center {
       position: relative;
@@ -1687,69 +1710,93 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 12px 13px 13px;
-      border-radius: 10px;
-      background-color: #4b1d17;
+      padding: 12px 14px 14px;
+      border-radius: 9px;
+      background-color: #541c15;
       background-image:
-        radial-gradient(ellipse at 50% 8%, rgba(255, 198, 134, 0.14) 0%, transparent 52%),
-        linear-gradient(180deg, rgba(112, 34, 24, 0.42) 0%, rgba(56, 17, 13, 0.38) 54%, rgba(30, 8, 6, 0.62) 100%),
+        radial-gradient(ellipse at 50% 6%, rgba(255, 200, 140, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(128, 36, 24, 0.45) 0%, rgba(74, 20, 14, 0.38) 52%, rgba(36, 9, 6, 0.62) 100%),
         url('assets/dm/dm-leather-bg.webp?v=1');
       background-size: 100% 100%, 100% 100%, 340px 340px;
       background-repeat: no-repeat, no-repeat, repeat;
-      border: 2px solid #2b0f0b;
+      border: 2.5px solid #290d09;
       box-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.84),
-        inset 0 0 0 1.5px rgba(178, 126, 74, 0.42),
-        inset 0 0 26px rgba(16, 4, 2, 0.62),
-        inset 0 1px 0 rgba(255, 214, 158, 0.24);
+        0 24px 52px rgba(0, 0, 0, 0.88),
+        inset 0 0 0 1.5px rgba(196, 134, 82, 0.42),
+        inset 0 0 28px rgba(18, 4, 2, 0.58),
+        inset 0 2px 1px rgba(255, 208, 152, 0.25);
     }
-    /* Fine Warm Tan Saddle-Stitching Perimeter Seam */
+    /* Directional 3D Lighting across Angled Side Flaps */
+    .dm-wing-left .dm-leather-wing {
+      background-image:
+        linear-gradient(90deg, rgba(255, 198, 128, 0.14) 0%, transparent 28%, rgba(12, 2, 1, 0.46) 100%),
+        linear-gradient(180deg, rgba(128, 36, 24, 0.40) 0%, rgba(68, 18, 12, 0.36) 55%, rgba(32, 8, 5, 0.58) 100%),
+        url('assets/dm/dm-leather-bg.webp?v=1');
+      box-shadow:
+        -12px 26px 46px rgba(0, 0, 0, 0.88),
+        inset 2px 0 6px rgba(255, 208, 142, 0.18),
+        inset -10px 0 18px rgba(10, 2, 1, 0.68),
+        inset 0 0 0 1.5px rgba(190, 128, 76, 0.42);
+    }
+    .dm-wing-right .dm-leather-wing {
+      background-image:
+        linear-gradient(270deg, rgba(255, 198, 128, 0.14) 0%, transparent 28%, rgba(12, 2, 1, 0.46) 100%),
+        linear-gradient(180deg, rgba(128, 36, 24, 0.40) 0%, rgba(68, 18, 12, 0.36) 55%, rgba(32, 8, 5, 0.58) 100%),
+        url('assets/dm/dm-leather-bg.webp?v=1');
+      box-shadow:
+        12px 26px 46px rgba(0, 0, 0, 0.88),
+        inset -2px 0 6px rgba(255, 208, 142, 0.18),
+        inset 10px 0 18px rgba(10, 2, 1, 0.68),
+        inset 0 0 0 1.5px rgba(190, 128, 76, 0.42);
+    }
+    /* Crisp Double Saddle-Stitching Seam around Leather Panels */
     .dm-leather-wing::after,
     .dm-leather-center::after {
       content: "";
       position: absolute;
       inset: 6px;
-      border: 1.5px dashed rgba(219, 172, 108, 0.38);
-      border-radius: 6px;
+      border: 1.5px dashed rgba(218, 166, 102, 0.46);
+      border-radius: 5px;
       pointer-events: none;
       z-index: 3;
+      box-shadow: 0 0 0 1px rgba(24, 6, 4, 0.45);
     }
     .dm-leather-center {
       padding: 13px 14px 12px;
       gap: 9px;
       box-shadow:
-        0 22px 48px rgba(0, 0, 0, 0.86),
-        inset 0 0 0 1.5px rgba(186, 134, 78, 0.46),
-        inset 0 0 30px rgba(14, 4, 2, 0.66),
-        inset 0 1px 0 rgba(255, 218, 162, 0.26);
+        0 24px 54px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1.5px rgba(192, 136, 80, 0.46),
+        inset 0 0 32px rgba(14, 3, 2, 0.65),
+        inset 0 1px 0 rgba(255, 218, 162, 0.25);
     }
     @media (min-width: 1024px) {
-      .dm-wing-left .dm-leather-wing { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
-      .dm-wing-right .dm-leather-wing { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
-      .dm-leather-center { border-radius: 3px; }
+      .dm-wing-left .dm-leather-wing { border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+      .dm-wing-right .dm-leather-wing { border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+      .dm-leather-center { border-radius: 2px; }
     }
 
-    /* Hammered Riveted Antique Brass Corner Brackets (Exact Mockup Match) */
+    /* Stepped Hammered Antique Brass Corner Plates (1-to-1 Mockup Match) */
     .dm-brass-corner {
       position: absolute;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       pointer-events: none;
-      z-index: 15;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.78));
+      z-index: 18;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.82));
     }
     .dm-brass-corner.tl { top: -3px; left: -3px; }
     .dm-brass-corner.tr { top: -3px; right: -3px; transform: scaleX(-1); }
     .dm-brass-corner.bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
     .dm-brass-corner.br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
 
-    /* Raised Stitched-Leather Bookmark Tabs (Real Raster Leather Assets!) */
+    /* Raised Stitched-Leather Bookmark Tabs */
     .dm-bookmark-rail {
       display: flex;
       align-items: flex-end;
       gap: 4px;
-      padding: 0 16px;
-      height: 34px;
+      padding: 0 18px;
+      height: 33px;
       margin-bottom: -2px;
       position: relative;
       z-index: 16;
@@ -1759,13 +1806,13 @@
       position: relative;
       flex: 1 1 0%;
       min-width: 0;
-      height: 29px;
+      height: 28px;
       padding: 2px 6px 0;
       border: none;
-      border-radius: 6px 6px 0 0;
+      border-radius: 5px 5px 0 0;
       background: url('assets/dm/dm-tab-inactive.webp?v=1') center / 100% 100% no-repeat;
       color: #d7c3a2;
-      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: clamp(9.5px, 0.72vw, 11.5px);
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -1778,7 +1825,7 @@
       white-space: nowrap;
       cursor: pointer;
       transform: translateY(3px);
-      filter: drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.6));
+      filter: drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.62));
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, color 0.16s ease;
     }
     .dm-bookmark-tab:hover:not(.is-active) {
@@ -1788,7 +1835,7 @@
     }
     .dm-bookmark-tab.is-active {
       transform: translateY(-2px);
-      height: 33px;
+      height: 32px;
       z-index: 18;
       background: url('assets/dm/dm-tab-active.webp?v=1') center / 100% 100% no-repeat;
       color: #fff6e0;
@@ -1819,7 +1866,7 @@
       flex-shrink: 0;
     }
 
-    /* Wing Title Header directly on Oxblood Leather */
+    /* Wing Title Header directly on Oxblood Leather (Crisp Sans/Display matching Mockup) */
     .dm-wing-heading {
       position: relative;
       z-index: 5;
@@ -1830,16 +1877,16 @@
     }
     .dm-wing-heading h2 {
       margin: 0;
-      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
-      font-size: clamp(13px, 1.05vw, 16px);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(13.5px, 1.08vw, 16.5px);
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #f6e7c8;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.88);
     }
 
-    /* Brass-Pinned Deckled Parchment Scroll Stage */
+    /* Strap-Clip Pinned Flat Torn-Edge Parchment Scroll Stage (1-to-1 Match!) */
     .dm-parchment-stage {
       position: relative;
       z-index: 6;
@@ -1847,29 +1894,45 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      background: url('assets/dm/dm-parchment-scroll.webp?v=1') center / 100% 100% no-repeat;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.68));
-      padding: 25px 14px 14px;
+      background: url('assets/dm/dm-parchment-scroll.webp?v=2') center / 100% 100% no-repeat;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72));
+      padding: 24px 13px 13px;
     }
     .dm-parchment-stage.is-dark-stage {
       background: none;
       filter: none;
       padding: 2px 0 0;
     }
-    .dm-parchment-stage.is-dark-stage .dm-parchment-clasp {
+    .dm-parchment-stage.is-dark-stage .dm-parchment-clasp,
+    .dm-parchment-stage.is-dark-stage .dm-parchment-pin-stud {
       display: none;
     }
+    /* Compact Vertical Bronze Strap-Loop Clip passing into Punched Eyelet */
     .dm-parchment-clasp {
       position: absolute;
-      top: -15px;
-      width: 19px;
+      top: -12px;
+      width: 15px;
       height: auto;
       z-index: 12;
       pointer-events: none;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.78));
     }
-    .dm-parchment-clasp.is-left  { left: 17px; }
-    .dm-parchment-clasp.is-right { right: 17px; }
+    .dm-parchment-clasp.is-left  { left: 20px; }
+    .dm-parchment-clasp.is-right { right: 20px; }
+    /* Subtle Bottom Corner Brass Pin Studs (Matching ref_right_wing.png) */
+    .dm-parchment-pin-stud {
+      position: absolute;
+      bottom: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e7c278 0%, #875e28 60%, #3b240b 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 12;
+    }
+    .dm-parchment-pin-stud.is-bl { left: 11px; }
+    .dm-parchment-pin-stud.is-br { right: 11px; }
 
     /* Transparent Scrollable Interior over the Deckled Parchment Asset */
     .dm-parchment-pane {
@@ -1882,7 +1945,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       background: transparent;
-      color: #29190e;
+      color: #24150a;
       border: none;
       box-shadow: none;
     }
@@ -1899,7 +1962,7 @@
     }
     .dm-parchment-pane::-webkit-scrollbar { width: 5px; }
     .dm-parchment-pane::-webkit-scrollbar-track { background: rgba(96, 63, 24, 0.08); border-radius: 4px; }
-    .dm-parchment-pane::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.48); border-radius: 4px; }
+    .dm-parchment-pane::-webkit-scrollbar-thumb { background: rgba(128, 92, 48, 0.45); border-radius: 4px; }
 
     /* Dark Leather Audio Pane */
     .dm-dark-pane {
@@ -1917,54 +1980,70 @@
       box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.58);
     }
 
-    /* 1-to-1 Party Roster Hero Cards & Monster Cards on Parchment */
-    .dm-actor-card {
-      background: linear-gradient(180deg, rgba(255, 250, 238, 0.88) 0%, rgba(243, 230, 198, 0.82) 100%);
-      border: 1.5px solid #c3a16a;
-      border-radius: 7px;
-      padding: 7px 8px;
+    /* ============================================================================
+       1-TO-1 ORNATE FILIGREE PARTY ROSTER HERO CARDS (Matches ref_party_cards.png!)
+       ============================================================================ */
+    .dm-party-hero-card {
+      position: relative;
+      background: linear-gradient(180deg, #faf2db 0%, #f1e3c2 100%);
+      border: 1.5px solid #9b7c4d;
+      border-radius: 5px;
+      padding: 9px 10px;
       display: flex;
       align-items: center;
-      gap: 9px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 2px 5px rgba(56, 34, 14, 0.16);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      gap: 10px;
+      box-shadow: 0 2px 5px rgba(48, 28, 8, 0.2), inset 0 1px 0 rgba(255, 253, 245, 0.7);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .dm-actor-card:hover {
-      border-color: #9e6c28;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 3px 9px rgba(56, 34, 14, 0.24);
+    .dm-party-hero-card:hover {
+      border-color: #7c521e;
+      box-shadow: 0 3px 9px rgba(48, 28, 8, 0.28), inset 0 1px 0 rgba(255, 253, 245, 0.8);
     }
-    .dm-actor-card.is-dead {
-      opacity: 0.62;
-      background: rgba(226, 212, 184, 0.72);
+    .dm-party-hero-card.is-dead {
+      opacity: 0.64;
+      background: linear-gradient(180deg, #e7dac0 0%, #d8c6a3 100%);
     }
-    .dm-actor-card.is-shock {
+    .dm-party-hero-card.is-shock {
       border-color: #7c3aed;
-      background: rgba(242, 232, 255, 0.88);
+      background: linear-gradient(180deg, #f5ecff 0%, #e7d9f9 100%);
+    }
+    /* Crisp Double-Line 4-Corner Scrollwork Filigree Border Overlay */
+    .dm-filigree-svg {
+      position: absolute;
+      inset: 3px;
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dm-party-hero-card > *:not(.dm-filigree-svg) {
+      position: relative;
+      z-index: 2;
     }
 
-    /* Ornate Antique Bronze Framed Portrait + Live Emerald LED Gem */
+    /* Slim Chamfered Antique-Bronze Hero Portrait Frame + Live Green/Red Jewel Gem */
     .dm-hero-portrait-btn {
       position: relative;
       width: 58px;
-      height: 58px;
-      padding: 5px;
+      height: 68px;
+      padding: 3.5px;
       border: none;
       background: transparent;
       flex-shrink: 0;
       cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
     .dm-hero-portrait-btn:hover {
-      transform: scale(1.06);
+      transform: scale(1.05);
       filter: brightness(1.08) drop-shadow(0 0 6px rgba(242, 194, 96, 0.55));
     }
     .dm-hero-portrait-img-clip {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1d140e;
+      background: #17120e;
       display: block;
-      border-radius: 2px;
+      border-radius: 3px;
     }
     .dm-hero-portrait-img-clip img {
       width: 100%;
@@ -1981,66 +2060,101 @@
       object-fit: fill;
       pointer-events: none;
       z-index: 3;
-      filter: drop-shadow(0 2px 4px rgba(28, 14, 4, 0.55));
+      filter: drop-shadow(0 2px 3px rgba(28, 14, 4, 0.52));
     }
-    .dm-hero-live-led {
+    /* Glossy Brass-Bezeled Connection Jewel: GREEN when connected, RED when disconnected */
+    .dm-hero-conn-gem {
       position: absolute;
-      top: 1px;
-      left: 1px;
-      width: 11px;
-      height: 11px;
+      top: -4px;
+      left: -4px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
-      z-index: 5;
-      background: radial-gradient(circle at 35% 30%, #a2ffbe 0%, #34c759 55%, #126928 100%);
-      border: 1.5px solid #16331a;
-      box-shadow: 0 0 5px rgba(58, 224, 102, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+      z-index: 6;
+      border: 2px solid #8a6a38;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.68), inset 0 1px 2px rgba(255, 255, 255, 0.72);
       pointer-events: none;
     }
-    .dm-hero-live-led.is-fallen {
-      background: radial-gradient(circle at 35% 30%, #ff968a 0%, #cc2b22 55%, #69100c 100%);
-      border-color: #3d0a08;
-      box-shadow: 0 0 5px rgba(224, 58, 48, 0.8);
+    .dm-hero-conn-gem.is-connected {
+      background: radial-gradient(circle at 34% 28%, #c4ffd8 0%, #38cf5c 48%, #147a2d 85%, #0c4d1c 100%);
+      box-shadow: 0 0 7px rgba(56, 207, 92, 0.85), 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+    }
+    .dm-hero-conn-gem.is-disconnected {
+      background: radial-gradient(circle at 34% 28%, #ffb5ad 0%, #d93226 48%, #8a140f 85%, #540a07 100%);
+      box-shadow: 0 0 6px rgba(217, 50, 38, 0.72), 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.68);
     }
 
-    /* Ruby BP & Sapphire MP Gem Orb Tracks (Exact 1-to-1 Match!) */
+    /* Spacious Salmon BP & Slate-Blue MP Gem Orb Bars (Exact 1-to-1 Match!) */
+    .dm-hero-meta-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 1px;
+    }
+    .dm-hero-name-line {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1c1109;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    .dm-hero-name-line .dm-hero-class {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #4f3a25;
+      margin-left: 2px;
+    }
+    .dm-hero-gold-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4a2d0d;
+      flex-shrink: 0;
+    }
+
     .dm-orb-row {
       position: relative;
       display: flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 5px;
+      padding: 3px 6px;
       border-radius: 4px;
-      min-height: 22px;
+      min-height: 25px;
     }
     .dm-orb-row.is-bp {
-      background: rgba(212, 118, 108, 0.24);
-      border: 1px solid rgba(186, 94, 84, 0.22);
+      background: #f2c8bc;
     }
     .dm-orb-row.is-mp {
-      background: rgba(124, 162, 206, 0.26);
-      border: 1px solid rgba(84, 126, 174, 0.24);
+      background: #d2dce6;
     }
     .dm-orb-label {
-      font-size: 10px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
       font-weight: 800;
-      width: 16px;
+      width: 17px;
       flex-shrink: 0;
-      letter-spacing: 0.02em;
     }
-    .dm-orb-row.is-bp .dm-orb-label { color: #8c2320; }
-    .dm-orb-row.is-mp .dm-orb-label { color: #1e4b7d; }
+    .dm-orb-row.is-bp .dm-orb-label { color: #82221e; }
+    .dm-orb-row.is-mp .dm-orb-label { color: #1c3f6b; }
     .dm-orb-strip {
       display: flex;
       align-items: center;
       flex-wrap: nowrap;
-      gap: 1.5px;
+      gap: 1px;
       flex: 1;
       min-width: 0;
       overflow: hidden;
     }
     .dm-gem-orb-btn {
-      width: 12.5px;
-      height: 12.5px;
+      width: 13.5px;
+      height: 13.5px;
       flex-shrink: 0;
       padding: 0;
       border: none;
@@ -2052,45 +2166,53 @@
       transition: transform 0.12s ease, filter 0.12s ease;
     }
     .dm-gem-orb-btn:hover {
-      transform: scale(1.22);
-      filter: brightness(1.15);
+      transform: scale(1.2);
+      filter: brightness(1.14);
     }
     .dm-gem-orb-btn img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.36));
     }
     .dm-gem-orb-btn.is-empty img {
-      filter: grayscale(1) brightness(0.42) contrast(1.15);
-      opacity: 0.48;
+      filter: grayscale(1) brightness(0.45) contrast(1.1);
+      opacity: 0.42;
     }
     .dm-orb-frac {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 10.5px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.5px;
       font-weight: 800;
-      min-width: 22px;
+      min-width: 24px;
       text-align: right;
       flex-shrink: 0;
     }
-    .dm-orb-row.is-bp .dm-orb-frac { color: #9c201d; }
-    .dm-orb-row.is-mp .dm-orb-frac { color: #1e4675; }
+    .dm-orb-row.is-bp .dm-orb-frac { color: #8d1f1b; }
+    .dm-orb-row.is-mp .dm-orb-frac { color: #1b3b64; }
 
-    /* Compact Hover Steppers on Orb Rows (Zero Visual Clutter at Rest!) */
+    /* Non-intrusive Hover Overlay Steppers (Anchored over right fraction so orbs are never obstructed!) */
     .dm-orb-hover-steps {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
       display: none;
       align-items: center;
       gap: 2px;
-      flex-shrink: 0;
+      padding: 1px 3px;
+      border-radius: 4px;
+      background: rgba(250, 242, 219, 0.96);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      z-index: 4;
     }
-    .dm-actor-card:hover .dm-orb-hover-steps,
-    .dm-actor-card:focus-within .dm-orb-hover-steps {
+    .dm-orb-row:hover .dm-orb-hover-steps,
+    .dm-orb-row:focus-within .dm-orb-hover-steps {
       display: inline-flex;
     }
     .dm-mini-step {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       border-radius: 3px;
       border: 1px solid rgba(110, 68, 28, 0.65);
       background: linear-gradient(180deg, #5e381e 0%, #3d2211 100%);
@@ -2107,25 +2229,38 @@
     .dm-mini-step.is-dmg { background: linear-gradient(180deg, #91201d 0%, #611210 100%); border-color: #d9786a; }
     .dm-mini-step.is-mp  { background: linear-gradient(180deg, #275182 0%, #193557 100%); border-color: #79a7db; }
 
-    /* Monster Portraits (Monsters Tab) */
+    /* Monster Cards & Portraits (Monsters Tab) */
+    .dm-actor-card {
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.9) 0%, rgba(243, 230, 198, 0.85) 100%);
+      border: 1.5px solid #b5925e;
+      border-radius: 6px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 2px 5px rgba(56, 34, 14, 0.16);
+    }
+    .dm-actor-card.is-dead {
+      opacity: 0.62;
+      background: rgba(226, 212, 184, 0.72);
+    }
     .dm-actor-portrait {
       position: relative;
       width: 52px;
       height: 52px;
-      border-radius: 7px;
+      border-radius: 6px;
       border: 2px solid #9a6c30;
       background: #231710;
       padding: 0;
       overflow: hidden;
       flex-shrink: 0;
       cursor: pointer;
-      box-shadow: 0 3px 7px rgba(34, 18, 8, 0.45), inset 0 1px 0 rgba(255, 236, 190, 0.35);
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 3px 7px rgba(34, 18, 8, 0.45);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
     .dm-actor-portrait:hover {
       transform: scale(1.06);
       border-color: #f4c45c;
-      box-shadow: 0 0 0 2px rgba(244, 196, 92, 0.36), 0 5px 12px rgba(0, 0, 0, 0.52);
     }
     .dm-actor-portrait img {
       width: 100%;
@@ -2190,7 +2325,7 @@
     .dm-pstep-btn.is-mp  { background: linear-gradient(180deg, #254873 0%, #19314f 100%); border-color: #79a7db; }
     .dm-pchip-btn {
       padding: 4px 8px;
-      border-radius: 5px;
+      border-radius: 4px;
       border: 1px solid #9b7a49;
       background: linear-gradient(180deg, #f3e6c8 0%, #e0ca9b 100%);
       color: #2b170b;
@@ -2209,49 +2344,29 @@
     }
     .dm-pchip-btn.is-crimson:hover { filter: brightness(1.12); }
 
-    /* Center Map Aged-Parchment Quest Banner with Brass Studs */
+    /* Center Map Torn-Edge Riveted Parchment Quest Banner (1-to-1 ref_center_top.png!) */
     .dm-map-header {
       position: relative;
       z-index: 6;
-      background:
-        radial-gradient(circle at 12% 40%, rgba(255, 252, 240, 0.55) 0%, transparent 45%),
-        linear-gradient(180deg, #f3e5c5 0%, #e4cf9f 100%);
-      border: 1.5px solid #9b7a49;
-      border-radius: 5px;
-      padding: 7px 14px;
+      background: url('assets/dm/dm-quest-strip.webp?v=2') center / 100% 100% no-repeat;
+      border: none;
+      border-radius: 2px;
+      padding: 9px 22px 8px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
-      box-shadow:
-        inset 0 0 14px rgba(102, 66, 22, 0.22),
-        0 3px 9px rgba(0, 0, 0, 0.48);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.52));
     }
-    .dm-map-header::before,
-    .dm-map-header::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      margin-top: -3px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #f5d68e 0%, #9b7032 65%, #4a3110 100%);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-      pointer-events: none;
-    }
-    .dm-map-header::before { left: 5px; }
-    .dm-map-header::after  { right: 5px; }
     .dm-map-quest-title {
       margin: 0;
-      padding-left: 4px;
-      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: clamp(11.5px, 0.96vw, 14.5px);
       font-weight: 800;
-      letter-spacing: 0.045em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
-      color: #31190c;
+      color: #281509;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -2259,10 +2374,11 @@
     }
     .dm-map-util-btn {
       padding: 4px 10px;
-      border-radius: 4px;
-      border: 1.5px solid #8a6432;
-      background: linear-gradient(180deg, #52341b 0%, #342010 100%);
+      border-radius: 5px;
+      border: 1.5px solid #96723e;
+      background: linear-gradient(180deg, #513219 0%, #321d0d 100%);
       color: #f6e7c4;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -2270,11 +2386,11 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 160, 0.22), 0 2px 4px rgba(0, 0, 0, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 160, 0.22), 0 2px 4px rgba(0, 0, 0, 0.4);
     }
     .dm-map-util-btn:hover { filter: brightness(1.14); border-color: #d9a954; }
     .dm-map-util-btn.hq-btn-active {
-      background: linear-gradient(180deg, #5c391b 0%, #3a220e 100%);
+      background: linear-gradient(180deg, #52341b 0%, #331e0e 100%);
       border-color: #c99648;
       color: #fff2ce;
     }
@@ -2317,10 +2433,10 @@
       z-index: 5;
       flex: 1 1 0%;
       min-height: 280px;
-      border-radius: 5px;
+      border-radius: 3px;
       overflow: hidden;
-      border: 2.5px solid #26120a;
-      outline: 1px solid rgba(196, 146, 78, 0.55);
+      border: 2.5px solid #241008;
+      outline: 1px solid rgba(196, 146, 78, 0.52);
       background: #0e0a07;
       box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85), 0 5px 14px rgba(0, 0, 0, 0.58);
       display: flex;
@@ -2343,10 +2459,10 @@
       align-items: center;
       gap: 4px;
       padding: 4px 7px;
-      border-radius: 6px;
-      background: rgba(22, 16, 12, 0.9);
-      border: 1.5px solid rgba(196, 150, 74, 0.65);
-      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.78);
+      border-radius: 5px;
+      background: rgba(22, 16, 12, 0.92);
+      border: 1.5px solid rgba(186, 144, 78, 0.62);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(4px);
     }
     #dm-map-nav-controls button {
@@ -2355,26 +2471,26 @@
       font-size: 11px !important;
     }
 
-    /* Bottom 3-Button Riveted Bronze & Crimson Brass Plaques (Real Portal/DM Assets!) */
+    /* Bottom 3-Button Stepped Notched Bronze & Crimson Action Plaques (1-to-1 ref_center_bot.png!) */
     .dm-center-action-dock {
       position: relative;
       z-index: 6;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
+      gap: 10px;
       flex-shrink: 0;
     }
     @media (max-width: 639px) {
       .dm-center-action-dock { grid-template-columns: 1fr; }
     }
     .dm-brass-cta {
-      min-height: 44px;
-      padding: 8px 14px;
+      min-height: 45px;
+      padding: 8px 16px;
       border: none;
-      border-radius: 4px;
-      background: url('assets/portal/btn-bronze.webp?v=1') center / 100% 100% no-repeat;
-      color: #f8ecd0;
-      font-family: 'Cinzel', Georgia, "Palatino Linotype", serif;
+      border-radius: 0;
+      background: url('assets/dm/dm-plaque-bronze.webp?v=2') center / 100% 100% no-repeat;
+      color: #f8eed8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: clamp(10.5px, 0.78vw, 12.5px);
       font-weight: 700;
       letter-spacing: 0.055em;
@@ -2385,7 +2501,7 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.68));
       transition: transform 0.12s ease, filter 0.15s ease;
       text-align: center;
       white-space: nowrap;
@@ -2393,70 +2509,89 @@
       text-overflow: ellipsis;
     }
     .dm-brass-cta:hover {
-      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72)) brightness(1.14);
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.74)) brightness(1.14);
       transform: translateY(-1px);
     }
     .dm-brass-cta:active { transform: scale(0.98); }
     .dm-brass-cta.hq-btn-active,
     .dm-brass-cta.is-gold {
-      background: url('assets/portal/btn-amber.webp?v=1') center / 100% 100% no-repeat;
+      background: url('assets/dm/dm-plaque-bronze.webp?v=2') center / 100% 100% no-repeat;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.68)) brightness(1.16) saturate(1.15);
       color: #fff9e6;
     }
     .dm-brass-cta.is-crimson {
-      background: url('assets/portal/btn-crimson.webp?v=1') center / 100% 100% no-repeat;
-      color: #fff2e6;
+      background: url('assets/dm/dm-plaque-crimson.webp?v=2') center / 100% 100% no-repeat;
+      color: #fff3ea;
     }
 
-    /* FIXED Room Fog Status Badge (Crisp Emerald Revealed Pill matching Mockup!) */
+    /* Room Details Ornate Read-Aloud Frame, Emerald Pill, Hero Chips & Prop Cards */
     .dm-fog-badge {
       display: inline-flex;
       align-items: center;
       padding: 2px 9px;
       border-radius: 999px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
-    .dm-fog-badge.is-revealed { background: #1e7c38; color: #fffcf0; }
+    .dm-fog-badge.is-revealed { background: #1e7a36; color: #fffdf4; }
     .dm-fog-badge.is-hidden   { background: #5a422a; color: #f8e7c4; }
     .dm-fog-badge.is-blocked  { background: #752222; color: #ffdbd6; }
 
-    /* Room Details Parchment Hero Chips & Golden-Ochre Prop Cards */
-    .dm-room-hero-chip {
+    .dm-readaloud-ornate {
+      position: relative;
+      background: rgba(235, 221, 189, 0.72);
+      border: 1.5px solid #bba176;
       border-radius: 5px;
-      border: 1px solid #b58d52;
-      background: linear-gradient(180deg, #fbf3df 0%, #eedbb2 100%);
-      color: #361c0c;
+      padding: 10px 12px;
+    }
+    .dm-readaloud-ornate p {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-style: italic;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #24140a;
+    }
+    .dm-room-hero-chip {
+      border-radius: 4px;
+      border: 1.2px solid #967a50;
+      background: linear-gradient(180deg, #fcf5e4 0%, #f1e3c4 100%);
+      color: #281509;
       padding: 4px 9px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 11.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(48, 28, 8, 0.16);
+      box-shadow: 0 1px 2px rgba(48, 28, 8, 0.14);
     }
-    .dm-room-hero-chip:hover { filter: brightness(1.04); border-color: #7d4e18; }
+    .dm-room-hero-chip:hover { filter: brightness(1.03); border-color: #6e4516; }
     .dm-room-prop-card {
       width: 100%;
       text-align: left;
-      border-radius: 6px;
-      border: 1.5px solid #c99742;
-      background: linear-gradient(180deg, #f8e4a8 0%, #efd286 100%);
-      color: #42240a;
+      border-radius: 5px;
+      border: 1.5px solid #c59240;
+      background: linear-gradient(180deg, #f8e3a6 0%, #efd284 100%);
+      color: #3d2108;
       padding: 8px 10px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 11.5px;
       line-height: 1.4;
       display: flex;
       align-items: flex-start;
       gap: 7px;
       cursor: pointer;
-      box-shadow: 0 2px 5px rgba(72, 42, 8, 0.16);
+      box-shadow: 0 1px 4px rgba(72, 42, 8, 0.14);
     }
-    .dm-room-prop-card:hover { filter: brightness(1.04); border-color: #9e6b1c; }
+    .dm-room-prop-card:hover { filter: brightness(1.03); border-color: #9e6b1c; }
 
     /* Green Baize Dice Tray inside Left Wing Dice Bookmark */
     .dm-baize-well {
@@ -2754,16 +2889,16 @@
       </nav>
 
       <div class="dm-leather-wing">
-        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner tl" aria-hidden="true" />
-        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner bl" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=2" alt="" class="dm-brass-corner tl" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=2" alt="" class="dm-brass-corner bl" aria-hidden="true" />
 
         <div class="dm-wing-heading">
           <h2 id="dm-left-title">Party Roster</h2>
         </div>
 
         <div id="dm-left-parchment-stage" class="dm-parchment-stage">
-          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-left" aria-hidden="true" />
-          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-right" aria-hidden="true" />
+          <img src="assets/dm/dm-brass-clasp.webp?v=2" alt="" class="dm-parchment-clasp is-left" aria-hidden="true" />
+          <img src="assets/dm/dm-brass-clasp.webp?v=2" alt="" class="dm-parchment-clasp is-right" aria-hidden="true" />
 
           <!-- LEFT TAB 1: PARTY ROSTER (Hero Portrait opens Hybrid Hero Card & Armory!) -->
           <div id="dm-left-party" class="dm-parchment-pane">
@@ -3001,37 +3136,45 @@
       </nav>
 
       <div class="dm-leather-wing">
-        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner tr" aria-hidden="true" />
-        <img src="assets/dm/dm-brass-corner.webp?v=1" alt="" class="dm-brass-corner br" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=2" alt="" class="dm-brass-corner tr" aria-hidden="true" />
+        <img src="assets/dm/dm-brass-corner.webp?v=2" alt="" class="dm-brass-corner br" aria-hidden="true" />
 
         <div class="dm-wing-heading">
           <h2 id="dm-right-title">Room Details</h2>
         </div>
 
         <div id="dm-right-parchment-stage" class="dm-parchment-stage">
-          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-left" aria-hidden="true" />
-          <img src="assets/dm/dm-brass-clasp.webp?v=1" alt="" class="dm-parchment-clasp is-right" aria-hidden="true" />
+          <img src="assets/dm/dm-brass-clasp.webp?v=2" alt="" class="dm-parchment-clasp is-left" aria-hidden="true" />
+          <img src="assets/dm/dm-brass-clasp.webp?v=2" alt="" class="dm-parchment-clasp is-right" aria-hidden="true" />
+          <span class="dm-parchment-pin-stud is-bl" aria-hidden="true"></span>
+          <span class="dm-parchment-pin-stud is-br" aria-hidden="true"></span>
 
           <!-- RIGHT TAB 1: ROOM DETAILS (Narration + Contents + Element Spotlight) -->
           <div id="dm-right-room" class="dm-parchment-pane">
             <div id="room-inspector-card" class="flex flex-col gap-3 flex-1">
-              <div class="flex flex-col gap-1.5 pb-2" style="border-bottom:1px solid rgba(155,122,73,0.45);">
+              <div class="flex flex-col gap-1.5 pb-1.5">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h3 id="room-title" class="font-serif-hq text-base font-bold text-[#2b1509] leading-tight">Entry Stairwell</h3>
+                  <h3 id="room-title" class="text-[15px] font-extrabold text-[#1f1209] leading-tight" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;">Entry Stairwell</h3>
                   <span id="room-fog-badge" class="dm-fog-badge is-revealed">Revealed</span>
                 </div>
-                <select id="room-jump-select" class="w-full rounded border border-[#a88c5d] bg-[#fbf4e4] text-[#2b1c10] text-xs font-semibold px-2.5 py-1.5 shadow-inner" aria-label="Jump to room"></select>
+                <select id="room-jump-select" class="w-full rounded border border-[#947d5a] bg-[#faf3e2] text-[#24160c] text-xs font-semibold px-2.5 py-1.5 shadow-inner" aria-label="Jump to room"></select>
               </div>
 
               <!-- Read Aloud to Heroes -->
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#82321c]">Read Aloud to Heroes</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#8a331d]">Read Aloud to Heroes</span>
                   <button id="btn-edit-room-desc" type="button" class="dm-pchip-btn" style="padding:2px 7px;font-size:10.5px;">
                     ✎ Edit
                   </button>
                 </div>
-                <p id="room-description-text" class="font-serif-hq italic text-xs sm:text-[13px] text-[#28160c] leading-relaxed bg-[#ebe0c4]/65 p-3 rounded border border-[#c8ae82]"></p>
+                <div class="dm-readaloud-ornate">
+                  <svg class="dm-filigree-svg" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="2" y="2" width="236" height="116" rx="2" fill="none" stroke="#c3aa7d" stroke-width="1"/>
+                    <path d="M2 12 C8 12 12 8 12 2 M228 2 C228 8 232 12 238 12 M2 108 C8 108 12 112 12 118 M228 118 C228 112 232 108 238 108" fill="none" stroke="#a68a5c" stroke-width="1.2"/>
+                  </svg>
+                  <p id="room-description-text"></p>
+                </div>
                 <div id="room-description-editor" class="hidden space-y-2">
                   <textarea id="room-description-input" rows="4" class="w-full rounded-lg border border-[#8f6c3c] bg-[#fffaf0] p-2.5 text-sm text-[#241911] font-serif-hq focus:outline-none focus:border-[#7d1d1d]"></textarea>
                   <div class="flex justify-end gap-2">
@@ -18296,7 +18439,8 @@
       const list = document.getElementById('hero-bp-list');
       if (!list) return;
       list.innerHTML = '';
-      const goldCoinsSvg = `<svg width="13" height="13" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><ellipse cx="7.5" cy="14" rx="5.5" ry="2.4" fill="#b87e22" stroke="#5e3a08" stroke-width="1"/><ellipse cx="7.5" cy="11.5" rx="5.5" ry="2.4" fill="#d9a13b" stroke="#5e3a08" stroke-width="1"/><ellipse cx="7.5" cy="9" rx="5.5" ry="2.4" fill="#f2c45a" stroke="#6b440a" stroke-width="1"/><ellipse cx="13.2" cy="15.2" rx="4.8" ry="2.1" fill="#c78e2b" stroke="#5e3a08" stroke-width="1"/><ellipse cx="13.2" cy="13" rx="4.8" ry="2.1" fill="#f5cc66" stroke="#6b440a" stroke-width="1"/></svg>`;
+      const goldCoinsSvg = `<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><ellipse cx="7.5" cy="14" rx="5.5" ry="2.4" fill="#b87e22" stroke="#5e3a08" stroke-width="1"/><ellipse cx="7.5" cy="11.5" rx="5.5" ry="2.4" fill="#d9a13b" stroke="#5e3a08" stroke-width="1"/><ellipse cx="7.5" cy="9" rx="5.5" ry="2.4" fill="#f2c45a" stroke="#6b440a" stroke-width="1"/><ellipse cx="13.2" cy="15.2" rx="4.8" ry="2.1" fill="#c78e2b" stroke="#5e3a08" stroke-width="1"/><ellipse cx="13.2" cy="13" rx="4.8" ry="2.1" fill="#f5cc66" stroke="#6b440a" stroke-width="1"/></svg>`;
+      const cardFiligreeSvg = `<svg class="dm-filigree-svg" viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><rect x="1.5" y="1.5" width="297" height="93" rx="3" fill="none" stroke="#c8ad7c" stroke-width="1"/><path d="M1.5 14 C9 14 14 9 14 1.5 M6 7 C6 10 9 10 10 8 M286 1.5 C286 9 291 14 298.5 14 M294 7 C294 10 291 10 290 8 M1.5 82 C9 82 14 87 14 94.5 M6 89 C6 86 9 86 10 88 M286 94.5 C286 87 291 82 298.5 82 M294 89 C294 86 291 86 290 88" fill="none" stroke="#aa8d59" stroke-width="1.25" stroke-linecap="round"/></svg>`;
       getActiveCampaignHeroes().forEach(h => {
         const isDisguised = Boolean(allowDisguise && state.heroDisguised && state.heroDisguised[h.id]);
         const eff = computeHeroEffectiveStats(h.id, state.heroInventory[h.id]);
@@ -18306,6 +18450,7 @@
         const maxMpShown = Math.max(eff.mp, mp, 1);
         const fallen = bp <= 0;
         const inShock = !fallen && mp <= 0;
+        const connected = typeof isHeroConnected === 'function' ? isHeroConnected(h.id) : false;
         const heroPhoto = getHeroArtUrl(h.id);
 
         let bpOrbsHtml = '';
@@ -18320,27 +18465,28 @@
         }
 
         const row = document.createElement('div');
-        row.className = `dm-actor-card${fallen ? ' is-dead' : (inShock ? ' is-shock' : '')}`;
+        row.className = `dm-party-hero-card${fallen ? ' is-dead' : (inShock ? ' is-shock' : '')}`;
         row.innerHTML = `
-          <button type="button" class="hbp-portrait dm-hero-portrait-btn" title="Tap portrait to open ${h.name}'s Hero Card &amp; Armory">
+          ${cardFiligreeSvg}
+          <button type="button" class="hbp-portrait dm-hero-portrait-btn" title="Tap portrait to open ${h.name}'s Hero Card &amp; Armory (${connected ? 'Player Connected' : 'Player Not Connected'})">
             <span class="dm-hero-portrait-img-clip">
               ${heroPhoto
                 ? `<img src="${heroPhoto}" alt="${h.name}" />`
                 : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:${h.color};color:#fff;font-size:20px;font-weight:800;">${h.icon || h.short}</span>`
               }
             </span>
-            <img src="assets/dm/dm-hero-frame.webp?v=1" alt="" class="dm-hero-portrait-frame" aria-hidden="true" />
-            <span class="dm-hero-live-led${fallen ? ' is-fallen' : ''}" title="${fallen ? 'Fallen' : 'Live Synced'}"></span>
+            <img src="assets/dm/dm-hero-frame.webp?v=2" alt="" class="dm-hero-portrait-frame" aria-hidden="true" />
+            <span class="dm-hero-conn-gem ${connected ? 'is-connected' : 'is-disconnected'}" title="${connected ? 'Player Connected' : 'Not Connected'}"></span>
           </button>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;">
-              <div style="font-size:13px;font-weight:800;color:${fallen ? '#8f2424' : '#261409'};${fallen ? 'text-decoration:line-through;' : ''}overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                ${h.name} <span style="font-size:11px;font-weight:500;color:#66492a;">(${h.className})</span>
+            <div class="dm-hero-meta-head">
+              <div class="dm-hero-name-line" style="${fallen ? 'color:#8f2424;text-decoration:line-through;' : ''}">
+                ${h.name}<span class="dm-hero-class">(${h.className})</span>
               </div>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                 ${fallen ? `<button type="button" class="hbp-fallen-replay dm-mini-step is-dmg" title="Replay ${h.name}'s Fallen Cinematic">💀</button>` : ''}
                 ${allowDisguise ? `<button type="button" class="hdisg-toggle dm-mini-step" title="Toggle Disguise Token for ${h.name}" style="width:auto;padding:0 4px;font-size:9.5px;">🎭</button>` : ''}
-                <span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#5c3a10;">${goldCoinsSvg}${state.heroGold[h.id] || 0}g</span>
+                <span class="dm-hero-gold-tag">${goldCoinsSvg}${state.heroGold[h.id] || 0}g</span>
               </div>
             </div>
             ${(inShock || isDisguised) ? `
@@ -24161,6 +24307,39 @@
       return computeAutoSiteRoomCode() || playerSyncState.roomCode;
     }
 
+    const HERO_PRESENCE_TTL_MS = 90000;
+    const connectedHeroLastSeen = {};
+    function isHeroConnected(heroId) {
+      const ts = connectedHeroLastSeen[heroId];
+      return Boolean(ts && (Date.now() - ts) < HERO_PRESENCE_TTL_MS);
+    }
+    function markHeroPresence(heroId, isOnline, eventTs) {
+      if (!heroId || heroId === 'table') return;
+      const now = Date.now();
+      const ts = (typeof eventTs === 'number' && eventTs > 0) ? Math.min(now, eventTs) : now;
+      const wasConnected = isHeroConnected(heroId);
+      if (isOnline) {
+        if ((now - ts) >= HERO_PRESENCE_TTL_MS) return;
+        connectedHeroLastSeen[heroId] = Math.max(connectedHeroLastSeen[heroId] || 0, ts);
+      } else {
+        delete connectedHeroLastSeen[heroId];
+      }
+      if (isHeroConnected(heroId) !== wasConnected && typeof renderHeroBpTracker === 'function') {
+        renderHeroBpTracker();
+      }
+    }
+    setInterval(() => {
+      let changed = false;
+      const now = Date.now();
+      Object.keys(connectedHeroLastSeen).forEach(hid => {
+        if ((now - connectedHeroLastSeen[hid]) >= HERO_PRESENCE_TTL_MS) {
+          delete connectedHeroLastSeen[hid];
+          changed = true;
+        }
+      });
+      if (changed && typeof renderHeroBpTracker === 'function') renderHeroBpTracker();
+    }, 15000);
+
     function initPlayerSyncChannel() {
       const autoSiteCode = computeAutoSiteRoomCode();
       try {
@@ -24186,12 +24365,21 @@
         if (typeof BroadcastChannel !== 'undefined') {
           playerSyncState.bc = new BroadcastChannel('nightshadow_player_sync');
           playerSyncState.bc.onmessage = (ev) => {
-            if (ev.data && (ev.data.type === 'PLAYER_HELLO' || ev.data.type === 'HELLO_FROM_PLAYER')) {
+            const d = ev.data;
+            if (!d || !d.type) return;
+            if (d.type === 'PLAYER_HELLO' || d.type === 'HELLO_FROM_PLAYER') {
+              if (d.heroId) markHeroPresence(d.heroId, true, d.ts);
               syncPlayerDisplay(true, false);
-            } else if (ev.data && ev.data.type === 'HERO_USE_POTION') {
-              handleIncomingHeroPotionUse(ev.data);
-            } else if (ev.data && ev.data.type === 'HERO_TAKE_DAMAGE') {
-              handleIncomingHeroDamage(ev.data);
+            } else if (d.type === 'PLAYER_HEARTBEAT') {
+              if (d.heroId) markHeroPresence(d.heroId, true, d.ts);
+            } else if (d.type === 'PLAYER_BYE') {
+              if (d.heroId) markHeroPresence(d.heroId, false, d.ts);
+            } else if (d.type === 'HERO_USE_POTION') {
+              if (d.heroId) markHeroPresence(d.heroId, true, d.ts);
+              handleIncomingHeroPotionUse(d);
+            } else if (d.type === 'HERO_TAKE_DAMAGE') {
+              if (d.heroId) markHeroPresence(d.heroId, true, d.ts);
+              handleIncomingHeroDamage(d);
             }
           };
         }
@@ -24855,11 +25043,18 @@
             if (outer && outer.event === 'message' && outer.message) {
               const action = JSON.parse(outer.message);
               if (action && action.type === 'HERO_USE_POTION') {
+                if (action.heroId) markHeroPresence(action.heroId, true, action.ts);
                 handleIncomingHeroPotionUse(action);
               } else if (action && action.type === 'HERO_TAKE_DAMAGE') {
+                if (action.heroId) markHeroPresence(action.heroId, true, action.ts);
                 handleIncomingHeroDamage(action);
               } else if (action && action.type === 'PLAYER_HELLO') {
+                if (action.heroId) markHeroPresence(action.heroId, true, action.ts);
                 syncPlayerDisplay(true, true);
+              } else if (action && action.type === 'PLAYER_HEARTBEAT') {
+                if (action.heroId) markHeroPresence(action.heroId, true, action.ts);
+              } else if (action && action.type === 'PLAYER_BYE') {
+                if (action.heroId) markHeroPresence(action.heroId, false, action.ts);
               }
             }
           } catch (e) {}

@@ -5446,21 +5446,41 @@
       if (c.length === 6) return c.slice(0, 3) + '-' + c.slice(3);
       return c;
     }
-    function pingDmPlayerHello(cleanCode) {
-      if (!cleanCode || !window.location.protocol.startsWith('http')) return;
+    let dmPresenceHeartbeatTimer = null;
+    function sendDmHeroPresence(cleanCode, kind) {
+      if (!cleanCode) return;
+      const payload = {
+        type: kind || 'PLAYER_HELLO',
+        heroId: typeof HERO_CONFIG !== 'undefined' ? HERO_CONFIG.id : 'table',
+        campaignCode: cleanCode,
+        ts: Date.now()
+      };
+      try { if (typeof bc !== 'undefined' && bc) bc.postMessage(payload); } catch (e) {}
+      if (!window.location.protocol.startsWith('http')) return;
       try {
         const actionTopic = 'nightshadow-hq-' + cleanCode.toLowerCase() + '-actions';
         fetch('https://ntfy.sh/' + actionTopic, {
           method: 'POST',
-          body: JSON.stringify({
-            type: 'PLAYER_HELLO',
-            heroId: typeof HERO_CONFIG !== 'undefined' ? HERO_CONFIG.id : 'table',
-            campaignCode: cleanCode,
-            ts: Date.now()
-          })
+          body: JSON.stringify(payload),
+          keepalive: kind === 'PLAYER_BYE'
         }).catch(() => {});
       } catch (e) {}
     }
+    function pingDmPlayerHello(cleanCode) {
+      if (!cleanCode) return;
+      sendDmHeroPresence(cleanCode, 'PLAYER_HELLO');
+      if (dmPresenceHeartbeatTimer) clearInterval(dmPresenceHeartbeatTimer);
+      dmPresenceHeartbeatTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && heroPageState.roomCode) {
+          sendDmHeroPresence(heroPageState.roomCode, 'PLAYER_HEARTBEAT');
+        }
+      }, 28000);
+    }
+    window.addEventListener('pagehide', () => {
+      if (heroPageState && heroPageState.roomCode) {
+        sendDmHeroPresence(heroPageState.roomCode, 'PLAYER_BYE');
+      }
+    });
 
     (function bindPortalButton() {
       const btn = document.getElementById('btn-back-portal');
