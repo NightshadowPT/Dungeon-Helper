@@ -754,7 +754,7 @@
   position: absolute;
   left: 10.0%;
   right: 10.0%;
-  top: 27.5%;
+  top: 20.5%;
   bottom: 20.5%;
   background: transparent;
   border: none;
@@ -782,7 +782,7 @@
 .wiz-d3-tap-hint {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 53%;
   transform: translate(-50%, -50%);
   font-family: 'Cinzel', Georgia, serif;
   font-size: clamp(0.76rem, 2.35cqw, 1.45rem);
@@ -811,7 +811,7 @@
 .wiz-dice-3d-banner {
   position: absolute;
   left: 50%;
-  top: 9.8%;
+  top: 8.0%;
   width: 63%;
   min-width: 260px;
   max-width: 74%;

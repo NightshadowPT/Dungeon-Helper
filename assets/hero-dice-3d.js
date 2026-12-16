@@ -1381,26 +1381,41 @@
   }
 
   function computeFinalLandingPositions(count, w, h, dieR) {
-    // Clean, natural slightly-organic scatter across the middle/right of the felt tray
-    const usableW = w * 0.72;
+    // Clean, natural slightly-organic scatter across the open felt below the result banner
+    const usableW = w * 0.74;
     const cols = Math.min(count, count <= 4 ? count : Math.ceil(count / 2));
     const rows = Math.ceil(count / cols);
     const spacingX = Math.min(dieR * 2.95, usableW / Math.max(1, cols));
-    const spacingY = Math.min(dieR * 2.55, (h * 0.62) / Math.max(1, rows));
+    const spacingY = Math.min(dieR * 2.35, (h * 0.42) / Math.max(1, rows));
+    const baseYOffset = dock.isInline ? h * 0.05 : h * 0.13;
     const pts = [];
     for (let i = 0; i < count; i++) {
       const r = Math.floor(i / cols);
       const c = i % cols;
       const rowCols = (r === rows - 1) ? (count - r * cols) : cols;
       const cx = (c - (rowCols - 1) / 2) * spacingX + (Math.random() - 0.5) * dieR * 0.25;
-      const cy = (r - (rows - 1) / 2) * spacingY + (Math.random() - 0.5) * dieR * 0.22;
+      const cy = baseYOffset + (r - (rows - 1) / 2) * spacingY + (Math.random() - 0.5) * dieR * 0.18;
       pts.push([cx, cy]);
     }
     return pts;
   }
 
   function computeDieRadius(count, w, h) {
-    return Math.max(18, Math.min(29, Math.min(w / Math.max(9.0, count * 2.1), h * 0.22)));
+    const countDiv = count <= 3 ? 9.0 : Math.max(9.6, count * 2.25);
+    const hFactor = count >= 7 ? 0.118 : (count >= 5 ? 0.132 : (count >= 4 ? 0.155 : 0.18));
+    return Math.max(13.5, Math.min(25, Math.min(w / countDiv, h * hFactor)));
+  }
+
+  // Exact perspective-safe top/bottom Y bounds so tumbling & settled 3D cubes NEVER clip canvas edges or tuck behind the Hero result scroll banner
+  function computeSafeYBounds(r, z, h, halfH) {
+    // On Hero Dashboard (!dock.isInline), the result scroll banner occupies the top ~21% of the arena canvas
+    const topSafePx = dock.isInline ? 6 : Math.round(h * 0.235) + 5;
+    // project3D: py = h * 0.52 + (y * 0.9428 - z * 0.3335) * persp; cube visual radius ~ 1.62 * r
+    const projMinY = (-h * 0.52 + topSafePx + 0.37 * z + 1.66 * r) / 0.9428;
+    const minY = Math.max(-halfH + r * 1.55, projMinY);
+    const projMaxY = (h * 0.48 - 4 + 0.30 * Math.min(z, r * 1.5) - 1.48 * r) / 0.9428;
+    const maxY = Math.max(minY + 4, Math.min(halfH + (dock.isInline ? 0 : h * 0.08) - r * 1.05, projMaxY));
+    return [minY, maxY];
   }
 
   function resolveDiceKind(mode, dieStyle) {
@@ -1453,32 +1468,35 @@
     }
 
     const halfW = w * 0.44;
-    const halfH = dock.isInline ? h * 0.34 : h * 0.37;
+    const halfH = dock.isInline ? h * 0.34 : h * 0.36;
     const dice = [];
     for (let i = 0; i < count; i++) {
       const targetFace = results[i];
       const finalYaw = (Math.random() - 0.5) * 0.65;
       const targetQ = getTargetQuatForFace(kind, targetFace, finalYaw);
 
-      // Launch from front-left edge angled briskly toward the right/back raised wooden rim!
-      const startX = -halfW * (0.84 + Math.random() * 0.14) - i * dieR * 0.42;
-      const startY = dock.isInline
-        ? halfH * (0.38 + ((i % 3) - 1) * 0.22) + (Math.random() - 0.5) * 10
-        : halfH * (0.28 + ((i % 3) - 1) * 0.26) + (Math.random() - 0.5) * 14;
+      // Launch from front-left edge angled briskly toward the right/back wooden rim with guaranteed top headroom!
+      const startX = -halfW * (0.84 + Math.random() * 0.14) - i * dieR * 0.38;
       const startZ = dock.isInline
-        ? dieR * (1.45 + Math.random() * 0.7)
-        : dieR * (2.2 + Math.random() * 1.4);
+        ? dieR * (1.45 + Math.random() * 0.65)
+        : dieR * (1.55 + Math.random() * 0.72);
+      const [safeMinY, safeMaxY] = computeSafeYBounds(dieR, startZ, h, halfH);
+      const rawStartY = dock.isInline
+        ? halfH * (0.38 + ((i % 3) - 1) * 0.22) + (Math.random() - 0.5) * 10
+        : halfH * (0.34 + ((i % 3) - 1) * 0.20) + (Math.random() - 0.5) * 12;
+      const startY = Math.max(safeMinY, Math.min(safeMaxY, rawStartY));
 
-      // Aim briskly toward the right/top wooden tray wall without ever clipping above the top camera edge!
+      // Aim briskly across the felt without ever shooting above the top canvas edge (even with 8-10 dice!)
       const vx = dock.isInline
         ? (w * (1.12 + Math.random() * 0.46))
-        : (w * (1.28 + Math.random() * 0.58));
+        : (w * (1.18 + Math.random() * 0.52));
+      const spreadY = Math.max(-42, Math.min(42, (i - (count - 1) * 0.5) * (count > 5 ? 11 : 16)));
       const vy = dock.isInline
-        ? (-h * (0.36 + Math.random() * 0.42)) + (i - (count - 1) * 0.5) * 18
-        : (-h * (0.65 + Math.random() * 0.72)) + (i - (count - 1) * 0.5) * 24;
+        ? (-h * (0.36 + Math.random() * 0.42)) + spreadY
+        : (-h * (0.36 + Math.random() * 0.40)) + spreadY;
       const vz = dock.isInline
-        ? (105 + Math.random() * 95)
-        : (165 + Math.random() * 155);
+        ? (105 + Math.random() * 90)
+        : (115 + Math.random() * 95);
 
       // Energetic 3-axis tumble spin
       const wx = (Math.random() > 0.5 ? 1 : -1) * (11 + Math.random() * 10);
@@ -1534,6 +1552,8 @@
       ? Math.min(w * 0.24, w * 0.43 - dieR * (list.length * 1.15))
       : 0;
     const yOffset = dock.isInline ? Math.round(h * 0.08) : 0;
+    const halfH = dock.isInline ? h * 0.34 : h * 0.36;
+    const [safeMinY, safeMaxY] = computeSafeYBounds(dieR, dieR, h, halfH);
 
     dock.dice = list.map((f, i) => {
       const yaw = (i % 2 === 0 ? -0.18 : 0.22) + (Math.random() - 0.5) * 0.10;
@@ -1541,6 +1561,7 @@
                     (mode === 'defend' && f === 'white') ||
                     (mode === 'dm_defend' && f === 'black') ||
                     (mode === 'move');
+      const rawY = pts[i][1] + yOffset + (i % 2 === 0 ? 5 : -6);
       return {
         id: i,
         kind,
@@ -1549,7 +1570,7 @@
         r: dieR,
         delay: 0,
         x: Math.max(-w * 0.42 + dieR, Math.min(w * 0.42 - dieR, pts[i][0] + xOffset)),
-        y: pts[i][1] + yOffset + (i % 2 === 0 ? 5 : -6),
+        y: Math.max(safeMinY, Math.min(safeMaxY, rawY)),
         z: dieR,
         vx: 0, vy: 0, vz: 0,
         q: getTargetQuatForFace(kind, f, yaw),
@@ -1569,7 +1590,7 @@
   function stepPhysics(dt) {
     const { w, h } = getTrayArenaDims();
     const halfW = w * 0.445;
-    const halfH = h * 0.375;
+    const halfH = dock.isInline ? h * 0.345 : h * 0.365;
     const gravity = 2350;
 
     if (dock.activeRoll) dock.activeRoll.elapsed += dt;
@@ -1613,11 +1634,16 @@
       }
       allSettled = false;
 
-      // Integrate 3D translational physics
+      // Integrate 3D translational physics with altitude cap so dice never jump out of top camera view
       d.vz -= gravity * dt;
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       d.z += d.vz * dt;
+      const maxZ = Math.max(d.r * 2.35, h * 0.34);
+      if (d.z > maxZ) {
+        d.z = maxZ;
+        if (d.vz > 0) d.vz = -d.vz * 0.12;
+      }
 
       // Floor collision (felt pit)
       if (d.z <= d.r) {
@@ -1648,11 +1674,10 @@
         }
       }
 
-      // Raised Oak Tray Wall Collisions (Right, Left, Back, Front!)
+      // Raised Oak Tray Wall Collisions (Right, Left, Back, Front!) with perspective-safe top headroom
       const minX = -halfW + d.r;
       const maxX = halfW - d.r;
-      const minY = dock.isInline ? (-halfH + d.r * 1.55) : (-halfH + d.r);
-      const maxY = halfH - d.r;
+      const [minY, maxY] = computeSafeYBounds(d.r, d.z, h, halfH);
       let hitWall = false;
       let wallImpactSpeed = 0;
 
@@ -1661,9 +1686,7 @@
         wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(d.vx));
         d.vx = -Math.abs(d.vx) * 0.66;
         d.vy += (Math.random() - 0.5) * 90;
-        d.vz = dock.isInline
-          ? Math.min(115, Math.max(d.vz, 32 + Math.random() * 36))
-          : Math.max(d.vz, 45 + Math.random() * 55);
+        d.vz = Math.min(110, Math.max(d.vz, 30 + Math.random() * 34));
         d.wy -= Math.abs(d.vx) / d.r * 0.45;
         d.wz += (Math.random() - 0.5) * 10;
         hitWall = true;
@@ -1680,9 +1703,7 @@
         wallImpactSpeed = Math.max(wallImpactSpeed, Math.abs(d.vy));
         d.vy = Math.abs(d.vy) * 0.56;
         d.vx *= 0.88;
-        d.vz = dock.isInline
-          ? Math.min(105, Math.max(d.vz, 28 + Math.random() * 34))
-          : Math.max(d.vz, 42 + Math.random() * 50);
+        d.vz = Math.min(100, Math.max(d.vz, 26 + Math.random() * 30));
         d.wx += Math.abs(d.vy) / d.r * 0.45;
         hitWall = true;
       } else if (d.y > maxY) {
@@ -1736,7 +1757,7 @@
       }
     }
 
-    // Pairwise die-to-die elastic 3D collisions (prevents overlapping dice cleanly!)
+    // Pairwise die-to-die elastic 3D collisions (prevents overlapping dice while respecting top/bottom clearance!)
     for (let i = 0; i < dock.dice.length; i++) {
       const a = dock.dice[i];
       if (a.delay > 0) continue;
@@ -1751,10 +1772,12 @@
         if (dist > 0.001 && dist < minDist) {
           const nx = dx / dist, ny = dy / dist;
           const overlap = (minDist - dist) * 0.52;
+          const [minYA, maxYA] = computeSafeYBounds(a.r, a.z, h, halfH);
+          const [minYB, maxYB] = computeSafeYBounds(b.r, b.z, h, halfH);
           a.x = Math.max(-halfW + a.r, Math.min(halfW - a.r, a.x - nx * overlap));
-          a.y = Math.max(-halfH + a.r, Math.min(halfH - a.r, a.y - ny * overlap));
+          a.y = Math.max(minYA, Math.min(maxYA, a.y - ny * overlap));
           b.x = Math.max(-halfW + b.r, Math.min(halfW - b.r, b.x + nx * overlap));
-          b.y = Math.max(-halfH + b.r, Math.min(halfH - b.r, b.y + ny * overlap));
+          b.y = Math.max(minYB, Math.min(maxYB, b.y + ny * overlap));
 
           const relVn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
           if (relVn < 0) {

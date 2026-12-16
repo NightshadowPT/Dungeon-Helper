@@ -715,7 +715,7 @@
     }
     #monster-card-dialog {
       width: 100%;
-      max-width: 390px;
+      max-width: 430px;
       margin: auto 0;
     }
     @keyframes hqCardPop {
@@ -2775,22 +2775,30 @@
       margin: 2px 3px;
     }
     .dm-bronze-note-card.is-quest-intro .dm-quest-intro-body {
-      max-height: clamp(82px, 13vh, 126px);
+      max-height: clamp(132px, 21vh, 200px);
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-right: 3px;
+      padding-right: 4px;
+    }
+    .dm-bronze-note-card.is-quest-intro .dm-quest-intro-body p {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(14.5px, 1.1vw, 16px);
+      line-height: 1.5;
+      color: #24160c;
     }
     .dm-bronze-note-card.is-secret-notes {
       flex: 1 1 auto;
-      min-height: clamp(200px, 31vh, 300px);
+      min-height: clamp(220px, 34vh, 340px);
     }
     .dm-bronze-note-card.is-secret-notes textarea {
       flex: 1 1 0%;
-      min-height: 158px;
+      min-height: 175px;
       width: 100%;
       background: transparent;
       border: none;
-      padding: 2px 2px 2px 0;
+      padding: 2px 4px 2px 0;
       font-family: Georgia, 'Times New Roman', serif;
       font-size: 13.5px;
       line-height: 1.52;
@@ -2836,7 +2844,7 @@
       margin: 0;
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
-      font-size: clamp(12px, 0.96vw, 13.5px);
+      font-size: clamp(14.5px, 1.12vw, 16px);
       line-height: 1.48;
       color: #2b180a;
     }
@@ -3411,7 +3419,7 @@
 
     /* Hero Dashboard 4K Monster Card Graphics (1-to-1 Match with Hero's Dashboard .wiz-tcard!) */
     .dm-mc-card-slot {
-      --mc-w: min(86vw, 344px, 44vh);
+      --mc-w: min(88vw, 410px, calc(84vh * 2 / 3));
       display: block;
       width: var(--mc-w);
       height: calc(var(--mc-w) * 1.5);
@@ -3776,6 +3784,34 @@
       color: #7c4c20;
       font-weight: 700;
       margin-right: 4px;
+    }
+    #dm-hero-log-list,
+    #quest-zargon-notes,
+    .dm-parchment-pane,
+    .dm-center-readaloud-body,
+    .dm-quest-intro-body,
+    .dm-dice-rolls-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(132, 94, 48, 0.50) rgba(96, 63, 24, 0.08);
+    }
+    #dm-hero-log-list::-webkit-scrollbar,
+    #quest-zargon-notes::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    #dm-hero-log-list::-webkit-scrollbar-track,
+    #quest-zargon-notes::-webkit-scrollbar-track {
+      background: rgba(96, 63, 24, 0.09);
+      border-radius: 999px;
+    }
+    #dm-hero-log-list::-webkit-scrollbar-thumb,
+    #quest-zargon-notes::-webkit-scrollbar-thumb {
+      background: rgba(132, 94, 48, 0.50);
+      border-radius: 999px;
+    }
+    #dm-hero-log-list::-webkit-scrollbar-thumb:hover,
+    #quest-zargon-notes::-webkit-scrollbar-thumb:hover {
+      background: rgba(122, 82, 36, 0.74);
     }
 
     /* Purge-safe utility overrides & Dice / Room Chip polish */
@@ -4252,7 +4288,7 @@
                   <span class="dm-center-readaloud-title">Mentor's Quest Intro (Read Aloud)</span>
                 </div>
                 <div class="dm-quest-intro-body">
-                  <p id="quest-intro-text" class="font-serif-hq italic text-xs sm:text-[13px] text-[#24160c] leading-relaxed m-0"></p>
+                  <p id="quest-intro-text"></p>
                 </div>
               </div>
 
@@ -4265,14 +4301,6 @@
               </div>
 
               <div id="expansion-rules-box" class="hidden rounded-lg bg-[#162230] border border-[#7ec8f2]/45 p-2.5 space-y-2 text-[#e2f2ff]"></div>
-
-              <div class="shrink-0">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#5c3718]">🕯️ General Table Notes</span>
-                  <span class="text-[10.5px] font-semibold text-[#6b4c28]">Auto-saved</span>
-                </div>
-                <textarea id="global-scratchpad" rows="2" class="w-full rounded-lg bg-[#fffaf0] border border-[#a88855] p-2 text-xs text-[#24160c] focus:outline-none focus:border-[#7d1d1d]" placeholder="Track wandering monsters, campaign twists, or next session ideas..."></textarea>
-              </div>
             </div>
           </div>
 
@@ -4614,9 +4642,9 @@
     </div>
   </div>
 
-  <!-- HERO DASHBOARD 4K MONSTER CARD MODAL + DM LIVE BP & COMBAT CONTROLS -->
+  <!-- HERO DASHBOARD 4K MONSTER CARD MODAL (Card-Only Display) -->
   <div id="monster-card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto">
-    <div id="monster-card-dialog" class="hq-card-modal-anim w-full max-w-[390px] flex flex-col items-center gap-2.5">
+    <div id="monster-card-dialog" class="hq-card-modal-anim w-full flex flex-col items-center">
       <div class="dm-mc-card-slot">
         <div id="mc-tcard" class="wiz-tcard" role="button" tabindex="0" aria-label="Monster card — click to hear monster cry" title="Click card to play monster cry">
           <div id="mc-art-frame" class="wiz-tcard-art-win">
@@ -4651,30 +4679,6 @@
             <p id="mc-flavor-tagline" class="wiz-tcard-tagline"></p>
             <p id="mc-flavor" class="wiz-tcard-body"></p>
           </div>
-        </div>
-      </div>
-
-      <!-- DM Live Body Points Tracker & Gameplay Action Bar -->
-      <div class="dm-mc-controls-panel w-full" style="max-width:366px;">
-        <div id="mc-hp-tracker" class="hq-card-hp-tracker">
-          <div class="hq-card-hp-head">
-            <span class="hq-card-hp-label">❤️ Body Points Tracker</span>
-            <span id="mc-hp-readout" class="hq-card-hp-readout">1 / 1 BP</span>
-          </div>
-          <div class="hq-card-hp-controls">
-            <button id="mc-bp-minus" type="button" class="hq-hp-btn" title="Deal 1 damage (−1 BP)">−</button>
-            <div id="mc-bp-pips" class="hq-hp-pips"></div>
-            <button id="mc-bp-plus" type="button" class="hq-hp-btn" title="Restore 1 Body Point (+1 BP)">+</button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-1.5">
-          <button id="mc-btn-phase" class="hidden hq-btn hq-btn-active rounded-lg px-3 text-xs font-bold">⚡ Advance Phase</button>
-          <button id="mc-btn-roll-atk" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(224,96,82,0.7);color:#ffdcd3;background:linear-gradient(180deg,#6e1b19 0%,#44100f 100%);" title="Roll this monster's Attack Dice in Dice Tray">⚔️ Roll Atk</button>
-          <button id="mc-btn-roll-def" type="button" class="hq-btn rounded-lg px-2.5 text-xs font-bold" style="border-color:rgba(214,164,78,0.65);color:#fff0cc;background:linear-gradient(180deg,#5b3a17 0%,#3a240e 100%);" title="Roll this monster's Defend Dice in Dice Tray">🛡️ Roll Def</button>
-          <button id="mc-btn-sfx" class="hq-btn rounded-lg px-3 text-xs font-semibold">🔊 Sound</button>
-          <button id="mc-btn-defeat" class="hq-btn rounded-lg px-3 text-xs font-semibold">💀 Mark Defeated</button>
-          <button id="mc-btn-close" class="hq-btn rounded-lg px-3 text-xs font-semibold">✕ Close</button>
         </div>
       </div>
     </div>
@@ -5083,7 +5087,7 @@
   <script src="heroes/roster.js?v=5"></script>
   <script src="assets/hero-npcs.js?v=1"></script>
   <script src="assets/hq-qr.js?v=1"></script>
-  <script src="assets/hero-dice-3d.js?v=10"></script>
+  <script src="assets/hero-dice-3d.js?v=11"></script>
   <script id="app-main-script">
     /*************************************************************************
      * EMBEDDED REAL ORCHESTRAL SUITES (2-3 MIN EACH) & ACOUSTIC SFX PACK
@@ -17313,7 +17317,8 @@
         customQuests.forEach(cq => { if (!state.missions.some(m => m.id === cq.id)) state.missions.push(cq); });
         state.customRoomDescs = JSON.parse(localStorage.getItem('hq_custom_room_descs') || '{}');
         const scratch = localStorage.getItem('hq_global_scratchpad');
-        if (scratch) document.getElementById('global-scratchpad').value = scratch;
+        const gsBootEl = document.getElementById('global-scratchpad');
+        if (scratch && gsBootEl) gsBootEl.value = scratch;
       } catch (e) {}
     }
 
@@ -18709,29 +18714,36 @@
       if (tagEl) tagEl.textContent = lore.tagline;
       document.getElementById('mc-flavor').textContent = lore.body;
 
-      // Render Inline Live Body Points Tracker below the 4K Monster Card
+      // Update optional live controls only if present
       const readoutEl = document.getElementById('mc-hp-readout');
       const canAdvance = hasNextMonsterPhase(monster, mission.id);
-      readoutEl.textContent = dead
-        ? (canAdvance ? `PHASE COMPLETE (0 / ${maxBp} BP) — ADVANCE!` : `DEFEATED (0 / ${maxBp} BP)`)
-        : `${curBp} / ${maxBp} BP`;
-      readoutEl.classList.toggle('is-dead', dead);
-
-      const pipsEl = document.getElementById('mc-bp-pips');
-      pipsEl.innerHTML = '';
-      const totalPips = Math.max(maxBp, curBp);
-      for (let i = 0; i < totalPips; i++) {
-        const pip = document.createElement('span');
-        const isBonus = i >= maxBp;
-        const isLost = i >= curBp;
-        pip.className = 'hq-hp-pip' + (isLost ? ' is-lost' : (isBonus ? ' is-bonus' : ''));
-        pip.title = isLost ? 'Lost Body Point' : (isBonus ? 'Bonus Body Point' : 'Remaining Body Point');
-        pipsEl.appendChild(pip);
+      if (readoutEl) {
+        readoutEl.textContent = dead
+          ? (canAdvance ? `PHASE COMPLETE (0 / ${maxBp} BP) — ADVANCE!` : `DEFEATED (0 / ${maxBp} BP)`)
+          : `${curBp} / ${maxBp} BP`;
+        readoutEl.classList.toggle('is-dead', dead);
       }
 
-      document.getElementById('mc-bp-minus').disabled = curBp <= 0;
-      document.getElementById('mc-bp-plus').disabled = curBp >= maxBp + 6;
-      document.getElementById('mc-btn-defeat').textContent = dead ? '↺ Revive' : '💀 Mark Defeated';
+      const pipsEl = document.getElementById('mc-bp-pips');
+      if (pipsEl) {
+        pipsEl.innerHTML = '';
+        const totalPips = Math.max(maxBp, curBp);
+        for (let i = 0; i < totalPips; i++) {
+          const pip = document.createElement('span');
+          const isBonus = i >= maxBp;
+          const isLost = i >= curBp;
+          pip.className = 'hq-hp-pip' + (isLost ? ' is-lost' : (isBonus ? ' is-bonus' : ''));
+          pip.title = isLost ? 'Lost Body Point' : (isBonus ? 'Bonus Body Point' : 'Remaining Body Point');
+          pipsEl.appendChild(pip);
+        }
+      }
+
+      const bpMinusEl = document.getElementById('mc-bp-minus');
+      if (bpMinusEl) bpMinusEl.disabled = curBp <= 0;
+      const bpPlusEl = document.getElementById('mc-bp-plus');
+      if (bpPlusEl) bpPlusEl.disabled = curBp >= maxBp + 6;
+      const defeatBtnEl = document.getElementById('mc-btn-defeat');
+      if (defeatBtnEl) defeatBtnEl.textContent = dead ? '↺ Revive' : '💀 Mark Defeated';
       const phaseBtn = document.getElementById('mc-btn-phase');
       if (phaseBtn) {
         if (canAdvance) {
@@ -19409,7 +19421,7 @@
           trackedMonsters: JSON.parse(JSON.stringify(state.trackedMonsters)),
           customRoomDescs: { ...state.customRoomDescs },
           questNotesMap,
-          globalScratchpad: document.getElementById('global-scratchpad').value || '',
+          globalScratchpad: (document.getElementById('global-scratchpad') && document.getElementById('global-scratchpad').value) || '',
           customQuests: state.missions.filter(ms => ms.id.startsWith('custom-')),
           customImages: serializedImages,
           activeAmbientMood: activeAmbient
@@ -19477,7 +19489,8 @@
       state.customRoomDescs = p.customRoomDescs ? { ...p.customRoomDescs } : {};
       state.showZargonIcons = p.showZargonIcons !== undefined ? p.showZargonIcons : true;
 
-      document.getElementById('global-scratchpad').value = p.globalScratchpad || '';
+      const gsEl = document.getElementById('global-scratchpad');
+      if (gsEl) gsEl.value = p.globalScratchpad || '';
       const zBtn = document.getElementById('tool-zargon-view');
       zBtn.textContent = state.showZargonIcons ? '🔒 Traps: On' : '🔓 Traps: Off';
       zBtn.classList.toggle('hq-btn-active', state.showZargonIcons);
@@ -24665,9 +24678,12 @@
       m.notes = e.target.value;
       saveQuestNotes(m.id, m.notes);
     });
-    document.getElementById('global-scratchpad').addEventListener('input', (e) => {
-      try { localStorage.setItem('hq_global_scratchpad', e.target.value); } catch (err) {}
-    });
+    const globalScratchpadEl = document.getElementById('global-scratchpad');
+    if (globalScratchpadEl) {
+      globalScratchpadEl.addEventListener('input', (e) => {
+        try { localStorage.setItem('hq_global_scratchpad', e.target.value); } catch (err) {}
+      });
+    }
 
     const saveModal = document.getElementById('save-modal');
     const openSavesBtn = document.getElementById('btn-open-saves');
@@ -25012,10 +25028,11 @@
       showToast(`Created "${name}"`);
     });
 
-    // MONSTER CARD MODAL EVENT LISTENERS (Clean gameplay actions + direct Dice Tray rolling!)
-    document.getElementById('mc-btn-close').addEventListener('click', closeMonsterCard);
+    // MONSTER CARD MODAL EVENT LISTENERS (Card-only display; tap backdrop or Esc to close, tap card for monster cry)
+    const mcCloseBtn = document.getElementById('mc-btn-close');
+    if (mcCloseBtn) mcCloseBtn.addEventListener('click', closeMonsterCard);
     document.getElementById('monster-card-modal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeMonsterCard();
+      if (e.target === e.currentTarget || (e.target && e.target.id === 'monster-card-dialog')) closeMonsterCard();
     });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -25058,7 +25075,8 @@
       const stats = getMonsterEffectiveStats(ctx.monster);
       audio.playSfx((stats && stats.sfx) || 'sfx_orc');
     }
-    document.getElementById('mc-btn-sfx').addEventListener('click', playActiveMonsterCardSfx);
+    const mcSfxBtn = document.getElementById('mc-btn-sfx');
+    if (mcSfxBtn) mcSfxBtn.addEventListener('click', playActiveMonsterCardSfx);
     const mcTcardEl = document.getElementById('mc-tcard');
     if (mcTcardEl) {
       mcTcardEl.addEventListener('click', playActiveMonsterCardSfx);
@@ -25069,34 +25087,46 @@
         }
       });
     }
-    document.getElementById('mc-bp-minus').addEventListener('click', () => {
-      const ctx = state.activeCardContext;
-      if (!ctx) return;
-      const m = getCurrentMission();
-      const curBp = getMonsterCurrentBp(m.id, ctx.monster);
-      setMonsterCurrentBp(m, ctx.monster, curBp - 1);
-    });
-    document.getElementById('mc-bp-plus').addEventListener('click', () => {
-      const ctx = state.activeCardContext;
-      if (!ctx) return;
-      const m = getCurrentMission();
-      const curBp = getMonsterCurrentBp(m.id, ctx.monster);
-      setMonsterCurrentBp(m, ctx.monster, curBp + 1);
-    });
-    document.getElementById('mc-btn-defeat').addEventListener('click', () => {
-      const ctx = state.activeCardContext;
-      if (!ctx) return;
-      const m = getCurrentMission();
-      const stats = getMonsterEffectiveStats(ctx.monster);
-      const dead = getMonsterCurrentBp(m.id, ctx.monster) <= 0;
-      setMonsterCurrentBp(m, ctx.monster, dead ? (stats ? stats.bp : 1) : 0);
-    });
-    document.getElementById('mc-btn-phase').addEventListener('click', () => {
-      const ctx = state.activeCardContext;
-      if (!ctx) return;
-      const m = getCurrentMission();
-      advanceMonsterPhase(m, ctx.monster);
-    });
+    const mcBpMinusBtn = document.getElementById('mc-bp-minus');
+    if (mcBpMinusBtn) {
+      mcBpMinusBtn.addEventListener('click', () => {
+        const ctx = state.activeCardContext;
+        if (!ctx) return;
+        const m = getCurrentMission();
+        const curBp = getMonsterCurrentBp(m.id, ctx.monster);
+        setMonsterCurrentBp(m, ctx.monster, curBp - 1);
+      });
+    }
+    const mcBpPlusBtn = document.getElementById('mc-bp-plus');
+    if (mcBpPlusBtn) {
+      mcBpPlusBtn.addEventListener('click', () => {
+        const ctx = state.activeCardContext;
+        if (!ctx) return;
+        const m = getCurrentMission();
+        const curBp = getMonsterCurrentBp(m.id, ctx.monster);
+        setMonsterCurrentBp(m, ctx.monster, curBp + 1);
+      });
+    }
+    const mcDefeatBtn = document.getElementById('mc-btn-defeat');
+    if (mcDefeatBtn) {
+      mcDefeatBtn.addEventListener('click', () => {
+        const ctx = state.activeCardContext;
+        if (!ctx) return;
+        const m = getCurrentMission();
+        const stats = getMonsterEffectiveStats(ctx.monster);
+        const dead = getMonsterCurrentBp(m.id, ctx.monster) <= 0;
+        setMonsterCurrentBp(m, ctx.monster, dead ? (stats ? stats.bp : 1) : 0);
+      });
+    }
+    const mcPhaseBtn = document.getElementById('mc-btn-phase');
+    if (mcPhaseBtn) {
+      mcPhaseBtn.addEventListener('click', () => {
+        const ctx = state.activeCardContext;
+        if (!ctx) return;
+        const m = getCurrentMission();
+        advanceMonsterPhase(m, ctx.monster);
+      });
+    }
 
     /*************************************************************************
      * 15B. BACKOFFICE STUDIO CONTROLLER (AUDIO/YOUTUBE, CARDS/LOGO, MAPS, BACKUP)
