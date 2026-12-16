@@ -18,6 +18,11 @@
   user-select: none;
 }
 
+.wiz-topbar,
+.hq-stone-topbar.is-dm-topbar {
+  margin-top: 20px !important;
+}
+
 .hq-stone-topbar.is-sticky {
   position: sticky !important;
   top: 0 !important;
@@ -186,7 +191,7 @@
    ============================================================================ */
 .hq-table-props {
   --hq-u: min(1vw, 1.7778vh);
-  --hq-top-h: clamp(54px, min(8.2vh, 4.9vw), 86px);
+  --hq-top-h: calc(clamp(54px, min(8.2vh, 4.9vw), 86px) + 20px);
   --hq-panel-w: min(55.35vh, 33.2vw);
   position: fixed;
   inset: 0;
@@ -274,7 +279,7 @@
     max-width: 56vw !important;
   }
   .hq-table-props {
-    --hq-top-h: 54px;
+    --hq-top-h: 74px;
   }
 }
 
