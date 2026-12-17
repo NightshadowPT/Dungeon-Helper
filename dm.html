@@ -19441,7 +19441,12 @@
 
     function showElementSpotlight(mission, element) {
       const box = document.getElementById('element-spotlight');
-      if (!element) {
+      if (!box) return;
+      const isQuestNpcProp = Boolean(
+        element && element.kind === 'prop' && element.prop && element.prop.kind === 'Prisoner' &&
+        window.HQ_NPCS && window.HQ_NPCS.resolveNpcForProp && window.HQ_NPCS.resolveNpcForProp(mission.id, element.prop)
+      );
+      if (!element || element.kind === 'monster' || (element.kind === 'prop' && !isQuestNpcProp)) {
         box.classList.add('hidden');
         return;
       }
